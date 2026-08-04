@@ -43,7 +43,10 @@ public class PlayerShoot : MonoBehaviour
     {
         GameObject bullet = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         bullet.name = "Bullet";
-        bullet.transform.position = transform.position + Vector3.up;
+        // Match the target's height rather than a fixed offset from the
+        // player, so bullets line up with enemies regardless of how high
+        // off the ground they were spawned.
+        bullet.transform.position = new Vector3(transform.position.x, targetPos.y, transform.position.z);
         bullet.transform.localScale = Vector3.one * 0.3f;
 
         bullet.GetComponent<Collider>().isTrigger = true;
