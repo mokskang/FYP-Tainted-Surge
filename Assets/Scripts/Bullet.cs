@@ -18,8 +18,9 @@ public class Bullet : MonoBehaviour
     {
         if (!other.CompareTag("Enemy")) return;
 
-        // No enemy HP system yet, so a hit is an instant kill for now.
-        Destroy(other.gameObject);
+        var enemy = other.GetComponent<EnemyChase>();
+        if (enemy != null) enemy.TakeDamage(damage);
+
         Destroy(gameObject);
     }
 }
