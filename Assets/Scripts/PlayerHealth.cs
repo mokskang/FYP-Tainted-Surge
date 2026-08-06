@@ -4,9 +4,11 @@ using UnityEngine.SceneManagement;
 public class PlayerHealth : MonoBehaviour
 {
     public float maxHp = 100f;
+    public float invincibleDuration = 0.6f;
 
     private float hp;
     private bool isDead;
+    private float invincibleTimer;
 
     private void Start()
     {
@@ -15,6 +17,8 @@ public class PlayerHealth : MonoBehaviour
 
     private void Update()
     {
+        invincibleTimer -= Time.deltaTime;
+
         // Kept alive (not disabled) after death specifically so this can
         // still listen for the restart key.
         if (isDead && Input.GetKeyDown(KeyCode.R))
@@ -23,9 +27,10 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
-        if (isDead) return;
+        if (isDead || invincibleTimer > 0f) return;
 
         hp -= amount;
+        invincibleTimer = invincibleDuration;
         Debug.Log("Player HP: " + hp);
         if (hp <= 0f) Die();
     }

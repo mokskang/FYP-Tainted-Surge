@@ -12,20 +12,45 @@ public class EnemyChase : MonoBehaviour
     public float bodyRadius = 0.6f;
     public float separationStrength = 3f;
 
+    // Hit feedback: a brief punch-back away from the player, and a white
+    // flash, both timed independently of normal movement/HP logic.
+    public float knockbackForce = 6f;
+    public float knockbackDuration = 0.15f;
+    public float flashDuration = 0.1f;
+
     private float hp;
     private Transform target;
     private float hitCooldown;
+
+    private Renderer rend;
+    private Color baseColor;
+    private float flashTimer;
+
+    private Vector3 knockback;
+    private float knockbackTimer;
 
     private void Start()
     {
         hp = maxHp;
         var player = GameObject.FindGameObjectWithTag("Player");
         if (player != null) target = player.transform;
+
+        rend = GetComponent<Renderer>();
+        if (rend != null) baseColor = rend.material.color;
     }
 
     private void Update()
     {
         hitCooldown -= Time.deltaTime;
+        flashTimer -= Time.deltaTime;
+        if (rend != null) rend.material.color = flashTimer > 0f ? Color.white : baseColor;
+
+        if (knockbackTimer > 0f)
+        {
+            knockbackTimer -= Time.deltaTime;
+            transform.position += knockback * Time.deltaTime;
+            return;
+        }
 
         if (target == null) return;
 
@@ -74,6 +99,19 @@ public class EnemyChase : MonoBehaviour
     public void TakeDamage(float amount)
     {
         hp -= amount;
+        flashTimer = flashDuration;
+
+        if (target != null)
+        {
+            Vector3 dir = transform.position - target.position;
+            dir.y = 0f;
+            if (dir.sqrMagnitude > 0.0001f)
+            {
+                knockback = dir.normalized * knockbackForce;
+                knockbackTimer = knockbackDuration;
+            }
+        }
+
         if (hp <= 0f) Destroy(gameObject);
     }
 }
