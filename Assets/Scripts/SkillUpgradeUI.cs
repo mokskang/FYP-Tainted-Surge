@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class SkillUpgradeUI : MonoBehaviour
 {
@@ -13,8 +14,8 @@ public class SkillUpgradeUI : MonoBehaviour
 
     public GameObject panel;
     public Button[] cardButtons = new Button[3];
-    public Text[] nameTexts = new Text[3];
-    public Text[] descTexts = new Text[3];
+    public TMP_Text[] nameTexts = new TMP_Text[3];
+    public TMP_Text[] descTexts = new TMP_Text[3];
 
     public PlayerHealth playerHealth;
     public PlayerMove playerMove;
