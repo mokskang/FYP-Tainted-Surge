@@ -20,6 +20,8 @@ public class SkillUpgradeUI : MonoBehaviour
     public PlayerHealth playerHealth;
     public PlayerMove playerMove;
     public PlayerShoot playerShoot;
+    public PlayerMelee playerMelee;
+    public PlayerOrbShield playerOrbShield;
 
     private SkillOption[] allSkills;
 
@@ -55,6 +57,21 @@ public class SkillUpgradeUI : MonoBehaviour
                 skillName = "Overcharged Barrel",
                 description = "Bullet speed +20%.",
                 apply = () => { if (playerShoot != null) playerShoot.bulletSpeed *= 1.2f; }
+            },
+            new SkillOption {
+                skillName = "Reclaimer Chainsaw",
+                description = "Unlocks (or upgrades) a melee shockwave that periodically damages nearby enemies.",
+                apply = () => { if (playerMelee != null) playerMelee.level += 1; }
+            },
+            new SkillOption {
+                skillName = "Reclaimed Shield",
+                description = "Unlocks (or adds) an orbiting shard that damages enemies on contact.",
+                apply = () => { if (playerOrbShield != null) playerOrbShield.level += 1; }
+            },
+            new SkillOption {
+                skillName = "Chain Lightning",
+                description = "Bullets jump to a nearby enemy on hit. Stacks add more jumps.",
+                apply = () => { if (playerShoot != null) playerShoot.chainLevel += 1; }
             },
         };
 

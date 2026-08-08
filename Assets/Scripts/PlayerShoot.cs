@@ -6,6 +6,7 @@ public class PlayerShoot : MonoBehaviour
     public float bulletSpeed = 12f;
     public float bulletLife = 3f;
     public float bulletDamage = 10f;
+    public int chainLevel;
 
     private float cooldown;
 
@@ -66,5 +67,6 @@ public class PlayerShoot : MonoBehaviour
         b.velocity = dir * bulletSpeed;
         b.life = bulletLife;
         b.damage = bulletDamage;
+        b.chainsRemaining = chainLevel;
     }
 }
