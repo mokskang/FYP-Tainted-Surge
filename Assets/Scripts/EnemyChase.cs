@@ -6,6 +6,7 @@ public class EnemyChase : MonoBehaviour
     public float maxHp = 30f;
     public float contactDamage = 10f;
     public float contactRange = 1.2f;
+    public float xpValue = 5f;
 
     // How much room this body needs from other enemies' bodies, and how
     // hard it pushes back once something overlaps that space.
@@ -112,6 +113,14 @@ public class EnemyChase : MonoBehaviour
             }
         }
 
-        if (hp <= 0f) Destroy(gameObject);
+        if (hp <= 0f)
+        {
+            if (target != null)
+            {
+                var xp = target.GetComponent<PlayerXP>();
+                if (xp != null) xp.AddXp(xpValue);
+            }
+            Destroy(gameObject);
+        }
     }
 }

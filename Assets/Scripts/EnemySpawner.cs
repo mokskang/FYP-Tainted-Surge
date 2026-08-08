@@ -85,5 +85,6 @@ public class EnemySpawner : MonoBehaviour
         chase.contactDamage *= t.damageMult * difficulty;
         chase.bodyRadius *= t.scale;
         chase.contactRange *= t.scale;
+        chase.xpValue *= t.hpMult; // tankier enemies are worth more
     }
 }
