@@ -5,6 +5,9 @@ public class PlayerHealth : MonoBehaviour
 {
     public float maxHp = 100f;
     public float invincibleDuration = 0.6f;
+    public float regenPerSecond;
+    public float damageReduction;
+    public float maxDamageReduction = 0.6f;
 
     private float hp;
     private bool isDead;
@@ -21,6 +24,9 @@ public class PlayerHealth : MonoBehaviour
     {
         invincibleTimer -= Time.deltaTime;
 
+        if (!isDead && regenPerSecond > 0f)
+            hp = Mathf.Min(maxHp, hp + regenPerSecond * Time.deltaTime);
+
         // Kept alive (not disabled) after death specifically so this can
         // still listen for the restart key.
         if (isDead && Input.GetKeyDown(KeyCode.R))
@@ -33,11 +39,16 @@ public class PlayerHealth : MonoBehaviour
         hp = Mathf.Min(maxHp, hp + amount);
     }
 
+    public void ApplyDamageReduction(float amount)
+    {
+        damageReduction = Mathf.Min(maxDamageReduction, damageReduction + amount);
+    }
+
     public void TakeDamage(float amount)
     {
         if (isDead || invincibleTimer > 0f) return;
 
-        hp -= amount;
+        hp -= amount * (1f - damageReduction);
         invincibleTimer = invincibleDuration;
         Debug.Log("Player HP: " + hp);
         if (hp <= 0f) Die();

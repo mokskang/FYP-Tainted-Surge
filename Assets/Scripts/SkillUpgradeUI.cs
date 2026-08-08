@@ -5,12 +5,22 @@ using TMPro;
 
 public class SkillUpgradeUI : MonoBehaviour
 {
+    private enum Category { Offense, Defense, Utility }
+
     private class SkillOption
     {
         public string skillName;
         public string description;
+        public Category category;
         public System.Action apply;
     }
+
+    private static readonly Dictionary<Category, Color> CategoryColor = new Dictionary<Category, Color>
+    {
+        { Category.Offense, new Color(0.85f, 0.35f, 0.3f, 0.9f) },
+        { Category.Defense, new Color(0.3f, 0.55f, 0.85f, 0.9f) },
+        { Category.Utility, new Color(0.75f, 0.7f, 0.25f, 0.9f) },
+    };
 
     public GameObject panel;
     public Button[] cardButtons = new Button[3];
@@ -36,42 +46,74 @@ public class SkillUpgradeUI : MonoBehaviour
             new SkillOption {
                 skillName = "Reinforced Frame",
                 description = "Max HP +20, heal 20 now.",
+                category = Category.Defense,
                 apply = () => { if (playerHealth != null) playerHealth.ApplyMaxHpBonus(20f); }
             },
             new SkillOption {
                 skillName = "Lightweight Frame",
                 description = "Move speed +15%.",
+                category = Category.Utility,
                 apply = () => { if (playerMove != null) playerMove.moveSpeed *= 1.15f; }
             },
             new SkillOption {
                 skillName = "Rapid Fire",
                 description = "Fire rate +20%.",
+                category = Category.Offense,
                 apply = () => { if (playerShoot != null) playerShoot.fireRate *= 1.2f; }
             },
             new SkillOption {
                 skillName = "Heavy Rounds",
                 description = "Bullet damage +25%.",
+                category = Category.Offense,
                 apply = () => { if (playerShoot != null) playerShoot.bulletDamage *= 1.25f; }
             },
             new SkillOption {
                 skillName = "Overcharged Barrel",
                 description = "Bullet speed +20%.",
+                category = Category.Offense,
                 apply = () => { if (playerShoot != null) playerShoot.bulletSpeed *= 1.2f; }
             },
             new SkillOption {
                 skillName = "Reclaimer Chainsaw",
                 description = "Unlocks (or upgrades) a melee shockwave that periodically damages nearby enemies.",
+                category = Category.Offense,
                 apply = () => { if (playerMelee != null) playerMelee.level += 1; }
             },
             new SkillOption {
                 skillName = "Reclaimed Shield",
                 description = "Unlocks (or adds) an orbiting shard that damages enemies on contact.",
+                category = Category.Offense,
                 apply = () => { if (playerOrbShield != null) playerOrbShield.level += 1; }
             },
             new SkillOption {
                 skillName = "Chain Lightning",
                 description = "Bullets jump to a nearby enemy on hit. Stacks add more jumps.",
+                category = Category.Offense,
                 apply = () => { if (playerShoot != null) playerShoot.chainLevel += 1; }
+            },
+            new SkillOption {
+                skillName = "Armor Plating",
+                description = "Damage taken -15% (stacks, capped).",
+                category = Category.Defense,
+                apply = () => { if (playerHealth != null) playerHealth.ApplyDamageReduction(0.15f); }
+            },
+            new SkillOption {
+                skillName = "Regenerative Coating",
+                description = "Regen 0.8 HP/sec (stacks).",
+                category = Category.Defense,
+                apply = () => { if (playerHealth != null) playerHealth.regenPerSecond += 0.8f; }
+            },
+            new SkillOption {
+                skillName = "Piercing Rounds",
+                description = "Bullets pierce +1 additional enemy before stopping.",
+                category = Category.Offense,
+                apply = () => { if (playerShoot != null) playerShoot.pierceLevel += 1; }
+            },
+            new SkillOption {
+                skillName = "Scrap Scatter",
+                description = "+1 extra target hit per shot.",
+                category = Category.Offense,
+                apply = () => { if (playerShoot != null) playerShoot.extraTargets += 1; }
             },
         };
 
@@ -100,6 +142,9 @@ public class SkillUpgradeUI : MonoBehaviour
 
             if (nameTexts[i] != null) nameTexts[i].text = pick.skillName;
             if (descTexts[i] != null) descTexts[i].text = pick.description;
+
+            var cardImage = cardButtons[i].GetComponent<Image>();
+            if (cardImage != null) cardImage.color = CategoryColor[pick.category];
 
             cardButtons[i].onClick.RemoveAllListeners();
             cardButtons[i].onClick.AddListener(() => PickSkill(pick));

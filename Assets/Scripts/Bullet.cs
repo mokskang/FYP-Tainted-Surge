@@ -9,6 +9,7 @@ public class Bullet : MonoBehaviour
     public int chainsRemaining;
     public float chainRadius = 6f;
     public Material zapMaterial;
+    public int pierceRemaining;
 
     private readonly HashSet<GameObject> hitSet = new HashSet<GameObject>();
 
@@ -25,6 +26,11 @@ public class Bullet : MonoBehaviour
         if (!other.CompareTag("Enemy") || hitSet.Contains(other.gameObject)) return;
 
         HitEnemy(other.gameObject);
+
+        // Pierce lets the bullet keep flying and hit something further
+        // along its path, distinct from chaining (an instant jump to a
+        // nearby target regardless of travel direction).
+        if (pierceRemaining > 0) { pierceRemaining--; return; }
         Destroy(gameObject);
     }
 

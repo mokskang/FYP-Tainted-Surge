@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerShoot : MonoBehaviour
@@ -8,6 +9,8 @@ public class PlayerShoot : MonoBehaviour
     public float bulletDamage = 10f;
     public int chainLevel;
     public Material zapMaterial;
+    public int pierceLevel;
+    public int extraTargets; // fires at (1 + extraTargets) nearest enemies per shot
 
     private float cooldown;
 
@@ -16,29 +19,26 @@ public class PlayerShoot : MonoBehaviour
         cooldown -= Time.deltaTime;
         if (cooldown > 0f) return;
 
-        Transform nearest = FindNearestEnemy();
-        if (nearest == null) return;
+        var targets = FindNearestEnemies(1 + extraTargets);
+        if (targets.Count == 0) return;
 
-        Shoot(nearest.position);
+        foreach (var t in targets)
+            Shoot(t.position);
+
         cooldown = 1f / fireRate;
     }
 
-    private Transform FindNearestEnemy()
+    private List<Transform> FindNearestEnemies(int count)
     {
-        var enemies = GameObject.FindGameObjectsWithTag("Enemy");
-        Transform nearest = null;
-        float nearestDist = Mathf.Infinity;
+        var enemies = new List<GameObject>(GameObject.FindGameObjectsWithTag("Enemy"));
+        enemies.Sort((a, b) =>
+            (a.transform.position - transform.position).sqrMagnitude
+            .CompareTo((b.transform.position - transform.position).sqrMagnitude));
 
-        foreach (var e in enemies)
-        {
-            float d = (e.transform.position - transform.position).sqrMagnitude;
-            if (d < nearestDist)
-            {
-                nearestDist = d;
-                nearest = e.transform;
-            }
-        }
-        return nearest;
+        var result = new List<Transform>();
+        for (int i = 0; i < Mathf.Min(count, enemies.Count); i++)
+            result.Add(enemies[i].transform);
+        return result;
     }
 
     private void Shoot(Vector3 targetPos)
@@ -70,5 +70,6 @@ public class PlayerShoot : MonoBehaviour
         b.damage = bulletDamage;
         b.chainsRemaining = chainLevel;
         b.zapMaterial = zapMaterial;
+        b.pierceRemaining = pierceLevel;
     }
 }
