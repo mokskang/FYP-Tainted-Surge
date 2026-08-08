@@ -4,7 +4,7 @@ public class PlayerMelee : MonoBehaviour
 {
     public int level;
     public float baseInterval = 1.2f;
-    public float baseRadius = 3f;
+    public float baseRadius = 4.5f;
     public float baseDamage = 12f;
     public Material shockwaveMaterial;
 
