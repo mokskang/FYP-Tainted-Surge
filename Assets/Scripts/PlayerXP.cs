@@ -6,6 +6,7 @@ public class PlayerXP : MonoBehaviour
     public float xp;
     public float xpToNextLevel = 10f;
     public float xpGrowthPerLevel = 1.4f;
+    public SkillUpgradeUI skillUpgradeUI;
 
     public float XpRatio => xpToNextLevel > 0f ? xp / xpToNextLevel : 0f;
 
@@ -24,6 +25,6 @@ public class PlayerXP : MonoBehaviour
     private void OnLevelUp()
     {
         Debug.Log("Level up! Now level " + level);
-        // The skill-selection panel will hook in here once it exists.
+        if (skillUpgradeUI != null) skillUpgradeUI.OnPlayerLevelUp();
     }
 }

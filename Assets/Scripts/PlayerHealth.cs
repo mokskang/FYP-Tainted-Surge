@@ -27,6 +27,12 @@ public class PlayerHealth : MonoBehaviour
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
+    public void ApplyMaxHpBonus(float amount)
+    {
+        maxHp += amount;
+        hp = Mathf.Min(maxHp, hp + amount);
+    }
+
     public void TakeDamage(float amount)
     {
         if (isDead || invincibleTimer > 0f) return;
