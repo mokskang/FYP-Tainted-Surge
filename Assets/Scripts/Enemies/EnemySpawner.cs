@@ -31,6 +31,8 @@ public class EnemySpawner : MonoBehaviour
     private float timer;
     private float runTime;
 
+    public float RunTime => runTime;
+
     private void Awake()
     {
         if (enemyTypes == null || enemyTypes.Length == 0)
