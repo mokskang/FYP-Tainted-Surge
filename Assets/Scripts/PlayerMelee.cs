@@ -6,6 +6,7 @@ public class PlayerMelee : MonoBehaviour
     public float baseInterval = 1.2f;
     public float baseRadius = 3f;
     public float baseDamage = 12f;
+    public Material shockwaveMaterial;
 
     private float cooldown;
 
@@ -24,6 +25,8 @@ public class PlayerMelee : MonoBehaviour
     {
         float radius = baseRadius + (level - 1) * 0.4f;
         float damage = baseDamage + (level - 1) * 4f;
+
+        ShockwaveEffect.Spawn(transform.position, radius, 0.3f, shockwaveMaterial);
 
         var enemies = GameObject.FindGameObjectsWithTag("Enemy");
         foreach (var e in enemies)

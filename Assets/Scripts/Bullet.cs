@@ -8,6 +8,7 @@ public class Bullet : MonoBehaviour
     public float damage = 10f;
     public int chainsRemaining;
     public float chainRadius = 6f;
+    public Material zapMaterial;
 
     private readonly HashSet<GameObject> hitSet = new HashSet<GameObject>();
 
@@ -38,6 +39,8 @@ public class Bullet : MonoBehaviour
 
         GameObject next = FindNearestUnhitEnemy(enemyObj.transform.position);
         if (next == null) return;
+
+        ZapEffect.Spawn(enemyObj.transform.position, next.transform.position, zapMaterial);
 
         chainsRemaining--;
         HitEnemy(next);

@@ -7,6 +7,7 @@ public class PlayerShoot : MonoBehaviour
     public float bulletLife = 3f;
     public float bulletDamage = 10f;
     public int chainLevel;
+    public Material zapMaterial;
 
     private float cooldown;
 
@@ -68,5 +69,6 @@ public class PlayerShoot : MonoBehaviour
         b.life = bulletLife;
         b.damage = bulletDamage;
         b.chainsRemaining = chainLevel;
+        b.zapMaterial = zapMaterial;
     }
 }

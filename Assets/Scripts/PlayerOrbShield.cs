@@ -8,6 +8,7 @@ public class PlayerOrbShield : MonoBehaviour
     public float rotSpeed = 2f;
     public float damage = 6f;
     public float hitCooldown = 0.3f;
+    public Material orbMaterial;
 
     private readonly List<GameObject> orbs = new List<GameObject>();
     private readonly Dictionary<GameObject, float> lastHitAt = new Dictionary<GameObject, float>();
@@ -40,7 +41,8 @@ public class PlayerOrbShield : MonoBehaviour
         orb.GetComponent<Collider>().isTrigger = true;
 
         var rend = orb.GetComponent<Renderer>();
-        if (rend != null) rend.material.color = new Color(0.6f, 0.85f, 1f);
+        if (orbMaterial != null) rend.material = orbMaterial;
+        else if (rend != null) rend.material.color = new Color(0.6f, 0.85f, 1f);
 
         orbs.Add(orb);
     }
