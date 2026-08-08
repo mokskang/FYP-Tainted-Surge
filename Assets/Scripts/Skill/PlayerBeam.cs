@@ -37,7 +37,7 @@ public class PlayerBeam : MonoBehaviour
 
         float damage = damagePerTick + (level - 1) * 2f;
         var chase = target.GetComponent<EnemyChase>();
-        if (chase != null) chase.TakeDamage(damage);
+        if (chase != null) chase.TakeDamage(damage, applyKnockback: false);
     }
 
     private Transform FindNearestEnemy()

@@ -97,12 +97,15 @@ public class EnemyChase : MonoBehaviour
         return push;
     }
 
-    public void TakeDamage(float amount)
+    // applyKnockback defaults on for one-off hits (bullets, melee, mines...)
+    // but rapid-tick sources like the beam should pass false - constant
+    // punch-back on every tick reads as the enemy spasming in place.
+    public void TakeDamage(float amount, bool applyKnockback = true)
     {
         hp -= amount;
         flashTimer = flashDuration;
 
-        if (target != null)
+        if (applyKnockback && target != null)
         {
             Vector3 dir = transform.position - target.position;
             dir.y = 0f;
