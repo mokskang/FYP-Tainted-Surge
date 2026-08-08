@@ -5,9 +5,9 @@ using TMPro;
 
 public class SkillUpgradeUI : MonoBehaviour
 {
-    private enum Category { Offense, Defense, Utility }
+    public enum Category { Offense, Defense, Utility }
 
-    private class SkillOption
+    public class SkillOption
     {
         public string skillName;
         public string description;
@@ -42,6 +42,9 @@ public class SkillUpgradeUI : MonoBehaviour
     public PlayerMycelium playerMycelium;
 
     private SkillOption[] allSkills;
+
+    public SkillOption[] AllSkills => allSkills;
+    public static Color GetCategoryColor(Category c) => CategoryColor[c];
 
     // Level-ups queue up (e.g. a big XP gain crossing two thresholds at
     // once) instead of being lost - the panel just reopens after each pick.
