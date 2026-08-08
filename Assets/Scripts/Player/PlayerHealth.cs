@@ -44,6 +44,11 @@ public class PlayerHealth : MonoBehaviour
         damageReduction = Mathf.Min(maxDamageReduction, damageReduction + amount);
     }
 
+    public void Heal(float amount)
+    {
+        if (!isDead) hp = Mathf.Min(maxHp, hp + amount);
+    }
+
     public void TakeDamage(float amount)
     {
         if (isDead || invincibleTimer > 0f) return;

@@ -35,6 +35,9 @@ public class SkillUpgradeUI : MonoBehaviour
     public PlayerBeam playerBeam;
     public PlayerMineDropper playerMineDropper;
     public PlayerXP playerXP;
+    public PlayerCloud playerCloud;
+    public PlayerSporeCloud playerSporeCloud;
+    public PlayerVines playerVines;
 
     private SkillOption[] allSkills;
 
@@ -135,6 +138,24 @@ public class SkillUpgradeUI : MonoBehaviour
                 description = "XP gain +12% (stacks).",
                 category = Category.Utility,
                 apply = () => { if (playerXP != null) playerXP.xpGainMultiplier *= 1.12f; }
+            },
+            new SkillOption {
+                skillName = "Corrosive Cloud",
+                description = "Unlocks (or upgrades) a lingering damage zone dropped periodically near you.",
+                category = Category.Offense,
+                apply = () => { if (playerCloud != null) playerCloud.level += 1; }
+            },
+            new SkillOption {
+                skillName = "Spore Cloud",
+                description = "Unlocks (or upgrades) a healing zone dropped periodically underfoot - stand in it to regen HP.",
+                category = Category.Defense,
+                apply = () => { if (playerSporeCloud != null) playerSporeCloud.level += 1; }
+            },
+            new SkillOption {
+                skillName = "Symbiotic Vines",
+                description = "Unlocks (or adds) an orbiting pod that periodically fires a spike at the nearest enemy.",
+                category = Category.Offense,
+                apply = () => { if (playerVines != null) playerVines.level += 1; }
             },
         };
 
