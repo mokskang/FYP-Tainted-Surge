@@ -38,6 +38,8 @@ public class SkillUpgradeUI : MonoBehaviour
     public PlayerCloud playerCloud;
     public PlayerSporeCloud playerSporeCloud;
     public PlayerVines playerVines;
+    public PlayerPulse playerPulse;
+    public PlayerMycelium playerMycelium;
 
     private SkillOption[] allSkills;
 
@@ -156,6 +158,18 @@ public class SkillUpgradeUI : MonoBehaviour
                 description = "Unlocks (or adds) an orbiting pod that periodically fires a spike at the nearest enemy.",
                 category = Category.Offense,
                 apply = () => { if (playerVines != null) playerVines.level += 1; }
+            },
+            new SkillOption {
+                skillName = "Greening Pulse",
+                description = "Unlocks (or upgrades) a slow, wide automatic pulse that damages and knocks back everything nearby.",
+                category = Category.Offense,
+                apply = () => { if (playerPulse != null) playerPulse.level += 1; }
+            },
+            new SkillOption {
+                skillName = "Mycelium Network",
+                description = "Unlocks (or upgrades) a ground zone dropped periodically that damages and slows enemies standing in it.",
+                category = Category.Offense,
+                apply = () => { if (playerMycelium != null) playerMycelium.level += 1; }
             },
         };
 

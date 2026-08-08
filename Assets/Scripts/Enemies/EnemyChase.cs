@@ -30,6 +30,9 @@ public class EnemyChase : MonoBehaviour
     private Vector3 knockback;
     private float knockbackTimer;
 
+    private float slowMultiplier = 1f;
+    private float slowTimer;
+
     private void Start()
     {
         hp = maxHp;
@@ -45,6 +48,12 @@ public class EnemyChase : MonoBehaviour
         hitCooldown -= Time.deltaTime;
         flashTimer -= Time.deltaTime;
         if (rend != null) rend.material.color = flashTimer > 0f ? Color.white : baseColor;
+
+        if (slowTimer > 0f)
+        {
+            slowTimer -= Time.deltaTime;
+            if (slowTimer <= 0f) slowMultiplier = 1f;
+        }
 
         if (knockbackTimer > 0f)
         {
@@ -66,7 +75,7 @@ public class EnemyChase : MonoBehaviour
         moveDir += ComputeSeparation();
 
         if (moveDir.sqrMagnitude > 0.0001f)
-            transform.position += moveDir.normalized * moveSpeed * Time.deltaTime;
+            transform.position += moveDir.normalized * moveSpeed * slowMultiplier * Time.deltaTime;
 
         if (dist < contactRange && hitCooldown <= 0f)
         {
@@ -95,6 +104,15 @@ public class EnemyChase : MonoBehaviour
                 push += diff.normalized * (minDist - d) * separationStrength;
         }
         return push;
+    }
+
+    /// Refreshes the slow's duration and keeps the stronger of the current
+    /// and incoming multiplier, so re-entering a slow zone every tick
+    /// doesn't let the effect lapse between ticks.
+    public void ApplySlow(float multiplier, float duration)
+    {
+        if (slowTimer <= 0f || multiplier < slowMultiplier) slowMultiplier = multiplier;
+        slowTimer = Mathf.Max(slowTimer, duration);
     }
 
     // applyKnockback defaults on for one-off hits (bullets, melee, mines...)
