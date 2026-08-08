@@ -51,7 +51,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Fade: 2
+    - _Fade: 3
     m_Colors:
     - _Color: {r: 0, g: 2, b: 1.435581, a: 0}
   m_BuildTextureStacks: []
