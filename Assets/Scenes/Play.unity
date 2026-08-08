@@ -848,7 +848,7 @@ MonoBehaviour:
   xp: 0
   xpToNextLevel: 10
   xpGrowthPerLevel: 1.4
-  skillUpgradeUI: {fileID: 0}
+  skillUpgradeUI: {fileID: 242504845}
 --- !u!1 &456494637
 GameObject:
   m_ObjectHideFlags: 0
