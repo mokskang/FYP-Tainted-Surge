@@ -28,12 +28,10 @@ public class ShockwaveEffect : MonoBehaviour
     private float duration;
     private float t;
     private Renderer rend;
-    private Color baseColor;
 
     private void Awake()
     {
         rend = GetComponent<Renderer>();
-        if (rend != null) baseColor = rend.material.color;
     }
 
     private void Update()
@@ -44,8 +42,10 @@ public class ShockwaveEffect : MonoBehaviour
         float scale = Mathf.Lerp(0.01f, maxRadius * 2f, p);
         transform.localScale = new Vector3(scale, scale, 1f);
 
-        if (rend != null)
-            rend.material.color = new Color(baseColor.r, baseColor.g, baseColor.b, baseColor.a * (1f - p));
+        // Drives the shader's _Fade property, not the legacy .color/_Color
+        // shortcut - a Shader Graph's Alpha output only reacts to whatever
+        // it's actually wired to in the graph, not to Material.color.
+        if (rend != null) rend.material.SetFloat("_Fade", 1f - p);
 
         if (t >= duration) Destroy(gameObject);
     }
