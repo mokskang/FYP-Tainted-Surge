@@ -32,6 +32,9 @@ public class SkillUpgradeUI : MonoBehaviour
     public PlayerShoot playerShoot;
     public PlayerMelee playerMelee;
     public PlayerOrbShield playerOrbShield;
+    public PlayerBeam playerBeam;
+    public PlayerMineDropper playerMineDropper;
+    public PlayerXP playerXP;
 
     private SkillOption[] allSkills;
 
@@ -114,6 +117,24 @@ public class SkillUpgradeUI : MonoBehaviour
                 description = "+1 extra target hit per shot.",
                 category = Category.Offense,
                 apply = () => { if (playerShoot != null) playerShoot.extraTargets += 1; }
+            },
+            new SkillOption {
+                skillName = "Reclaimed Heat Beam",
+                description = "Unlocks (or upgrades) an auto-beam that continuously ticks damage on the nearest enemy.",
+                category = Category.Offense,
+                apply = () => { if (playerBeam != null) playerBeam.level += 1; }
+            },
+            new SkillOption {
+                skillName = "Purifying Mine",
+                description = "Unlocks (or upgrades) mines dropped periodically at your feet that explode when enemies get close.",
+                category = Category.Offense,
+                apply = () => { if (playerMineDropper != null) playerMineDropper.level += 1; }
+            },
+            new SkillOption {
+                skillName = "XP Boost",
+                description = "XP gain +12% (stacks).",
+                category = Category.Utility,
+                apply = () => { if (playerXP != null) playerXP.xpGainMultiplier *= 1.12f; }
             },
         };
 

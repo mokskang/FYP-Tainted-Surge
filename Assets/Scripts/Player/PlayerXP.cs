@@ -7,12 +7,13 @@ public class PlayerXP : MonoBehaviour
     public float xpToNextLevel = 10f;
     public float xpGrowthPerLevel = 1.4f;
     public SkillUpgradeUI skillUpgradeUI;
+    public float xpGainMultiplier = 1f;
 
     public float XpRatio => xpToNextLevel > 0f ? xp / xpToNextLevel : 0f;
 
     public void AddXp(float amount)
     {
-        xp += amount;
+        xp += amount * xpGainMultiplier;
         while (xp >= xpToNextLevel)
         {
             xp -= xpToNextLevel;
