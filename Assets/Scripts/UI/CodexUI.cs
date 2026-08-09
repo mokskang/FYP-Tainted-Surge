@@ -50,6 +50,7 @@ public class CodexUI : MonoBehaviour
 
     private GameObject dummy;
     private Renderer dummyRenderer;
+    private Vector3 dummyAnchorPos;
     private readonly List<GameObject> hiddenEnemies = new List<GameObject>();
 
     private System.Func<int> forcedGetter;
@@ -75,6 +76,11 @@ public class CodexUI : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.DownArrow)) Move(1);
         if (Input.GetKeyDown(KeyCode.UpArrow)) Move(-1);
+
+        // Belt-and-suspenders: pin the dummy to its spawn point every
+        // frame regardless of knockback/separation forces from whatever
+        // skill is currently hitting it.
+        if (dummy != null) dummy.transform.position = dummyAnchorPos;
     }
 
     private void Open()
@@ -174,6 +180,7 @@ public class CodexUI : MonoBehaviour
 
         Vector3 pos = player != null ? player.position + new Vector3(0f, 0f, 3f) : Vector3.forward * 3f;
         dummy.transform.position = pos;
+        dummyAnchorPos = pos;
 
         dummyRenderer = dummy.GetComponent<Renderer>();
 
@@ -181,7 +188,9 @@ public class CodexUI : MonoBehaviour
         chase.moveSpeed = 0f;      // never chases - stays put for the demo
         chase.maxHp = 999999f;     // survives however much punishment gets thrown at it
         chase.contactDamage = 0f;  // never hurts the (frozen) player
-        chase.knockbackForce = 3f; // small flinch on hit for feedback, not a real launch
+        // Knockback stays off entirely - continuous auto-fire kept punting
+        // it further away every hit with nothing pulling it back.
+        chase.knockbackForce = 0f;
     }
 
     // ---------- forcing a skill's level on for its demo, restoring it after ----------
