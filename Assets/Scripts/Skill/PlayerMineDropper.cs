@@ -9,6 +9,9 @@ public class PlayerMineDropper : MonoBehaviour
     public GameObject explosionVfxPrefab;
     public GameObject mineModelPrefab; // falls back to a plain cube if left empty
     public float mineScale = 0.4f;
+    // Fixes imported models whose own forward/up axes don't line up with
+    // Unity's convention - tune in the Inspector, no need to touch code.
+    public Vector3 modelRotationOffset;
 
     private float timer;
 
@@ -28,7 +31,7 @@ public class PlayerMineDropper : MonoBehaviour
         GameObject go;
         if (mineModelPrefab != null)
         {
-            go = Object.Instantiate(mineModelPrefab, transform.position, Quaternion.identity);
+            go = Object.Instantiate(mineModelPrefab, transform.position, Quaternion.Euler(modelRotationOffset));
         }
         else
         {
