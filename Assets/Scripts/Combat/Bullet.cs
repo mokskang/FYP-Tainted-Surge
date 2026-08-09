@@ -9,6 +9,8 @@ public class Bullet : MonoBehaviour
     public int chainsRemaining;
     public float chainRadius = 6f;
     public Material zapMaterial;
+    public GameObject chainVfxPrefab;
+    public GameObject impactVfxPrefab;
     public int pierceRemaining;
 
     private readonly HashSet<GameObject> hitSet = new HashSet<GameObject>();
@@ -41,12 +43,15 @@ public class Bullet : MonoBehaviour
         var chase = enemyObj.GetComponent<EnemyChase>();
         if (chase != null) chase.TakeDamage(damage);
 
+        VfxSpawner.Spawn(impactVfxPrefab, enemyObj.transform.position, Quaternion.identity);
+
         if (chainsRemaining <= 0) return;
 
         GameObject next = FindNearestUnhitEnemy(enemyObj.transform.position);
         if (next == null) return;
 
         ZapEffect.Spawn(enemyObj.transform.position, next.transform.position, zapMaterial);
+        VfxSpawner.Spawn(chainVfxPrefab, next.transform.position, Quaternion.identity);
 
         chainsRemaining--;
         HitEnemy(next);

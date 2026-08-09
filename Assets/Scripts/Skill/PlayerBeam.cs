@@ -6,6 +6,7 @@ public class PlayerBeam : MonoBehaviour
     public float range = 8f;
     public float tickInterval = 0.15f;
     public float damagePerTick = 4f;
+    public GameObject impactVfxPrefab;
 
     private float tickTimer;
     private LineRenderer line;
@@ -38,6 +39,8 @@ public class PlayerBeam : MonoBehaviour
         float damage = damagePerTick + (level - 1) * 2f;
         var chase = target.GetComponent<EnemyChase>();
         if (chase != null) chase.TakeDamage(damage, applyKnockback: false);
+
+        VfxSpawner.Spawn(impactVfxPrefab, target.position, Quaternion.identity);
     }
 
     private Transform FindNearestEnemy()

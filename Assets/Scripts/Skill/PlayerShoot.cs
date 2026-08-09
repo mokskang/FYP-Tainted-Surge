@@ -9,6 +9,9 @@ public class PlayerShoot : MonoBehaviour
     public float bulletDamage = 10f;
     public int chainLevel;
     public Material zapMaterial;
+    public GameObject chainVfxPrefab;
+    public GameObject impactVfxPrefab;
+    public GameObject muzzleVfxPrefab;
     public int pierceLevel;
     public int extraTargets; // fires at (1 + extraTargets) nearest enemies per shot
 
@@ -70,6 +73,10 @@ public class PlayerShoot : MonoBehaviour
         b.damage = bulletDamage;
         b.chainsRemaining = chainLevel;
         b.zapMaterial = zapMaterial;
+        b.chainVfxPrefab = chainVfxPrefab;
+        b.impactVfxPrefab = impactVfxPrefab;
         b.pierceRemaining = pierceLevel;
+
+        VfxSpawner.Spawn(muzzleVfxPrefab, bullet.transform.position, Quaternion.identity);
     }
 }

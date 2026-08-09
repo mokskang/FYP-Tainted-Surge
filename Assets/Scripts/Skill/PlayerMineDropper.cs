@@ -6,6 +6,7 @@ public class PlayerMineDropper : MonoBehaviour
     public float dropInterval = 2.5f;
     public float mineDamage = 18f;
     public float mineRadius = 3f;
+    public GameObject explosionVfxPrefab;
 
     private float timer;
 
@@ -33,5 +34,6 @@ public class PlayerMineDropper : MonoBehaviour
         var mine = go.AddComponent<Mine>();
         mine.damage = mineDamage + (level - 1) * 6f;
         mine.explosionRadius = mineRadius + (level - 1) * 0.3f;
+        mine.explosionVfxPrefab = explosionVfxPrefab;
     }
 }

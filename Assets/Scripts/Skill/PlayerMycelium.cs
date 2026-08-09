@@ -7,6 +7,7 @@ public class PlayerMycelium : MonoBehaviour
     public float radius = 2.6f;
     public float damagePerTick = 4f;
     public Material zoneMaterial;
+    public GameObject vfxPrefab;
 
     private float timer;
 
@@ -39,5 +40,7 @@ public class PlayerMycelium : MonoBehaviour
         var zone = go.AddComponent<MyceliumZone>();
         zone.radius = r;
         zone.damagePerTick = damagePerTick + (level - 1) * 1.2f;
+
+        VfxSpawner.Spawn(vfxPrefab, go.transform.position, Quaternion.identity, zone.duration);
     }
 }

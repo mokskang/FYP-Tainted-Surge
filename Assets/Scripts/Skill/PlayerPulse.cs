@@ -9,6 +9,7 @@ public class PlayerPulse : MonoBehaviour
     public float baseRadius = 6f;
     public float baseDamage = 10f;
     public Material pulseMaterial;
+    public GameObject vfxPrefab;
 
     private float cooldown;
 
@@ -29,6 +30,7 @@ public class PlayerPulse : MonoBehaviour
         float damage = baseDamage + (level - 1) * 5f;
 
         ShockwaveEffect.Spawn(transform.position, radius, 0.4f, pulseMaterial);
+        VfxSpawner.Spawn(vfxPrefab, transform.position, Quaternion.identity);
 
         var enemies = GameObject.FindGameObjectsWithTag("Enemy");
         foreach (var e in enemies)

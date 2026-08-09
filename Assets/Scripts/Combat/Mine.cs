@@ -7,6 +7,7 @@ public class Mine : MonoBehaviour
     public float explosionRadius = 3f;
     public float damage = 20f;
     public float lifetime = 8f;
+    public GameObject explosionVfxPrefab;
 
     private bool armed;
     private float life;
@@ -41,6 +42,8 @@ public class Mine : MonoBehaviour
 
     private void Explode()
     {
+        VfxSpawner.Spawn(explosionVfxPrefab, transform.position, Quaternion.identity);
+
         var enemies = GameObject.FindGameObjectsWithTag("Enemy");
         foreach (var e in enemies)
         {

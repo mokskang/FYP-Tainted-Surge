@@ -10,6 +10,8 @@ public class PlayerVines : MonoBehaviour
     public float damage = 8f;
     public float range = 7f;
     public Material podMaterial;
+    public GameObject vfxPrefab;     // attached as a child of each pod, not a one-shot burst
+    public GameObject fireVfxPrefab; // one-shot burst where a spike launches from
 
     private readonly List<GameObject> pods = new List<GameObject>();
     private float angle;
@@ -58,6 +60,9 @@ public class PlayerVines : MonoBehaviour
         if (podMaterial != null) rend.material = podMaterial;
         else if (rend != null) rend.material.color = new Color(0.3f, 0.8f, 0.4f);
 
+        if (vfxPrefab != null)
+            Object.Instantiate(vfxPrefab, pod.transform.position, Quaternion.identity, pod.transform);
+
         pods.Add(pod);
     }
 
@@ -70,6 +75,8 @@ public class PlayerVines : MonoBehaviour
         Vector3 dir = target.position - from;
         dir.y = 0f;
         dir.Normalize();
+
+        VfxSpawner.Spawn(fireVfxPrefab, from, Quaternion.LookRotation(dir));
 
         GameObject bullet = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         bullet.name = "VineSpike";

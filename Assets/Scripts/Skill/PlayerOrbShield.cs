@@ -9,6 +9,7 @@ public class PlayerOrbShield : MonoBehaviour
     public float damage = 6f;
     public float hitCooldown = 0.3f;
     public Material orbMaterial;
+    public GameObject vfxPrefab; // attached as a child of each orb, not a one-shot burst
 
     private readonly List<GameObject> orbs = new List<GameObject>();
     private readonly Dictionary<GameObject, float> lastHitAt = new Dictionary<GameObject, float>();
@@ -53,6 +54,11 @@ public class PlayerOrbShield : MonoBehaviour
         var rend = orb.GetComponent<Renderer>();
         if (orbMaterial != null) rend.material = orbMaterial;
         else if (rend != null) rend.material.color = new Color(0.6f, 0.85f, 1f);
+
+        // Parented, not spawned via VfxSpawner - it should live and die
+        // with the orb rather than being a timed one-shot burst.
+        if (vfxPrefab != null)
+            Object.Instantiate(vfxPrefab, orb.transform.position, Quaternion.identity, orb.transform);
 
         orbs.Add(orb);
     }

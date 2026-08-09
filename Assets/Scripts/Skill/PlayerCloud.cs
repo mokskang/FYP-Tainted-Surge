@@ -7,6 +7,7 @@ public class PlayerCloud : MonoBehaviour
     public float radius = 2.5f;
     public float damagePerTick = 4f;
     public Material zoneMaterial;
+    public GameObject vfxPrefab;
 
     private float timer;
 
@@ -42,5 +43,10 @@ public class PlayerCloud : MonoBehaviour
         var cloud = go.AddComponent<CorrosiveCloud>();
         cloud.radius = r;
         cloud.damagePerTick = damagePerTick + (level - 1) * 1.5f;
+
+        // Spawned independently rather than parented to the flat, rotated
+        // quad - the quad's 90-degree tilt and radius scale would distort
+        // a particle prefab expecting to sit upright at its own scale.
+        VfxSpawner.Spawn(vfxPrefab, pos, Quaternion.identity, cloud.duration);
     }
 }

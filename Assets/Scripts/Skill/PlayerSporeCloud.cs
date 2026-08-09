@@ -7,6 +7,7 @@ public class PlayerSporeCloud : MonoBehaviour
     public float radius = 2.5f;
     public float healPerTick = 3f;
     public Material zoneMaterial;
+    public GameObject vfxPrefab;
 
     private float timer;
 
@@ -39,5 +40,7 @@ public class PlayerSporeCloud : MonoBehaviour
         var zone = go.AddComponent<SporeHealZone>();
         zone.radius = r;
         zone.healPerTick = healPerTick + (level - 1) * 1f;
+
+        VfxSpawner.Spawn(vfxPrefab, go.transform.position, Quaternion.identity, zone.duration);
     }
 }
