@@ -286,6 +286,21 @@ public class CodexUI : MonoBehaviour
                 getter = () => skillUpgradeUI.playerMycelium.level;
                 setter = v => skillUpgradeUI.playerMycelium.level = v;
                 return true;
+            case "Chain Lightning":
+                if (skillUpgradeUI.playerShoot == null) return false;
+                getter = () => skillUpgradeUI.playerShoot.chainLevel;
+                setter = v => skillUpgradeUI.playerShoot.chainLevel = v;
+                return true;
+            case "Piercing Rounds":
+                if (skillUpgradeUI.playerShoot == null) return false;
+                getter = () => skillUpgradeUI.playerShoot.pierceLevel;
+                setter = v => skillUpgradeUI.playerShoot.pierceLevel = v;
+                return true;
+            case "Scrap Scatter":
+                if (skillUpgradeUI.playerShoot == null) return false;
+                getter = () => skillUpgradeUI.playerShoot.extraTargets;
+                setter = v => skillUpgradeUI.playerShoot.extraTargets = v;
+                return true;
             default:
                 return false;
         }
