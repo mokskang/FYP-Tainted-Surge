@@ -548,8 +548,8 @@ MonoBehaviour:
   playerCloud: {fileID: 379315902}
   playerSporeCloud: {fileID: 379315901}
   playerVines: {fileID: 379315900}
-  playerPulse: {fileID: 0}
-  playerMycelium: {fileID: 0}
+  playerPulse: {fileID: 379315903}
+  playerMycelium: {fileID: 379315904}
 --- !u!4 &242504846
 Transform:
   m_ObjectHideFlags: 0
@@ -760,6 +760,8 @@ GameObject:
   - component: {fileID: 379315902}
   - component: {fileID: 379315900}
   - component: {fileID: 379315901}
+  - component: {fileID: 379315904}
+  - component: {fileID: 379315903}
   m_Layer: 0
   m_Name: PlayerCapsule
   m_TagString: Player
@@ -1041,6 +1043,40 @@ MonoBehaviour:
   level: 0
   dropInterval: 3
   radius: 2.5
+  damagePerTick: 4
+  zoneMaterial: {fileID: 0}
+--- !u!114 &379315903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 379315887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f18fbee7beea61443a10e6e6e4fa9efe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  level: 0
+  baseInterval: 8
+  baseRadius: 6
+  baseDamage: 10
+  pulseMaterial: {fileID: 0}
+--- !u!114 &379315904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 379315887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fdba62ab6eb3b04d8f1994c6417317d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  level: 0
+  dropInterval: 4
+  radius: 2.6
   damagePerTick: 4
   zoneMaterial: {fileID: 0}
 --- !u!1 &456494637
