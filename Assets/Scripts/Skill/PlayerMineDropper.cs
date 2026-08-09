@@ -7,6 +7,8 @@ public class PlayerMineDropper : MonoBehaviour
     public float mineDamage = 18f;
     public float mineRadius = 3f;
     public GameObject explosionVfxPrefab;
+    public GameObject mineModelPrefab; // falls back to a plain cube if left empty
+    public float mineScale = 0.4f;
 
     private float timer;
 
@@ -23,14 +25,24 @@ public class PlayerMineDropper : MonoBehaviour
 
     private void DropMine()
     {
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        GameObject go;
+        if (mineModelPrefab != null)
+        {
+            go = Object.Instantiate(mineModelPrefab, transform.position, Quaternion.identity);
+        }
+        else
+        {
+            go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var rend = go.GetComponent<Renderer>();
+            if (rend != null) rend.material.color = new Color(0.9f, 0.6f, 0.1f);
+        }
+
         go.name = "Mine";
         go.transform.position = transform.position;
-        go.transform.localScale = Vector3.one * 0.4f;
+        go.transform.localScale = Vector3.one * mineScale;
 
-        var rend = go.GetComponent<Renderer>();
-        if (rend != null) rend.material.color = new Color(0.9f, 0.6f, 0.1f);
-
+        // Mine.cs only ever checks distances, never physics collisions, so
+        // the model doesn't need a Collider for gameplay to work.
         var mine = go.AddComponent<Mine>();
         mine.damage = mineDamage + (level - 1) * 6f;
         mine.explosionRadius = mineRadius + (level - 1) * 0.3f;
