@@ -19,6 +19,16 @@ public class PlayerOrbShield : MonoBehaviour
         while (orbs.Count < level)
             SpawnOrb();
 
+        // level can drop back down (e.g. codex demo forcing it up and then
+        // restoring it) - despawn the excess instead of leaving orphaned
+        // orbs orbiting forever.
+        while (orbs.Count > level)
+        {
+            int last = orbs.Count - 1;
+            if (orbs[last] != null) Destroy(orbs[last]);
+            orbs.RemoveAt(last);
+        }
+
         if (orbs.Count == 0) return;
 
         angle += rotSpeed * Time.deltaTime;

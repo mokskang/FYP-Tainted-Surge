@@ -20,6 +20,16 @@ public class PlayerVines : MonoBehaviour
         while (pods.Count < level)
             SpawnPod();
 
+        // level can drop back down (e.g. codex demo forcing it up and then
+        // restoring it) - despawn the excess instead of leaving orphaned
+        // pods orbiting forever.
+        while (pods.Count > level)
+        {
+            int last = pods.Count - 1;
+            if (pods[last] != null) Destroy(pods[last]);
+            pods.RemoveAt(last);
+        }
+
         if (pods.Count == 0) return;
 
         angle += rotSpeed * Time.deltaTime;
