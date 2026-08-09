@@ -7,9 +7,17 @@ using TMPro;
 /// A keyboard-only browser over the skill pool and enemy roster, built
 /// entirely at runtime (same approach as the 2D project's UIManager) so it
 /// scales with however many skills/enemy types exist without hand-built
-/// Editor cards. Selecting an entry spawns a live preview object using
-/// that skill's actual current material where one exists, so reskinning a
-/// skill's shader later shows up here automatically.
+/// Editor cards.
+///
+/// Unlike a static preview, this runs a real practice-dummy scene: real
+/// enemies are hidden and the spawner paused (not Time.timeScale, since
+/// that would freeze the very skill Update() loops we want to watch play
+/// out), the player is frozen in place, and a stationary EnemyChase dummy
+/// stands in front of them. Browsing to an unlockable skill temporarily
+/// bumps its real level to 1 (or leaves it alone if already picked for
+/// real) so its own production code runs and attacks the dummy exactly as
+/// it would in a real run - no separate demo-only effect code to keep in
+/// sync with gameplay.
 public class CodexUI : MonoBehaviour
 {
     public SkillUpgradeUI skillUpgradeUI;
@@ -17,13 +25,16 @@ public class CodexUI : MonoBehaviour
     public Transform player;
     public KeyCode toggleKey = KeyCode.Tab;
 
+    private enum EntryType { Skill, EnemyType }
+
     private class Entry
     {
+        public EntryType type;
         public string title;
         public string subtitle;
         public string description;
         public Color color;
-        public Material previewMaterial;
+        public float scale = 1f;
     }
 
     private readonly List<Entry> entries = new List<Entry>();
@@ -37,13 +48,18 @@ public class CodexUI : MonoBehaviour
     private TMP_Text counterText;
     private Image colorSwatch;
 
-    private GameObject previewObject;
-    private Renderer previewRenderer;
+    private GameObject dummy;
+    private Renderer dummyRenderer;
+    private readonly List<GameObject> hiddenEnemies = new List<GameObject>();
+
+    private System.Func<int> forcedGetter;
+    private System.Action<int> forcedSetter;
+    private int forcedSavedLevel;
+    private bool hasForced;
 
     private void Start()
     {
         BuildUI();
-        BuildPreviewObject();
         panel.SetActive(false);
     }
 
@@ -68,7 +84,7 @@ public class CodexUI : MonoBehaviour
 
         isOpen = true;
         panel.SetActive(true);
-        Time.timeScale = 0f;
+        EnterDemoMode();
         index = 0;
         Show();
     }
@@ -77,8 +93,8 @@ public class CodexUI : MonoBehaviour
     {
         isOpen = false;
         panel.SetActive(false);
-        Time.timeScale = 1f;
-        if (previewObject != null) previewObject.SetActive(false);
+        RestoreForcedSkill();
+        ExitDemoMode();
     }
 
     private void Move(int dir)
@@ -89,6 +105,8 @@ public class CodexUI : MonoBehaviour
 
     private void Show()
     {
+        RestoreForcedSkill();
+
         var e = entries[index];
         titleText.text = e.title;
         subtitleText.text = e.subtitle;
@@ -96,13 +114,160 @@ public class CodexUI : MonoBehaviour
         counterText.text = (index + 1) + " / " + entries.Count;
         colorSwatch.color = e.color;
 
-        previewObject.SetActive(true);
-        if (e.previewMaterial != null) previewRenderer.material = e.previewMaterial;
-        else previewRenderer.material.color = e.color;
+        if (dummy != null)
+        {
+            if (e.type == EntryType.EnemyType)
+            {
+                dummyRenderer.material.color = e.color;
+                dummy.transform.localScale = Vector3.one * e.scale;
+            }
+            else
+            {
+                dummyRenderer.material.color = new Color(0.6f, 0.6f, 0.6f);
+                dummy.transform.localScale = Vector3.one;
+            }
+        }
 
-        if (player != null)
-            previewObject.transform.position = player.position + new Vector3(0f, 1.5f, 3f);
+        if (e.type == EntryType.Skill)
+            TryForceSkillLevel(e.title);
     }
+
+    // ---------- demo mode: hide real enemies, freeze the player, spawn a stationary dummy ----------
+
+    private void EnterDemoMode()
+    {
+        hiddenEnemies.Clear();
+        foreach (var go in GameObject.FindGameObjectsWithTag("Enemy"))
+        {
+            go.SetActive(false);
+            hiddenEnemies.Add(go);
+        }
+
+        if (enemySpawner != null) enemySpawner.enabled = false;
+
+        var move = player != null ? player.GetComponent<PlayerMove>() : null;
+        if (move != null) move.enabled = false;
+
+        SpawnDummy();
+    }
+
+    private void ExitDemoMode()
+    {
+        foreach (var go in hiddenEnemies)
+            if (go != null) go.SetActive(true);
+        hiddenEnemies.Clear();
+
+        if (enemySpawner != null) enemySpawner.enabled = true;
+
+        var move = player != null ? player.GetComponent<PlayerMove>() : null;
+        if (move != null) move.enabled = true;
+
+        if (dummy != null) Destroy(dummy);
+        dummy = null;
+    }
+
+    private void SpawnDummy()
+    {
+        dummy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        dummy.name = "CodexDummy";
+        dummy.tag = "Enemy"; // so every skill's own FindGameObjectsWithTag("Enemy") targets it for real
+
+        Vector3 pos = player != null ? player.position + new Vector3(0f, 0f, 3f) : Vector3.forward * 3f;
+        dummy.transform.position = pos;
+
+        dummyRenderer = dummy.GetComponent<Renderer>();
+
+        var chase = dummy.AddComponent<EnemyChase>();
+        chase.moveSpeed = 0f;      // never chases - stays put for the demo
+        chase.maxHp = 999999f;     // survives however much punishment gets thrown at it
+        chase.contactDamage = 0f;  // never hurts the (frozen) player
+        chase.knockbackForce = 3f; // small flinch on hit for feedback, not a real launch
+    }
+
+    // ---------- forcing a skill's level on for its demo, restoring it after ----------
+
+    private void TryForceSkillLevel(string skillName)
+    {
+        if (!TryGetLevelAccessors(skillName, out var getter, out var setter)) return;
+
+        forcedSavedLevel = getter();
+        if (forcedSavedLevel <= 0) setter(1);
+
+        forcedGetter = getter;
+        forcedSetter = setter;
+        hasForced = true;
+    }
+
+    private void RestoreForcedSkill()
+    {
+        if (hasForced && forcedSetter != null) forcedSetter(forcedSavedLevel);
+        hasForced = false;
+        forcedGetter = null;
+        forcedSetter = null;
+    }
+
+    /// Only the "unlockable" skills have a level to force - pure stat cards
+    /// (Rapid Fire, Armor Plating, etc.) have nothing to demo beyond the
+    /// player's baseline auto-fire, which is already live against the dummy.
+    private bool TryGetLevelAccessors(string skillName, out System.Func<int> getter, out System.Action<int> setter)
+    {
+        getter = null;
+        setter = null;
+        if (skillUpgradeUI == null) return false;
+
+        switch (skillName)
+        {
+            case "Reclaimer Chainsaw":
+                if (skillUpgradeUI.playerMelee == null) return false;
+                getter = () => skillUpgradeUI.playerMelee.level;
+                setter = v => skillUpgradeUI.playerMelee.level = v;
+                return true;
+            case "Reclaimed Shield":
+                if (skillUpgradeUI.playerOrbShield == null) return false;
+                getter = () => skillUpgradeUI.playerOrbShield.level;
+                setter = v => skillUpgradeUI.playerOrbShield.level = v;
+                return true;
+            case "Reclaimed Heat Beam":
+                if (skillUpgradeUI.playerBeam == null) return false;
+                getter = () => skillUpgradeUI.playerBeam.level;
+                setter = v => skillUpgradeUI.playerBeam.level = v;
+                return true;
+            case "Purifying Mine":
+                if (skillUpgradeUI.playerMineDropper == null) return false;
+                getter = () => skillUpgradeUI.playerMineDropper.level;
+                setter = v => skillUpgradeUI.playerMineDropper.level = v;
+                return true;
+            case "Corrosive Cloud":
+                if (skillUpgradeUI.playerCloud == null) return false;
+                getter = () => skillUpgradeUI.playerCloud.level;
+                setter = v => skillUpgradeUI.playerCloud.level = v;
+                return true;
+            case "Spore Cloud":
+                if (skillUpgradeUI.playerSporeCloud == null) return false;
+                getter = () => skillUpgradeUI.playerSporeCloud.level;
+                setter = v => skillUpgradeUI.playerSporeCloud.level = v;
+                return true;
+            case "Symbiotic Vines":
+                if (skillUpgradeUI.playerVines == null) return false;
+                getter = () => skillUpgradeUI.playerVines.level;
+                setter = v => skillUpgradeUI.playerVines.level = v;
+                return true;
+            case "Greening Pulse":
+                if (skillUpgradeUI.playerPulse == null) return false;
+                getter = () => skillUpgradeUI.playerPulse.level;
+                setter = v => skillUpgradeUI.playerPulse.level = v;
+                return true;
+            case "Mycelium Network":
+                if (skillUpgradeUI.playerMycelium == null) return false;
+                getter = () => skillUpgradeUI.playerMycelium.level;
+                setter = v => skillUpgradeUI.playerMycelium.level = v;
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    // ---------- entries ----------
 
     private void BuildEntries()
     {
@@ -114,11 +279,11 @@ public class CodexUI : MonoBehaviour
             {
                 entries.Add(new Entry
                 {
+                    type = EntryType.Skill,
                     title = s.skillName,
                     subtitle = "Skill · " + s.category,
                     description = s.description,
-                    color = SkillUpgradeUI.GetCategoryColor(s.category),
-                    previewMaterial = GetSkillPreviewMaterial(s.skillName)
+                    color = SkillUpgradeUI.GetCategoryColor(s.category)
                 });
             }
         }
@@ -129,46 +294,16 @@ public class CodexUI : MonoBehaviour
             {
                 entries.Add(new Entry
                 {
+                    type = EntryType.EnemyType,
                     title = t.name,
                     subtitle = "Enemy Type",
                     description = string.Format(
                         "HP x{0:0.0}   Speed x{1:0.0}   Damage x{2:0.0}   Scale x{3:0.0}",
                         t.hpMult, t.speedMult, t.damageMult, t.scale),
                     color = t.color,
-                    previewMaterial = null
+                    scale = t.scale
                 });
             }
-        }
-    }
-
-    /// Reads whatever material each skill's own component currently has
-    /// assigned (may be a placeholder color or a real Shader Graph material
-    /// once one's been dropped into the Inspector) rather than caching a
-    /// value at startup, so this stays accurate as materials get swapped.
-    private Material GetSkillPreviewMaterial(string skillName)
-    {
-        if (skillUpgradeUI == null) return null;
-
-        switch (skillName)
-        {
-            case "Reclaimer Chainsaw":
-                return skillUpgradeUI.playerMelee != null ? skillUpgradeUI.playerMelee.shockwaveMaterial : null;
-            case "Greening Pulse":
-                return skillUpgradeUI.playerPulse != null ? skillUpgradeUI.playerPulse.pulseMaterial : null;
-            case "Reclaimed Shield":
-                return skillUpgradeUI.playerOrbShield != null ? skillUpgradeUI.playerOrbShield.orbMaterial : null;
-            case "Symbiotic Vines":
-                return skillUpgradeUI.playerVines != null ? skillUpgradeUI.playerVines.podMaterial : null;
-            case "Corrosive Cloud":
-                return skillUpgradeUI.playerCloud != null ? skillUpgradeUI.playerCloud.zoneMaterial : null;
-            case "Spore Cloud":
-                return skillUpgradeUI.playerSporeCloud != null ? skillUpgradeUI.playerSporeCloud.zoneMaterial : null;
-            case "Mycelium Network":
-                return skillUpgradeUI.playerMycelium != null ? skillUpgradeUI.playerMycelium.zoneMaterial : null;
-            case "Chain Lightning":
-                return skillUpgradeUI.playerShoot != null ? skillUpgradeUI.playerShoot.zapMaterial : null;
-            default:
-                return null;
         }
     }
 
@@ -192,8 +327,8 @@ public class CodexUI : MonoBehaviour
             es.AddComponent<StandaloneInputModule>();
         }
 
-        // Only covers the bottom of the screen so the paused game world
-        // (and the preview object in it) stays visible above it.
+        // Only covers the bottom of the screen so the demo scene (player +
+        // dummy, mid-skill) stays visible above it.
         panel = new GameObject("CodexPanel", typeof(RectTransform));
         panel.transform.SetParent(canvasGO.transform, false);
         var panelRt = panel.GetComponent<RectTransform>();
@@ -248,14 +383,5 @@ public class CodexUI : MonoBehaviour
         rt.offsetMax = Vector2.zero;
 
         return go.AddComponent<Image>();
-    }
-
-    private void BuildPreviewObject()
-    {
-        previewObject = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        previewObject.name = "CodexPreview";
-        Destroy(previewObject.GetComponent<Collider>());
-        previewRenderer = previewObject.GetComponent<Renderer>();
-        previewObject.SetActive(false);
     }
 }
