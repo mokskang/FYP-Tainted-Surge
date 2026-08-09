@@ -48,9 +48,17 @@ public class CodexUI : MonoBehaviour
     private TMP_Text counterText;
     private Image colorSwatch;
 
-    private GameObject dummy;
-    private Renderer dummyRenderer;
-    private Vector3 dummyAnchorPos;
+    private class Dummy
+    {
+        public GameObject go;
+        public Renderer rend;
+        public Vector3 anchorPos;
+    }
+
+    // Two, not one - single-target skills only need one, but multi-target
+    // ones (Chain Lightning jumping to a second enemy, Scrap Scatter's
+    // extra target) have nothing to demo against with just one dummy.
+    private readonly List<Dummy> dummies = new List<Dummy>();
     private readonly List<GameObject> hiddenEnemies = new List<GameObject>();
 
     private System.Func<int> forcedGetter;
@@ -77,10 +85,11 @@ public class CodexUI : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.DownArrow)) Move(1);
         if (Input.GetKeyDown(KeyCode.UpArrow)) Move(-1);
 
-        // Belt-and-suspenders: pin the dummy to its spawn point every
+        // Belt-and-suspenders: pin each dummy to its spawn point every
         // frame regardless of knockback/separation forces from whatever
         // skill is currently hitting it.
-        if (dummy != null) dummy.transform.position = dummyAnchorPos;
+        foreach (var d in dummies)
+            if (d.go != null) d.go.transform.position = d.anchorPos;
     }
 
     private void Open()
@@ -120,17 +129,19 @@ public class CodexUI : MonoBehaviour
         counterText.text = (index + 1) + " / " + entries.Count;
         colorSwatch.color = e.color;
 
-        if (dummy != null)
+        foreach (var d in dummies)
         {
+            if (d.go == null) continue;
+
             if (e.type == EntryType.EnemyType)
             {
-                dummyRenderer.material.color = e.color;
-                dummy.transform.localScale = Vector3.one * e.scale;
+                d.rend.material.color = e.color;
+                d.go.transform.localScale = Vector3.one * e.scale;
             }
             else
             {
-                dummyRenderer.material.color = new Color(0.6f, 0.6f, 0.6f);
-                dummy.transform.localScale = Vector3.one;
+                d.rend.material.color = new Color(0.6f, 0.6f, 0.6f);
+                d.go.transform.localScale = Vector3.one;
             }
         }
 
@@ -154,7 +165,8 @@ public class CodexUI : MonoBehaviour
         var move = player != null ? player.GetComponent<PlayerMove>() : null;
         if (move != null) move.enabled = false;
 
-        SpawnDummy();
+        SpawnDummy(-1f);
+        SpawnDummy(1f);
     }
 
     private void ExitDemoMode()
@@ -168,29 +180,32 @@ public class CodexUI : MonoBehaviour
         var move = player != null ? player.GetComponent<PlayerMove>() : null;
         if (move != null) move.enabled = true;
 
-        if (dummy != null) Destroy(dummy);
-        dummy = null;
+        foreach (var d in dummies)
+            if (d.go != null) Destroy(d.go);
+        dummies.Clear();
     }
 
-    private void SpawnDummy()
+    private void SpawnDummy(float lateralOffset)
     {
-        dummy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        dummy.name = "CodexDummy";
-        dummy.tag = "Enemy"; // so every skill's own FindGameObjectsWithTag("Enemy") targets it for real
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        go.name = "CodexDummy";
+        go.tag = "Enemy"; // so every skill's own FindGameObjectsWithTag("Enemy") targets it for real
 
-        Vector3 pos = player != null ? player.position + new Vector3(0f, 0f, 3f) : Vector3.forward * 3f;
-        dummy.transform.position = pos;
-        dummyAnchorPos = pos;
+        Vector3 basePos = player != null ? player.position + new Vector3(0f, 0f, 3f) : Vector3.forward * 3f;
+        Vector3 pos = basePos + new Vector3(lateralOffset, 0f, 0f);
+        go.transform.position = pos;
 
-        dummyRenderer = dummy.GetComponent<Renderer>();
+        var rend = go.GetComponent<Renderer>();
 
-        var chase = dummy.AddComponent<EnemyChase>();
+        var chase = go.AddComponent<EnemyChase>();
         chase.moveSpeed = 0f;      // never chases - stays put for the demo
         chase.maxHp = 999999f;     // survives however much punishment gets thrown at it
         chase.contactDamage = 0f;  // never hurts the (frozen) player
         // Knockback stays off entirely - continuous auto-fire kept punting
         // it further away every hit with nothing pulling it back.
         chase.knockbackForce = 0f;
+
+        dummies.Add(new Dummy { go = go, rend = rend, anchorPos = pos });
     }
 
     // ---------- forcing a skill's level on for its demo, restoring it after ----------
