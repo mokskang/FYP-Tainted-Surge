@@ -256,6 +256,74 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 57751208}
   m_CullTransparentMesh: 1
+--- !u!1001 &100477448
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: e6111f5b56c8aae40b37516593f8ba2a,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -5.930809
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e6111f5b56c8aae40b37516593f8ba2a,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.20918006
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e6111f5b56c8aae40b37516593f8ba2a,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 4.0250473
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e6111f5b56c8aae40b37516593f8ba2a,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e6111f5b56c8aae40b37516593f8ba2a,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e6111f5b56c8aae40b37516593f8ba2a,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e6111f5b56c8aae40b37516593f8ba2a,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e6111f5b56c8aae40b37516593f8ba2a,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e6111f5b56c8aae40b37516593f8ba2a,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e6111f5b56c8aae40b37516593f8ba2a,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e6111f5b56c8aae40b37516593f8ba2a,
+        type: 3}
+      propertyPath: m_Name
+      value: Meshy_AI_Verdant_Core_0809122748_texture
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e6111f5b56c8aae40b37516593f8ba2a, type: 3}
 --- !u!1 &132158243
 GameObject:
   m_ObjectHideFlags: 0
@@ -888,6 +956,11 @@ MonoBehaviour:
   bulletDamage: 10
   chainLevel: 0
   zapMaterial: {fileID: 2100000, guid: f8370c4c705c2fe4b875263d25e19e8f, type: 2}
+  chainVfxPrefab: {fileID: 2705533495200665743, guid: e84c40719cee66744925cce01bef28fc,
+    type: 3}
+  impactVfxPrefab: {fileID: 0}
+  muzzleVfxPrefab: {fileID: 6980259576133684760, guid: 1f58a1dea6bbd9347843e4935585e6a2,
+    type: 3}
   pierceLevel: 0
   extraTargets: 0
 --- !u!114 &379315894
@@ -943,6 +1016,8 @@ MonoBehaviour:
   damage: 6
   hitCooldown: 0.3
   orbMaterial: {fileID: 2100000, guid: f8370c4c705c2fe4b875263d25e19e8f, type: 2}
+  vfxPrefab: {fileID: 7314526620251459061, guid: ccf28ea29cf499744ac31bab90073aba,
+    type: 3}
 --- !u!114 &379315897
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -960,6 +1035,8 @@ MonoBehaviour:
   baseRadius: 4.5
   baseDamage: 12
   shockwaveMaterial: {fileID: 2100000, guid: 7ddd3a847019bdf45b7ae44ec9b439f2, type: 2}
+  vfxPrefab: {fileID: 9080140021571130472, guid: 82066d902ed0dd6488ddfd32eb994801,
+    type: 3}
 --- !u!114 &379315898
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -976,6 +1053,8 @@ MonoBehaviour:
   dropInterval: 2.5
   mineDamage: 18
   mineRadius: 3
+  explosionVfxPrefab: {fileID: 5162910912013668194, guid: cf82839c411151342a7b2337bda9fb34,
+    type: 3}
 --- !u!114 &379315899
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -992,6 +1071,8 @@ MonoBehaviour:
   range: 8
   tickInterval: 0.15
   damagePerTick: 4
+  impactVfxPrefab: {fileID: 3077343761403282166, guid: f78aaaec3b393e24ca74cd6de8194347,
+    type: 3}
 --- !u!114 &379315900
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1011,6 +1092,10 @@ MonoBehaviour:
   damage: 8
   range: 7
   podMaterial: {fileID: 0}
+  vfxPrefab: {fileID: 4503612902121041701, guid: 5a936c83b1746f14f9100db745e94f04,
+    type: 3}
+  fireVfxPrefab: {fileID: 4503612902121041701, guid: 5a936c83b1746f14f9100db745e94f04,
+    type: 3}
 --- !u!114 &379315901
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1028,6 +1113,7 @@ MonoBehaviour:
   radius: 2.5
   healPerTick: 3
   zoneMaterial: {fileID: 0}
+  vfxPrefab: {fileID: 0}
 --- !u!114 &379315902
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1045,6 +1131,7 @@ MonoBehaviour:
   radius: 2.5
   damagePerTick: 4
   zoneMaterial: {fileID: 0}
+  vfxPrefab: {fileID: 0}
 --- !u!114 &379315903
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1062,6 +1149,8 @@ MonoBehaviour:
   baseRadius: 6
   baseDamage: 10
   pulseMaterial: {fileID: 0}
+  vfxPrefab: {fileID: 9080140021571130472, guid: 82066d902ed0dd6488ddfd32eb994801,
+    type: 3}
 --- !u!114 &379315904
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1079,6 +1168,7 @@ MonoBehaviour:
   radius: 2.6
   damagePerTick: 4
   zoneMaterial: {fileID: 0}
+  vfxPrefab: {fileID: 0}
 --- !u!1 &456494637
 GameObject:
   m_ObjectHideFlags: 0
@@ -3712,3 +3802,4 @@ SceneRoots:
   - {fileID: 132158245}
   - {fileID: 696304611}
   - {fileID: 1878945328}
+  - {fileID: 100477448}
