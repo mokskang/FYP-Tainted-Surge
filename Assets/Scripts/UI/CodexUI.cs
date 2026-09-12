@@ -321,7 +321,7 @@ public class CodexUI : MonoBehaviour
                     type = EntryType.Skill,
                     title = s.skillName,
                     subtitle = "Skill · " + s.category,
-                    description = s.description,
+                    description = s.description + "\n\nPollution: " + s.pollutionText,
                     color = SkillUpgradeUI.GetCategoryColor(s.category)
                 });
             }
