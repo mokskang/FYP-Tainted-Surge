@@ -162,7 +162,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 apply = () => { if (playerMineDropper != null) playerMineDropper.level += 1; }
             },
             new SkillOption {
-                skillName = "XP Boost",
+                skillName = "Resource Recovery",
                 description = "XP gain +12% (stacks).",
                 category = Category.Sustainable,
                 pollutionText = "Waste -12",
@@ -214,19 +214,42 @@ public class SkillUpgradeUI : MonoBehaviour
         if (pendingLevelUps == 1) ShowPanel();
     }
 
+    // Guaranteed to be offered on every level-up, per the current request -
+    // remove/change this when told to.
+    private const string GuaranteedSkillName = "Resource Recovery";
+
     private void ShowPanel()
     {
         Time.timeScale = 0f;
         if (panel != null) panel.SetActive(true);
 
         var pool = new List<SkillOption>(allSkills);
-        int count = Mathf.Min(cardButtons.Length, pool.Count);
+        var picks = new List<SkillOption>();
 
-        for (int i = 0; i < count; i++)
+        int guaranteedIdx = pool.FindIndex(s => s.skillName == GuaranteedSkillName);
+        if (guaranteedIdx >= 0)
+        {
+            picks.Add(pool[guaranteedIdx]);
+            pool.RemoveAt(guaranteedIdx);
+        }
+
+        while (picks.Count < cardButtons.Length && pool.Count > 0)
         {
             int idx = Random.Range(0, pool.Count);
-            SkillOption pick = pool[idx];
+            picks.Add(pool[idx]);
             pool.RemoveAt(idx);
+        }
+
+        // Shuffle so the guaranteed skill doesn't always land in the same slot.
+        for (int i = picks.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            (picks[i], picks[j]) = (picks[j], picks[i]);
+        }
+
+        for (int i = 0; i < picks.Count; i++)
+        {
+            SkillOption pick = picks[i];
 
             if (nameTexts[i] != null) nameTexts[i].text = pick.skillName;
 
