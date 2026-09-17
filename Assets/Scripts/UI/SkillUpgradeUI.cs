@@ -81,7 +81,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 skillName = "Rapid Fire",
                 description = "Fire rate +20%.",
                 category = Category.Fast,
-                pollutionText = "Water +8",
+                pollutionText = "Waste +8",
                 apply = () => { if (playerShoot != null) playerShoot.fireRate *= 1.2f; }
             },
             new SkillOption {
@@ -216,7 +216,7 @@ public class SkillUpgradeUI : MonoBehaviour
 
     // Guaranteed to be offered on every level-up, per the current request -
     // remove/change this when told to.
-    private const string GuaranteedSkillName = "Resource Recovery";
+    private const string GuaranteedSkillName = "Rapid Fire";
 
     private void ShowPanel()
     {
