@@ -19,7 +19,13 @@ public class EnemyChase : MonoBehaviour
     public float knockbackDuration = 0.15f;
     public float flashDuration = 0.1f;
 
+    /// Called once when this enemy's HP runs out (before it is destroyed).
+    /// The pollution boss uses it to trigger its "defeated" payoff.
+    public System.Action onKilled;
+
     private float hp;
+    private bool started;
+    private bool dead;
     private Transform target;
     private float hitCooldown;
 
@@ -33,9 +39,17 @@ public class EnemyChase : MonoBehaviour
     private float slowMultiplier = 1f;
     private float slowTimer;
 
+    /// 0-1 health fraction (reads full until Start has run, so a freshly
+    /// spawned boss doesn't flash an empty bar for a frame).
+    public float HpRatio
+    {
+        get { return started && maxHp > 0f ? Mathf.Clamp01(hp / maxHp) : 1f; }
+    }
+
     private void Start()
     {
         hp = maxHp;
+        started = true;
         var player = GameObject.FindGameObjectWithTag("Player");
         if (player != null) target = player.transform;
 
@@ -120,6 +134,11 @@ public class EnemyChase : MonoBehaviour
     // punch-back on every tick reads as the enemy spasming in place.
     public void TakeDamage(float amount, bool applyKnockback = true)
     {
+        // Destroy() only takes effect at the end of the frame, so several
+        // hits landing on the same frame (piercing bullets, a mine plus a
+        // bullet...) could otherwise pay out XP / onKilled more than once.
+        if (dead) return;
+
         hp -= amount;
         flashTimer = flashDuration;
 
@@ -136,11 +155,13 @@ public class EnemyChase : MonoBehaviour
 
         if (hp <= 0f)
         {
+            dead = true;
             if (target != null)
             {
                 var xp = target.GetComponent<PlayerXP>();
                 if (xp != null) xp.AddXp(xpValue);
             }
+            if (onKilled != null) onKilled();
             Destroy(gameObject);
         }
     }

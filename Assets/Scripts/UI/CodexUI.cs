@@ -162,6 +162,10 @@ public class CodexUI : MonoBehaviour
 
         if (enemySpawner != null) enemySpawner.enabled = false;
 
+        // Freeze the pollution meters too - browsing the Codex shouldn't
+        // let them drift up or summon a boss behind the panel.
+        if (PollutionManager.Instance != null) PollutionManager.Instance.SetPaused(true);
+
         var move = player != null ? player.GetComponent<PlayerMove>() : null;
         if (move != null) move.enabled = false;
 
@@ -176,6 +180,8 @@ public class CodexUI : MonoBehaviour
         hiddenEnemies.Clear();
 
         if (enemySpawner != null) enemySpawner.enabled = true;
+
+        if (PollutionManager.Instance != null) PollutionManager.Instance.SetPaused(false);
 
         var move = player != null ? player.GetComponent<PlayerMove>() : null;
         if (move != null) move.enabled = true;
@@ -338,7 +344,8 @@ public class CodexUI : MonoBehaviour
                     subtitle = "Enemy Type",
                     description = string.Format(
                         "HP x{0:0.0}   Speed x{1:0.0}   Damage x{2:0.0}   Scale x{3:0.0}",
-                        t.hpMult, t.speedMult, t.damageMult, t.scale),
+                        t.hpMult, t.speedMult, t.damageMult, t.scale) +
+                        "\n\nSpawns more, and tougher, as " + t.pollutionType + " pollution rises",
                     color = t.color,
                     scale = t.scale
                 });
