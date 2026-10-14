@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,8 +10,10 @@ using UnityEngine.SceneManagement;
 ///  - EnemySpawner reads the meters: the higher a meter, the more often its
 ///    enemy family spawns, the tougher they are and the more often they are
 ///    elite.
-///  - When a meter reaches CriticalLevel a boss of that pollution type spawns
-///    and regular waves pause. Defeating it knocks that meter back down.
+///  - When a meter reaches CriticalLevel a boss of that pollution type spawns.
+///    It swallows every enemy still on the field (adding to its health), a
+///    walled arena rises around the player, and regular waves pause.
+///    Defeating it lowers the arena and knocks that meter back down.
 ///
 /// Numbers are the 2D project's (Air / Water / Waste) plus Soil.
 ///
@@ -32,6 +35,14 @@ public class PollutionManager : MonoBehaviour
     public const float CriticalLevel = 85f;
     /// How far the meter falls when its boss is defeated.
     public const float BossPollutionDrop = 45f;
+
+    /// Radius of the walled arena that rises around the player for a boss
+    /// fight. The camera shows roughly 14 units above/below the player and
+    /// 17 to each side, so this keeps the whole box on screen.
+    public const float ArenaRadius = 14f;
+    /// The boss appears this fraction of the way from the arena's centre
+    /// to its wall.
+    private const float BossSpawnFraction = 0.8f;
 
     // Index order follows the PollutionType enum: Air, Water, Waste, Soil.
     private static readonly float[] StartValues    = { 25f, 20f, 30f, 22f };
@@ -60,6 +71,7 @@ public class PollutionManager : MonoBehaviour
     private bool bossActive;
     private EnemyChase activeBoss;
     private PollutionType activeBossType;
+    private BossArena arena;
     private float bossRetryTimer;
 
     public int BossKills { get; private set; }
@@ -212,7 +224,7 @@ public class PollutionManager : MonoBehaviour
         {
             // Boss vanished without being killed (destroyed some other way):
             // free the slot so the next critical meter can summon one.
-            if (activeBoss == null) bossActive = false;
+            if (activeBoss == null) EndBossFight();
             return;
         }
 
@@ -239,29 +251,70 @@ public class PollutionManager : MonoBehaviour
     private void TriggerBoss(PollutionType type)
     {
         if (spawner == null) spawner = FindObjectOfType<EnemySpawner>();
-
-        EnemyChase boss = spawner != null ? spawner.SpawnBoss(type) : null;
-        if (boss == null)
+        if (spawner == null || spawner.player == null)
         {
-            // No spawner (yet) - look again in a second instead of every frame.
+            // No spawner / player (yet) - look again in a second instead of every frame.
             bossRetryTimer = 1f;
             return;
         }
+
+        // Everything still alive on the field is about to be swallowed.
+        List<EnemyChase> swallowed = CollectLiveEnemies();
+        float swallowedHp = 0f;
+        foreach (var enemy in swallowed) swallowedHp += enemy.CurrentHp;
+
+        Vector3 center = spawner.player.position;
+        center.y = 0f;
+
+        EnemyChase boss = spawner.SpawnBoss(type, ArenaRadius * BossSpawnFraction, swallowedHp, swallowed.Count);
+        if (boss == null)
+        {
+            bossRetryTimer = 1f;
+            return;
+        }
+
+        foreach (var enemy in swallowed) AbsorbedEnemy.Begin(enemy, boss.transform);
+
+        arena = BossArena.Create(center, ArenaRadius, PollutionPalette.ColorOf(type), spawner.player);
 
         activeBoss = boss;
         activeBossType = type;
         bossActive = true;
         boss.onKilled = OnBossKilled;
 
-        Announce(type.ToString().ToUpper() + " POLLUTION CRITICAL - a boss has appeared!",
-                 PollutionPalette.ColorOf(type));
+        string what = swallowed.Count == 0
+            ? "a boss has appeared!"
+            : "boss absorbed " + swallowed.Count + (swallowed.Count == 1 ? " enemy!" : " enemies!");
+        Announce(type.ToString().ToUpper() + " POLLUTION CRITICAL - " + what, PollutionPalette.ColorOf(type));
+    }
+
+    private static List<EnemyChase> CollectLiveEnemies()
+    {
+        var found = new List<EnemyChase>();
+        foreach (var go in GameObject.FindGameObjectsWithTag("Enemy"))
+        {
+            var chase = go.GetComponent<EnemyChase>();
+            if (chase != null && !chase.IsDead) found.Add(chase);
+        }
+        return found;
+    }
+
+    /// Clears the fight state and lowers the arena (frees the player).
+    private void EndBossFight()
+    {
+        bossActive = false;
+        activeBoss = null;
+        if (arena != null)
+        {
+            arena.Close();
+            arena = null;
+        }
     }
 
     private void OnBossKilled()
     {
         PollutionType type = activeBossType;
-        bossActive = false;
-        activeBoss = null;
+        EndBossFight();
         BossKills++;
 
         Add(type, -BossPollutionDrop);

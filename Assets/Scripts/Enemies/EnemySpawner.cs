@@ -42,6 +42,13 @@ public class EnemySpawner : MonoBehaviour
     public float bossHp = 800f;
     public float bossHpPerKill = 400f;
 
+    // When a boss appears it swallows every enemy still on the field: this
+    // share of each one's remaining health is added to the boss, up to
+    // bossAbsorbCap times the boss's own base health (so a crowded screen
+    // can't make it unkillable).
+    public float bossAbsorbFraction = 0.6f;
+    public float bossAbsorbCap = 1.2f;
+
     // Left empty in the Inspector, this fills with the defaults below on
     // Awake so existing scene setups don't need to configure it by hand.
     public EnemyType[] enemyTypes;
@@ -167,13 +174,15 @@ public class EnemySpawner : MonoBehaviour
 
         EnemyType t = PickType();
         bool elite = Random.value < EliteChance(t.pollutionType);
-        Spawn(t, elite, false);
+        Spawn(t, elite, false, spawnDistance);
     }
 
     /// Called by PollutionManager when a meter hits critical. The boss is a
     /// big, slow, knockback-proof version of the enemy family tied to that
-    /// meter.
-    public EnemyChase SpawnBoss(PollutionType type)
+    /// meter. 'distance' is how far from the player it appears; 'absorbedHp'
+    /// and 'absorbedCount' describe the enemies it is swallowing (the
+    /// manager removes them) and feed its health and XP reward.
+    public EnemyChase SpawnBoss(PollutionType type, float distance, float absorbedHp, int absorbedCount)
     {
         if (player == null || enemyTypes == null || enemyTypes.Length == 0) return null;
 
@@ -186,17 +195,18 @@ public class EnemySpawner : MonoBehaviour
                 break;
             }
         }
-        return Spawn(t, false, true);
+        return Spawn(t, false, true, distance, absorbedHp, absorbedCount);
     }
 
-    private EnemyChase Spawn(EnemyType t, bool elite, bool boss)
+    private EnemyChase Spawn(EnemyType t, bool elite, bool boss, float distance,
+                             float absorbedHp = 0f, int absorbedCount = 0)
     {
         float scale = t.scale;
         if (boss) scale = Mathf.Max(BossMinScale, t.scale * BossScaleMult);
         else if (elite) scale *= EliteScaleMult;
 
         float angle = Random.Range(0f, Mathf.PI * 2f);
-        Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * spawnDistance;
+        Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
         Vector3 spawnPos = player.position + offset;
         spawnPos.y = Mathf.Max(1f, scale * 0.5f);
 
@@ -240,10 +250,15 @@ public class EnemySpawner : MonoBehaviour
 
             // Boss health ignores the run-time difficulty ramp - it is
             // tuned as its own fight, then made harder by pollution.
-            hp = (bossHp + bossHpPerKill * bossesBeaten) * pollutionScale;
+            float baseBossHp = (bossHp + bossHpPerKill * bossesBeaten) * pollutionScale;
+
+            // Plus a share of everything it swallowed, capped.
+            float absorbed = Mathf.Min(absorbedHp * bossAbsorbFraction, baseBossHp * bossAbsorbCap);
+            hp = baseBossHp + absorbed;
+
             damage = baseDamage * 2f * t.damageMult * Mathf.Min(difficulty, 3f);
             speed = enemySpeed * t.speedMult * 0.8f;
-            xp = BossXp;
+            xp = BossXp + 2f * absorbedCount;
 
             // Knockback-proof, and no stagger either - otherwise a steady
             // stream of hits would pin it in place.

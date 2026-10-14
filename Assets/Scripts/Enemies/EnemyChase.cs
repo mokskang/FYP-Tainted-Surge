@@ -46,6 +46,17 @@ public class EnemyChase : MonoBehaviour
         get { return started && maxHp > 0f ? Mathf.Clamp01(hp / maxHp) : 1f; }
     }
 
+    /// Health right now (full health for an enemy spawned this very frame,
+    /// whose Start hasn't run yet). A boss adds a share of this when it
+    /// absorbs the enemy.
+    public float CurrentHp
+    {
+        get { return started ? Mathf.Max(0f, hp) : maxHp; }
+    }
+
+    /// True once HP has run out, even if Destroy hasn't taken effect yet.
+    public bool IsDead { get { return dead; } }
+
     private void Start()
     {
         hp = maxHp;
