@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 /// Owns the four pollution meters (Air / Water / Waste / Soil, each 0-100).
 ///
@@ -17,10 +16,10 @@ using UnityEngine.SceneManagement;
 ///
 /// Numbers are the 2D project's (Air / Water / Waste) plus Soil.
 ///
-/// No scene setup is needed: one of these is created automatically whenever
-/// a scene containing a Player starts (including after the R restart). To
-/// tweak values in the Inspector instead, put one on an empty GameObject
-/// yourself - the automatic one is skipped when a scene already has one.
+/// No scene setup is needed: SystemsBootstrap creates one automatically
+/// whenever a scene containing a Player starts (including after a retry).
+/// The automatic one is skipped when a scene already has one, so you can put
+/// one on an empty GameObject yourself if you ever want it in the Hierarchy.
 public class PollutionManager : MonoBehaviour
 {
     public static PollutionManager Instance { get; private set; }
@@ -107,27 +106,14 @@ public class PollutionManager : MonoBehaviour
     /// before the first sample).
     public float RunAverage { get { return sampleCount > 0 ? sampleSum / sampleCount : Average; } }
 
-    // ---------- automatic creation ----------
+    // ---------- creation ----------
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void Bootstrap()
-    {
-        EnsureExists();
-        SceneManager.sceneLoaded -= OnSceneLoaded;
-        SceneManager.sceneLoaded += OnSceneLoaded;
-    }
-
-    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        EnsureExists();
-    }
-
-    private static void EnsureExists()
+    /// Creates the manager if the scene doesn't already have one (called by
+    /// SystemsBootstrap).
+    public static void EnsureExists()
     {
         if (Instance != null) return;
         if (FindObjectOfType<PollutionManager>() != null) return;
-        // Only gameplay scenes get one - a future menu scene has no Player.
-        if (GameObject.FindGameObjectWithTag("Player") == null) return;
 
         new GameObject("PollutionManager").AddComponent<PollutionManager>();
     }

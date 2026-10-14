@@ -23,6 +23,10 @@ public class EnemyChase : MonoBehaviour
     /// The pollution boss uses it to trigger its "defeated" payoff.
     public System.Action onKilled;
 
+    /// Raised for every enemy that is killed (not for ones a boss absorbs),
+    /// so the level can count kills without each enemy knowing about it.
+    public static event System.Action<EnemyChase> Killed;
+
     private float hp;
     private bool started;
     private bool dead;
@@ -173,6 +177,7 @@ public class EnemyChase : MonoBehaviour
                 if (xp != null) xp.AddXp(xpValue);
             }
             if (onKilled != null) onKilled();
+            if (Killed != null) Killed(this);
             Destroy(gameObject);
         }
     }

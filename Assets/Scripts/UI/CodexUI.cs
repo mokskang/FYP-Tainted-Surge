@@ -77,7 +77,7 @@ public class CodexUI : MonoBehaviour
         if (Input.GetKeyDown(toggleKey))
         {
             if (isOpen) Close();
-            else Open();
+            else if (LevelManager.Instance == null || !LevelManager.Instance.Finished) Open();
         }
 
         if (!isOpen) return;

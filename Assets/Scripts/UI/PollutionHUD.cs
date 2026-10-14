@@ -15,20 +15,27 @@ using TMPro;
 ///  - Banner: short messages ("AIR POLLUTION CRITICAL...").
 ///  - Boss bar: name + health while a pollution boss is alive.
 ///
-/// Animations use unscaled time so they keep playing while the level-up
-/// panel has Time.timeScale at 0 - which is exactly when the player is
-/// deciding what a skill will cost them.
+/// Sizes are in the same 800x600 canvas units as the Editor-built HUD (see
+/// HudBuilder). Animations use unscaled time so they keep playing while the
+/// level-up panel has Time.timeScale at 0 - which is exactly when the player
+/// is deciding what a skill will cost them.
 public class PollutionHUD : MonoBehaviour
 {
-    // ---------- layout (reference resolution 1280x720) ----------
-    private const float PanelWidth = 250f;
-    private const float PanelPadding = 8f;
-    private const float HeaderHeight = 22f;
-    private const float RowHeight = 24f;
-    private const float LabelWidth = 54f;
-    private const float ValueWidth = 36f;
+    // ---------- layout ----------
+    private const float PanelWidth = 190f;
+    private const float PanelPadding = 6f;
+    private const float HeaderHeight = 16f;
+    private const float RowHeight = 19f;     // spacing between rows
+    private const float RowBodyHeight = 17f; // the row's own height
+    private const float LabelWidth = 42f;
+    private const float ValueWidth = 26f;
+    private const float BarInset = 4f;       // gap above / below the bar inside its row
     private static readonly Vector2 PanelMargin = new Vector2(20f, 20f);
-    private const float BossBarTopOffset = 84f;
+
+    private const float BossBarWidth = 320f;
+    private const float BossBarHeight = 34f;
+    private const float BossBarTop = 76f;    // clears the timer at the top centre
+    private const float BannerTop = 118f;
 
     private const float DeltaDuration = 1.4f;
     private const float BannerDuration = 3.5f;
@@ -172,7 +179,7 @@ public class PollutionHUD : MonoBehaviour
         float progress = 1f - Mathf.Clamp01(deltaTimers[i] / DeltaDuration);
 
         text.enabled = true;
-        text.rectTransform.anchoredPosition = new Vector2(-6f, 14f * progress);
+        text.rectTransform.anchoredPosition = new Vector2(-5f, 11f * progress);
         Color c = text.color;
         c.a = 1f - progress * progress;
         text.color = c;
@@ -256,20 +263,16 @@ public class PollutionHUD : MonoBehaviour
     /// out the health bar, the level-up cards or the pollution panel itself.
     private void BuildAtmosphere()
     {
-        Canvas canvas = CreateCanvas("PollutionAtmosphere", -50);
+        Canvas canvas = HudBuilder.CreateCanvas(transform, "PollutionAtmosphere", -50);
 
-        haze = CreateFullscreenImage("Haze", canvas.transform, null);
-        vignette = CreateFullscreenImage("Vignette", canvas.transform, GetVignetteSprite());
-        dangerVignette = CreateFullscreenImage("DangerVignette", canvas.transform, GetVignetteSprite());
-
-        haze.color = Color.clear;
-        vignette.color = Color.clear;
-        dangerVignette.color = Color.clear;
+        haze = HudBuilder.CreateFullscreenImage("Haze", canvas.transform, Color.clear, null);
+        vignette = HudBuilder.CreateFullscreenImage("Vignette", canvas.transform, Color.clear, GetVignetteSprite());
+        dangerVignette = HudBuilder.CreateFullscreenImage("DangerVignette", canvas.transform, Color.clear, GetVignetteSprite());
     }
 
     private void BuildHud()
     {
-        Canvas canvas = CreateCanvas("PollutionHUD", 5);
+        Canvas canvas = HudBuilder.CreateCanvas(transform, "PollutionHUD", 5);
 
         BuildPanel(canvas.transform);
         BuildBanner(canvas.transform);
@@ -278,22 +281,21 @@ public class PollutionHUD : MonoBehaviour
 
     private void BuildPanel(Transform parent)
     {
+        float panelHeight = HeaderHeight + RowHeight * PollutionManager.TypeCount + PanelPadding;
+
         var panel = new GameObject("PollutionPanel", typeof(RectTransform));
         panel.transform.SetParent(parent, false);
-        var panelRt = panel.GetComponent<RectTransform>();
-        panelRt.anchorMin = new Vector2(1f, 1f);
-        panelRt.anchorMax = new Vector2(1f, 1f);
-        panelRt.pivot = new Vector2(1f, 1f);
-        panelRt.anchoredPosition = new Vector2(-PanelMargin.x, -PanelMargin.y);
-        panelRt.sizeDelta = new Vector2(PanelWidth,
-            HeaderHeight + RowHeight * PollutionManager.TypeCount + PanelPadding);
+        HudBuilder.Pin(panel.GetComponent<RectTransform>(),
+            new Vector2(1f, 1f), new Vector2(1f, 1f),
+            new Vector2(-PanelMargin.x, -PanelMargin.y),
+            new Vector2(PanelWidth, panelHeight));
 
         var bg = panel.AddComponent<Image>();
         bg.color = PanelBg;
         bg.raycastTarget = false;
 
-        TMP_Text header = CreateText("Header", panel.transform, 12f, TextAlignmentOptions.Left, DimText);
-        Stretch(header.rectTransform, PanelPadding, panelRt.sizeDelta.y - HeaderHeight, PanelPadding, 0f);
+        TMP_Text header = HudBuilder.CreateText("Header", panel.transform, 9f, TextAlignmentOptions.Left, DimText);
+        HudBuilder.Stretch(header.rectTransform, PanelPadding, panelHeight - HeaderHeight, PanelPadding, 0f);
         header.text = "POLLUTION";
         header.fontStyle = FontStyles.Bold;
 
@@ -310,145 +312,69 @@ public class PollutionHUD : MonoBehaviour
             rowRt.anchorMax = new Vector2(1f, 1f);
             rowRt.pivot = new Vector2(0.5f, 1f);
             rowRt.anchoredPosition = new Vector2(0f, -(HeaderHeight + i * RowHeight));
-            rowRt.sizeDelta = new Vector2(-2f * PanelPadding, RowHeight - 4f);
+            rowRt.sizeDelta = new Vector2(-2f * PanelPadding, RowBodyHeight);
 
-            labels[i] = CreateText("Label", row.transform, 13f, TextAlignmentOptions.Left, DimText);
-            Stretch(labels[i].rectTransform, 0f, 0f, rowWidth - LabelWidth, 0f);
+            labels[i] = HudBuilder.CreateText("Label", row.transform, 10f, TextAlignmentOptions.Left, DimText);
+            HudBuilder.Stretch(labels[i].rectTransform, 0f, 0f, rowWidth - LabelWidth, 0f);
             labels[i].text = type.ToString().ToUpper();
 
-            var barBack = CreateImage("BarBack", row.transform, BarBg);
-            Stretch(barBack.rectTransform, LabelWidth + 4f, 4f, ValueWidth + 2f, 4f);
+            var barBack = HudBuilder.CreateImage("BarBack", row.transform, BarBg);
+            HudBuilder.Stretch(barBack.rectTransform, LabelWidth + 3f, BarInset, ValueWidth + 2f, BarInset);
 
-            fills[i] = CreateImage("Fill", barBack.transform, PollutionPalette.ColorOf(type));
-            Stretch(fills[i].rectTransform, 0f, 0f, 0f, 0f);
+            fills[i] = HudBuilder.CreateImage("Fill", barBack.transform, PollutionPalette.ColorOf(type));
+            HudBuilder.Stretch(fills[i].rectTransform, 0f, 0f, 0f, 0f);
             fills[i].rectTransform.anchorMax = new Vector2(shown[i] / PollutionManager.MaxValue, 1f);
 
             // Thin tick where a boss gets summoned.
-            var tick = CreateImage("CriticalTick", barBack.transform, new Color(1f, 1f, 1f, 0.6f));
+            var tick = HudBuilder.CreateImage("CriticalTick", barBack.transform, new Color(1f, 1f, 1f, 0.6f));
             float critical01 = PollutionManager.CriticalLevel / PollutionManager.MaxValue;
             tick.rectTransform.anchorMin = new Vector2(critical01, 0f);
             tick.rectTransform.anchorMax = new Vector2(critical01, 1f);
             tick.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            tick.rectTransform.sizeDelta = new Vector2(2f, 0f);
+            tick.rectTransform.sizeDelta = new Vector2(1.5f, 0f);
             tick.rectTransform.anchoredPosition = Vector2.zero;
 
-            valueTexts[i] = CreateText("Value", row.transform, 13f, TextAlignmentOptions.Right, DimText);
-            Stretch(valueTexts[i].rectTransform, rowWidth - ValueWidth, 0f, 0f, 0f);
+            valueTexts[i] = HudBuilder.CreateText("Value", row.transform, 10f, TextAlignmentOptions.Right, DimText);
+            HudBuilder.Stretch(valueTexts[i].rectTransform, rowWidth - ValueWidth, 0f, 0f, 0f);
 
             // Floats up just outside the panel's left edge.
-            deltaTexts[i] = CreateText("Delta", row.transform, 15f, TextAlignmentOptions.Right, IncreaseText);
+            deltaTexts[i] = HudBuilder.CreateText("Delta", row.transform, 12f, TextAlignmentOptions.Right, IncreaseText);
             deltaTexts[i].fontStyle = FontStyles.Bold;
-            RectTransform deltaRt = deltaTexts[i].rectTransform;
-            deltaRt.anchorMin = new Vector2(0f, 0.5f);
-            deltaRt.anchorMax = new Vector2(0f, 0.5f);
-            deltaRt.pivot = new Vector2(1f, 0.5f);
-            deltaRt.sizeDelta = new Vector2(70f, RowHeight);
-            deltaRt.anchoredPosition = new Vector2(-6f, 0f);
+            HudBuilder.Pin(deltaTexts[i].rectTransform,
+                new Vector2(0f, 0.5f), new Vector2(1f, 0.5f),
+                new Vector2(-5f, 0f), new Vector2(56f, RowBodyHeight));
             deltaTexts[i].enabled = false;
         }
     }
 
     private void BuildBanner(Transform parent)
     {
-        bannerText = CreateText("Banner", parent, 30f, TextAlignmentOptions.Center, Color.clear);
+        bannerText = HudBuilder.CreateText("Banner", parent, 24f, TextAlignmentOptions.Center, Color.clear);
         bannerText.fontStyle = FontStyles.Bold;
-        RectTransform rt = bannerText.rectTransform;
-        rt.anchorMin = new Vector2(0.5f, 1f);
-        rt.anchorMax = new Vector2(0.5f, 1f);
-        rt.pivot = new Vector2(0.5f, 1f);
-        rt.sizeDelta = new Vector2(1000f, 50f);
-        rt.anchoredPosition = new Vector2(0f, -150f);
+        HudBuilder.Pin(bannerText.rectTransform,
+            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+            new Vector2(0f, -BannerTop), new Vector2(780f, 40f));
     }
 
     private void BuildBossBar(Transform parent)
     {
         bossRoot = new GameObject("BossBar", typeof(RectTransform));
         bossRoot.transform.SetParent(parent, false);
-        var rt = bossRoot.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 1f);
-        rt.anchorMax = new Vector2(0.5f, 1f);
-        rt.pivot = new Vector2(0.5f, 1f);
-        rt.sizeDelta = new Vector2(480f, 44f);
-        rt.anchoredPosition = new Vector2(0f, -BossBarTopOffset);
+        HudBuilder.Pin(bossRoot.GetComponent<RectTransform>(),
+            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+            new Vector2(0f, -BossBarTop), new Vector2(BossBarWidth, BossBarHeight));
 
-        bossName = CreateText("BossName", bossRoot.transform, 16f, TextAlignmentOptions.Center, Color.white);
+        bossName = HudBuilder.CreateText("BossName", bossRoot.transform, 13f, TextAlignmentOptions.Center, Color.white);
         bossName.fontStyle = FontStyles.Bold;
-        RectTransform nameRt = bossName.rectTransform;
-        nameRt.anchorMin = new Vector2(0f, 0.5f);
-        nameRt.anchorMax = new Vector2(1f, 1f);
-        nameRt.offsetMin = Vector2.zero;
-        nameRt.offsetMax = Vector2.zero;
+        HudBuilder.StretchFraction(bossName.rectTransform, 0f, 0.5f, 1f, 1f);
 
-        var back = CreateImage("BossBarBack", bossRoot.transform, BarBg);
-        RectTransform backRt = back.rectTransform;
-        backRt.anchorMin = new Vector2(0f, 0f);
-        backRt.anchorMax = new Vector2(1f, 0.42f);
-        backRt.offsetMin = Vector2.zero;
-        backRt.offsetMax = Vector2.zero;
+        var back = HudBuilder.CreateImage("BossBarBack", bossRoot.transform, BarBg);
+        HudBuilder.StretchFraction(back.rectTransform, 0f, 0f, 1f, 0.4f);
 
-        bossFill = CreateImage("BossBarFill", back.transform, Color.white);
-        Stretch(bossFill.rectTransform, 0f, 0f, 0f, 0f);
+        bossFill = HudBuilder.CreateImage("BossBarFill", back.transform, Color.white);
+        HudBuilder.Stretch(bossFill.rectTransform, 0f, 0f, 0f, 0f);
 
         bossRoot.SetActive(false);
-    }
-
-    // ---------- small UI helpers ----------
-
-    private Canvas CreateCanvas(string canvasName, int sortingOrder)
-    {
-        var go = new GameObject(canvasName);
-        go.transform.SetParent(transform, false);
-
-        var canvas = go.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = sortingOrder;
-
-        var scaler = go.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1280f, 720f);
-
-        // No GraphicRaycaster on purpose: this HUD never takes clicks.
-        return canvas;
-    }
-
-    private static Image CreateFullscreenImage(string imageName, Transform parent, Sprite sprite)
-    {
-        Image img = CreateImage(imageName, parent, Color.white);
-        img.sprite = sprite;
-        Stretch(img.rectTransform, 0f, 0f, 0f, 0f);
-        return img;
-    }
-
-    private static Image CreateImage(string imageName, Transform parent, Color color)
-    {
-        var go = new GameObject(imageName, typeof(RectTransform));
-        go.transform.SetParent(parent, false);
-        var img = go.AddComponent<Image>();
-        img.color = color;
-        img.raycastTarget = false;
-        return img;
-    }
-
-    private static TMP_Text CreateText(string textName, Transform parent, float size,
-                                       TextAlignmentOptions align, Color color)
-    {
-        var go = new GameObject(textName, typeof(RectTransform));
-        go.transform.SetParent(parent, false);
-        var text = go.AddComponent<TextMeshProUGUI>();
-        text.fontSize = size;
-        text.alignment = align;
-        text.color = color;
-        text.raycastTarget = false;
-        return text;
-    }
-
-    /// Fills the parent, inset by the given pixel margins.
-    private static void Stretch(RectTransform rt, float left, float bottom, float right, float top)
-    {
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.offsetMin = new Vector2(left, bottom);
-        rt.offsetMax = new Vector2(-right, -top);
     }
 
     /// White square, transparent in the middle and opaque in the corners; the
