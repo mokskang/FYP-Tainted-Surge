@@ -3,12 +3,19 @@ using UnityEngine.SceneManagement;
 
 public enum LevelState { Playing, Won, Lost }
 
-/// Runs the current level: watches for its objective being met (win) or the
-/// player dying (lose), freezes the game when either happens and offers the
-/// way on (R to retry / replay, Enter for the next level).
+/// Runs the current level: works through its missions in order, wins when the
+/// last one is done, loses when the player dies, freezes the game at either
+/// and offers the way on (R to retry / replay, Enter for the next level).
 ///
-/// Which level is being played, and what each one asks of the player, is
-/// the 'levels' list below - adding a level is one more line there.
+/// What the level is comes from the scene itself (see LevelSettings and
+/// LevelExit), so there is nothing to edit here to make or tune a level:
+///
+///   1. Survive N seconds.
+///   2. Reach the exit - only if the scene has a LevelExit (Level 1's manhole).
+///
+/// When the survive time is up the level moves on to its finale (see
+/// BeginFinale): regular waves stop, a boss that is still alive loses its
+/// arena and keeps chasing, and the exit opens.
 ///
 /// Like PollutionManager it needs no scene setup: SystemsBootstrap creates
 /// one in every scene that has a Player, including after a retry.
@@ -16,41 +23,39 @@ public class LevelManager : MonoBehaviour
 {
     public static LevelManager Instance { get; private set; }
 
-    // ---------- the levels, in play order ----------
+    private static readonly Color ExitBanner = new Color(0.55f, 0.95f, 0.60f);
 
-    private static LevelDefinition[] levels =
-    {
-        // Level 1: just stay alive for five minutes.
-        new LevelDefinition("Level 1", new SurviveObjective(5f * 60f)),
-    };
+    // ---------- what this level is ----------
 
-    /// Index into the list above. Static so it survives the scene reload
-    /// that a retry / next level uses.
-    public static int CurrentLevelIndex { get; private set; }
+    /// The level this scene defines.
+    public LevelDefinition Level { get; private set; }
 
-    public static int LevelCount { get { return levels.Length; } }
+    /// The scene's exit (the manhole), or null when it has none.
+    public LevelExit Exit { get; private set; }
 
-    /// Back to Level 1 (start of a play session).
-    public static void ResetProgress()
-    {
-        CurrentLevelIndex = 0;
-    }
+    /// True when Enter on the win screen can load another scene (the next
+    /// scene is named in LevelSettings and is in Build Settings).
+    public bool HasNextLevel { get; private set; }
 
     // ---------- state of this run ----------
 
-    public LevelDefinition Level
-    {
-        get { return levels[Mathf.Clamp(CurrentLevelIndex, 0, levels.Length - 1)]; }
-    }
-
     public LevelState State { get; private set; }
     public bool Finished { get { return State != LevelState.Playing; } }
-    public bool HasNextLevel { get { return CurrentLevelIndex + 1 < levels.Length; } }
+
+    /// The mission the player is working on; equals the number of missions
+    /// once they are all done.
+    public int ActiveObjectiveIndex { get; private set; }
+
+    /// True once the survive time is up and the exit has opened.
+    public bool FinaleStarted { get; private set; }
 
     public int Kills { get; private set; }
 
     /// Frozen at the moment the level ended (what the result screen shows).
     public LevelStats FinalStats { get; private set; }
+
+    /// The mission that was active when the level ended.
+    public int FinalObjectiveIndex { get; private set; }
 
     /// Pollution meters at the moment the level ended, in PollutionType order.
     public float[] FinalPollution { get { return finalPollution; } }
@@ -72,6 +77,10 @@ public class LevelManager : MonoBehaviour
                 bossesDefeated = pollution != null ? pollution.BossKills : 0,
                 playerLevel = playerXp != null ? playerXp.level : 1,
                 averagePollution = pollution != null ? pollution.RunAverage : 0f,
+                exitOpen = Exit != null && Exit.IsOpen,
+                exitReached = exitReached,
+                exitDistance = DistanceToExit(),
+                exitStartDistance = exitStartDistance,
             };
         }
     }
@@ -81,6 +90,10 @@ public class LevelManager : MonoBehaviour
     private EnemySpawner spawner;
     private PlayerHealth playerHealth;
     private PlayerXP playerXp;
+    private Transform playerTransform;
+
+    private bool exitReached;
+    private float exitStartDistance;
 
     // ---------- creation ----------
 
@@ -106,6 +119,10 @@ public class LevelManager : MonoBehaviour
         // A retry reloads the scene while the game is frozen at 0.
         Time.timeScale = 1f;
 
+        Exit = FindObjectOfType<LevelExit>();
+        Level = LevelSettings.BuildDefinition(FindObjectOfType<LevelSettings>(), Exit);
+        HasNextLevel = CheckNextScene();
+
         EnemyChase.Killed += OnEnemyKilled;
 
         var hud = gameObject.AddComponent<LevelHUD>();
@@ -117,6 +134,7 @@ public class LevelManager : MonoBehaviour
         spawner = FindObjectOfType<EnemySpawner>();
         playerHealth = FindObjectOfType<PlayerHealth>();
         playerXp = FindObjectOfType<PlayerXP>();
+        if (playerHealth != null) playerTransform = playerHealth.transform;
     }
 
     private void OnDestroy()
@@ -128,6 +146,20 @@ public class LevelManager : MonoBehaviour
     private void OnEnemyKilled(EnemyChase enemy)
     {
         if (State == LevelState.Playing) Kills++;
+    }
+
+    /// Tells the designer (once, in the Console) when the next level has been
+    /// named but can't be loaded - the usual cause is a scene missing from
+    /// File > Build Settings.
+    private bool CheckNextScene()
+    {
+        if (!Level.HasNextScene) return false;
+
+        if (Application.CanStreamedLevelBeLoaded(Level.nextSceneName)) return true;
+
+        Debug.LogWarning("Level '" + Level.name + "': next scene '" + Level.nextSceneName
+                       + "' can't be loaded - add it in File > Build Settings (Add Open Scenes).");
+        return false;
     }
 
     // ---------- per-frame ----------
@@ -149,12 +181,78 @@ public class LevelManager : MonoBehaviour
         // A level-up panel has the game frozen: judge nothing until it closes.
         if (Time.timeScale <= 0f) return;
 
-        if (Level.objective.IsComplete(CurrentStats)) Finish(LevelState.Won);
+        AdvanceMissions();
     }
+
+    /// Moves on to the next mission whenever the active one is complete -
+    /// activating it first - and wins once there are none left.
+    private void AdvanceMissions()
+    {
+        LevelObjective[] missions = Level.objectives;
+
+        while (ActiveObjectiveIndex < missions.Length
+               && missions[ActiveObjectiveIndex].IsComplete(CurrentStats))
+        {
+            ActiveObjectiveIndex++;
+            if (ActiveObjectiveIndex < missions.Length)
+                missions[ActiveObjectiveIndex].OnActivated(this);
+        }
+
+        if (ActiveObjectiveIndex >= missions.Length) Finish(LevelState.Won);
+    }
+
+    // ---------- finale ----------
+
+    /// The survive time is up: regular waves stop, a living boss loses its
+    /// arena (and keeps chasing), and the exit opens. Called by the exit
+    /// mission when it is activated.
+    public void BeginFinale()
+    {
+        if (FinaleStarted) return;
+        FinaleStarted = true;
+
+        if (spawner != null) spawner.HaltSpawning();
+
+        var pollution = PollutionManager.Instance;
+        if (pollution != null) pollution.BeginFinale();
+
+        if (Exit != null)
+        {
+            Exit.Open();
+            exitStartDistance = Mathf.Max(1f, DistanceToExit());
+        }
+
+        if (pollution != null)
+        {
+            string label = Exit != null ? Exit.label : "exit";
+            pollution.Announce("THE " + label.ToUpper() + " IS OPEN - GET THERE!", ExitBanner);
+        }
+    }
+
+    /// Called by the exit once the player has dropped through it.
+    public void ExitReached()
+    {
+        exitReached = true;
+    }
+
+    /// Ground distance from the player to the exit; -1 when there is none.
+    public float DistanceToExit()
+    {
+        if (Exit == null || playerTransform == null) return -1f;
+
+        Vector3 a = playerTransform.position;
+        Vector3 b = Exit.transform.position;
+        float dx = a.x - b.x;
+        float dz = a.z - b.z;
+        return Mathf.Sqrt(dx * dx + dz * dz);
+    }
+
+    // ---------- ending ----------
 
     private void Finish(LevelState result)
     {
         FinalStats = CurrentStats;
+        FinalObjectiveIndex = ActiveObjectiveIndex;
 
         var pollution = PollutionManager.Instance;
         if (pollution != null)
@@ -176,18 +274,16 @@ public class LevelManager : MonoBehaviour
         if (State != LevelState.Won) return;
 
         if (Input.GetKeyDown(KeyCode.R))
-            Reload();
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            return;
+        }
 
         if (HasNextLevel && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)))
         {
-            CurrentLevelIndex++;
-            Reload();
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(Level.nextSceneName);
         }
-    }
-
-    private void Reload()
-    {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

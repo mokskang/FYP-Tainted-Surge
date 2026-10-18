@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// Defines the level a scene is. Put one on an empty GameObject in the scene
@@ -8,14 +9,16 @@ using UnityEngine;
 ///  - this level's pollution numbers (start values, how fast they rise,
 ///    when a boss appears and how far defeating it brings the meter down).
 ///
-/// A scene without a LevelSettings still works: it uses the default
-/// pollution numbers.
+/// If the scene also has a LevelExit (the manhole in Level 1) the level gets
+/// a second mission, "Reach the manhole", which unlocks when the survive time
+/// is up. A scene without a LevelSettings still works: it plays as a plain
+/// 5-minute survival with the default pollution numbers.
 public class LevelSettings : MonoBehaviour
 {
     [Header("Level")]
     public string levelName = "Level 1";
 
-    [Tooltip("Seconds to survive.")]
+    [Tooltip("Seconds to survive. When they are up the exit opens (if the scene has one), otherwise the level is won.")]
     public float surviveSeconds = 300f;
 
     [Tooltip("Scene to load after this level is won (it must be added to Build Settings). Leave empty while there is no next level.")]
@@ -23,6 +26,21 @@ public class LevelSettings : MonoBehaviour
 
     [Header("Pollution of this level")]
     public PollutionProfile pollution = new PollutionProfile();
+
+    /// The level this scene defines - or the default Level 1 when the scene
+    /// has no LevelSettings. 'exit' is the scene's LevelExit (null if none):
+    /// with one, "Reach the <exit>" follows the survive mission.
+    public static LevelDefinition BuildDefinition(LevelSettings settings, LevelExit exit)
+    {
+        string name = settings != null ? settings.levelName : "Level 1";
+        float seconds = settings != null ? settings.surviveSeconds : 300f;
+        string next = settings != null ? settings.nextSceneName : "";
+
+        var objectives = new List<LevelObjective> { new SurviveObjective(seconds) };
+        if (exit != null) objectives.Add(new ReachExitObjective(exit.label));
+
+        return new LevelDefinition(name, next, objectives.ToArray());
+    }
 
     /// The scene's pollution numbers - the defaults when it has no LevelSettings.
     public static PollutionProfile FindProfile()

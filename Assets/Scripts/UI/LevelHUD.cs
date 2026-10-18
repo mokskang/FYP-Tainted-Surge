@@ -4,12 +4,16 @@ using TMPro;
 
 /// What the player sees of the level, built at runtime like PollutionHUD:
 ///
-///  - Objective tracker under the XP bar: level name + goal, a progress bar
-///    and a short progress readout ("2:35 left").
-///  - A title card when the level starts ("LEVEL 1 / Survive 5:00").
-///  - The result screen when it ends: LEVEL COMPLETE or GAME OVER with the
-///    run's stats, the final pollution and a verdict on how the run treated
-///    the world, plus what to press next.
+///  - Mission list under the XP bar: one row per mission (level name + goal on
+///    the first), each with a progress bar and a short readout ("2:35 left",
+///    "42 m"). A mission shows LOCKED until the one before it is done and DONE
+///    after.
+///  - A title card when the level starts ("LEVEL 1" and its missions).
+///  - Once the exit opens, a marker on it - or an arrow at the screen edge
+///    pointing to it - with the distance.
+///  - The result screen when the level ends: LEVEL COMPLETE or GAME OVER with
+///    the run's stats, the final pollution and a verdict on how the run
+///    treated the world, plus what to press next.
 ///
 /// Sizes are in the same 800x600 canvas units as the Editor-built HUD (see
 /// HudBuilder). Everything animates on unscaled time, since the game is
@@ -18,10 +22,18 @@ public class LevelHUD : MonoBehaviour
 {
     private const float TrackerWidth = 300f; // same as the XP bar above it
     private static readonly Vector2 TrackerPosition = new Vector2(20f, -66f); // just under the XP bar
-    private const float TrackerHeight = 30f;
+    private const float RowHeight = 30f;
+    private const float RowStep = 36f;       // top of one mission row to the top of the next
+    private const float LockedAlpha = 0.45f;
 
     private const float IntroDuration = 4f;
     private const float ResultFadeTime = 0.4f;
+
+    // The exit marker stays this far (as a fraction of the screen, measured
+    // from its centre) inside the screen edges.
+    private const float MarkerEdgeX = 0.44f;
+    private const float MarkerEdgeY = 0.36f;
+    private const float MarkerLift = 0.07f;  // how far above the exit the on-screen arrow hangs
 
     // Average pollution over the run -> which "path" the player walked.
     private const float RestorerBelow = 45f;
@@ -31,19 +43,37 @@ public class LevelHUD : MonoBehaviour
     private static readonly Color DimText = new Color(0.78f, 0.80f, 0.76f);
     private static readonly Color BarBg = new Color(0.14f, 0.15f, 0.14f, 0.95f);
     private static readonly Color BarFill = new Color(0.45f, 0.85f, 0.50f);
+    private static readonly Color DoneFill = new Color(0.30f, 0.62f, 0.36f);
     private static readonly Color WinColor = new Color(0.55f, 0.95f, 0.60f);
     private static readonly Color LoseColor = new Color(1f, 0.45f, 0.40f);
     private static readonly Color DimOverlay = new Color(0.03f, 0.04f, 0.03f, 0.72f);
+    private static readonly Color ExitColor = new Color(0.55f, 0.95f, 0.60f);
+
+    private static Sprite arrowSprite;
+
+    private enum RowState { Locked, Active, Done }
+
+    private class MissionRow
+    {
+        public CanvasGroup group;
+        public Image fill;
+        public TMP_Text status;
+        public string shownStatus;
+        public RowState shownState = (RowState)(-1);
+    }
 
     private LevelManager level;
 
-    private Image trackerFill;
-    private TMP_Text trackerProgress;
-    private string shownProgress;
+    private MissionRow[] rows;
 
     private TMP_Text introTitle;
     private TMP_Text introObjective;
     private float introTimer;
+
+    private RectTransform markerRoot;
+    private RectTransform markerArrow;
+    private TMP_Text markerText;
+    private int shownMeters = -1;
 
     private GameObject resultRoot;
     private CanvasGroup resultGroup;
@@ -62,6 +92,7 @@ public class LevelHUD : MonoBehaviour
         Canvas hud = HudBuilder.CreateCanvas(transform, "LevelHUD", 6);
         BuildTracker(hud.transform);
         BuildIntro(hud.transform);
+        BuildMarker(hud.transform);
 
         // Above everything else except the Codex (100).
         Canvas result = HudBuilder.CreateCanvas(transform, "LevelResult", 20);
@@ -84,6 +115,7 @@ public class LevelHUD : MonoBehaviour
         float dt = Time.unscaledDeltaTime;
         UpdateTracker();
         UpdateIntro(dt);
+        UpdateMarker();
 
         if (level.Finished && resultFade < 1f)
         {
@@ -94,16 +126,34 @@ public class LevelHUD : MonoBehaviour
 
     private void UpdateTracker()
     {
-        LevelStats stats = level.Finished ? level.FinalStats : level.CurrentStats;
-        LevelObjective objective = level.Level.objective;
+        bool finished = level.Finished;
+        LevelStats stats = finished ? level.FinalStats : level.CurrentStats;
+        int active = finished ? level.FinalObjectiveIndex : level.ActiveObjectiveIndex;
+        LevelObjective[] missions = level.Level.objectives;
 
-        trackerFill.rectTransform.anchorMax = new Vector2(objective.Progress(stats), 1f);
-
-        string text = objective.ProgressText(stats);
-        if (text != shownProgress)
+        for (int i = 0; i < rows.Length; i++)
         {
-            shownProgress = text;
-            trackerProgress.text = text;
+            MissionRow row = rows[i];
+
+            RowState state = i < active ? RowState.Done : i > active ? RowState.Locked : RowState.Active;
+            float progress = state == RowState.Done ? 1f : state == RowState.Locked ? 0f : missions[i].Progress(stats);
+            string status = state == RowState.Done ? "DONE" : state == RowState.Locked ? "LOCKED" : missions[i].ProgressText(stats);
+
+            row.fill.rectTransform.anchorMax = new Vector2(progress, 1f);
+
+            if (status != row.shownStatus)
+            {
+                row.shownStatus = status;
+                row.status.text = status;
+            }
+
+            if (state != row.shownState)
+            {
+                row.shownState = state;
+                row.group.alpha = state == RowState.Locked ? LockedAlpha : 1f;
+                row.fill.color = state == RowState.Done ? DoneFill : BarFill;
+                row.status.color = state == RowState.Done ? WinColor : DimText;
+            }
         }
     }
 
@@ -120,19 +170,82 @@ public class LevelHUD : MonoBehaviour
         introObjective.color = new Color(DimText.r, DimText.g, DimText.b, alpha);
     }
 
+    /// Once the exit is open: a marker hanging over it while it is on screen,
+    /// otherwise an arrow at the screen edge pointing the way. Both show how
+    /// far it is.
+    private void UpdateMarker()
+    {
+        LevelExit exit = level.Exit;
+        bool show = exit != null && exit.IsOpen && !exit.PlayerEntered && !level.Finished;
+
+        Camera cam = show ? Camera.main : null;
+        show = cam != null;
+
+        if (markerRoot.gameObject.activeSelf != show) markerRoot.gameObject.SetActive(show);
+        if (!show) return;
+
+        Vector3 viewport = cam.WorldToViewportPoint(exit.transform.position);
+        Vector2 offset = new Vector2(viewport.x - 0.5f, viewport.y - 0.5f); // from the screen centre
+
+        float angle;
+        if (Mathf.Abs(offset.x) <= MarkerEdgeX && Mathf.Abs(offset.y) <= MarkerEdgeY)
+        {
+            // On screen: hang over the exit, pointing down at it.
+            offset.y = Mathf.Min(offset.y + MarkerLift, MarkerEdgeY);
+            angle = 180f;
+        }
+        else
+        {
+            // Off screen: sit on the screen edge, pointing toward the exit
+            // (the arrow sprite points up, hence the -90).
+            angle = Mathf.Atan2(offset.y * Screen.height, offset.x * Screen.width) * Mathf.Rad2Deg - 90f;
+            float fit = Mathf.Min(MarkerEdgeX / Mathf.Max(0.0001f, Mathf.Abs(offset.x)),
+                                  MarkerEdgeY / Mathf.Max(0.0001f, Mathf.Abs(offset.y)));
+            offset *= fit;
+        }
+
+        Vector2 anchor = new Vector2(0.5f + offset.x, 0.5f + offset.y);
+        markerRoot.anchorMin = anchor;
+        markerRoot.anchorMax = anchor;
+        markerRoot.anchoredPosition = Vector2.zero;
+        markerArrow.localRotation = Quaternion.Euler(0f, 0f, angle);
+
+        float bob = 1f + 0.12f * Mathf.Sin(Time.unscaledTime * 6f);
+        markerArrow.localScale = new Vector3(bob, bob, 1f);
+
+        int meters = Mathf.CeilToInt(Mathf.Max(0f, level.DistanceToExit()));
+        if (meters != shownMeters)
+        {
+            shownMeters = meters;
+            markerText.text = meters + " m";
+        }
+    }
+
     // ---------- result screen ----------
 
     private void OnEnded(LevelState state)
     {
         LevelStats stats = level.FinalStats;
-        LevelObjective objective = level.Level.objective;
+        LevelObjective[] missions = level.Level.objectives;
         bool won = state == LevelState.Won;
 
         resultTitle.text = won ? "LEVEL COMPLETE" : "GAME OVER";
         resultTitle.color = won ? WinColor : LoseColor;
 
-        resultSub.text = level.Level.name + "  -  " + objective.Describe()
-                       + (won ? "" : "   (" + objective.ProgressText(stats) + ")");
+        // Won: everything that was asked. Lost: the mission the player was on.
+        string goal;
+        if (won)
+        {
+            var goals = new string[missions.Length];
+            for (int i = 0; i < missions.Length; i++) goals[i] = missions[i].Describe();
+            goal = string.Join("  +  ", goals);
+        }
+        else
+        {
+            LevelObjective failed = missions[Mathf.Min(level.FinalObjectiveIndex, missions.Length - 1)];
+            goal = failed.Describe() + "   (" + failed.ProgressText(stats) + ")";
+        }
+        resultSub.text = level.Level.name + "  -  " + goal;
 
         string line = string.Format("Time survived {0}      Level reached {1}      Kills {2}      Bosses defeated {3}",
             FormatClock(stats.time), stats.playerLevel, stats.kills, stats.bossesDefeated);
@@ -183,26 +296,42 @@ public class LevelHUD : MonoBehaviour
 
     private void BuildTracker(Transform parent)
     {
-        var box = new GameObject("ObjectiveTracker", typeof(RectTransform));
-        box.transform.SetParent(parent, false);
-        HudBuilder.Pin(box.GetComponent<RectTransform>(),
-            new Vector2(0f, 1f), new Vector2(0f, 1f),
-            TrackerPosition, new Vector2(TrackerWidth, TrackerHeight));
+        LevelObjective[] missions = level.Level.objectives;
+        rows = new MissionRow[missions.Length];
 
-        TMP_Text title = HudBuilder.CreateText("Goal", box.transform, 11f, TextAlignmentOptions.Left, TitleText);
-        title.fontStyle = FontStyles.Bold;
-        title.text = (level.Level.name + "  -  " + level.Level.objective.Describe()).ToUpper();
-        HudBuilder.StretchFraction(title.rectTransform, 0f, 0.4f, 0.68f, 1f);
+        for (int i = 0; i < missions.Length; i++)
+        {
+            var box = new GameObject("Mission" + (i + 1), typeof(RectTransform));
+            box.transform.SetParent(parent, false);
+            HudBuilder.Pin(box.GetComponent<RectTransform>(),
+                new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(TrackerPosition.x, TrackerPosition.y - i * RowStep),
+                new Vector2(TrackerWidth, RowHeight));
 
-        trackerProgress = HudBuilder.CreateText("Progress", box.transform, 11f, TextAlignmentOptions.Right, DimText);
-        HudBuilder.StretchFraction(trackerProgress.rectTransform, 0.68f, 0.4f, 1f, 1f);
+            var row = new MissionRow();
+            row.group = box.AddComponent<CanvasGroup>();
+            row.group.interactable = false;
+            row.group.blocksRaycasts = false;
 
-        var back = HudBuilder.CreateImage("BarBack", box.transform, BarBg);
-        HudBuilder.StretchFraction(back.rectTransform, 0f, 0f, 1f, 0.3f);
+            // The first row carries the level's name.
+            string goal = missions[i].Describe();
+            TMP_Text title = HudBuilder.CreateText("Goal", box.transform, 11f, TextAlignmentOptions.Left, TitleText);
+            title.fontStyle = FontStyles.Bold;
+            title.text = (i == 0 ? level.Level.name + "  -  " + goal : goal).ToUpper();
+            HudBuilder.StretchFraction(title.rectTransform, 0f, 0.4f, 0.68f, 1f);
 
-        trackerFill = HudBuilder.CreateImage("BarFill", back.transform, BarFill);
-        HudBuilder.Stretch(trackerFill.rectTransform, 0f, 0f, 0f, 0f);
-        trackerFill.rectTransform.anchorMax = new Vector2(0f, 1f);
+            row.status = HudBuilder.CreateText("Progress", box.transform, 11f, TextAlignmentOptions.Right, DimText);
+            HudBuilder.StretchFraction(row.status.rectTransform, 0.68f, 0.4f, 1f, 1f);
+
+            var back = HudBuilder.CreateImage("BarBack", box.transform, BarBg);
+            HudBuilder.StretchFraction(back.rectTransform, 0f, 0f, 1f, 0.3f);
+
+            row.fill = HudBuilder.CreateImage("BarFill", back.transform, BarFill);
+            HudBuilder.Stretch(row.fill.rectTransform, 0f, 0f, 0f, 0f);
+            row.fill.rectTransform.anchorMax = new Vector2(0f, 1f);
+
+            rows[i] = row;
+        }
     }
 
     private void BuildIntro(Transform parent)
@@ -215,11 +344,40 @@ public class LevelHUD : MonoBehaviour
             new Vector2(0.5f, 0.74f), new Vector2(0.5f, 0.5f),
             Vector2.zero, new Vector2(600f, 48f));
 
-        introObjective = HudBuilder.CreateText("IntroObjective", parent, 18f, TextAlignmentOptions.Center, Color.clear);
-        introObjective.text = level.Level.objective.Describe();
+        // Every mission of the level, one per line, hanging below the title.
+        LevelObjective[] missions = level.Level.objectives;
+        var goals = new string[missions.Length];
+        for (int i = 0; i < missions.Length; i++) goals[i] = missions[i].Describe();
+
+        introObjective = HudBuilder.CreateText("IntroObjective", parent, 18f, TextAlignmentOptions.Top, Color.clear);
+        introObjective.text = string.Join("\n", goals);
         HudBuilder.Pin(introObjective.rectTransform,
-            new Vector2(0.5f, 0.74f), new Vector2(0.5f, 0.5f),
-            new Vector2(0f, -38f), new Vector2(600f, 28f));
+            new Vector2(0.5f, 0.74f), new Vector2(0.5f, 1f),
+            new Vector2(0f, -28f), new Vector2(600f, 24f * missions.Length + 6f));
+    }
+
+    /// The pointer for the exit: an arrow with the distance under it. Hidden
+    /// until the exit opens; UpdateMarker positions it.
+    private void BuildMarker(Transform parent)
+    {
+        var root = new GameObject("ExitMarker", typeof(RectTransform));
+        root.transform.SetParent(parent, false);
+        markerRoot = root.GetComponent<RectTransform>();
+        markerRoot.pivot = new Vector2(0.5f, 0.5f);
+        markerRoot.sizeDelta = new Vector2(40f, 40f);
+
+        Image arrow = HudBuilder.CreateImage("Arrow", root.transform, ExitColor);
+        arrow.sprite = GetArrowSprite();
+        markerArrow = arrow.rectTransform;
+        HudBuilder.Pin(markerArrow, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            Vector2.zero, new Vector2(22f, 22f));
+
+        markerText = HudBuilder.CreateText("Distance", root.transform, 13f, TextAlignmentOptions.Center, ExitColor);
+        markerText.fontStyle = FontStyles.Bold;
+        HudBuilder.Pin(markerText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f),
+            new Vector2(0f, -14f), new Vector2(80f, 18f));
+
+        root.SetActive(false);
     }
 
     private void BuildResult(Transform parent)
@@ -249,5 +407,35 @@ public class LevelHUD : MonoBehaviour
         HudBuilder.StretchFraction(resultPrompt.rectTransform, 0.05f, 0.20f, 0.95f, 0.28f);
 
         resultRoot.SetActive(false);
+    }
+
+    /// A white triangle pointing up; the Image colour tints it.
+    private static Sprite GetArrowSprite()
+    {
+        if (arrowSprite != null) return arrowSprite;
+
+        const int size = 64;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            // Row 0 is the bottom edge: the triangle is widest there and
+            // narrows to a point at the top.
+            float halfWidth = (1f - (y + 0.5f) / size) * size * 0.5f;
+            for (int x = 0; x < size; x++)
+            {
+                float dx = Mathf.Abs(x + 0.5f - size * 0.5f);
+                float a = Mathf.Clamp01(halfWidth - dx + 0.5f); // 1px soft edge
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+            }
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply();
+
+        arrowSprite = Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+        return arrowSprite;
     }
 }

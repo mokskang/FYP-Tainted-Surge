@@ -8,14 +8,6 @@ using UnityEngine.SceneManagement;
 /// their scene.
 public static class SystemsBootstrap
 {
-    // Static state can survive between Play sessions when Domain Reload is
-    // switched off in the Editor, so start each session from Level 1.
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics()
-    {
-        LevelManager.ResetProgress();
-    }
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Init()
     {

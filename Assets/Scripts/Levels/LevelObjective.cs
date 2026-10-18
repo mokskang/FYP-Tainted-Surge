@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// How the current run is going, handed to the level's objective every frame.
+/// How the current run is going, handed to the level's objectives every frame.
 public struct LevelStats
 {
     /// Seconds survived - the same clock as the on-screen timer (it stops
@@ -12,12 +12,21 @@ public struct LevelStats
     public int playerLevel;
     /// Mean pollution (0-100) over the run so far.
     public float averagePollution;
+
+    // The level's exit (the manhole in Level 1), if the scene has one.
+    public bool exitOpen;
+    public bool exitReached;
+    /// Ground distance from the player to the exit; -1 when there is no exit.
+    public float exitDistance;
+    /// How far away the exit was at the moment it opened.
+    public float exitStartDistance;
 }
 
 /// What a level asks of the player. Each kind of goal is a subclass; a
-/// level just holds one, so giving a level a different goal means
-/// handing it a different objective - the HUD, the win check and the result
-/// screen all work through this interface and don't need to change.
+/// level holds a list of them (the "Stage Request Missions" in the report's
+/// HUD) and works through them in order, so a different level is just a
+/// different list. The tracker, the win check and the result screen all go
+/// through this class and don't need to change.
 public abstract class LevelObjective
 {
     /// Short goal text, e.g. "Survive 5:00".
@@ -29,9 +38,15 @@ public abstract class LevelObjective
     /// Short progress text shown beside the bar, e.g. "2:35 left".
     public abstract string ProgressText(LevelStats stats);
 
-    public bool IsComplete(LevelStats stats)
+    public virtual bool IsComplete(LevelStats stats)
     {
         return Progress(stats) >= 1f;
+    }
+
+    /// Called once, when the objective before this one is completed. Lets an
+    /// objective start something - the exit objective opens the manhole here.
+    public virtual void OnActivated(LevelManager level)
+    {
     }
 
     /// 300 seconds -> "5:00". Rounds up, so a countdown never shows 0:00
@@ -66,5 +81,52 @@ public class SurviveObjective : LevelObjective
     public override string ProgressText(LevelStats stats)
     {
         return FormatMinutes(seconds - stats.time) + " left";
+    }
+}
+
+/// "Get to the exit." Stays locked until the objective before it is done;
+/// activating it starts the finale (see LevelManager.BeginFinale): enemy
+/// waves stop, the boss arena drops, the exit opens, and the player has to run
+/// to it.
+public class ReachExitObjective : LevelObjective
+{
+    private readonly string label;
+
+    public ReachExitObjective(string label)
+    {
+        this.label = string.IsNullOrEmpty(label) ? "exit" : label;
+    }
+
+    public string Label { get { return label; } }
+
+    public override string Describe()
+    {
+        return "Reach the " + label;
+    }
+
+    public override float Progress(LevelStats stats)
+    {
+        if (stats.exitReached) return 1f;
+        if (!stats.exitOpen || stats.exitStartDistance <= 0f) return 0f;
+
+        // Fills as the player closes in, but only a real arrival gets to 1.
+        return Mathf.Min(0.99f, Mathf.Clamp01(1f - stats.exitDistance / stats.exitStartDistance));
+    }
+
+    public override string ProgressText(LevelStats stats)
+    {
+        if (stats.exitReached) return "Done";
+        if (!stats.exitOpen) return "Locked";
+        return Mathf.CeilToInt(Mathf.Max(0f, stats.exitDistance)) + " m";
+    }
+
+    public override bool IsComplete(LevelStats stats)
+    {
+        return stats.exitReached;
+    }
+
+    public override void OnActivated(LevelManager level)
+    {
+        level.BeginFinale();
     }
 }

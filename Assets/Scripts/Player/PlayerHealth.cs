@@ -50,6 +50,13 @@ public class PlayerHealth : MonoBehaviour
         if (!isDead) hp = Mathf.Min(maxHp, hp + amount);
     }
 
+    /// Nothing can hurt the player for the next 'seconds' (e.g. while they
+    /// drop into the level's exit).
+    public void GrantInvincibility(float seconds)
+    {
+        invincibleTimer = Mathf.Max(invincibleTimer, seconds);
+    }
+
     public void TakeDamage(float amount)
     {
         if (isDead || invincibleTimer > 0f) return;
