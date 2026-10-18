@@ -30,8 +30,21 @@ public class EnemySpawner : MonoBehaviour
 
     // How strongly pollution feeds back into the fight (spawn rate, enemy
     // health/damage, elite chance). 0 switches the effect off, 1 is the
-    // default tuning, higher is harsher.
+    // report's numbers, higher is harsher.
     public float pollutionDifficulty = 1f;
+
+    // Pollution tiers (report 4.3.2). A family is judged by its OWN meter:
+    //   below moderateFrom  Low       the base game
+    //   moderateFrom and up Moderate  +10% spawn weight and strength
+    //   highFrom and up     High      +20%, and elites ("mutated") start to appear
+    //   severeFrom and up   Severe    +30%, and more elites
+    // (Critical, 100 by default, summons the boss - see PollutionManager.)
+    public float moderateFrom = 30f;
+    public float highFrom = 60f;
+    public float severeFrom = 70f;
+    public float moderateBonus = 0.10f;
+    public float highBonus = 0.20f;
+    public float severeBonus = 0.30f;
 
     // Hard cap on live enemies so a heavily polluted late game can't pile
     // up hundreds of them.
@@ -53,12 +66,8 @@ public class EnemySpawner : MonoBehaviour
     // Awake so existing scene setups don't need to configure it by hand.
     public EnemyType[] enemyTypes;
 
-    // A meter below this level changes nothing about the fight; the effect
-    // ramps up linearly from here to 100.
-    private const float PollutionFloor = 20f;
-
-    // Elites start appearing once their meter passes EliteStartsAt.
-    private const float EliteStartsAt = 60f;
+    // Elites appear from the High tier (highFrom) and become more common up
+    // to this chance at a full meter.
     private const float MaxEliteChance = 0.45f;
     private const float EliteScaleMult = 1.35f;
     private const float EliteHpMult = 2.5f;
@@ -71,8 +80,16 @@ public class EnemySpawner : MonoBehaviour
 
     private float timer;
     private float runTime;
+    private bool halted;
 
     public float RunTime => runTime;
+
+    /// The level's finale has begun: no more regular waves. Enemies already
+    /// on the field keep chasing, and the clock keeps running.
+    public void HaltSpawning()
+    {
+        halted = true;
+    }
 
     private void Awake()
     {
@@ -95,6 +112,7 @@ public class EnemySpawner : MonoBehaviour
         if (player == null) return;
 
         runTime += Time.deltaTime;
+        if (halted) return;
 
         timer -= Time.deltaTime;
         if (timer > 0f) return;
@@ -113,54 +131,62 @@ public class EnemySpawner : MonoBehaviour
 
     // ---------- pollution -> difficulty ----------
 
-    /// 1 at the start, down to ~0.55 when everything is fully polluted:
-    /// dirtier world, faster waves.
-    private float PollutionIntervalFactor()
+    /// The tier bonus for a meter reading: 0 in the Low tier, then
+    /// moderateBonus / highBonus / severeBonus.
+    private float TierBonus(float meter)
     {
-        var pollution = PollutionManager.Instance;
-        if (pollution == null) return 1f;
-
-        float factor = 1f - 0.45f * pollutionDifficulty * Mathf.InverseLerp(PollutionFloor, 100f, pollution.Average);
-        return Mathf.Max(0.2f, factor);
+        if (meter >= severeFrom) return severeBonus;
+        if (meter >= highFrom) return highBonus;
+        if (meter >= moderateFrom) return moderateBonus;
+        return 0f;
     }
 
-    /// 1 up to ~2: health and damage multiplier for a family, driven mostly
-    /// by its own meter and partly by overall pollution.
+    /// How boosted a family is right now: 1 in the Low tier, 1.1 / 1.2 / 1.3
+    /// above it (more with a higher pollutionDifficulty). Used for how often
+    /// the family spawns and how much health and damage it has.
     private float PollutionScale(PollutionType type)
     {
         var pollution = PollutionManager.Instance;
         if (pollution == null) return 1f;
 
-        float own = Mathf.InverseLerp(PollutionFloor, 100f, pollution.Get(type));
-        float overall = Mathf.InverseLerp(PollutionFloor, 100f, pollution.Average);
-        return 1f + pollutionDifficulty * (0.6f * own + 0.4f * overall);
+        return 1f + pollutionDifficulty * TierBonus(pollution.Get(type));
     }
 
+    /// Time between waves is divided by the average boost of the families:
+    /// every family at +30% means waves come 30% as often again.
+    private float PollutionIntervalFactor()
+    {
+        float sum = 0f;
+        for (int i = 0; i < enemyTypes.Length; i++)
+            sum += PollutionScale(enemyTypes[i].pollutionType);
+
+        float mean = sum / enemyTypes.Length;
+        return 1f / Mathf.Max(0.25f, mean);
+    }
+
+    /// 0 until the family's meter reaches the High tier, then rising to
+    /// MaxEliteChance at a full meter.
     private float EliteChance(PollutionType type)
     {
         var pollution = PollutionManager.Instance;
         if (pollution == null || pollutionDifficulty <= 0f) return 0f;
 
-        return Mathf.Clamp((pollution.Get(type) - EliteStartsAt) / 60f, 0f, MaxEliteChance);
+        return MaxEliteChance * Mathf.InverseLerp(highFrom, 100f, pollution.Get(type));
     }
 
-    /// Weighted pick: each family's weight is 10 + its meter, so with all
-    /// meters low the mix is roughly even and a polluted meter floods the
-    /// field with its own enemies.
+    /// Weighted pick: a family's weight is its boost, so with all meters low
+    /// the mix is even and a polluted meter makes its own enemies more
+    /// common (+10% / +20% / +30% by tier).
     private EnemyType PickType()
     {
-        var pollution = PollutionManager.Instance;
-        if (pollution == null || pollutionDifficulty <= 0f)
-            return enemyTypes[Random.Range(0, enemyTypes.Length)];
-
         float total = 0f;
         for (int i = 0; i < enemyTypes.Length; i++)
-            total += 10f + pollution.Get(enemyTypes[i].pollutionType);
+            total += PollutionScale(enemyTypes[i].pollutionType);
 
         float roll = Random.value * total;
         for (int i = 0; i < enemyTypes.Length; i++)
         {
-            roll -= 10f + pollution.Get(enemyTypes[i].pollutionType);
+            roll -= PollutionScale(enemyTypes[i].pollutionType);
             if (roll <= 0f) return enemyTypes[i];
         }
         return enemyTypes[enemyTypes.Length - 1];

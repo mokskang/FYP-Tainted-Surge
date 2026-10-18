@@ -6,9 +6,9 @@ using TMPro;
 /// runtime (same approach as CodexUI) so there is nothing to wire up in the
 /// Editor:
 ///
-///  - Top-right panel: one bar per meter with its number, a tick at the
-///    critical level, and a floating "+8" / "-12" whenever a skill pick or a
-///    boss kill moves it.
+///  - Top-right panel: one bar per meter with its number, a tick where the
+///    warning starts (and one at the boss level when that is below 100), and
+///    a floating "+8" / "-12" whenever a skill pick or a boss kill moves it.
 ///  - Screen tint: a vignette + faint haze coloured by whichever pollution
 ///    dominates, getting heavier as the average rises, plus red pulsing
 ///    edges as any meter nears critical.
@@ -139,8 +139,8 @@ public class PollutionHUD : MonoBehaviour
             RectTransform fillRt = fills[i].rectTransform;
             fillRt.anchorMax = new Vector2(Mathf.Clamp01(shown[i] / PollutionManager.MaxValue), 1f);
 
-            bool critical = actual >= PollutionManager.CriticalLevel;
-            bool warning = actual >= PollutionManager.WarningLevel;
+            bool critical = actual >= manager.CriticalLevel;
+            bool warning = actual >= manager.WarningLevel;
 
             Color barColor = PollutionPalette.ColorOf((PollutionType)i);
             fills[i].color = critical ? Color.Lerp(barColor, Color.white, 0.4f * pulse) : barColor;
@@ -213,7 +213,7 @@ public class PollutionHUD : MonoBehaviour
         vignette.color = new Color(r, g, b, 0.6f * strength);
         haze.color = new Color(r, g, b, 0.16f * strength);
 
-        float danger = Mathf.InverseLerp(PollutionManager.WarningLevel, PollutionManager.MaxValue, manager.Highest);
+        float danger = Mathf.InverseLerp(manager.WarningLevel, PollutionManager.MaxValue, manager.Highest);
         float dangerPulse = 0.5f + 0.5f * Mathf.Sin(now * (2f + 4f * danger));
         dangerVignette.color = new Color(0.85f, 0.08f, 0.08f, danger * (0.12f + 0.28f * dangerPulse));
     }
@@ -325,14 +325,11 @@ public class PollutionHUD : MonoBehaviour
             HudBuilder.Stretch(fills[i].rectTransform, 0f, 0f, 0f, 0f);
             fills[i].rectTransform.anchorMax = new Vector2(shown[i] / PollutionManager.MaxValue, 1f);
 
-            // Thin tick where a boss gets summoned.
-            var tick = HudBuilder.CreateImage("CriticalTick", barBack.transform, new Color(1f, 1f, 1f, 0.6f));
-            float critical01 = PollutionManager.CriticalLevel / PollutionManager.MaxValue;
-            tick.rectTransform.anchorMin = new Vector2(critical01, 0f);
-            tick.rectTransform.anchorMax = new Vector2(critical01, 1f);
-            tick.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            tick.rectTransform.sizeDelta = new Vector2(1.5f, 0f);
-            tick.rectTransform.anchoredPosition = Vector2.zero;
+            // Thin ticks: a faint one where the warning starts and, when a
+            // boss comes before the meter is full, a brighter one there.
+            CreateTick(barBack.transform, "WarningTick", manager.WarningLevel, 0.35f);
+            if (manager.CriticalLevel < PollutionManager.MaxValue - 0.5f)
+                CreateTick(barBack.transform, "CriticalTick", manager.CriticalLevel, 0.7f);
 
             valueTexts[i] = HudBuilder.CreateText("Value", row.transform, 10f, TextAlignmentOptions.Right, DimText);
             HudBuilder.Stretch(valueTexts[i].rectTransform, rowWidth - ValueWidth, 0f, 0f, 0f);
@@ -345,6 +342,17 @@ public class PollutionHUD : MonoBehaviour
                 new Vector2(-5f, 0f), new Vector2(56f, RowBodyHeight));
             deltaTexts[i].enabled = false;
         }
+    }
+
+    private static void CreateTick(Transform bar, string tickName, float level, float alpha)
+    {
+        var tick = HudBuilder.CreateImage(tickName, bar, new Color(1f, 1f, 1f, alpha));
+        float at = Mathf.Clamp01(level / PollutionManager.MaxValue);
+        tick.rectTransform.anchorMin = new Vector2(at, 0f);
+        tick.rectTransform.anchorMax = new Vector2(at, 1f);
+        tick.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        tick.rectTransform.sizeDelta = new Vector2(1.5f, 0f);
+        tick.rectTransform.anchoredPosition = Vector2.zero;
     }
 
     private void BuildBanner(Transform parent)

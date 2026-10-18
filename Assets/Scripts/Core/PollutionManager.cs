@@ -9,12 +9,19 @@ using UnityEngine;
 ///  - EnemySpawner reads the meters: the higher a meter, the more often its
 ///    enemy family spawns, the tougher they are and the more often they are
 ///    elite.
-///  - When a meter reaches CriticalLevel a boss of that pollution type spawns.
-///    It swallows every enemy still on the field (adding to its health), a
-///    walled arena rises around the player, and regular waves pause.
-///    Defeating it lowers the arena and knocks that meter back down.
+///  - When a meter reaches CriticalLevel (100 in the report) a boss of that
+///    pollution type spawns. It swallows every enemy still on the field
+///    (adding to its health), a walled arena rises around the player, and
+///    regular waves pause. Defeating it lowers the arena and knocks that
+///    meter back down (by 50 in the report).
+///  - When the level's finale begins (the exit opens, see LevelManager) no
+///    new boss is summoned, and one that is still alive loses its arena and
+///    simply keeps chasing the player.
 ///
-/// Numbers are the 2D project's (Air / Water / Waste) plus Soil.
+/// The numbers - start values, how fast each meter rises, the warning /
+/// critical levels and the drop for a boss kill - come from the scene's
+/// LevelSettings (its PollutionProfile), so every level is tuned in the
+/// Inspector. A scene without LevelSettings uses the profile's defaults.
 ///
 /// No scene setup is needed: SystemsBootstrap creates one automatically
 /// whenever a scene containing a Player starts (including after a retry).
@@ -29,11 +36,11 @@ public class PollutionManager : MonoBehaviour
 
     /// Past this the HUD starts warning (label turns orange, screen edges
     /// start to pulse red).
-    public const float WarningLevel = 70f;
-    /// At this a boss of that pollution type appears.
-    public const float CriticalLevel = 85f;
+    public float WarningLevel { get { return Mathf.Clamp(profile.warningLevel, 0f, MaxValue); } }
+    /// At this a boss of that pollution type appears (never above the meter's maximum).
+    public float CriticalLevel { get { return Mathf.Clamp(profile.criticalLevel, 1f, MaxValue); } }
     /// How far the meter falls when its boss is defeated.
-    public const float BossPollutionDrop = 45f;
+    public float BossPollutionDrop { get { return Mathf.Max(0f, profile.bossPollutionDrop); } }
 
     /// Radius of the walled arena that rises around the player for a boss
     /// fight. The camera shows roughly 14 units above/below the player and
@@ -42,10 +49,6 @@ public class PollutionManager : MonoBehaviour
     /// The boss appears this fraction of the way from the arena's centre
     /// to its wall.
     private const float BossSpawnFraction = 0.8f;
-
-    // Index order follows the PollutionType enum: Air, Water, Waste, Soil.
-    private static readonly float[] StartValues    = { 25f, 20f, 30f, 22f };
-    private static readonly float[] DriftPerSecond = { 0.20f, 0.16f, 0.26f, 0.18f };
 
     /// Fired when a meter is moved by an event (skill pick, boss defeat) -
     /// not by the constant background drift. The float is the amount that
@@ -56,6 +59,7 @@ public class PollutionManager : MonoBehaviour
     public event System.Action<string, Color> Announced;
 
     private readonly float[] values = new float[TypeCount];
+    private PollutionProfile profile;
     private bool paused;
 
     // One sample per second, so a game-over screen can later report the
@@ -72,6 +76,7 @@ public class PollutionManager : MonoBehaviour
     private PollutionType activeBossType;
     private BossArena arena;
     private float bossRetryTimer;
+    private bool finale;
 
     public int BossKills { get; private set; }
     public bool BossActive { get { return bossActive; } }
@@ -129,7 +134,8 @@ public class PollutionManager : MonoBehaviour
         }
         Instance = this;
 
-        for (int i = 0; i < TypeCount; i++) values[i] = StartValues[i];
+        profile = LevelSettings.FindProfile();
+        for (int i = 0; i < TypeCount; i++) values[i] = profile.StartOf((PollutionType)i);
 
         var hud = gameObject.AddComponent<PollutionHUD>();
         hud.Init(this);
@@ -159,7 +165,7 @@ public class PollutionManager : MonoBehaviour
         if (dt <= 0f) return;
 
         for (int i = 0; i < TypeCount; i++)
-            values[i] = Mathf.Clamp(values[i] + DriftPerSecond[i] * dt, 0f, MaxValue);
+            values[i] = Mathf.Clamp(values[i] + profile.DriftOf((PollutionType)i) * dt, 0f, MaxValue);
 
         sampleTimer += dt;
         if (sampleTimer >= 1f)
@@ -202,6 +208,20 @@ public class PollutionManager : MonoBehaviour
         if (Announced != null) Announced(message, color);
     }
 
+    /// The level's finale has begun (LevelManager calls this when the exit
+    /// opens): no further bosses are summoned, and a boss that is still alive
+    /// loses its arena so the player is free to run - it keeps chasing.
+    public void BeginFinale()
+    {
+        finale = true;
+
+        if (arena != null)
+        {
+            arena.Close();
+            arena = null;
+        }
+    }
+
     // ---------- critical -> boss ----------
 
     private void UpdateBoss(float dt)
@@ -213,6 +233,9 @@ public class PollutionManager : MonoBehaviour
             if (activeBoss == null) EndBossFight();
             return;
         }
+
+        // The level is about to end - nothing new may show up.
+        if (finale) return;
 
         if (bossRetryTimer > 0f)
         {
