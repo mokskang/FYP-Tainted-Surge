@@ -83,7 +83,7 @@ public class EnemySpawner : MonoBehaviour
             enemyTypes = new EnemyType[]
             {
                 new EnemyType { name = "Grunt",   pollutionType = PollutionType.Waste, hpMult = 1f,   speedMult = 1f,   damageMult = 1f,   scale = 1f,   color = PollutionPalette.ColorOf(PollutionType.Waste) },
-                new EnemyType { name = "Runner",  pollutionType = PollutionType.Air,   hpMult = 0.5f, speedMult = 1.3f, damageMult = 0.7f, scale = 0.7f, color = PollutionPalette.ColorOf(PollutionType.Air) },
+                new EnemyType { name = "Runner",  pollutionType = PollutionType.Air,   hpMult = 0.5f, speedMult = 1.5f, damageMult = 0.7f, scale = 0.7f, color = PollutionPalette.ColorOf(PollutionType.Air) },
                 new EnemyType { name = "Brute",   pollutionType = PollutionType.Water, hpMult = 3f,   speedMult = 0.6f, damageMult = 2f,   scale = 1.6f, color = PollutionPalette.ColorOf(PollutionType.Water) },
                 new EnemyType { name = "Crawler", pollutionType = PollutionType.Soil,  hpMult = 2f,   speedMult = 0.8f, damageMult = 1.2f, scale = 1.3f, color = PollutionPalette.ColorOf(PollutionType.Soil) },
             };
