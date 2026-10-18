@@ -1361,6 +1361,28 @@ RectTransform:
   m_AnchoredPosition: {x: 250, y: -23}
   m_SizeDelta: {x: 200, y: 300}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &571242377 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+    type: 3}
+  m_PrefabInstance: {fileID: 654866239}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &571242378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 571242377}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff044d6840a95d64bb0ad4b94a5a196e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  label: manhole
+  triggerRadius: 1.5
+  closedVisual: {fileID: 0}
+  openVisual: {fileID: 0}
 --- !u!1 &571296743
 GameObject:
   m_ObjectHideFlags: 0
@@ -1542,6 +1564,98 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   spawner: {fileID: 1208519688}
   text: {fileID: 579679868}
+--- !u!1001 &654866239
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.695668
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.09687689
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -3.7743003
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      propertyPath: m_Name
+      value: Manhole Exit
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 154fcc4670ed3614a8fcadcb45be8f5a,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 571242378}
+  m_SourcePrefab: {fileID: 100100000, guid: 154fcc4670ed3614a8fcadcb45be8f5a, type: 3}
 --- !u!1 &696304609
 GameObject:
   m_ObjectHideFlags: 0
@@ -2225,6 +2339,18 @@ MonoBehaviour:
   enemySpeed: 3
   difficultyPerSecond: 0.02
   maxDifficultyScale: 5
+  pollutionDifficulty: 1
+  moderateFrom: 30
+  highFrom: 60
+  severeFrom: 70
+  moderateBonus: 0.1
+  highBonus: 0.2
+  severeBonus: 0.3
+  maxEnemies: 120
+  bossHp: 800
+  bossHpPerKill: 400
+  bossAbsorbFraction: 0.6
+  bossAbsorbCap: 1.2
   enemyTypes: []
 --- !u!4 &1208519689
 Transform:
@@ -2895,6 +3021,65 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: da713e4b8dc1dd8458e346abad885ce0, type: 3}
+--- !u!1 &1500085529
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1500085531}
+  - component: {fileID: 1500085530}
+  m_Layer: 0
+  m_Name: LevelSetting
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1500085530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1500085529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce70888c3c2acda4c95e021382bca8d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  levelName: Level 1
+  surviveSeconds: 10
+  nextSceneName: 
+  pollution:
+    airStart: 25
+    waterStart: 20
+    wasteStart: 30
+    soilStart: 22
+    airDrift: 0.2
+    waterDrift: 0.16
+    wasteDrift: 0.26
+    soilDrift: 0.18
+    warningLevel: 70
+    criticalLevel: 100
+    bossPollutionDrop: 50
+--- !u!4 &1500085531
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1500085529}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.6744452, y: 0, z: -2.8206081}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1555007391
 GameObject:
   m_ObjectHideFlags: 0
@@ -3738,3 +3923,5 @@ SceneRoots:
   - {fileID: 132158245}
   - {fileID: 696304611}
   - {fileID: 1878945328}
+  - {fileID: 1500085531}
+  - {fileID: 654866239}
