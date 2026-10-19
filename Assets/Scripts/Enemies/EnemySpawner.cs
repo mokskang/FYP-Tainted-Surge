@@ -84,6 +84,19 @@ public class EnemySpawner : MonoBehaviour
 
     public float RunTime => runTime;
 
+    /// Height of the player's feet - the ground the fight happens on. Enemies
+    /// spawn standing on it and the boss arena is built on it, so the scene's
+    /// ground doesn't have to sit at Y = 0.
+    public float GroundY
+    {
+        get
+        {
+            if (player == null) return 0f;
+            var col = player.GetComponent<Collider>();
+            return col != null ? col.bounds.min.y : player.position.y - 1f;
+        }
+    }
+
     /// The level's finale has begun: no more regular waves. Enemies already
     /// on the field keep chasing, and the clock keeps running.
     public void HaltSpawning()
@@ -234,7 +247,7 @@ public class EnemySpawner : MonoBehaviour
         float angle = Random.Range(0f, Mathf.PI * 2f);
         Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
         Vector3 spawnPos = player.position + offset;
-        spawnPos.y = Mathf.Max(1f, scale * 0.5f);
+        spawnPos.y = GroundY + scale * 0.5f; // the sphere rests on the player's ground
 
         GameObject enemy = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         enemy.name = boss ? "Boss_" + t.pollutionType : "Enemy";

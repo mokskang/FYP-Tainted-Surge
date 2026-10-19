@@ -49,11 +49,12 @@ public class BossArena : MonoBehaviour
 
     public static BossArena Create(Vector3 center, float radius, Color color, Transform player)
     {
+        // center.y is the ground the walls stand on.
         var go = new GameObject("BossArena");
-        go.transform.position = new Vector3(center.x, 0f, center.z);
+        go.transform.position = center;
 
         var arena = go.AddComponent<BossArena>();
-        arena.center = new Vector3(center.x, 0f, center.z);
+        arena.center = center;
         arena.radius = radius;
         arena.player = player;
         arena.Build(color);
@@ -160,7 +161,7 @@ public class BossArena : MonoBehaviour
             part.transform.localScale = scale;
 
             Vector3 position = part.transform.position;
-            position.y = h * 0.5f;
+            position.y = center.y + h * 0.5f;
             part.transform.position = position;
         }
     }

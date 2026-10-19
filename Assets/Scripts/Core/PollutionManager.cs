@@ -273,7 +273,7 @@ public class PollutionManager : MonoBehaviour
         foreach (var enemy in swallowed) swallowedHp += enemy.CurrentHp;
 
         Vector3 center = spawner.player.position;
-        center.y = 0f;
+        center.y = spawner.GroundY;
 
         EnemyChase boss = spawner.SpawnBoss(type, ArenaRadius * BossSpawnFraction, swallowedHp, swallowed.Count);
         if (boss == null)
