@@ -13,6 +13,13 @@ using UnityEngine.Splines;
 /// the full width (so a centre line painted in the texture stays in the
 /// middle), and along the road it repeats every 'Texture Length' metres.
 /// Use the material with Tiling 1 x 1 - this script sets the scale.
+///
+/// Junctions: wherever knots of this container's splines are linked
+/// (Splines' "Link Knots", or the Create Branches button), the roads are cut
+/// back and joined by a junction with rounded corners - a branch leaving the
+/// middle of a road makes a T, roads meeting end to end are simply joined.
+/// Lane lines curve through each junction; they are the mesh's second part,
+/// so give the Mesh Renderer a second material (white or yellow) to see them.
 [ExecuteAlways]
 [RequireComponent(typeof(SplineContainer), typeof(MeshFilter), typeof(MeshRenderer))]
 public class SplineRoad : MonoBehaviour
@@ -32,9 +39,24 @@ public class SplineRoad : MonoBehaviour
     [Tooltip("Lifts the surface a little above whatever is under it, to stop flickering against the ground.")]
     public float heightOffset = 0.01f;
 
+    [Header("Junctions (where knots are linked)")]
+    [Tooltip("Radius of the curved corners between roads at a junction, in metres.")]
+    public float cornerRadius = 4f;
+    [Tooltip("Points per corner curve. More = rounder.")]
+    public int cornerSegments = 10;
+
+    [Header("Lane lines through junctions (second material)")]
+    public bool junctionLines = true;
+    public float lineWidth = 0.25f;
+    public float dashLength = 1.5f;
+    public float gapLength = 1.5f;
+
+    private const float LineLift = 0.005f; // lines sit just above the surface
+
     private SplineContainer container;
     private Mesh mesh;
     private bool dirty = true;
+    private string lastLinks = "";
 
     private void OnEnable()
     {
@@ -78,7 +100,24 @@ public class SplineRoad : MonoBehaviour
 
     private void Update()
     {
+        // Linking or unlinking knots doesn't count as a spline change, so in
+        // the Editor also watch how many splines, knots and links there are.
+        if (!Application.isPlaying && container != null)
+        {
+            string links = LinkSummary();
+            if (links != lastLinks) dirty = true;
+            KeepBranchPointsOnRoad();
+        }
+
         if (dirty) Rebuild();
+    }
+
+    private string LinkSummary()
+    {
+        var text = new System.Text.StringBuilder();
+        text.Append(container.Splines.Count).Append('/').Append(container.KnotLinkCollection.Count);
+        foreach (var spline in container.Splines) text.Append('/').Append(spline.Count);
+        return text.ToString();
     }
 
     /// A point on the first spline's centre line (local space, 't' 0-1 along
@@ -96,6 +135,47 @@ public class SplineRoad : MonoBehaviour
         return spline.EvaluatePosition(t);
     }
 
+    /// BranchPoints can't be dragged off the road: each one is pulled back
+    /// onto the nearest road edge (the side it was dragged to), so it only
+    /// slides along the road.
+    public void KeepBranchPointsOnRoad()
+    {
+        if (container == null) container = GetComponent<SplineContainer>();
+        if (container == null) return;
+
+        foreach (Transform child in transform)
+        {
+            if (!child.name.StartsWith(RoadBranch.PointName)) continue;
+
+            Vector3 local = transform.InverseTransformPoint(child.position);
+            float bestDistance = float.MaxValue;
+            Vector3 edge = local;
+
+            foreach (var spline in container.Splines)
+            {
+                if (spline == null || spline.Count < 2) continue;
+                float distance = SplineUtility.GetNearestPoint(spline, local, out var nearest, out float t);
+                if (distance >= bestDistance) continue;
+                bestDistance = distance;
+
+                Vector3 centre = nearest;
+                Vector3 forward = spline.EvaluateTangent(t);
+                forward.y = 0f;
+                Vector3 right = forward.sqrMagnitude > 1e-6f ? Vector3.Cross(Vector3.up, forward.normalized).normalized : Vector3.right;
+                Vector3 offset = local - centre;
+                offset.y = 0f;
+                float side = Vector3.Dot(offset, right) >= 0f ? 1f : -1f;
+
+                if (keepFlat) centre.y = 0f;
+                edge = centre + right * (side * width * 0.5f);
+                edge.y += heightOffset;
+            }
+
+            Vector3 world = transform.TransformPoint(edge);
+            if ((world - child.position).sqrMagnitude > 1e-8f) child.position = world;
+        }
+    }
+
 #if UNITY_EDITOR
     // BranchPoints (see RoadBranch) are empty objects - show them as yellow balls.
     private void OnDrawGizmos()
@@ -107,6 +187,152 @@ public class SplineRoad : MonoBehaviour
     }
 #endif
 
+    // ---------- sampling the splines ----------
+
+    /// One spline, measured: positions and directions at even steps, plus how
+    /// far along the road each step is.
+    private class Path
+    {
+        public readonly List<Vector3> positions = new List<Vector3>();
+        public readonly List<Vector3> forwards = new List<Vector3>();
+        public readonly List<float> distances = new List<float>();
+        public float Length { get { return distances[distances.Count - 1]; } }
+        public bool closed;
+
+        /// Position and direction 'distance' metres along the road.
+        public void At(float distance, out Vector3 position, out Vector3 forward)
+        {
+            distance = Mathf.Clamp(distance, 0f, Length);
+            int i = 1;
+            while (i < distances.Count - 1 && distances[i] < distance) i++;
+            float span = distances[i] - distances[i - 1];
+            float f = span > 1e-6f ? (distance - distances[i - 1]) / span : 0f;
+            position = Vector3.Lerp(positions[i - 1], positions[i], f);
+            forward = Vector3.Lerp(forwards[i - 1], forwards[i], f).normalized;
+            if (forward.sqrMagnitude < 1e-6f) forward = forwards[i];
+        }
+
+        /// How far along the road the spline parameter 't' (0-1) is.
+        public float DistanceAt(float t)
+        {
+            float exact = t * (distances.Count - 1);
+            int i = Mathf.Clamp((int)exact, 0, distances.Count - 2);
+            return Mathf.Lerp(distances[i], distances[i + 1], exact - i);
+        }
+    }
+
+    private Path Measure(Spline spline)
+    {
+        if (spline == null || spline.Count < 2) return null;
+        float length = spline.GetLength();
+        if (length < 0.01f) return null;
+
+        var path = new Path { closed = spline.Closed };
+        int sections = Mathf.Max(2, Mathf.CeilToInt(length / Mathf.Max(0.05f, segmentLength)) + 1);
+
+        for (int i = 0; i < sections; i++)
+        {
+            float t = i / (float)(sections - 1);
+            Vector3 position = spline.EvaluatePosition(t);
+            Vector3 forward = spline.EvaluateTangent(t);
+            if (keepFlat) position.y = 0f;
+
+            forward.y = 0f;
+            if (forward.sqrMagnitude < 1e-6f) forward = i > 0 ? path.forwards[i - 1] : Vector3.forward;
+
+            // Measure the real distance, so the texture keeps the same size
+            // on tight curves and long straights.
+            float distance = i == 0 ? 0f : path.distances[i - 1] + Vector3.Distance(path.positions[i - 1], position);
+
+            path.positions.Add(position);
+            path.forwards.Add(forward.normalized);
+            path.distances.Add(distance);
+        }
+        return path;
+    }
+
+    // ---------- junctions ----------
+
+    private class Junction
+    {
+        public Vector3 centre;
+        public readonly List<JunctionShape.Arm> arms = new List<JunctionShape.Arm>();
+    }
+
+    /// Finds every group of linked knots, adds a junction for it and marks
+    /// the stretch of each road it covers (so the road isn't drawn there).
+    private List<Junction> FindJunctions(List<Path> paths, List<List<Vector2>> cuts)
+    {
+        var junctions = new List<Junction>();
+        var done = new HashSet<string>();
+        var links = container.KnotLinkCollection;
+        // From the centre to each arm's mouth: room for a full corner curve.
+        float reach = width * 0.5f + cornerRadius + 0.5f;
+
+        for (int s = 0; s < container.Splines.Count; s++)
+        {
+            Spline spline = container.Splines[s];
+            if (paths[s] == null) continue;
+
+            for (int k = 0; k < spline.Count; k++)
+            {
+                var index = new SplineKnotIndex(s, k);
+                if (done.Contains(s + ":" + k)) continue;
+                if (!links.TryGetKnotLinks(index, out IReadOnlyList<SplineKnotIndex> linked) || linked.Count < 2) continue;
+
+                var junction = new Junction();
+                bool centreSet = false;
+
+                foreach (var knot in linked)
+                {
+                    done.Add(knot.Spline + ":" + knot.Knot);
+                    if (knot.Spline < 0 || knot.Spline >= paths.Count || paths[knot.Spline] == null) continue;
+
+                    Path path = paths[knot.Spline];
+                    Spline owner = container.Splines[knot.Spline];
+                    float at = path.DistanceAt(owner.CurveToSplineT(knot.Knot));
+
+                    if (!centreSet)
+                    {
+                        path.At(at, out junction.centre, out _);
+                        centreSet = true;
+                    }
+
+                    bool isStart = knot.Knot == 0 && !path.closed;
+                    bool isEnd = knot.Knot == owner.Count - 1 && !path.closed;
+
+                    // The road leaves the junction forwards (unless this is
+                    // its last knot) and backwards (unless it's its first).
+                    if (!isEnd) AddArm(junction, path, Mathf.Min(at + reach, path.Length), +1f);
+                    if (!isStart) AddArm(junction, path, Mathf.Max(at - reach, 0f), -1f);
+
+                    cuts[knot.Spline].Add(new Vector2(isStart ? -1f : at - reach, isEnd ? path.Length + 1f : at + reach));
+                }
+
+                if (junction.arms.Count >= 2)
+                {
+                    JunctionShape.SortAround(junction.arms, junction.centre);
+                    junctions.Add(junction);
+                }
+            }
+        }
+        return junctions;
+    }
+
+    private static void AddArm(Junction junction, Path path, float distance, float direction)
+    {
+        path.At(distance, out Vector3 position, out Vector3 forward);
+        Vector3 outward = forward * direction;
+        outward.y = 0f;
+        junction.arms.Add(new JunctionShape.Arm
+        {
+            position = position,
+            outward = outward.normalized,
+            drawLine = true,
+            bend = 0.5f,
+        });
+    }
+
     // ---------- building the mesh ----------
 
     public void Rebuild()
@@ -114,6 +340,7 @@ public class SplineRoad : MonoBehaviour
         dirty = false;
         if (container == null) container = GetComponent<SplineContainer>();
         if (container == null) return;
+        lastLinks = LinkSummary();
 
         if (mesh == null)
         {
@@ -123,17 +350,43 @@ public class SplineRoad : MonoBehaviour
             mesh.hideFlags = HideFlags.DontSave;
         }
 
+        var paths = new List<Path>();
+        var cuts = new List<List<Vector2>>();
+        foreach (var spline in container.Splines)
+        {
+            paths.Add(Measure(spline));
+            cuts.Add(new List<Vector2>());
+        }
+
+        List<Junction> junctions = FindJunctions(paths, cuts);
+
         var vertices = new List<Vector3>();
         var uvs = new List<Vector2>();
-        var triangles = new List<int>();
+        var surface = new List<int>();
+        var lines = new List<int>();
 
-        foreach (var spline in container.Splines)
-            AddRoad(spline, vertices, uvs, triangles);
+        for (int i = 0; i < paths.Count; i++)
+            if (paths[i] != null) AddRoad(paths[i], cuts[i], vertices, uvs, surface);
+
+        var shape = new JunctionShape.Settings
+        {
+            width = width, cornerRadius = cornerRadius, cornerSegments = cornerSegments,
+            textureSize = textureLength, lineWidth = lineWidth, dashLength = dashLength, gapLength = gapLength,
+        };
+        foreach (var junction in junctions)
+        {
+            float y = junction.centre.y + heightOffset;
+            JunctionShape.AddSurface(junction.arms, junction.centre, y, shape, vertices, uvs, surface);
+            if (junctionLines)
+                JunctionShape.AddLaneLines(junction.arms, junction.centre, y + LineLift, shape, vertices, uvs, lines);
+        }
 
         mesh.Clear();
+        mesh.subMeshCount = 2; // 0 = road surface, 1 = lane lines
         mesh.SetVertices(vertices);
         mesh.SetUVs(0, uvs);
-        mesh.SetTriangles(triangles, 0);
+        mesh.SetTriangles(surface, 0);
+        mesh.SetTriangles(lines, 1);
         mesh.RecalculateNormals();
         mesh.RecalculateTangents(); // needed for normal maps
         mesh.RecalculateBounds();
@@ -141,42 +394,52 @@ public class SplineRoad : MonoBehaviour
         GetComponent<MeshFilter>().sharedMesh = mesh;
     }
 
-    /// One strip of quads along the spline. Positions are in this object's
-    /// local space, the same space the spline's knots are in.
-    private void AddRoad(Spline spline, List<Vector3> vertices, List<Vector2> uvs, List<int> triangles)
+    /// One road as strips of quads, skipping the stretches that junctions
+    /// cover. Each strip starts and ends exactly where a junction arm's mouth
+    /// is, so road and junction meet edge to edge.
+    private void AddRoad(Path path, List<Vector2> cuts, List<Vector3> vertices, List<Vector2> uvs, List<int> triangles)
     {
-        if (spline == null || spline.Count < 2) return;
+        float length = path.Length;
 
-        float length = spline.GetLength();
-        if (length < 0.01f) return;
+        // The parts of the road that are left once the junctions are cut out.
+        cuts.Sort((a, b) => a.x.CompareTo(b.x));
+        var pieces = new List<Vector2>();
+        float from = 0f;
+        foreach (var cut in cuts)
+        {
+            if (cut.x > from) pieces.Add(new Vector2(from, Mathf.Min(cut.x, length)));
+            from = Mathf.Max(from, cut.y);
+        }
+        if (from < length) pieces.Add(new Vector2(from, length));
 
-        int sections = Mathf.Max(2, Mathf.CeilToInt(length / Mathf.Max(0.05f, segmentLength)) + 1);
+        foreach (var piece in pieces)
+        {
+            if (piece.y - piece.x < 0.01f) continue;
+
+            // Cross-sections: the piece's two ends plus every measured step between.
+            var stations = new List<float> { piece.x };
+            foreach (float d in path.distances)
+                if (d > piece.x + 1e-4f && d < piece.y - 1e-4f) stations.Add(d);
+            stations.Add(piece.y);
+
+            AddStrip(path, stations, vertices, uvs, triangles);
+        }
+    }
+
+    private void AddStrip(Path path, List<float> stations, List<Vector3> vertices, List<Vector2> uvs, List<int> triangles)
+    {
         float halfWidth = width * 0.5f;
         float repeat = Mathf.Max(0.01f, textureLength);
         int first = vertices.Count;
 
-        Vector3 previous = Vector3.zero;
-        float travelled = 0f;
-
-        for (int i = 0; i < sections; i++)
+        for (int i = 0; i < stations.Count; i++)
         {
-            float t = i / (float)(sections - 1);
-            Vector3 centre = spline.EvaluatePosition(t);
-            Vector3 forward = spline.EvaluateTangent(t);
-
-            if (keepFlat) centre.y = 0f;
+            path.At(stations[i], out Vector3 centre, out Vector3 forward);
             centre.y += heightOffset;
 
             // Sideways direction on the ground, at right angles to the road.
-            forward.y = 0f;
-            if (forward.sqrMagnitude < 1e-6f) forward = Vector3.forward;
-            Vector3 right = Vector3.Cross(Vector3.up, forward.normalized).normalized;
-
-            // Measure the real distance, so the texture keeps the same size
-            // on tight curves and long straights.
-            if (i > 0) travelled += Vector3.Distance(previous, centre);
-            previous = centre;
-            float v = travelled / repeat;
+            Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
+            float v = stations[i] / repeat;
 
             vertices.Add(centre - right * halfWidth); // left edge
             vertices.Add(centre + right * halfWidth); // right edge

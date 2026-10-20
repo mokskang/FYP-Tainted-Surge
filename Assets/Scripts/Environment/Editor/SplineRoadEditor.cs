@@ -5,8 +5,9 @@ using UnityEngine;
 ///
 /// 1. "Add Branch Point" puts a child called BranchPoint beside the road.
 ///    Move it to where the side road should leave, on the side it should go.
-/// 2. "Create Branches" turns every BranchPoint into a T junction on this
-///    road plus a new SplineRoad leading away from it, then removes the point.
+/// 2. "Create Branches" breaks the road at each BranchPoint (a new knot),
+///    grows a new linked spline in this same object from there - the road
+///    draws a T junction where they meet - and removes the point.
 [CustomEditor(typeof(SplineRoad))]
 public class SplineRoadEditor : Editor
 {
@@ -43,17 +44,16 @@ public class SplineRoadEditor : Editor
 
     private static void CreateBranches(SplineRoad road)
     {
+        var container = road.GetComponent<UnityEngine.Splines.SplineContainer>();
         int made = 0;
         for (int i = road.transform.childCount - 1; i >= 0; i--)
         {
             Transform point = road.transform.GetChild(i);
             if (!point.name.StartsWith(RoadBranch.PointName)) continue;
 
-            RoadBranch.Create(road, point.position, BranchLength, out RoadJunction junction, out SplineRoad branch);
-            if (junction == null) continue;
+            Undo.RecordObject(container, "Create Branch");
+            if (!RoadBranch.Create(road, point.position, BranchLength)) continue;
 
-            Undo.RegisterCreatedObjectUndo(junction.gameObject, "Create Branch");
-            Undo.RegisterCreatedObjectUndo(branch.gameObject, "Create Branch");
             Undo.DestroyObjectImmediate(point.gameObject);
             made++;
         }
