@@ -81,6 +81,32 @@ public class SplineRoad : MonoBehaviour
         if (dirty) Rebuild();
     }
 
+    /// A point on the first spline's centre line (local space, 't' 0-1 along
+    /// it) and the road's sideways direction there (pointing right).
+    public Vector3 PointOnRoad(float t, out Vector3 right)
+    {
+        right = Vector3.right;
+        if (container == null) container = GetComponent<SplineContainer>();
+        if (container == null || container.Splines.Count == 0 || container.Splines[0].Count < 2) return Vector3.zero;
+
+        Spline spline = container.Splines[0];
+        Vector3 forward = spline.EvaluateTangent(t);
+        forward.y = 0f;
+        if (forward.sqrMagnitude > 1e-6f) right = Vector3.Cross(Vector3.up, forward.normalized).normalized;
+        return spline.EvaluatePosition(t);
+    }
+
+#if UNITY_EDITOR
+    // BranchPoints (see RoadBranch) are empty objects - show them as yellow balls.
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = Color.yellow;
+        foreach (Transform child in transform)
+            if (child.name.StartsWith(RoadBranch.PointName))
+                Gizmos.DrawSphere(child.position, 0.6f);
+    }
+#endif
+
     // ---------- building the mesh ----------
 
     public void Rebuild()

@@ -15,8 +15,15 @@ using UnityEngine.Splines;
 /// and snap every arm onto the nearest SplineRoad end so the edges, the
 /// direction and the height line up exactly.
 ///
+/// Lane lines: from the middle of every arm a dashed line runs in along its
+/// road and curves to the child called "Hub" (the junction's centre when
+/// there is none) - drag the Hub to steer them, and set each arm's bend or
+/// switch its line off on its RoadJunctionArm. The lines are the mesh's
+/// second part: give the Mesh Renderer a second material (white or yellow)
+/// to see them.
+///
 /// Keep this object in the middle of the junction. The mesh rebuilds in the
-/// Editor whenever an arm is moved or a setting changes.
+/// Editor whenever an arm or the Hub is moved or a setting changes.
 [ExecuteAlways]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class RoadJunction : MonoBehaviour
@@ -33,11 +40,21 @@ public class RoadJunction : MonoBehaviour
     [Tooltip("How big one copy of the texture is, in metres (use the material with Tiling 1 x 1).")]
     public float textureSize = 8f;
 
-    [Tooltip("Lifts the surface a little above whatever is under it, to stop flickering against the ground.")]
-    public float heightOffset = 0.01f;
+    [Tooltip("Lifts the surface a little above whatever is under it - a bit more than a SplineRoad (0.01), so a junction laid over a road covers it.")]
+    public float heightOffset = 0.015f;
 
     [Tooltip("How far away (metres) a road end can be and still be found by Snap.")]
     public float snapDistance = 12f;
+
+    [Header("Lane lines (second material on the Mesh Renderer)")]
+    public bool drawLines = true;
+    public float lineWidth = 0.25f;
+    public float dashLength = 1.5f;
+    public float gapLength = 1.5f;
+
+    public const string HubName = "Hub";
+    private const float LineLift = 0.005f; // lines sit just above the surface
+    private const int LineSamples = 48;
 
     // Between two arms this close to opposite each other (or further round)
     // the edge is simply straight - e.g. the far side of a T.
@@ -80,8 +97,13 @@ public class RoadJunction : MonoBehaviour
     {
         var text = new System.Text.StringBuilder();
         text.Append(width).Append(cornerRadius).Append(cornerSegments).Append(textureSize).Append(heightOffset);
-        foreach (Transform arm in transform)
-            text.Append(arm.localPosition.ToString("F4")).Append(arm.localRotation.ToString("F4"));
+        text.Append(drawLines).Append(lineWidth).Append(dashLength).Append(gapLength);
+        foreach (Transform child in transform)
+        {
+            text.Append(child.name).Append(child.localPosition.ToString("F4")).Append(child.localRotation.ToString("F4"));
+            var settings = child.GetComponent<RoadJunctionArm>();
+            if (settings != null) text.Append(settings.drawLine).Append(settings.bend);
+        }
         return text.ToString();
     }
 
@@ -92,6 +114,8 @@ public class RoadJunction : MonoBehaviour
         public Vector3 position;  // where the road meets the junction (local, flat)
         public Vector3 outward;   // along the road, away from the junction
         public float angle;       // for sorting the arms around the centre
+        public bool drawLine;
+        public float bend;
     }
 
     public void Rebuild()
@@ -104,6 +128,7 @@ public class RoadJunction : MonoBehaviour
             mesh.hideFlags = HideFlags.DontSave; // rebuilt from the arms, not saved in the scene
         }
         mesh.Clear();
+        mesh.subMeshCount = 2; // 0 = road surface, 1 = lane lines
 
         List<Vector3> outline = BuildOutline();
         if (outline.Count >= 3)
@@ -131,9 +156,13 @@ public class RoadJunction : MonoBehaviour
                 triangles.Add(0); triangles.Add(b); triangles.Add(a);
             }
 
+            var lineTriangles = new List<int>();
+            if (drawLines) AddLaneLines(vertices, uvs, lineTriangles);
+
             mesh.SetVertices(vertices);
             mesh.SetUVs(0, uvs);
             mesh.SetTriangles(triangles, 0);
+            mesh.SetTriangles(lineTriangles, 1);
             mesh.RecalculateNormals();
             mesh.RecalculateTangents(); // needed for normal maps
             mesh.RecalculateBounds();
@@ -147,6 +176,8 @@ public class RoadJunction : MonoBehaviour
         var arms = new List<Arm>();
         foreach (Transform child in transform)
         {
+            if (child.name == HubName) continue;
+
             Vector3 position = child.localPosition;
             position.y = 0f;
 
@@ -158,17 +189,97 @@ public class RoadJunction : MonoBehaviour
             if (outward.sqrMagnitude < 1e-6f) continue;
             outward.Normalize();
 
+            var settings = child.GetComponent<RoadJunctionArm>();
             arms.Add(new Arm
             {
                 position = position,
                 outward = outward,
                 angle = Mathf.Atan2(position.z, position.x),
+                drawLine = settings == null || settings.drawLine,
+                bend = settings != null ? settings.bend : 0.5f,
             });
         }
 
         // Anticlockwise around the centre, seen from above.
         arms.Sort((a, b) => a.angle.CompareTo(b.angle));
         return arms;
+    }
+
+    // ---------- lane lines ----------
+
+    /// The Hub's position (local, flat), or the centre without one.
+    public Vector3 HubPosition
+    {
+        get
+        {
+            Transform hub = transform.Find(HubName);
+            if (hub == null) return Vector3.zero;
+            Vector3 p = hub.localPosition;
+            p.y = 0f;
+            return p;
+        }
+    }
+
+    /// One dashed line per arm: it starts in the middle of the arm's mouth,
+    /// heads inward along the road and curves to the Hub (a quadratic
+    /// Bezier whose middle point sits 'bend' of the way along the road's
+    /// direction). Added to the vertex lists as the mesh's second part.
+    private void AddLaneLines(List<Vector3> vertices, List<Vector2> uvs, List<int> triangles)
+    {
+        Vector3 hub = HubPosition;
+        float y = heightOffset + LineLift;
+        float halfLine = lineWidth * 0.5f;
+        float period = Mathf.Max(0.01f, dashLength + gapLength);
+
+        foreach (Arm arm in CollectArms())
+        {
+            if (!arm.drawLine) continue;
+
+            Vector3 start = arm.position;
+            float reach = Vector3.Distance(start, hub);
+            if (reach < 0.05f) continue;
+            Vector3 control = start - arm.outward * (reach * Mathf.Clamp01(arm.bend));
+
+            Vector3 previous = start;
+            float travelled = 0f;
+
+            for (int s = 1; s <= LineSamples; s++)
+            {
+                float t = s / (float)LineSamples;
+                Vector3 point = Bezier(start, control, hub, t);
+                float step = Vector3.Distance(previous, point);
+
+                // Each little piece is drawn if its start falls on a dash -
+                // the same rhythm as a dashed line painted on the road.
+                if (step > 1e-5f && Mathf.Repeat(travelled, period) < dashLength)
+                {
+                    Vector3 along = (point - previous) / step;
+                    Vector3 side = new Vector3(-along.z, 0f, along.x) * halfLine;
+                    int first = vertices.Count;
+
+                    vertices.Add(new Vector3(previous.x, y, previous.z) - side);
+                    vertices.Add(new Vector3(previous.x, y, previous.z) + side);
+                    vertices.Add(new Vector3(point.x, y, point.z) - side);
+                    vertices.Add(new Vector3(point.x, y, point.z) + side);
+                    uvs.Add(new Vector2(0f, 0f)); uvs.Add(new Vector2(1f, 0f));
+                    uvs.Add(new Vector2(0f, 1f)); uvs.Add(new Vector2(1f, 1f));
+
+                    // 'side' points left of the direction of travel, so this
+                    // order is clockwise from above (facing up).
+                    triangles.Add(first + 1); triangles.Add(first + 3); triangles.Add(first + 2);
+                    triangles.Add(first + 1); triangles.Add(first + 2); triangles.Add(first);
+                }
+
+                travelled += step;
+                previous = point;
+            }
+        }
+    }
+
+    private static Vector3 Bezier(Vector3 a, Vector3 b, Vector3 c, float t)
+    {
+        float u = 1f - t;
+        return a * (u * u) + b * (2f * u * t) + c * (t * t);
     }
 
     /// The junction's edge, anticlockwise: across each arm's mouth, then a
@@ -275,10 +386,20 @@ public class RoadJunction : MonoBehaviour
     {
         var arm = new GameObject("Arm").transform;
         arm.SetParent(transform, false);
+        arm.gameObject.AddComponent<RoadJunctionArm>();
         Quaternion facing = Quaternion.Euler(0f, angle, 0f);
         arm.localRotation = facing;
         arm.localPosition = facing * Vector3.forward * distance;
         return arm;
+    }
+
+    /// The point the lane lines curve to, at the junction's centre.
+    public Transform AddHub()
+    {
+        var hub = new GameObject(HubName).transform;
+        hub.SetParent(transform, false);
+        hub.localPosition = Vector3.zero;
+        return hub;
     }
 
     /// Moves every arm onto the nearest SplineRoad end (within Snap
@@ -295,6 +416,8 @@ public class RoadJunction : MonoBehaviour
 
         foreach (Transform arm in transform)
         {
+            if (arm.name == HubName) continue;
+
             int best = -1;
             float bestDistance = snapDistance;
             for (int i = 0; i < ends.Count; i++)
