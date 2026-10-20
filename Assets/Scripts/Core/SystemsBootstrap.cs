@@ -26,7 +26,31 @@ public static class SystemsBootstrap
         // Only gameplay scenes - a future menu scene has no Player.
         if (GameObject.FindGameObjectWithTag("Player") == null) return;
 
+        ShowHudCanvas();
         PollutionManager.EnsureExists();
         LevelManager.EnsureExists();
+    }
+
+    /// The HUD canvas (health bar, XP bar, timer and the skill cards) is often
+    /// switched off in the Editor so it doesn't cover the scene while building
+    /// a level. Switch it back on for play - only while playing, so the scene
+    /// keeps it off. Scripts on a switched-off object never run, which is why
+    /// this check lives here and not on the canvas itself.
+    private static void ShowHudCanvas()
+    {
+        foreach (var skills in Object.FindObjectsOfType<SkillUpgradeUI>(true))
+        {
+            if (!skills.gameObject.activeSelf) skills.gameObject.SetActive(true);
+            if (skills.panel == null) continue;
+
+            // Every parent of the skill panel up to the canvas; the panel
+            // itself stays hidden until a level-up opens it.
+            for (Transform parent = skills.panel.transform.parent; parent != null; parent = parent.parent)
+            {
+                if (parent.gameObject.activeSelf) continue;
+                parent.gameObject.SetActive(true);
+                Debug.Log("'" + parent.name + "' was switched off in the scene - turned it on for play.", parent);
+            }
+        }
     }
 }
