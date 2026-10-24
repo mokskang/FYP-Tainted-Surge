@@ -2250,7 +2250,7 @@
     "overrideHLSLDeclaration": false,
     "hlslDeclarationOverride": 0,
     "m_Hidden": false,
-    "m_Value": 0.10000000149011612,
+    "m_Value": 0.20000000298023225,
     "m_FloatType": 0,
     "m_RangeValues": {
         "x": 0.0,
@@ -2326,7 +2326,7 @@
     "overrideHLSLDeclaration": false,
     "hlslDeclarationOverride": 0,
     "m_Hidden": false,
-    "m_Value": 8.0,
+    "m_Value": 3.0,
     "m_FloatType": 0,
     "m_RangeValues": {
         "x": 0.0,
@@ -2571,9 +2571,9 @@
     "hlslDeclarationOverride": 0,
     "m_Hidden": false,
     "m_Value": {
-        "r": 0.026379456743597986,
-        "g": 0.35849058628082278,
-        "b": 0.19022095203399659,
+        "r": 0.20943127572536469,
+        "g": 0.3660377860069275,
+        "b": 0.024172255769371988,
         "a": 0.0
     },
     "isMainColor": false,
@@ -3089,9 +3089,9 @@
     "hlslDeclarationOverride": 0,
     "m_Hidden": false,
     "m_Value": {
-        "r": 0.047596901655197147,
-        "g": 0.7207546234130859,
-        "b": 0.3775761127471924,
+        "r": 0.41918236017227175,
+        "g": 0.6452829837799072,
+        "b": 0.15949445962905885,
         "a": 0.0
     },
     "isMainColor": false,
