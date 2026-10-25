@@ -3998,32 +3998,32 @@ PrefabInstance:
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.4999999
+      value: 1.4999998
       objectReference: {fileID: 0}
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.5000067
+      value: 1.500007
       objectReference: {fileID: 0}
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.5
+      value: 1.5000004
       objectReference: {fileID: 0}
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.0615
+      value: 0.061499942
       objectReference: {fileID: 0}
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.0601
+      value: 0.06009998
       objectReference: {fileID: 0}
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.1138
+      value: -0.1138001
       objectReference: {fileID: 0}
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
@@ -4290,7 +4290,7 @@ PrefabInstance:
     - target: {fileID: 8622049127003841604, guid: 6be1c542e2f90d644bc5d132628f58dc,
         type: 3}
       propertyPath: m_Name
-      value: IronFenceNormal (1)
+      value: RustyFenceNormal (1)
       objectReference: {fileID: 0}
     - target: {fileID: 9001705352721841918, guid: 6be1c542e2f90d644bc5d132628f58dc,
         type: 3}
@@ -5448,6 +5448,7 @@ GameObject:
   - component: {fileID: 379315901}
   - component: {fileID: 379315904}
   - component: {fileID: 379315903}
+  - component: {fileID: 379315905}
   m_Layer: 0
   m_Name: PlayerCapsule
   m_TagString: Player
@@ -5791,6 +5792,33 @@ MonoBehaviour:
   damagePerTick: 4
   zoneMaterial: {fileID: 0}
   vfxPrefab: {fileID: 0}
+--- !u!54 &379315905
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 379315887}
+  serializedVersion: 4
+  m_Mass: 1
+  m_Drag: 0
+  m_AngularDrag: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!4 &383562051 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 903919535920558963, guid: 74ebaef059fbb6f4e95cd9539812c0dc,
@@ -18295,7 +18323,7 @@ PrefabInstance:
     - target: {fileID: 8622049127003841604, guid: 6be1c542e2f90d644bc5d132628f58dc,
         type: 3}
       propertyPath: m_Name
-      value: IronFenceNormal (3)
+      value: RustyFenceNormal (3)
       objectReference: {fileID: 0}
     - target: {fileID: 9001705352721841918, guid: 6be1c542e2f90d644bc5d132628f58dc,
         type: 3}
@@ -28061,7 +28089,7 @@ Transform:
   m_GameObject: {fileID: 1906762768}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -168.3, y: 18.93, z: 37.4}
+  m_LocalPosition: {x: 33.4, y: 18.93, z: 138}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -28462,7 +28490,7 @@ PrefabInstance:
     - target: {fileID: 8622049127003841604, guid: 6be1c542e2f90d644bc5d132628f58dc,
         type: 3}
       propertyPath: m_Name
-      value: IronFenceNormal (2)
+      value: RustyFenceNormal (2)
       objectReference: {fileID: 0}
     - target: {fileID: 9001705352721841918, guid: 6be1c542e2f90d644bc5d132628f58dc,
         type: 3}
@@ -33434,7 +33462,7 @@ PrefabInstance:
     - target: {fileID: 7276050437976815776, guid: 54a98a3ab723fa84786fe7b5ab7f9af4,
         type: 3}
       propertyPath: m_VersionIndex
-      value: 4151
+      value: 4169
       objectReference: {fileID: 0}
     - target: {fileID: 8607762602845045294, guid: 54a98a3ab723fa84786fe7b5ab7f9af4,
         type: 3}
@@ -33666,7 +33694,7 @@ PrefabInstance:
     - target: {fileID: 7419712619524775819, guid: d695984918a35d44b92001b6e7422919,
         type: 3}
       propertyPath: m_Name
-      value: IronFenceLight
+      value: RustyFenceLight
       objectReference: {fileID: 0}
     - target: {fileID: 7904888255142790449, guid: d695984918a35d44b92001b6e7422919,
         type: 3}
@@ -34031,32 +34059,32 @@ PrefabInstance:
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.4999614
+      value: 1.4999617
       objectReference: {fileID: 0}
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.1111084
+      value: 1.1111088
       objectReference: {fileID: 0}
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.4999999
+      value: 1.4999995
       objectReference: {fileID: 0}
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.0514
+      value: -0.051400222
       objectReference: {fileID: 0}
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.0682
+      value: 0.06820007
       objectReference: {fileID: 0}
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.1188
+      value: 0.118799925
       objectReference: {fileID: 0}
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
@@ -34076,7 +34104,7 @@ PrefabInstance:
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.0034430777
+      value: -0.0034430774
       objectReference: {fileID: 0}
     - target: {fileID: 1016273061935704115, guid: b6b0b12c57d32eb4f8efb510c435cc1a,
         type: 3}
@@ -34783,7 +34811,7 @@ PrefabInstance:
     - target: {fileID: 8622049127003841604, guid: 6be1c542e2f90d644bc5d132628f58dc,
         type: 3}
       propertyPath: m_Name
-      value: IronFenceNormal
+      value: RustyFenceNormal
       objectReference: {fileID: 0}
     - target: {fileID: 9001705352721841918, guid: 6be1c542e2f90d644bc5d132628f58dc,
         type: 3}
@@ -35418,7 +35446,7 @@ PrefabInstance:
     - target: {fileID: 803155505707429393, guid: aafbe3b20ace6a74ca09920b63117739,
         type: 3}
       propertyPath: m_Name
-      value: IronFenceHeavy
+      value: RustyFenceHeavy
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -36042,11 +36070,6 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3701782146855426010, guid: 2e26174630c414f4a90060f37b759ca9,
         type: 3}
-      propertyPath: m_LocalScale.y
-      value: 54.002
-      objectReference: {fileID: 0}
-    - target: {fileID: 3701782146855426010, guid: 2e26174630c414f4a90060f37b759ca9,
-        type: 3}
       propertyPath: m_LocalPosition.x
       value: 30.623947
       objectReference: {fileID: 0}
@@ -36101,8 +36124,7 @@ PrefabInstance:
       value: Terminal2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects:
-    - {fileID: 2999860428223663535, guid: 2e26174630c414f4a90060f37b759ca9, type: 3}
+    m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 3701782146855426010, guid: 2e26174630c414f4a90060f37b759ca9,
         type: 3}
@@ -36955,7 +36977,7 @@ PrefabInstance:
     - target: {fileID: 4729316115896668628, guid: 9b212d7dfa79cea49b9e7bcf28f871e1,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 24.46818
+      value: 20.3
       objectReference: {fileID: 0}
     - target: {fileID: 4729316115896668628, guid: 9b212d7dfa79cea49b9e7bcf28f871e1,
         type: 3}
@@ -37679,7 +37701,7 @@ PrefabInstance:
     - target: {fileID: 4711286062594025748, guid: 898ab4edb6952f94cb2cc619c1b7a61d,
         type: 3}
       propertyPath: m_Name
-      value: IronFenceSevere
+      value: RustyFenceSevere
       objectReference: {fileID: 0}
     - target: {fileID: 5344093919373833134, guid: 898ab4edb6952f94cb2cc619c1b7a61d,
         type: 3}
@@ -38712,7 +38734,7 @@ PrefabInstance:
     - target: {fileID: 4940247071567242796, guid: a0882161faaf283478354f32906dfb4a,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 25.803839
+      value: 23.3
       objectReference: {fileID: 0}
     - target: {fileID: 4940247071567242796, guid: a0882161faaf283478354f32906dfb4a,
         type: 3}

@@ -81,10 +81,41 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: f595245a4bedaa341a0d936e631db893,
         type: 3}
       propertyPath: m_Name
-      value: IronFenceNormal
+      value: RustyFenceNormal
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f595245a4bedaa341a0d936e631db893,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7795171059380451813}
   m_SourcePrefab: {fileID: 100100000, guid: f595245a4bedaa341a0d936e631db893, type: 3}
+--- !u!1 &8622049127003841604 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: f595245a4bedaa341a0d936e631db893,
+    type: 3}
+  m_PrefabInstance: {fileID: 8892008018171582741}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &7795171059380451813
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8622049127003841604}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 18.888702, y: 13.189559, z: 1.4781004}
+  m_Center: {x: 0.011029723, y: -0.012850045, z: -0.012109998}
