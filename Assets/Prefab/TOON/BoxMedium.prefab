@@ -86,5 +86,61 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b527da6e36a0ca64ca693269e9bb80a6,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8039744709231168722}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b527da6e36a0ca64ca693269e9bb80a6,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2288311495206994644}
   m_SourcePrefab: {fileID: 100100000, guid: b527da6e36a0ca64ca693269e9bb80a6, type: 3}
+--- !u!1 &5398187988079168366 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: b527da6e36a0ca64ca693269e9bb80a6,
+    type: 3}
+  m_PrefabInstance: {fileID: 5056238971440363071}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &8039744709231168722
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5398187988079168366}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.13017465, y: 0.15761879, z: 0.090943046}
+  m_Center: {x: 0.029400585, y: -0.0007772005, z: -0.0029222341}
+--- !u!65 &2288311495206994644
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5398187988079168366}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.055542182, y: 0.11864089, z: 0.073478505}
+  m_Center: {x: -0.06291988, y: -0.020265719, z: -0.01045588}
