@@ -92,6 +92,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2821966459559329615}
+  - component: {fileID: 674828108177760402}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -115,6 +116,27 @@ Transform:
   - {fileID: 4888049999773825889}
   m_Father: {fileID: 6744967217998817544}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!95 &674828108177760402
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3959976321018637486}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 54d0079621517574e8e36459d46330c6, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &6067765506817696417
 GameObject:
   m_ObjectHideFlags: 0
@@ -140,9 +162,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6067765506817696417}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.000000036641847, y: 0.24040774, z: -0.000000009075139, w: 0.970672}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 93.22745, y: 12.35, z: 28.961609}
-  m_LocalScale: {x: 30, y: 30, z: 30}
+  m_LocalScale: {x: 25, y: 25, z: 25}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 2821966459559329615}

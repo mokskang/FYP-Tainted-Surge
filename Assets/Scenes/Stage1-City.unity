@@ -13813,6 +13813,7 @@ MonoBehaviour:
   knockbackForce: 6
   knockbackDuration: 0.15
   flashDuration: 0.1
+  turnSpeed: 360
 --- !u!135 &967878774
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -17356,7 +17357,16 @@ MonoBehaviour:
   bossHpPerKill: 400
   bossAbsorbFraction: 0.6
   bossAbsorbCap: 1.2
-  enemyTypes: []
+  enemyTypes:
+  - name: Brute
+    pollutionType: 1
+    hpMult: 3
+    speedMult: 0.6
+    damageMult: 2
+    scale: 1
+    color: {r: 0.29, g: 0.639, b: 0.78, a: 1}
+    prefab: {fileID: 0}
+    splitInto: 2
 --- !u!4 &1208519689
 Transform:
   m_ObjectHideFlags: 0
@@ -36397,105 +36407,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 756512d5cd0e70646ad5ccbf86b0c20d, type: 3}
---- !u!1001 &6448978003060423088
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 6067765506817696417, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
-        type: 3}
-      propertyPath: m_Name
-      value: SlimeEnemy
-      objectReference: {fileID: 0}
-    - target: {fileID: 6744967217998817544, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
-        type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 93.22745
-      objectReference: {fileID: 0}
-    - target: {fileID: 6744967217998817544, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
-        type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 10.94
-      objectReference: {fileID: 0}
-    - target: {fileID: 6744967217998817544, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
-        type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 28.961609
-      objectReference: {fileID: 0}
-    - target: {fileID: 6744967217998817544, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
-        type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.970672
-      objectReference: {fileID: 0}
-    - target: {fileID: 6744967217998817544, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
-        type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0.000000036641847
-      objectReference: {fileID: 0}
-    - target: {fileID: 6744967217998817544, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
-        type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.24040774
-      objectReference: {fileID: 0}
-    - target: {fileID: 6744967217998817544, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
-        type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0.000000009075139
-      objectReference: {fileID: 0}
-    - target: {fileID: 6744967217998817544, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6744967217998817544, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6744967217998817544, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 3959976321018637486, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 6448978003060423090}
-  m_SourcePrefab: {fileID: 100100000, guid: bd7debfd4eb17b84bbc0e3e2b289aec6, type: 3}
---- !u!1 &6448978003060423089 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3959976321018637486, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
-    type: 3}
-  m_PrefabInstance: {fileID: 6448978003060423088}
-  m_PrefabAsset: {fileID: 0}
---- !u!95 &6448978003060423090
-Animator:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6448978003060423089}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 54d0079621517574e8e36459d46330c6, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &6501189239106309816
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -38802,4 +38713,3 @@ SceneRoots:
   - {fileID: 1104551796}
   - {fileID: 1570057840}
   - {fileID: 992244060}
-  - {fileID: 6448978003060423088}
