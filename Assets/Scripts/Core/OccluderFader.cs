@@ -18,7 +18,7 @@ using UnityEngine.Rendering;
 public class OccluderFader : MonoBehaviour
 {
     [Tooltip("How see-through a blocking object becomes (0 = invisible, 1 = solid).")]
-    [Range(0f, 1f)] public float fadedAlpha = 0.3f;
+    [Range(0f, 1f)] public float fadedAlpha = 0.2f;
 
     [Tooltip("How quickly objects fade out and back in.")]
     public float fadeSpeed = 6f;
