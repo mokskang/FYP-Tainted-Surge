@@ -15,12 +15,12 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 9
   m_Fog: 1
-  m_FogColor: {r: 0.4449391, g: 0.5169811, b: 0.32677108, a: 1}
+  m_FogColor: {r: 0.7230636, g: 0.8113208, b: 0.5801709, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
-  m_LinearFogStart: 20
-  m_LinearFogEnd: 75
-  m_AmbientSkyColor: {r: 0.18634984, g: 0.2679245, b: 0.15721604, a: 1}
+  m_LinearFogStart: 45
+  m_LinearFogEnd: 80
+  m_AmbientSkyColor: {r: 0.72167933, g: 0.8037735, b: 0.5747739, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
@@ -21122,7 +21122,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 379315888}
-  offset: {x: 0, y: 22, z: -22}
+  offset: {x: 0, y: 30, z: -30}
   turnLeftKey: 113
   turnRightKey: 101
   turnSpeed: 90
@@ -27684,8 +27684,8 @@ Light:
   serializedVersion: 10
   m_Type: 1
   m_Shape: 0
-  m_Color: {r: 0.81326973, g: 0.87169814, b: 0.5378213, a: 1}
-  m_Intensity: 1
+  m_Color: {r: 0.8855121, g: 0.90943396, b: 0.7738768, a: 1}
+  m_Intensity: 1.3
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
