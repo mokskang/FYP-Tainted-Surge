@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class EnemyChase : MonoBehaviour
@@ -37,6 +38,13 @@ public class EnemyChase : MonoBehaviour
     private Color baseColor;
     private float flashTimer;
 
+    // A model (EnemySpawner prefab) has its renderers on child objects and a
+    // texture that tinting white wouldn't change, so it flashes by making
+    // its materials glow white instead.
+    private Material[] modelMaterials;
+    private Color[] modelEmission;
+    private bool modelFlashing;
+
     private Vector3 knockback;
     private float knockbackTimer;
 
@@ -70,6 +78,39 @@ public class EnemyChase : MonoBehaviour
 
         rend = GetComponent<Renderer>();
         if (rend != null) baseColor = rend.material.color;
+        else FindModelMaterials();
+    }
+
+    private void OnDestroy()
+    {
+        // .materials below made copies just for this enemy - free them.
+        if (modelMaterials == null) return;
+        foreach (Material m in modelMaterials) Destroy(m);
+    }
+
+    /// This enemy's own copies of its model's materials (the ones that can
+    /// glow), with emission switched on but black so nothing changes yet.
+    private void FindModelMaterials()
+    {
+        var found = new List<Material>();
+        foreach (Renderer r in GetComponentsInChildren<Renderer>())
+            foreach (Material m in r.materials)
+                if (m.HasProperty("_EmissionColor")) found.Add(m);
+
+        modelMaterials = found.ToArray();
+        modelEmission = new Color[modelMaterials.Length];
+        for (int i = 0; i < modelMaterials.Length; i++)
+        {
+            modelEmission[i] = modelMaterials[i].GetColor("_EmissionColor");
+            modelMaterials[i].EnableKeyword("_EMISSION");
+        }
+    }
+
+    private void SetModelFlash(bool on)
+    {
+        modelFlashing = on;
+        for (int i = 0; i < modelMaterials.Length; i++)
+            modelMaterials[i].SetColor("_EmissionColor", on ? Color.white : modelEmission[i]);
     }
 
     private void Update()
@@ -77,6 +118,7 @@ public class EnemyChase : MonoBehaviour
         hitCooldown -= Time.deltaTime;
         flashTimer -= Time.deltaTime;
         if (rend != null) rend.material.color = flashTimer > 0f ? Color.white : baseColor;
+        else if (modelMaterials != null && modelFlashing != flashTimer > 0f) SetModelFlash(flashTimer > 0f);
 
         if (slowTimer > 0f)
         {
