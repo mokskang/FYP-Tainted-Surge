@@ -20,6 +20,10 @@ public class EnemyChase : MonoBehaviour
     public float knockbackDuration = 0.15f;
     public float flashDuration = 0.1f;
 
+    // Turns to face the player, in degrees per second. The model's front
+    // should point along its blue (Z) arrow in the prefab.
+    public float turnSpeed = 360f;
+
     /// Called once when this enemy's HP runs out (before it is destroyed).
     /// The pollution boss uses it to trigger its "defeated" payoff.
     public System.Action onKilled;
@@ -138,6 +142,12 @@ public class EnemyChase : MonoBehaviour
         Vector3 toTarget = target.position - transform.position;
         toTarget.y = 0f;
         float dist = toTarget.magnitude;
+
+        if (dist > 0.01f)
+        {
+            Quaternion facing = Quaternion.LookRotation(toTarget, Vector3.up);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, turnSpeed * Time.deltaTime);
+        }
 
         // Stop closing in once at contactRange instead of always chasing
         // straight to the target, so the enemy settles at the player's
