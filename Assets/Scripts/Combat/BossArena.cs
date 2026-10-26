@@ -92,7 +92,7 @@ public class BossArena : MonoBehaviour
         if (offset.sqrMagnitude <= limit * limit) return;
 
         Vector3 inside = center + offset.normalized * limit;
-        player.position = new Vector3(inside.x, player.position.y, inside.z);
+        PlayerMove.Teleport(player, new Vector3(inside.x, player.position.y, inside.z));
     }
 
     private void OnDestroy()

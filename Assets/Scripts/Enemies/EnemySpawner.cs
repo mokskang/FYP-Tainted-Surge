@@ -93,7 +93,7 @@ public class EnemySpawner : MonoBehaviour
         {
             if (player == null) return 0f;
             var col = player.GetComponent<Collider>();
-            return col != null ? col.bounds.min.y : player.position.y - 1f;
+            return col != null && col.enabled ? col.bounds.min.y : player.position.y - 1f;
         }
     }
 
@@ -254,6 +254,12 @@ public class EnemySpawner : MonoBehaviour
         enemy.tag = "Enemy";
         enemy.transform.position = spawnPos;
         enemy.transform.localScale = Vector3.one * scale;
+
+        // Enemies hurt the player by distance (EnemyChase), not by physics;
+        // a solid collider would make the player's Character Controller
+        // bump into them and get boxed in. Bullets still hit triggers.
+        var body = enemy.GetComponent<Collider>();
+        if (body != null) body.isTrigger = true;
 
         // Elites and bosses are their family colour washed toward white.
         Color color = t.color;

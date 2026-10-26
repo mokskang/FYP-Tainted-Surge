@@ -99,6 +99,10 @@ public class LevelExit : MonoBehaviour
         if (move != null) move.enabled = false;
         var shoot = player.GetComponent<PlayerShoot>();
         if (shoot != null) shoot.enabled = false;
+        // The drop moves the player through the ground, which a Character
+        // Controller would stop.
+        var controller = player.GetComponent<CharacterController>();
+        if (controller != null) controller.enabled = false;
         var health = player.GetComponent<PlayerHealth>();
         if (health != null) health.GrantInvincibility(DescentTime + 2f);
     }

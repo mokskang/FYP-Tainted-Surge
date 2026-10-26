@@ -1,8 +1,28 @@
 using UnityEngine;
 
+/// Moves the player with WASD, relative to the camera. With a Character
+/// Controller on the player (recommended) walls and buildings block the
+/// player, who slides along them and steps up kerbs; without one the player
+/// simply moves through everything.
 public class PlayerMove : MonoBehaviour
 {
     public float moveSpeed = 5f;
+
+    [Tooltip("How fast the player falls back down after stepping off a kerb.")]
+    public float gravity = 20f;
+
+    private CharacterController controller;
+    private float fallSpeed;
+    // The player never sinks below the height they started at, so parts of
+    // the level without a collider under them (e.g. the roads) still work
+    // as ground.
+    private float floorY;
+
+    private void Awake()
+    {
+        controller = GetComponent<CharacterController>();
+        floorY = transform.position.y;
+    }
 
     private void Update()
     {
@@ -16,8 +36,41 @@ public class PlayerMove : MonoBehaviour
         Vector3 right = cam != null ? Flat(cam.transform.right) : Vector3.right;
         Vector3 forward = cam != null ? Flat(cam.transform.forward) : Vector3.forward;
 
-        Vector3 move = (right * h + forward * v).normalized;
-        transform.position += move * moveSpeed * Time.deltaTime;
+        Vector3 move = (right * h + forward * v).normalized * moveSpeed;
+
+        if (controller == null || !controller.enabled)
+        {
+            transform.position += move * Time.deltaTime;
+            return;
+        }
+
+        // Gentle downward push while grounded keeps the controller on the
+        // ground; off a kerb it falls with gravity.
+        fallSpeed = controller.isGrounded ? -1f : fallSpeed - gravity * Time.deltaTime;
+        controller.Move((move + Vector3.up * fallSpeed) * Time.deltaTime);
+
+        if (transform.position.y < floorY)
+        {
+            fallSpeed = 0f;
+            Teleport(transform, new Vector3(transform.position.x, floorY, transform.position.z));
+        }
+    }
+
+    /// Moves the player straight to 'position'. A Character Controller
+    /// ignores ordinary position changes, so it is switched off for the jump.
+    public static void Teleport(Transform player, Vector3 position)
+    {
+        var controller = player.GetComponent<CharacterController>();
+        if (controller != null && controller.enabled)
+        {
+            controller.enabled = false;
+            player.position = position;
+            controller.enabled = true;
+        }
+        else
+        {
+            player.position = position;
+        }
     }
 
     private static Vector3 Flat(Vector3 direction)
