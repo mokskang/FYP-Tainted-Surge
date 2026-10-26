@@ -15,6 +15,9 @@ public class EnemySpawner : MonoBehaviour
         public float damageMult = 1f;
         public float scale = 1f;
         public Color color = Color.white;
+
+        [Tooltip("The enemy's model. Its pivot should be at its feet and it needs a collider. Leave empty for a plain coloured sphere.")]
+        public GameObject prefab;
     }
 
     public Transform player;
@@ -106,18 +109,23 @@ public class EnemySpawner : MonoBehaviour
 
     private void Awake()
     {
-        if (enemyTypes == null || enemyTypes.Length == 0)
+        if (enemyTypes == null || enemyTypes.Length == 0) FillDefaultEnemyTypes();
+    }
+
+    /// One family per pollution meter, tinted with that meter's HUD colour so
+    /// an enemy's colour tells you which bar feeds it. Also on the
+    /// component's right-click menu, to get the list into the Inspector and
+    /// drag models onto it.
+    [ContextMenu("Fill Default Enemy Types")]
+    private void FillDefaultEnemyTypes()
+    {
+        enemyTypes = new EnemyType[]
         {
-            // One family per pollution meter, tinted with that meter's HUD
-            // colour so an enemy's colour tells you which bar feeds it.
-            enemyTypes = new EnemyType[]
-            {
-                new EnemyType { name = "Grunt",   pollutionType = PollutionType.Waste, hpMult = 1f,   speedMult = 1f,   damageMult = 1f,   scale = 1f,   color = PollutionPalette.ColorOf(PollutionType.Waste) },
-                new EnemyType { name = "Runner",  pollutionType = PollutionType.Air,   hpMult = 0.5f, speedMult = 1.5f, damageMult = 0.7f, scale = 0.7f, color = PollutionPalette.ColorOf(PollutionType.Air) },
-                new EnemyType { name = "Brute",   pollutionType = PollutionType.Water, hpMult = 3f,   speedMult = 0.6f, damageMult = 2f,   scale = 1.6f, color = PollutionPalette.ColorOf(PollutionType.Water) },
-                new EnemyType { name = "Crawler", pollutionType = PollutionType.Soil,  hpMult = 2f,   speedMult = 0.8f, damageMult = 1.2f, scale = 1.3f, color = PollutionPalette.ColorOf(PollutionType.Soil) },
-            };
-        }
+            new EnemyType { name = "Grunt",   pollutionType = PollutionType.Waste, hpMult = 1f,   speedMult = 1f,   damageMult = 1f,   scale = 1f,   color = PollutionPalette.ColorOf(PollutionType.Waste) },
+            new EnemyType { name = "Runner",  pollutionType = PollutionType.Air,   hpMult = 0.5f, speedMult = 1.5f, damageMult = 0.7f, scale = 0.7f, color = PollutionPalette.ColorOf(PollutionType.Air) },
+            new EnemyType { name = "Brute",   pollutionType = PollutionType.Water, hpMult = 3f,   speedMult = 0.6f, damageMult = 2f,   scale = 1.6f, color = PollutionPalette.ColorOf(PollutionType.Water) },
+            new EnemyType { name = "Crawler", pollutionType = PollutionType.Soil,  hpMult = 2f,   speedMult = 0.8f, damageMult = 1.2f, scale = 1.3f, color = PollutionPalette.ColorOf(PollutionType.Soil) },
+        };
     }
 
     private void Update()
@@ -247,27 +255,43 @@ public class EnemySpawner : MonoBehaviour
         float angle = Random.Range(0f, Mathf.PI * 2f);
         Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
         Vector3 spawnPos = player.position + offset;
-        spawnPos.y = GroundY + scale * 0.5f; // the sphere rests on the player's ground
+        spawnPos.y = GroundY; // stands on the player's ground
 
-        GameObject enemy = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        GameObject enemy;
+        if (t.prefab != null)
+        {
+            // A model's pivot is at its feet, so it goes straight on the
+            // ground. Its own size in the prefab is kept and scaled up from.
+            enemy = Instantiate(t.prefab, spawnPos, t.prefab.transform.rotation);
+            enemy.transform.localScale = t.prefab.transform.localScale * scale;
+        }
+        else
+        {
+            // A sphere's pivot is its middle: lift it by half its size.
+            enemy = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            enemy.transform.position = spawnPos + Vector3.up * (scale * 0.5f);
+            enemy.transform.localScale = Vector3.one * scale;
+        }
         enemy.name = boss ? "Boss_" + t.pollutionType : "Enemy";
         enemy.tag = "Enemy";
-        enemy.transform.position = spawnPos;
-        enemy.transform.localScale = Vector3.one * scale;
 
         // Enemies hurt the player by distance (EnemyChase), not by physics;
         // a solid collider would make the player's Character Controller
         // bump into them and get boxed in. Bullets still hit triggers.
-        var body = enemy.GetComponent<Collider>();
+        var body = enemy.GetComponentInChildren<Collider>();
         if (body != null) body.isTrigger = true;
 
-        // Elites and bosses are their family colour washed toward white.
-        Color color = t.color;
-        if (boss) color = Color.Lerp(color, Color.white, 0.35f);
-        else if (elite) color = Color.Lerp(color, Color.white, 0.3f);
+        // Only the plain spheres are coloured - a model keeps its texture.
+        if (t.prefab == null)
+        {
+            // Elites and bosses are their family colour washed toward white.
+            Color color = t.color;
+            if (boss) color = Color.Lerp(color, Color.white, 0.35f);
+            else if (elite) color = Color.Lerp(color, Color.white, 0.3f);
 
-        var rend = enemy.GetComponent<Renderer>();
-        if (rend != null) rend.material.color = color;
+            var rend = enemy.GetComponent<Renderer>();
+            if (rend != null) rend.material.color = color;
+        }
 
         float difficulty = Mathf.Min(1f + runTime * difficultyPerSecond, maxDifficultyScale);
         float pollutionScale = PollutionScale(t.pollutionType);
@@ -320,6 +344,25 @@ public class EnemySpawner : MonoBehaviour
         // from being elite / a boss only adds the extra sphere radius.
         chase.contactRange = chase.contactRange * t.scale + (scale - t.scale) * 0.5f;
 
+        if (t.prefab != null)
+        {
+            // The sums above assume a 1-wide sphere; a model is measured
+            // instead. Same margin as the sphere: 0.7 beyond its edge.
+            float radius = FootprintRadius(enemy);
+            chase.bodyRadius = radius;
+            chase.contactRange = radius + 0.7f;
+        }
+
         return chase;
+    }
+
+    /// Half the width of a model seen from above, measured from its
+    /// renderers.
+    private static float FootprintRadius(GameObject model)
+    {
+        float radius = 0f;
+        foreach (var rend in model.GetComponentsInChildren<Renderer>())
+            radius = Mathf.Max(radius, Mathf.Max(rend.bounds.extents.x, rend.bounds.extents.z));
+        return radius > 0f ? radius : 0.5f;
     }
 }
