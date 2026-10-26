@@ -27,6 +27,7 @@ public static class SystemsBootstrap
         if (GameObject.FindGameObjectWithTag("Player") == null) return;
 
         ShowHudCanvas();
+        OccluderFader.EnsureOnMainCamera();
         PollutionManager.EnsureExists();
         LevelManager.EnsureExists();
     }
