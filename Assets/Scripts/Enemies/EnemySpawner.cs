@@ -18,6 +18,9 @@ public class EnemySpawner : MonoBehaviour
 
         [Tooltip("The enemy's model. Its pivot should be at its feet and it needs a collider. Leave empty for a plain coloured sphere.")]
         public GameObject prefab;
+
+        [Tooltip("How many half-size copies burst out when one dies (0 = none). Bosses don't split, and the copies don't split again.")]
+        public int splitInto;
     }
 
     public Transform player;
@@ -123,7 +126,7 @@ public class EnemySpawner : MonoBehaviour
         {
             new EnemyType { name = "Grunt",   pollutionType = PollutionType.Waste, hpMult = 1f,   speedMult = 1f,   damageMult = 1f,   scale = 1f,   color = PollutionPalette.ColorOf(PollutionType.Waste) },
             new EnemyType { name = "Runner",  pollutionType = PollutionType.Air,   hpMult = 0.5f, speedMult = 1.5f, damageMult = 0.7f, scale = 0.7f, color = PollutionPalette.ColorOf(PollutionType.Air) },
-            new EnemyType { name = "Brute",   pollutionType = PollutionType.Water, hpMult = 3f,   speedMult = 0.6f, damageMult = 2f,   scale = 1.6f, color = PollutionPalette.ColorOf(PollutionType.Water) },
+            new EnemyType { name = "Brute",   pollutionType = PollutionType.Water, hpMult = 3f,   speedMult = 0.6f, damageMult = 2f,   scale = 1.6f, color = PollutionPalette.ColorOf(PollutionType.Water), splitInto = 2 },
             new EnemyType { name = "Crawler", pollutionType = PollutionType.Soil,  hpMult = 2f,   speedMult = 0.8f, damageMult = 1.2f, scale = 1.3f, color = PollutionPalette.ColorOf(PollutionType.Soil) },
         };
     }
@@ -353,7 +356,37 @@ public class EnemySpawner : MonoBehaviour
             chase.contactRange = radius + 0.7f;
         }
 
+        if (!boss && t.splitInto > 0) chase.onKilled += () => Split(t, chase);
+
         return chase;
+    }
+
+    /// When a splitting enemy (Water) dies, 'splitInto' half-size copies of
+    /// it burst out where it died, spread around that spot. Each has half its
+    /// health, damage and XP.
+    private void Split(EnemyType t, EnemyChase parent)
+    {
+        Vector3 at = parent.transform.position;
+        // A sphere's position is its middle; a half-size one sits lower.
+        if (t.prefab == null) at.y -= parent.transform.localScale.y * 0.25f;
+
+        float start = Random.Range(0f, Mathf.PI * 2f);
+        for (int i = 0; i < t.splitInto; i++)
+        {
+            EnemyChase piece = Spawn(t, false, false, 0f);
+            piece.onKilled = null; // the copies don't split again
+
+            piece.transform.localScale = parent.transform.localScale * 0.5f;
+            piece.bodyRadius = parent.bodyRadius * 0.5f;
+            piece.contactRange = parent.contactRange - piece.bodyRadius;
+
+            float angle = start + Mathf.PI * 2f * i / t.splitInto;
+            piece.transform.position = at + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * piece.bodyRadius;
+
+            piece.maxHp = parent.maxHp * 0.5f;
+            piece.contactDamage = parent.contactDamage * 0.5f;
+            piece.xpValue = parent.xpValue * 0.5f;
+        }
     }
 
     /// Half the width of a model seen from above, measured from its
