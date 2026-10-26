@@ -43,15 +43,15 @@ public class Bullet : MonoBehaviour
         var chase = enemyObj.GetComponent<EnemyChase>();
         if (chase != null) chase.TakeDamage(damage);
 
-        VfxSpawner.Spawn(impactVfxPrefab, enemyObj.transform.position, Quaternion.identity);
+        VfxSpawner.Spawn(impactVfxPrefab, EnemyChase.AimPoint(enemyObj), Quaternion.identity);
 
         if (chainsRemaining <= 0) return;
 
         GameObject next = FindNearestUnhitEnemy(enemyObj.transform.position);
         if (next == null) return;
 
-        ZapEffect.Spawn(enemyObj.transform.position, next.transform.position, zapMaterial);
-        VfxSpawner.Spawn(chainVfxPrefab, next.transform.position, Quaternion.identity);
+        ZapEffect.Spawn(EnemyChase.AimPoint(enemyObj), EnemyChase.AimPoint(next), zapMaterial);
+        VfxSpawner.Spawn(chainVfxPrefab, EnemyChase.AimPoint(next), Quaternion.identity);
 
         chainsRemaining--;
         HitEnemy(next);

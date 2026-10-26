@@ -73,6 +73,15 @@ public class EnemyChase : MonoBehaviour
     /// True once HP has run out, even if Destroy hasn't taken effect yet.
     public bool IsDead { get { return dead; } }
 
+    /// Where to aim at an enemy and show hits on it: the middle of its
+    /// collider. A model's own position is at its feet - or, for a flying
+    /// one, on the ground below it.
+    public static Vector3 AimPoint(GameObject enemy)
+    {
+        var body = enemy.GetComponentInChildren<Collider>();
+        return body != null ? body.bounds.center : enemy.transform.position;
+    }
+
     private void Start()
     {
         hp = maxHp;

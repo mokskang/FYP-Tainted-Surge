@@ -26,7 +26,7 @@ public class PlayerShoot : MonoBehaviour
         if (targets.Count == 0) return;
 
         foreach (var t in targets)
-            Shoot(t.position);
+            Shoot(EnemyChase.AimPoint(t.gameObject));
 
         cooldown = 1f / fireRate;
     }
