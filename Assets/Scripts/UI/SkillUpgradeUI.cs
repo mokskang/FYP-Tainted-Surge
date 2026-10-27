@@ -140,14 +140,16 @@ public class SkillUpgradeUI : MonoBehaviour
                 description = "Auto-shot fire rate +12%.",
                 category = Category.Sustainable,
                 pollution = new[] { Waste(-4) },
-                apply = () => { if (playerShoot != null) playerShoot.fireRateMultiplier += 0.12f; }
+                apply = () => { if (playerShoot != null) playerShoot.fireRateMultiplier += 0.12f; },
+                maxBonus = "Fire rate +45% while standing still.",
+                applyMax = () => { if (playerShoot != null) playerShoot.stillFireRateBonus = 0.45f; }
             },
             // ---- auto-shot: damage (Fast / Sustainable pair) ----
             new SkillOption {
                 skillName = "Heavy Rounds",
                 description = "Auto-shot damage +30%.",
                 category = Category.Fast,
-                pollution = new[] { Air(6) },
+                pollution = new[] { Soil(4), Air(3) },
                 apply = () => { if (playerShoot != null) playerShoot.damageMultiplier += 0.30f; }
             },
             new SkillOption {
@@ -189,7 +191,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 skillName = "Piercing Rounds",
                 description = "Auto-shot bullets pierce +1 more enemy before stopping.",
                 category = Category.Fast,
-                pollution = new[] { Air(5), Waste(5) },
+                pollution = new[] { Air(3), Waste(3) },
                 apply = () => { if (playerShoot != null) playerShoot.pierceLevel += 1; }
             },
             new SkillOption {

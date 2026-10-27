@@ -26,12 +26,25 @@ public class PlayerShoot : MonoBehaviour
     public int burstCount = 1;
     public float burstGap = 0.08f;
 
+    // Extra fire rate while the player stands still (Efficient Loader Lv 5),
+    // added to fireRateMultiplier.
+    public float stillFireRateBonus;
+
+    // Slower than this (metres a second) counts as standing still.
+    private const float StillSpeed = 0.2f;
+
     private float cooldown;
     private int burstLeft;
     private float burstTimer;
+    private Vector3 lastPosition;
 
     private void Update()
     {
+        Vector3 step = transform.position - lastPosition;
+        step.y = 0f;
+        bool standingStill = step.magnitude <= StillSpeed * Time.deltaTime;
+        lastPosition = transform.position;
+
         cooldown -= Time.deltaTime;
 
         if (burstLeft > 0)
@@ -50,7 +63,8 @@ public class PlayerShoot : MonoBehaviour
 
         burstLeft = burstCount - 1;
         burstTimer = burstGap;
-        cooldown = 1f / (fireRate * fireRateMultiplier);
+        float rateBonus = standingStill ? stillFireRateBonus : 0f;
+        cooldown = 1f / (fireRate * (fireRateMultiplier + rateBonus));
     }
 
     /// One bullet at each of the nearest (1 + extraTargets) enemies, aimed
