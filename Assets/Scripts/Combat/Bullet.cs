@@ -19,7 +19,13 @@ public class Bullet : MonoBehaviour
     public float explosionRadius = 2f;
     public GameObject explosionVfxPrefab;
 
+    // Piercing Rounds Lv 5: each enemy already pierced adds this share of
+    // damage to the next hit, up to maxPierceBonus (0 = off).
+    public float damagePerPierce;
+    public float maxPierceBonus = 0.5f;
+
     private readonly HashSet<GameObject> hitSet = new HashSet<GameObject>();
+    private int enemiesPierced;
 
     /// A plain bullet: a small trigger sphere flying at 'velocity' (moved by
     /// hand in Update) for 'life' seconds. Set its extras on what this returns.
@@ -62,7 +68,7 @@ public class Bullet : MonoBehaviour
         // Pierce lets the bullet keep flying and hit something further
         // along its path, distinct from chaining (an instant jump to a
         // nearby target regardless of travel direction).
-        if (pierceRemaining > 0) { pierceRemaining--; return; }
+        if (pierceRemaining > 0) { pierceRemaining--; enemiesPierced++; return; }
         Destroy(gameObject);
     }
 
@@ -70,11 +76,12 @@ public class Bullet : MonoBehaviour
     {
         hitSet.Add(enemyObj);
 
+        float hitDamage = damage * (1f + Mathf.Min(maxPierceBonus, damagePerPierce * enemiesPierced));
         var chase = enemyObj.GetComponent<EnemyChase>();
-        if (chase != null) chase.TakeDamage(damage);
+        if (chase != null) chase.TakeDamage(hitDamage);
 
         VfxSpawner.Spawn(impactVfxPrefab, EnemyChase.AimPoint(enemyObj), Quaternion.identity);
-        if (explosionFraction > 0f) Explode(enemyObj);
+        if (explosionFraction > 0f) Explode(enemyObj, hitDamage);
 
         if (chainsRemaining <= 0) return;
 
@@ -91,7 +98,7 @@ public class Bullet : MonoBehaviour
     /// Splash around the enemy just hit: the others within explosionRadius
     /// (measured along the ground) take explosionFraction of the damage,
     /// without being knocked back.
-    private void Explode(GameObject center)
+    private void Explode(GameObject center, float hitDamage)
     {
         Vector3 at = center.transform.position;
         VfxSpawner.Spawn(explosionVfxPrefab, EnemyChase.AimPoint(center), Quaternion.identity);
@@ -105,7 +112,7 @@ public class Bullet : MonoBehaviour
             if (offset.magnitude > explosionRadius) continue;
 
             var chase = e.GetComponent<EnemyChase>();
-            if (chase != null) chase.TakeDamage(damage * explosionFraction, false);
+            if (chase != null) chase.TakeDamage(hitDamage * explosionFraction, false);
         }
     }
 

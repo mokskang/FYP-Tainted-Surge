@@ -201,7 +201,9 @@ public class SkillUpgradeUI : MonoBehaviour
                 description = "Auto-shot bullets pierce +1 more enemy before stopping.",
                 category = Category.Fast,
                 pollution = new[] { Air(3), Waste(3) },
-                apply = () => { if (playerShoot != null) playerShoot.pierceLevel += 1; }
+                apply = () => { if (playerShoot != null) playerShoot.pierceLevel += 1; },
+                maxBonus = "Bullets pierce every enemy in line, +10% damage per enemy pierced (up to +50%).",
+                applyMax = () => { if (playerShoot != null) playerShoot.pierceAll = true; }
             },
             new SkillOption {
                 skillName = "Scrap Scatter",

@@ -36,6 +36,10 @@ public class PlayerShoot : MonoBehaviour
     public float explosionFraction;
     public GameObject explosionVfxPrefab;
 
+    // Piercing Rounds Lv 5: bullets pierce every enemy in their path, each
+    // one pierced adding 10% damage to the next hit (up to +50%).
+    public bool pierceAll;
+
     // Slower than this (metres a second) counts as standing still.
     private const float StillSpeed = 0.2f;
 
@@ -114,7 +118,8 @@ public class PlayerShoot : MonoBehaviour
         b.zapMaterial = zapMaterial;
         b.chainVfxPrefab = chainVfxPrefab;
         b.impactVfxPrefab = impactVfxPrefab;
-        b.pierceRemaining = pierceLevel;
+        b.pierceRemaining = pierceAll ? int.MaxValue : pierceLevel;
+        b.damagePerPierce = pierceAll ? 0.1f : 0f;
         b.explosionFraction = explosionFraction;
         b.explosionVfxPrefab = explosionVfxPrefab;
 
