@@ -107,6 +107,11 @@ public class SkillUpgradeUI : MonoBehaviour
     // once) instead of being lost - the panel just reopens after each pick.
     private int pendingLevelUps;
 
+    // Recycled Rounds Lv 5: every KillsPerRecycle kills lower Waste by 1.
+    private const int KillsPerRecycle = 5;
+    private bool recyclingKills;
+    private int killsCounted;
+
     private void Awake()
     {
         allSkills = new SkillOption[]
@@ -159,7 +164,9 @@ public class SkillUpgradeUI : MonoBehaviour
                 description = "Auto-shot damage +15%.",
                 category = Category.Sustainable,
                 pollution = new[] { Waste(-6) },
-                apply = () => { if (playerShoot != null) playerShoot.damageMultiplier += 0.15f; }
+                apply = () => { if (playerShoot != null) playerShoot.damageMultiplier += 0.15f; },
+                maxBonus = "Every 5 kills: Waste -1.",
+                applyMax = () => { recyclingKills = true; }
             },
             new SkillOption {
                 skillName = "Reclaimer Chainsaw",
@@ -279,6 +286,25 @@ public class SkillUpgradeUI : MonoBehaviour
         foreach (var s in allSkills)
             if (s.skillName == skillName) return s;
         throw new System.ArgumentException("No skill called " + skillName);
+    }
+
+    private void OnEnable()
+    {
+        EnemyChase.Killed += OnEnemyKilled;
+    }
+
+    private void OnDisable()
+    {
+        EnemyChase.Killed -= OnEnemyKilled;
+    }
+
+    private void OnEnemyKilled(EnemyChase enemy)
+    {
+        if (!recyclingKills) return;
+
+        killsCounted++;
+        if (killsCounted % KillsPerRecycle == 0 && PollutionManager.Instance != null)
+            PollutionManager.Instance.Add(PollutionType.Waste, -1f);
     }
 
     public void OnPlayerLevelUp()
