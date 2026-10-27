@@ -28,8 +28,23 @@ public class SkillUpgradeUI : MonoBehaviour
         public string maxBonus;
         public System.Action applyMax;
 
+        // Set when this skill is half of a Fast / Sustainable pair.
+        public SkillPair pair;
+
         public bool IsMaxed => level >= MaxLevel;
         public string pollutionText => PollutionChange.Describe(pollution);
+    }
+
+    /// Two skills that improve the same thing, one the Fast way and one the
+    /// Sustainable way. They take one slot on the level-up screen and share
+    /// one level: every pick raises both, and the player chooses which one's
+    /// effect (and pollution) that level gets. The pick that reaches MaxLevel
+    /// decides which of the two max bonuses is unlocked.
+    public class SkillPair
+    {
+        public string title;
+        public SkillOption fast;
+        public SkillOption sustainable;
     }
 
     /// Every skill can be picked this many times; the last pick also gives
@@ -54,6 +69,20 @@ public class SkillUpgradeUI : MonoBehaviour
     public Button[] cardButtons = new Button[3];
     public TMP_Text[] nameTexts = new TMP_Text[3];
     public TMP_Text[] descTexts = new TMP_Text[3];
+
+    // A card showing a pair hides its own name / description, can't be
+    // clicked itself, and switches on its pair object instead: a header
+    // and two halves (Fast on top, Sustainable below), each a button.
+    // Element i belongs to card i. Without them a pair shows one side.
+    [Header("Paired cards")]
+    public GameObject[] pairRoots = new GameObject[3];
+    public TMP_Text[] pairHeaders = new TMP_Text[3];
+    public Button[] topButtons = new Button[3];
+    public TMP_Text[] topNames = new TMP_Text[3];
+    public TMP_Text[] topDescs = new TMP_Text[3];
+    public Button[] bottomButtons = new Button[3];
+    public TMP_Text[] bottomNames = new TMP_Text[3];
+    public TMP_Text[] bottomDescs = new TMP_Text[3];
 
     public PlayerHealth playerHealth;
     public PlayerMove playerMove;
@@ -226,7 +255,24 @@ public class SkillUpgradeUI : MonoBehaviour
             },
         };
 
+        MakePair("Fire Rate", "Rapid Fire", "Efficient Loader");
+        MakePair("Damage", "Heavy Rounds", "Recycled Rounds");
+
         if (panel != null) panel.SetActive(false);
+    }
+
+    private void MakePair(string title, string fastName, string sustainableName)
+    {
+        var pair = new SkillPair { title = title, fast = FindSkill(fastName), sustainable = FindSkill(sustainableName) };
+        pair.fast.pair = pair;
+        pair.sustainable.pair = pair;
+    }
+
+    private SkillOption FindSkill(string skillName)
+    {
+        foreach (var s in allSkills)
+            if (s.skillName == skillName) return s;
+        throw new System.ArgumentException("No skill called " + skillName);
     }
 
     public void OnPlayerLevelUp()
@@ -237,10 +283,11 @@ public class SkillUpgradeUI : MonoBehaviour
 
     private void ShowPanel()
     {
-        // Maxed skills are never offered again.
+        // Maxed skills are never offered again. A pair goes in once (as its
+        // Fast half) so it takes a single card.
         var pool = new List<SkillOption>();
         foreach (var s in allSkills)
-            if (!s.IsMaxed) pool.Add(s);
+            if (!s.IsMaxed && (s.pair == null || s.pair.fast == s)) pool.Add(s);
 
         if (pool.Count == 0)
         {
@@ -271,24 +318,77 @@ public class SkillUpgradeUI : MonoBehaviour
         for (int i = 0; i < picks.Count; i++)
         {
             SkillOption pick = picks[i];
+            bool showPair = pick.pair != null && At(pairRoots, i) != null;
 
-            if (nameTexts[i] != null) nameTexts[i].text = pick.skillName;
+            // No pair layout on this card yet: offer one side of the pair.
+            if (pick.pair != null && !showPair)
+                pick = Random.value < 0.5f ? pick.pair.fast : pick.pair.sustainable;
 
-            // Category, level and pollution lines folded into the existing
-            // description text so this doesn't need a new child Text
-            // object on cards already built in the Editor.
-            if (descTexts[i] != null)
-                descTexts[i].text = "[" + pick.category.ToString().ToUpper() + "]  " + LevelText(pick) + "\n" +
-                                     pick.description +
-                                     MaxBonusText(pick) +
-                                     "\n\nPollution: " + pick.pollutionText;
-
-            var cardImage = cardButtons[i].GetComponent<Image>();
-            if (cardImage != null) cardImage.color = CategoryColor[pick.category];
-
-            cardButtons[i].onClick.RemoveAllListeners();
-            cardButtons[i].onClick.AddListener(() => PickSkill(pick));
+            SetPairLayout(i, showPair);
+            if (showPair) FillPairCard(i, pick.pair);
+            else FillCard(i, pick);
         }
+    }
+
+    /// Switches card i between its usual single-skill look and the pair
+    /// look (header + two clickable halves).
+    private void SetPairLayout(int i, bool pair)
+    {
+        if (nameTexts[i] != null) nameTexts[i].gameObject.SetActive(!pair);
+        if (descTexts[i] != null) descTexts[i].gameObject.SetActive(!pair);
+        cardButtons[i].interactable = !pair;
+        if (At(pairRoots, i) != null) pairRoots[i].SetActive(pair);
+    }
+
+    private void FillCard(int i, SkillOption pick)
+    {
+        if (nameTexts[i] != null) nameTexts[i].text = pick.skillName;
+
+        // Category, level and pollution lines folded into the existing
+        // description text so this doesn't need a new child Text
+        // object on cards already built in the Editor.
+        if (descTexts[i] != null)
+            descTexts[i].text = "[" + pick.category.ToString().ToUpper() + "]  " + LevelText(pick) + "\n" +
+                                 pick.description +
+                                 MaxBonusText(pick) +
+                                 "\n\nPollution: " + pick.pollutionText;
+
+        var cardImage = cardButtons[i].GetComponent<Image>();
+        if (cardImage != null) cardImage.color = CategoryColor[pick.category];
+
+        cardButtons[i].onClick.RemoveAllListeners();
+        cardButtons[i].onClick.AddListener(() => PickSkill(pick));
+    }
+
+    private void FillPairCard(int i, SkillPair pair)
+    {
+        // Both halves share the level, so either gives the header's text.
+        if (At(pairHeaders, i) != null) pairHeaders[i].text = pair.title + "  " + LevelText(pair.fast);
+
+        var cardImage = cardButtons[i].GetComponent<Image>();
+        if (cardImage != null) cardImage.color = CategoryColor[Category.Neutral];
+
+        FillHalf(At(topButtons, i), At(topNames, i), At(topDescs, i), pair.fast);
+        FillHalf(At(bottomButtons, i), At(bottomNames, i), At(bottomDescs, i), pair.sustainable);
+    }
+
+    private void FillHalf(Button button, TMP_Text nameText, TMP_Text descText, SkillOption skill)
+    {
+        if (nameText != null) nameText.text = skill.skillName;
+        if (descText != null) descText.text = skill.description + MaxBonusText(skill) + "\n" + skill.pollutionText;
+        if (button == null) return;
+
+        var image = button.GetComponent<Image>();
+        if (image != null) image.color = CategoryColor[skill.category];
+
+        button.onClick.RemoveAllListeners();
+        button.onClick.AddListener(() => PickSkill(skill));
+    }
+
+    /// Element i of an Inspector array, or null if it is shorter / unset.
+    private static T At<T>(T[] array, int i) where T : class
+    {
+        return array != null && i < array.Length ? array[i] : null;
     }
 
     /// "NEW" for a skill not owned yet, "Lv 2 -> 3" for an upgrade, and
@@ -309,7 +409,18 @@ public class SkillUpgradeUI : MonoBehaviour
 
     private void PickSkill(SkillOption skill)
     {
-        skill.level++;
+        // A pair shares its level; only the picked half's effects apply,
+        // including the max bonus when this pick reaches MaxLevel.
+        if (skill.pair != null)
+        {
+            skill.pair.fast.level++;
+            skill.pair.sustainable.level++;
+        }
+        else
+        {
+            skill.level++;
+        }
+
         skill.apply?.Invoke();
         if (skill.IsMaxed) skill.applyMax?.Invoke();
 
