@@ -131,7 +131,9 @@ public class SkillUpgradeUI : MonoBehaviour
                 description = "Auto-shot fire rate +25%.",
                 category = Category.Fast,
                 pollution = new[] { Waste(8) },
-                apply = () => { if (playerShoot != null) playerShoot.fireRateMultiplier += 0.25f; }
+                apply = () => { if (playerShoot != null) playerShoot.fireRateMultiplier += 0.25f; },
+                maxBonus = "Every shot fires twice.",
+                applyMax = () => { if (playerShoot != null) playerShoot.burstCount = 2; }
             },
             new SkillOption {
                 skillName = "Efficient Loader",

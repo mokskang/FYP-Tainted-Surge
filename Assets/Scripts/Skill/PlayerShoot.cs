@@ -21,20 +21,48 @@ public class PlayerShoot : MonoBehaviour
     public float fireRateMultiplier = 1f;
     public float damageMultiplier = 1f;
 
+    // Volleys per shot: 2 = every shot is a quick double (Rapid Fire Lv 5).
+    // The extra volleys follow burstGap seconds apart.
+    public int burstCount = 1;
+    public float burstGap = 0.08f;
+
     private float cooldown;
+    private int burstLeft;
+    private float burstTimer;
 
     private void Update()
     {
         cooldown -= Time.deltaTime;
-        if (cooldown > 0f) return;
 
+        if (burstLeft > 0)
+        {
+            burstTimer -= Time.deltaTime;
+            if (burstTimer <= 0f)
+            {
+                FireVolley();
+                burstLeft--;
+                burstTimer = burstGap;
+            }
+        }
+
+        if (cooldown > 0f) return;
+        if (!FireVolley()) return;
+
+        burstLeft = burstCount - 1;
+        burstTimer = burstGap;
+        cooldown = 1f / (fireRate * fireRateMultiplier);
+    }
+
+    /// One bullet at each of the nearest (1 + extraTargets) enemies, aimed
+    /// where they are now. False when there is nothing to shoot at.
+    private bool FireVolley()
+    {
         var targets = FindNearestEnemies(1 + extraTargets);
-        if (targets.Count == 0) return;
+        if (targets.Count == 0) return false;
 
         foreach (var t in targets)
             Shoot(EnemyChase.AimPoint(t.gameObject));
-
-        cooldown = 1f / (fireRate * fireRateMultiplier);
+        return true;
     }
 
     private List<Transform> FindNearestEnemies(int count)
