@@ -52,8 +52,8 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.10356788
-  m_Center: {x: -0.0017925263, y: 0.0105256885, z: -0.00058099435}
+  m_Radius: 0.10376333
+  m_Center: {x: 0.00009180705, y: 0.048177373, z: 0.0002953291}
 --- !u!1 &2864934068289544902
 GameObject:
   m_ObjectHideFlags: 0
