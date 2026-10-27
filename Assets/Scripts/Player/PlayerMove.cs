@@ -56,6 +56,15 @@ public class PlayerMove : MonoBehaviour
         }
     }
 
+    /// Height of the player's feet - the ground the fight happens on: the
+    /// bottom of their collider (the Character Controller), or 1 below their
+    /// middle while it is switched off.
+    public static float FeetY(Transform player)
+    {
+        var col = player.GetComponent<Collider>();
+        return col != null && col.enabled ? col.bounds.min.y : player.position.y - 1f;
+    }
+
     /// Moves the player straight to 'position'. A Character Controller
     /// ignores ordinary position changes, so it is switched off for the jump.
     public static void Teleport(Transform player, Vector3 position)

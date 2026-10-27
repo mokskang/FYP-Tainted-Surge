@@ -29,10 +29,6 @@ public class EnemyChase : MonoBehaviour
     public GameObject deathVfx;
     public float deathVfxScale = 1f;
 
-    // True when EnemySpawner drops an exp gem worth xpValue where this enemy
-    // dies; the kill itself then gives no XP.
-    public bool dropsGem;
-
     /// Called once when this enemy's HP runs out (before it is destroyed).
     /// The pollution boss uses it to trigger its "defeated" payoff.
     public System.Action onKilled;
@@ -241,7 +237,7 @@ public class EnemyChase : MonoBehaviour
         if (hp <= 0f)
         {
             dead = true;
-            if (target != null && !dropsGem)
+            if (target != null)
             {
                 var xp = target.GetComponent<PlayerXP>();
                 if (xp != null) xp.AddXp(xpValue);

@@ -59,9 +59,6 @@ public class EnemySpawner : MonoBehaviour
     // up hundreds of them.
     public int maxEnemies = 120;
 
-    [Tooltip("Exp gem (with an ExpGem script) dropped where an enemy dies, worth its XP. Leave empty to give the XP straight away on the kill.")]
-    public GameObject expGemPrefab;
-
     // Pollution boss health = bossHp + bossHpPerKill * bosses already beaten,
     // then scaled up by how polluted that meter is.
     public float bossHp = 800f;
@@ -101,12 +98,7 @@ public class EnemySpawner : MonoBehaviour
     /// ground doesn't have to sit at Y = 0.
     public float GroundY
     {
-        get
-        {
-            if (player == null) return 0f;
-            var col = player.GetComponent<Collider>();
-            return col != null && col.enabled ? col.bounds.min.y : player.position.y - 1f;
-        }
+        get { return player != null ? PlayerMove.FeetY(player) : 0f; }
     }
 
     /// The level's finale has begun: no more regular waves. Enemies already
@@ -121,29 +113,6 @@ public class EnemySpawner : MonoBehaviour
         if (enemyTypes == null || enemyTypes.Length == 0) FillDefaultEnemyTypes();
     }
 
-    private void OnEnable()
-    {
-        EnemyChase.Killed += DropGem;
-    }
-
-    private void OnDisable()
-    {
-        EnemyChase.Killed -= DropGem;
-    }
-
-    /// An enemy that died leaves an exp gem worth its XP on the ground where
-    /// it fell (under it, for a flying one).
-    private void DropGem(EnemyChase enemy)
-    {
-        if (!enemy.dropsGem || expGemPrefab == null) return;
-
-        Vector3 at = enemy.transform.position;
-        at.y = GroundY;
-        GameObject gem = Instantiate(expGemPrefab, at, expGemPrefab.transform.rotation);
-
-        var expGem = gem.GetComponent<ExpGem>();
-        if (expGem != null) expGem.Setup(enemy.xpValue);
-    }
 
     /// One family per pollution meter, tinted with that meter's HUD colour so
     /// an enemy's colour tells you which bar feeds it. Also on the
@@ -368,7 +337,6 @@ public class EnemySpawner : MonoBehaviour
             chase.knockbackDuration = 0f;
         }
 
-        chase.dropsGem = expGemPrefab != null;
         chase.deathVfx = t.deathVfx;
         chase.deathVfxScale = scale / t.scale;
 
