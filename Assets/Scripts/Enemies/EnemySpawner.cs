@@ -21,6 +21,9 @@ public class EnemySpawner : MonoBehaviour
 
         [Tooltip("How many half-size copies burst out when one dies (0 = none). Bosses don't split, and the copies don't split again.")]
         public int splitInto;
+
+        [Tooltip("Effect played where one dies, e.g. a particle burst. Sized for a regular one; elites, bosses and split copies scale it to their size.")]
+        public GameObject deathVfx;
     }
 
     public Transform player;
@@ -338,6 +341,9 @@ public class EnemySpawner : MonoBehaviour
             chase.knockbackDuration = 0f;
         }
 
+        chase.deathVfx = t.deathVfx;
+        chase.deathVfxScale = scale / t.scale;
+
         chase.maxHp = hp;
         chase.contactDamage = damage;
         chase.moveSpeed = speed;
@@ -386,6 +392,7 @@ public class EnemySpawner : MonoBehaviour
             piece.maxHp = parent.maxHp * 0.5f;
             piece.contactDamage = parent.contactDamage * 0.5f;
             piece.xpValue = parent.xpValue * 0.5f;
+            piece.deathVfxScale = parent.deathVfxScale * 0.5f;
         }
     }
 

@@ -24,6 +24,11 @@ public class EnemyChase : MonoBehaviour
     // should point along its blue (Z) arrow in the prefab.
     public float turnSpeed = 360f;
 
+    // Played in the middle of the body when it dies (EnemySpawner fills
+    // these from the enemy's family), scaled by deathVfxScale.
+    public GameObject deathVfx;
+    public float deathVfxScale = 1f;
+
     /// Called once when this enemy's HP runs out (before it is destroyed).
     /// The pollution boss uses it to trigger its "defeated" payoff.
     public System.Action onKilled;
@@ -239,7 +244,25 @@ public class EnemyChase : MonoBehaviour
             }
             if (onKilled != null) onKilled();
             if (Killed != null) Killed(this);
+            PlayDeathVfx();
             Destroy(gameObject);
+        }
+    }
+
+    private void PlayDeathVfx()
+    {
+        // Keeps the effect's own rotation: a new Particle System is turned
+        // to point up, and that is the way it should burst.
+        GameObject vfx = VfxSpawner.Spawn(deathVfx, AimPoint(gameObject), deathVfx != null ? deathVfx.transform.rotation : Quaternion.identity);
+        if (vfx == null) return;
+
+        vfx.transform.localScale *= deathVfxScale;
+        // Every layer of the effect (child particle systems too) follows
+        // that size, not only the top one.
+        foreach (var ps in vfx.GetComponentsInChildren<ParticleSystem>())
+        {
+            var main = ps.main;
+            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
         }
     }
 }
