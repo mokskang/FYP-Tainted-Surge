@@ -13,7 +13,37 @@ public class Bullet : MonoBehaviour
     public GameObject impactVfxPrefab;
     public int pierceRemaining;
 
+    // Heavy Rounds Lv 5: every hit also deals this share of the bullet's
+    // damage to the other enemies within explosionRadius (0 = off).
+    public float explosionFraction;
+    public float explosionRadius = 2f;
+    public GameObject explosionVfxPrefab;
+
     private readonly HashSet<GameObject> hitSet = new HashSet<GameObject>();
+
+    /// A plain bullet: a small trigger sphere flying at 'velocity' (moved by
+    /// hand in Update) for 'life' seconds. Set its extras on what this returns.
+    public static Bullet Spawn(Vector3 position, Vector3 velocity, float damage, float life, float size)
+    {
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        go.name = "Bullet";
+        go.transform.position = position;
+        go.transform.localScale = Vector3.one * size;
+        go.GetComponent<Collider>().isTrigger = true;
+
+        // Trigger callbacks need a Rigidbody on at least one side of the
+        // collision; the bullet is moved by hand, not physics, so
+        // gravity/forces stay off.
+        var rb = go.AddComponent<Rigidbody>();
+        rb.useGravity = false;
+        rb.isKinematic = true;
+
+        var b = go.AddComponent<Bullet>();
+        b.velocity = velocity;
+        b.damage = damage;
+        b.life = life;
+        return b;
+    }
 
     private void Update()
     {
@@ -44,6 +74,7 @@ public class Bullet : MonoBehaviour
         if (chase != null) chase.TakeDamage(damage);
 
         VfxSpawner.Spawn(impactVfxPrefab, EnemyChase.AimPoint(enemyObj), Quaternion.identity);
+        if (explosionFraction > 0f) Explode(enemyObj);
 
         if (chainsRemaining <= 0) return;
 
@@ -55,6 +86,27 @@ public class Bullet : MonoBehaviour
 
         chainsRemaining--;
         HitEnemy(next);
+    }
+
+    /// Splash around the enemy just hit: the others within explosionRadius
+    /// (measured along the ground) take explosionFraction of the damage,
+    /// without being knocked back.
+    private void Explode(GameObject center)
+    {
+        Vector3 at = center.transform.position;
+        VfxSpawner.Spawn(explosionVfxPrefab, EnemyChase.AimPoint(center), Quaternion.identity);
+
+        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        {
+            if (e == center) continue;
+
+            Vector3 offset = e.transform.position - at;
+            offset.y = 0f;
+            if (offset.magnitude > explosionRadius) continue;
+
+            var chase = e.GetComponent<EnemyChase>();
+            if (chase != null) chase.TakeDamage(damage * explosionFraction, false);
+        }
     }
 
     private GameObject FindNearestUnhitEnemy(Vector3 from)

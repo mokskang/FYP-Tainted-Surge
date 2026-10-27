@@ -150,7 +150,9 @@ public class SkillUpgradeUI : MonoBehaviour
                 description = "Auto-shot damage +30%.",
                 category = Category.Fast,
                 pollution = new[] { Soil(4), Air(3) },
-                apply = () => { if (playerShoot != null) playerShoot.damageMultiplier += 0.30f; }
+                apply = () => { if (playerShoot != null) playerShoot.damageMultiplier += 0.30f; },
+                maxBonus = "Hits explode, dealing 50% damage to enemies around.",
+                applyMax = () => { if (playerShoot != null) playerShoot.explosionFraction = 0.5f; }
             },
             new SkillOption {
                 skillName = "Recycled Rounds",

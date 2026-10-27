@@ -30,6 +30,12 @@ public class PlayerShoot : MonoBehaviour
     // added to fireRateMultiplier.
     public float stillFireRateBonus;
 
+    // Heavy Rounds Lv 5: hits explode, dealing this share of the bullet's
+    // damage to enemies around (0 = off). The effect is optional, e.g. an
+    // explosion from the effects pack.
+    public float explosionFraction;
+    public GameObject explosionVfxPrefab;
+
     // Slower than this (metres a second) counts as standing still.
     private const float StillSpeed = 0.2f;
 
@@ -94,37 +100,24 @@ public class PlayerShoot : MonoBehaviour
 
     private void Shoot(Vector3 targetPos)
     {
-        GameObject bullet = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        bullet.name = "Bullet";
         // Match the target's height rather than a fixed offset from the
         // player, so bullets line up with enemies regardless of how high
         // off the ground they were spawned.
-        bullet.transform.position = new Vector3(transform.position.x, targetPos.y, transform.position.z);
-        bullet.transform.localScale = Vector3.one * 0.3f;
+        Vector3 from = new Vector3(transform.position.x, targetPos.y, transform.position.z);
 
-        bullet.GetComponent<Collider>().isTrigger = true;
-
-        // Trigger callbacks need a Rigidbody on at least one side of the
-        // collision; the bullet is moved by hand in Bullet.Update, not
-        // physics, so gravity/forces stay off.
-        var rb = bullet.AddComponent<Rigidbody>();
-        rb.useGravity = false;
-        rb.isKinematic = true;
-
-        Vector3 dir = targetPos - bullet.transform.position;
+        Vector3 dir = targetPos - from;
         dir.y = 0f;
         dir.Normalize();
 
-        var b = bullet.AddComponent<Bullet>();
-        b.velocity = dir * bulletSpeed;
-        b.life = bulletLife;
-        b.damage = bulletDamage * damageMultiplier;
+        Bullet b = Bullet.Spawn(from, dir * bulletSpeed, bulletDamage * damageMultiplier, bulletLife, 0.3f);
         b.chainsRemaining = chainLevel;
         b.zapMaterial = zapMaterial;
         b.chainVfxPrefab = chainVfxPrefab;
         b.impactVfxPrefab = impactVfxPrefab;
         b.pierceRemaining = pierceLevel;
+        b.explosionFraction = explosionFraction;
+        b.explosionVfxPrefab = explosionVfxPrefab;
 
-        VfxSpawner.Spawn(muzzleVfxPrefab, bullet.transform.position, Quaternion.identity);
+        VfxSpawner.Spawn(muzzleVfxPrefab, from, Quaternion.identity);
     }
 }
