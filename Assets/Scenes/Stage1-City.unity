@@ -18895,10 +18895,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5dcfd2943ddb7954c963c48069a67a80, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  pollutionType: 1
   xpValue: 1
+  colourCycleSpeed: 1.2
   glowMin: 0.5
-  glowMax: 2
+  glowMax: 0.8
   glowSpeed: 3
 --- !u!1001 &1334019760
 PrefabInstance:
