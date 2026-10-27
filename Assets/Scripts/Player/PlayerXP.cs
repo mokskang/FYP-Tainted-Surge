@@ -19,6 +19,9 @@ public class PlayerXP : MonoBehaviour
     public SkillUpgradeUI skillUpgradeUI;
     public float xpGainMultiplier = 1f;
 
+    [Tooltip("Exp gems within this distance fly to the player.")]
+    public float pickupRadius = 3f;
+
     /// XP needed to go from the current level to the next one.
     public float XpToNextLevel => XpNeededAt(level);
 
