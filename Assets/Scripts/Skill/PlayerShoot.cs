@@ -40,6 +40,10 @@ public class PlayerShoot : MonoBehaviour
     // one pierced adding 10% damage to the next hit (up to +50%).
     public bool pierceAll;
 
+    // Scrap Scatter Lv 5: bullets burst into this many fragments on their
+    // first hit (0 = off).
+    public int fragmentCount;
+
     // Slower than this (metres a second) counts as standing still.
     private const float StillSpeed = 0.2f;
 
@@ -120,6 +124,7 @@ public class PlayerShoot : MonoBehaviour
         b.impactVfxPrefab = impactVfxPrefab;
         b.pierceRemaining = pierceAll ? int.MaxValue : pierceLevel;
         b.damagePerPierce = pierceAll ? 0.1f : 0f;
+        b.splitInto = fragmentCount;
         b.explosionFraction = explosionFraction;
         b.explosionVfxPrefab = explosionVfxPrefab;
 

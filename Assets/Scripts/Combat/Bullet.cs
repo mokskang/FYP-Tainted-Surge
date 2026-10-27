@@ -24,6 +24,15 @@ public class Bullet : MonoBehaviour
     public float damagePerPierce;
     public float maxPierceBonus = 0.5f;
 
+    // Scrap Scatter Lv 5: on its first hit the bullet bursts into this many
+    // fragments (0 = off), each with fragmentDamageFraction of its damage.
+    public int splitInto;
+    public float fragmentDamageFraction = 0.4f;
+
+    private const float FragmentSpread = 45f; // degrees either side of straight on
+    private const float FragmentLife = 0.6f;
+    private const float FragmentSize = 0.18f;
+
     private readonly HashSet<GameObject> hitSet = new HashSet<GameObject>();
     private int enemiesPierced;
 
@@ -64,6 +73,12 @@ public class Bullet : MonoBehaviour
         if (!other.CompareTag("Enemy") || hitSet.Contains(other.gameObject)) return;
 
         HitEnemy(other.gameObject);
+
+        if (splitInto > 0)
+        {
+            Split();
+            splitInto = 0; // only the first hit splits
+        }
 
         // Pierce lets the bullet keep flying and hit something further
         // along its path, distinct from chaining (an instant jump to a
@@ -113,6 +128,26 @@ public class Bullet : MonoBehaviour
 
             var chase = e.GetComponent<EnemyChase>();
             if (chase != null) chase.TakeDamage(hitDamage * explosionFraction, false);
+        }
+    }
+
+    /// Fragments fan out forward from the hit (straight on and up to
+    /// FragmentSpread degrees to either side). They skip the enemies this
+    /// bullet has already hit, and don't pierce, explode or split.
+    private void Split()
+    {
+        float speed = velocity.magnitude;
+        if (speed <= 0f) return;
+        Vector3 forward = velocity / speed;
+
+        for (int i = 0; i < splitInto; i++)
+        {
+            float angle = splitInto == 1 ? 0f : Mathf.Lerp(-FragmentSpread, FragmentSpread, i / (float)(splitInto - 1));
+            Vector3 dir = Quaternion.AngleAxis(angle, Vector3.up) * forward;
+
+            Bullet fragment = Spawn(transform.position, dir * speed, damage * fragmentDamageFraction, FragmentLife, FragmentSize);
+            fragment.impactVfxPrefab = impactVfxPrefab;
+            fragment.hitSet.UnionWith(hitSet);
         }
     }
 

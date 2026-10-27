@@ -210,7 +210,9 @@ public class SkillUpgradeUI : MonoBehaviour
                 description = "Auto-shot fires at +1 more enemy per shot.",
                 category = Category.Fast,
                 pollution = new[] { Waste(10) },
-                apply = () => { if (playerShoot != null) playerShoot.extraTargets += 1; }
+                apply = () => { if (playerShoot != null) playerShoot.extraTargets += 1; },
+                maxBonus = "Bullets burst into 3 fragments on hit.",
+                applyMax = () => { if (playerShoot != null) playerShoot.fragmentCount = 3; }
             },
             new SkillOption {
                 skillName = "Reclaimed Heat Beam",
