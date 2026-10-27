@@ -96,26 +96,35 @@ public class SkillUpgradeUI : MonoBehaviour
                 pollution = NoPollution,
                 apply = () => { if (playerMove != null) playerMove.moveSpeed *= 1.15f; }
             },
+            // ---- auto-shot: fire rate (Fast / Sustainable pair) ----
             new SkillOption {
                 skillName = "Rapid Fire",
-                description = "Fire rate +20%.",
+                description = "Auto-shot fire rate +25%.",
                 category = Category.Fast,
                 pollution = new[] { Waste(8) },
-                apply = () => { if (playerShoot != null) playerShoot.fireRate *= 1.2f; }
+                apply = () => { if (playerShoot != null) playerShoot.fireRateMultiplier += 0.25f; }
             },
+            new SkillOption {
+                skillName = "Efficient Loader",
+                description = "Auto-shot fire rate +12%.",
+                category = Category.Sustainable,
+                pollution = new[] { Waste(-4) },
+                apply = () => { if (playerShoot != null) playerShoot.fireRateMultiplier += 0.12f; }
+            },
+            // ---- auto-shot: damage (Fast / Sustainable pair) ----
             new SkillOption {
                 skillName = "Heavy Rounds",
-                description = "Bullet damage +25%.",
+                description = "Auto-shot damage +30%.",
                 category = Category.Fast,
-                pollution = new[] { Air(8) },
-                apply = () => { if (playerShoot != null) playerShoot.bulletDamage *= 1.25f; }
+                pollution = new[] { Air(6) },
+                apply = () => { if (playerShoot != null) playerShoot.damageMultiplier += 0.30f; }
             },
             new SkillOption {
-                skillName = "Overcharged Barrel",
-                description = "Bullet speed +20%.",
-                category = Category.Fast,
-                pollution = new[] { Water(6) },
-                apply = () => { if (playerShoot != null) playerShoot.bulletSpeed *= 1.2f; }
+                skillName = "Recycled Rounds",
+                description = "Auto-shot damage +15%.",
+                category = Category.Sustainable,
+                pollution = new[] { Waste(-6) },
+                apply = () => { if (playerShoot != null) playerShoot.damageMultiplier += 0.15f; }
             },
             new SkillOption {
                 skillName = "Reclaimer Chainsaw",
@@ -130,13 +139,6 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Sustainable,
                 pollution = new[] { Waste(-8) },
                 apply = () => { if (playerOrbShield != null) playerOrbShield.level += 1; }
-            },
-            new SkillOption {
-                skillName = "Chain Lightning",
-                description = "Bullets jump to a nearby enemy on hit. Stacks add more jumps.",
-                category = Category.Fast,
-                pollution = new[] { Water(10) },
-                apply = () => { if (playerShoot != null) playerShoot.chainLevel += 1; }
             },
             new SkillOption {
                 skillName = "Armor Plating",
@@ -154,14 +156,14 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Piercing Rounds",
-                description = "Bullets pierce +1 additional enemy before stopping.",
+                description = "Auto-shot bullets pierce +1 more enemy before stopping.",
                 category = Category.Fast,
                 pollution = new[] { Air(5), Waste(5) },
                 apply = () => { if (playerShoot != null) playerShoot.pierceLevel += 1; }
             },
             new SkillOption {
                 skillName = "Scrap Scatter",
-                description = "+1 extra target hit per shot.",
+                description = "Auto-shot fires at +1 more enemy per shot.",
                 category = Category.Fast,
                 pollution = new[] { Waste(10) },
                 apply = () => { if (playerShoot != null) playerShoot.extraTargets += 1; }

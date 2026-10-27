@@ -15,6 +15,12 @@ public class PlayerShoot : MonoBehaviour
     public int pierceLevel;
     public int extraTargets; // fires at (1 + extraTargets) nearest enemies per shot
 
+    // Skill bonuses on top of fireRate and bulletDamage. They add up rather
+    // than multiply (two +30% cards make +60%), so each card is worth the
+    // same however many have been picked.
+    public float fireRateMultiplier = 1f;
+    public float damageMultiplier = 1f;
+
     private float cooldown;
 
     private void Update()
@@ -28,7 +34,7 @@ public class PlayerShoot : MonoBehaviour
         foreach (var t in targets)
             Shoot(EnemyChase.AimPoint(t.gameObject));
 
-        cooldown = 1f / fireRate;
+        cooldown = 1f / (fireRate * fireRateMultiplier);
     }
 
     private List<Transform> FindNearestEnemies(int count)
@@ -70,7 +76,7 @@ public class PlayerShoot : MonoBehaviour
         var b = bullet.AddComponent<Bullet>();
         b.velocity = dir * bulletSpeed;
         b.life = bulletLife;
-        b.damage = bulletDamage;
+        b.damage = bulletDamage * damageMultiplier;
         b.chainsRemaining = chainLevel;
         b.zapMaterial = zapMaterial;
         b.chainVfxPrefab = chainVfxPrefab;
