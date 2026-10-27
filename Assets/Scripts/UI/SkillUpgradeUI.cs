@@ -21,8 +21,20 @@ public class SkillUpgradeUI : MonoBehaviour
         public PollutionChange[] pollution;
         public System.Action apply;
 
+        // Times picked so far: 0 = not owned yet, MaxLevel = maxed out.
+        public int level;
+        // What reaching MaxLevel adds on top of the usual upgrade (shown on
+        // the card that takes it there). Empty / null = nothing extra yet.
+        public string maxBonus;
+        public System.Action applyMax;
+
+        public bool IsMaxed => level >= MaxLevel;
         public string pollutionText => PollutionChange.Describe(pollution);
     }
+
+    /// Every skill can be picked this many times; the last pick also gives
+    /// its maxBonus.
+    public const int MaxLevel = 5;
 
     private static PollutionChange Air(float amount)   { return new PollutionChange(PollutionType.Air, amount); }
     private static PollutionChange Water(float amount) { return new PollutionChange(PollutionType.Water, amount); }
@@ -223,10 +235,24 @@ public class SkillUpgradeUI : MonoBehaviour
 
     private void ShowPanel()
     {
+        // Maxed skills are never offered again.
+        var pool = new List<SkillOption>();
+        foreach (var s in allSkills)
+            if (!s.IsMaxed) pool.Add(s);
+
+        if (pool.Count == 0)
+        {
+            // Everything is maxed: nothing to choose, so these level-ups pass
+            // (and a panel still open from the previous pick closes).
+            pendingLevelUps = 0;
+            if (panel != null) panel.SetActive(false);
+            Time.timeScale = 1f;
+            return;
+        }
+
         Time.timeScale = 0f;
         if (panel != null) panel.SetActive(true);
 
-        var pool = new List<SkillOption>(allSkills);
         var picks = new List<SkillOption>();
 
         while (picks.Count < cardButtons.Length && pool.Count > 0)
@@ -236,18 +262,23 @@ public class SkillUpgradeUI : MonoBehaviour
             pool.RemoveAt(idx);
         }
 
+        // Fewer skills left than cards: hide the spare cards.
+        for (int i = 0; i < cardButtons.Length; i++)
+            cardButtons[i].gameObject.SetActive(i < picks.Count);
+
         for (int i = 0; i < picks.Count; i++)
         {
             SkillOption pick = picks[i];
 
             if (nameTexts[i] != null) nameTexts[i].text = pick.skillName;
 
-            // Category label + pollution line folded into the existing
+            // Category, level and pollution lines folded into the existing
             // description text so this doesn't need a new child Text
             // object on cards already built in the Editor.
             if (descTexts[i] != null)
-                descTexts[i].text = "[" + pick.category.ToString().ToUpper() + "]\n" +
+                descTexts[i].text = "[" + pick.category.ToString().ToUpper() + "]  " + LevelText(pick) + "\n" +
                                      pick.description +
+                                     MaxBonusText(pick) +
                                      "\n\nPollution: " + pick.pollutionText;
 
             var cardImage = cardButtons[i].GetComponent<Image>();
@@ -258,9 +289,27 @@ public class SkillUpgradeUI : MonoBehaviour
         }
     }
 
+    /// "NEW" for a skill not owned yet, "Lv 2 -> 3" for an upgrade, and
+    /// "Lv 4 -> MAX" for the pick that maxes it out.
+    public static string LevelText(SkillOption skill)
+    {
+        if (skill.level == 0) return "<b>NEW</b>";
+        int next = skill.level + 1;
+        return "Lv " + skill.level + " -> " + (next >= MaxLevel ? "<b>MAX</b>" : next.ToString());
+    }
+
+    /// The maxed-out bonus, on the card that reaches it.
+    private static string MaxBonusText(SkillOption skill)
+    {
+        if (skill.level + 1 < MaxLevel || string.IsNullOrEmpty(skill.maxBonus)) return "";
+        return "\n<b>MAX:</b> " + skill.maxBonus;
+    }
+
     private void PickSkill(SkillOption skill)
     {
+        skill.level++;
         skill.apply?.Invoke();
+        if (skill.IsMaxed) skill.applyMax?.Invoke();
 
         // Fast skills push the meters up, Sustainable ones pull them down.
         if (PollutionManager.Instance != null)
