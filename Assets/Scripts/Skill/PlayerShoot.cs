@@ -48,8 +48,14 @@ public class PlayerShoot : MonoBehaviour
     [Tooltip("Turned to point at the nearest enemy. The gun hangs off it beside the character, its barrel along this object's blue (Z) arrow.")]
     public Transform gunPivot;
 
-    [Tooltip("How fast the gun swings round to a new target, in degrees per second.")]
-    public float aimSpeed = 1080f;
+    [Tooltip("Fastest the gun swings round, in degrees per second.")]
+    public float maxAimSpeed = 360f;
+
+    [Tooltip("How gently the gun settles onto its target: lower eases in more softly.")]
+    public float aimSmoothing = 6f;
+
+    [Tooltip("The gun only fires once it points within this many degrees of its target, so shots leave the barrel. 180 = fire whichever way it points.")]
+    public float fireWithinAngle = 30f;
 
     [Tooltip("Empty object at the tip of the barrel: bullets and the muzzle flash start here.")]
     public Transform muzzle;
@@ -73,6 +79,7 @@ public class PlayerShoot : MonoBehaviour
     private Vector3 recoilRestPosition;
     private Quaternion recoilRestRotation;
     private float recoil; // 1 right after a shot, back to 0 as it settles
+    private float aimError; // degrees between the gun and its target
 
     private void Start()
     {
@@ -105,6 +112,7 @@ public class PlayerShoot : MonoBehaviour
         }
 
         if (cooldown > 0f) return;
+        if (gunPivot != null && aimError > fireWithinAngle) return; // still swinging round
         if (!FireVolley()) return;
 
         burstLeft = burstCount - 1;
@@ -120,9 +128,6 @@ public class PlayerShoot : MonoBehaviour
         var targets = FindNearestEnemies(1 + extraTargets);
         if (targets.Count == 0) return false;
 
-        // Snap the gun onto the main target so the bullets visibly leave
-        // the barrel, then kick it back.
-        if (gunPivot != null) gunPivot.rotation = FlatLookAt(gunPivot.position, targets[0].position);
         recoil = 1f;
 
         foreach (var t in targets)
@@ -130,9 +135,11 @@ public class PlayerShoot : MonoBehaviour
         return true;
     }
 
-    /// Between shots the gun keeps following the nearest enemy.
+    /// The gun eases round to follow the nearest enemy (the auto-shot's
+    /// main target).
     private void AimGun()
     {
+        aimError = 0f;
         if (gunPivot == null) return;
 
         GameObject nearest = null;
@@ -144,8 +151,12 @@ public class PlayerShoot : MonoBehaviour
         }
         if (nearest == null) return;
 
-        gunPivot.rotation = Quaternion.RotateTowards(gunPivot.rotation,
-            FlatLookAt(gunPivot.position, nearest.transform.position), aimSpeed * Time.deltaTime);
+        // A big swing turns at maxAimSpeed; the last stretch eases in.
+        Quaternion target = FlatLookAt(gunPivot.position, nearest.transform.position);
+        float angle = Quaternion.Angle(gunPivot.rotation, target);
+        float step = Mathf.Min(maxAimSpeed * Time.deltaTime, angle * (1f - Mathf.Exp(-aimSmoothing * Time.deltaTime)));
+        gunPivot.rotation = Quaternion.RotateTowards(gunPivot.rotation, target, step);
+        aimError = Quaternion.Angle(gunPivot.rotation, target);
     }
 
     /// Kicked back and tipped up by a shot, easing back to rest.
