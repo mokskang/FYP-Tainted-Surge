@@ -44,6 +44,24 @@ public class PlayerShoot : MonoBehaviour
     // first hit (0 = off).
     public int fragmentCount;
 
+    [Header("Gun model (optional)")]
+    [Tooltip("Turned to point at the nearest enemy. The gun hangs off it beside the character, its barrel along this object's blue (Z) arrow.")]
+    public Transform gunPivot;
+
+    [Tooltip("How fast the gun swings round to a new target, in degrees per second.")]
+    public float aimSpeed = 1080f;
+
+    [Tooltip("Empty object at the tip of the barrel: bullets and the muzzle flash start here.")]
+    public Transform muzzle;
+
+    [Tooltip("The part each shot kicks back and tips up (the gun model's parent).")]
+    public Transform recoilPart;
+    public float recoilDistance = 0.15f;
+    [Tooltip("How far the barrel tips up on a shot, in degrees.")]
+    public float recoilAngle = 12f;
+    [Tooltip("How fast the gun settles back after a shot (1 / seconds).")]
+    public float recoilRecovery = 6f;
+
     // Slower than this (metres a second) counts as standing still.
     private const float StillSpeed = 0.2f;
 
@@ -52,8 +70,22 @@ public class PlayerShoot : MonoBehaviour
     private float burstTimer;
     private Vector3 lastPosition;
 
+    private Vector3 recoilRestPosition;
+    private Quaternion recoilRestRotation;
+    private float recoil; // 1 right after a shot, back to 0 as it settles
+
+    private void Start()
+    {
+        if (recoilPart == null) return;
+        recoilRestPosition = recoilPart.localPosition;
+        recoilRestRotation = recoilPart.localRotation;
+    }
+
     private void Update()
     {
+        AimGun();
+        SettleRecoil();
+
         Vector3 step = transform.position - lastPosition;
         step.y = 0f;
         bool standingStill = step.magnitude <= StillSpeed * Time.deltaTime;
@@ -88,9 +120,51 @@ public class PlayerShoot : MonoBehaviour
         var targets = FindNearestEnemies(1 + extraTargets);
         if (targets.Count == 0) return false;
 
+        // Snap the gun onto the main target so the bullets visibly leave
+        // the barrel, then kick it back.
+        if (gunPivot != null) gunPivot.rotation = FlatLookAt(gunPivot.position, targets[0].position);
+        recoil = 1f;
+
         foreach (var t in targets)
             Shoot(EnemyChase.AimPoint(t.gameObject));
         return true;
+    }
+
+    /// Between shots the gun keeps following the nearest enemy.
+    private void AimGun()
+    {
+        if (gunPivot == null) return;
+
+        GameObject nearest = null;
+        float best = float.MaxValue;
+        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        {
+            float d = (e.transform.position - transform.position).sqrMagnitude;
+            if (d < best) { best = d; nearest = e; }
+        }
+        if (nearest == null) return;
+
+        gunPivot.rotation = Quaternion.RotateTowards(gunPivot.rotation,
+            FlatLookAt(gunPivot.position, nearest.transform.position), aimSpeed * Time.deltaTime);
+    }
+
+    /// Kicked back and tipped up by a shot, easing back to rest.
+    private void SettleRecoil()
+    {
+        recoil = Mathf.MoveTowards(recoil, 0f, recoilRecovery * Time.deltaTime);
+        if (recoilPart == null) return;
+
+        float kick = recoil * recoil * (3f - 2f * recoil); // quick to kick, soft to settle
+        recoilPart.localPosition = recoilRestPosition + Vector3.back * (recoilDistance * kick);
+        recoilPart.localRotation = recoilRestRotation * Quaternion.Euler(-recoilAngle * kick, 0f, 0f);
+    }
+
+    /// Facing from 'from' toward 'to', level with the ground.
+    private static Quaternion FlatLookAt(Vector3 from, Vector3 to)
+    {
+        Vector3 dir = to - from;
+        dir.y = 0f;
+        return dir.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(dir, Vector3.up) : Quaternion.identity;
     }
 
     private List<Transform> FindNearestEnemies(int count)
@@ -108,10 +182,11 @@ public class PlayerShoot : MonoBehaviour
 
     private void Shoot(Vector3 targetPos)
     {
-        // Match the target's height rather than a fixed offset from the
-        // player, so bullets line up with enemies regardless of how high
-        // off the ground they were spawned.
-        Vector3 from = new Vector3(transform.position.x, targetPos.y, transform.position.z);
+        // From the muzzle (or the player) across the ground, but at the
+        // target's height, so bullets line up with enemies however high
+        // off the ground they are.
+        Vector3 start = muzzle != null ? muzzle.position : transform.position;
+        Vector3 from = new Vector3(start.x, targetPos.y, start.z);
 
         Vector3 dir = targetPos - from;
         dir.y = 0f;
@@ -128,6 +203,7 @@ public class PlayerShoot : MonoBehaviour
         b.explosionFraction = explosionFraction;
         b.explosionVfxPrefab = explosionVfxPrefab;
 
-        VfxSpawner.Spawn(muzzleVfxPrefab, from, Quaternion.identity);
+        if (muzzle != null) VfxSpawner.Spawn(muzzleVfxPrefab, muzzle.position, muzzle.rotation);
+        else VfxSpawner.Spawn(muzzleVfxPrefab, from, Quaternion.identity);
     }
 }
