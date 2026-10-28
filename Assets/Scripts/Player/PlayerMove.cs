@@ -11,6 +11,12 @@ public class PlayerMove : MonoBehaviour
     [Tooltip("How fast the player falls back down after stepping off a kerb.")]
     public float gravity = 20f;
 
+    [Tooltip("The character's model (a child object), turned to face where the player walks. Its front should point along its blue (Z) arrow. Leave empty to turn nothing.")]
+    public Transform model;
+
+    [Tooltip("How fast the model turns, in degrees per second.")]
+    public float turnSpeed = 720f;
+
     private CharacterController controller;
     private float fallSpeed;
     // The player never sinks below the height they started at, so parts of
@@ -37,6 +43,7 @@ public class PlayerMove : MonoBehaviour
         Vector3 forward = cam != null ? Flat(cam.transform.forward) : Vector3.forward;
 
         Vector3 move = (right * h + forward * v).normalized * moveSpeed;
+        FaceMoveDirection(move);
 
         if (controller == null || !controller.enabled)
         {
@@ -54,6 +61,16 @@ public class PlayerMove : MonoBehaviour
             fallSpeed = 0f;
             Teleport(transform, new Vector3(transform.position.x, floorY, transform.position.z));
         }
+    }
+
+    /// Turns the model, not the whole player, toward where they walk; it
+    /// keeps facing that way when they stop.
+    private void FaceMoveDirection(Vector3 move)
+    {
+        if (model == null || move.sqrMagnitude < 0.01f) return;
+
+        Quaternion facing = Quaternion.LookRotation(move, Vector3.up);
+        model.rotation = Quaternion.RotateTowards(model.rotation, facing, turnSpeed * Time.deltaTime);
     }
 
     /// Height of the player's feet - the ground the fight happens on: the
