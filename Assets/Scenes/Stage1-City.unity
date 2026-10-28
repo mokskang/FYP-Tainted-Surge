@@ -5595,6 +5595,14 @@ MonoBehaviour:
   extraTargets: 0
   fireRateMultiplier: 1
   damageMultiplier: 1
+  burstCount: 1
+  burstGap: 0.08
+  stillFireRateBonus: 0
+  explosionFraction: 0
+  explosionVfxPrefab: {fileID: 5162910912013668194, guid: cf82839c411151342a7b2337bda9fb34,
+    type: 3}
+  pierceAll: 0
+  fragmentCount: 0
 --- !u!114 &379315894
 MonoBehaviour:
   m_ObjectHideFlags: 0
