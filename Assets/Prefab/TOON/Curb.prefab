@@ -3393,8 +3393,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.1298379, y: 0.020684099, z: 0.08730078}
-  m_Center: {x: -0.0015518125, y: -0.000045549867, z: -0.0005757117}
+  m_Size: {x: 0.1298379, y: 0.078622416, z: 0.08730078}
+  m_Center: {x: -0.0015518125, y: 0.02892353, z: -0.00057570933}
 --- !u!4 &925928782940353304 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: e5347326822163246abb458a79d0b00f,

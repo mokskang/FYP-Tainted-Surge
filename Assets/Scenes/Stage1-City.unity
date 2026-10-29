@@ -5539,14 +5539,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   fireRate: 2
-  bulletSpeed: 12
+  bulletSpeed: 30
   bulletLife: 3
   bulletDamage: 10
   chainLevel: 0
   zapMaterial: {fileID: 2100000, guid: f8370c4c705c2fe4b875263d25e19e8f, type: 2}
   chainVfxPrefab: {fileID: 2705533495200665743, guid: e84c40719cee66744925cce01bef28fc,
     type: 3}
-  impactVfxPrefab: {fileID: 0}
+  impactVfxPrefab: {fileID: 2458302495556796597, guid: a4514a8050fb36944b3c5c1a8ff334a2,
+    type: 3}
   muzzleVfxPrefab: {fileID: 6980259576133684760, guid: fe72f059102fca64b91dbbb6a8789d59,
     type: 3}
   pierceLevel: 0
@@ -5562,7 +5563,9 @@ MonoBehaviour:
   pierceAll: 0
   fragmentCount: 0
   gunPivot: {fileID: 855403528}
-  aimSpeed: 1080
+  maxAimSpeed: 360
+  aimSmoothing: 6
+  fireWithinAngle: 15
   muzzle: {fileID: 740483883}
   recoilPart: {fileID: 1369171870}
   recoilDistance: 0.15
@@ -36204,11 +36207,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   crystalPrefab: {fileID: 4013190100505548860, guid: 119d5a443dd3be0438f71a01d457fdad,
     type: 3}
-  minInterval: 6
-  maxInterval: 12
-  minDistance: 5
+  minInterval: 2
+  maxInterval: 4
+  minDistance: 4
   maxDistance: 12
-  maxCrystals: 6
+  maxCrystals: 10
   shareOfNextLevel: 0.15
   clearance: 0.5
 --- !u!4 &1949267377
@@ -43944,7 +43947,7 @@ PrefabInstance:
     - target: {fileID: 8801481336528135605, guid: 4509dc93638713747b250b92c58a6e86,
         type: 3}
       propertyPath: m_VersionIndex
-      value: 2554
+      value: 2557
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
