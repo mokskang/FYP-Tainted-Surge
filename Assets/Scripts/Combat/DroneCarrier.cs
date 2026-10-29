@@ -26,8 +26,8 @@ public class DroneCarrier : MonoBehaviour
 
     [Header("Hatch")]
     public string doorName = "Door";
-    [Tooltip("Which edge of the hatch the hinge is on. Top lifts it like a garage door; SideA / SideB swing it like a normal door.")]
-    public HingeEdge hinge = HingeEdge.Top;
+    [Tooltip("Which edge of the hatch the hinge is on. Bottom drops it down like a ramp, Top lifts it like a garage door, SideA / SideB swing it like a normal door.")]
+    public HingeEdge hinge = HingeEdge.Bottom;
     public float doorOpenAngle = 100f;
     [Tooltip("Degrees a second the hatch opens and closes.")]
     public float doorSpeed = 500f;
