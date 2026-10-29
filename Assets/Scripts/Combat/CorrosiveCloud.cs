@@ -20,6 +20,36 @@ public class CorrosiveCloud : MonoBehaviour
     private float tickTimer;
     private bool gone;
 
+    /// A damage zone on the ground at 'position': an object holding the
+    /// zone and a flat disc showing its area (in 'material', or a plain
+    /// 'fallback' colour). Used for toxic clouds and for Land Mine's
+    /// radiation.
+    public static CorrosiveCloud Create(Vector3 position, float radius, float damagePerTick, float tickInterval,
+                                        float duration, Material material, Color fallback, string name = "CorrosiveCloud")
+    {
+        var go = new GameObject(name);
+        go.transform.position = position;
+
+        GameObject disc = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        disc.name = "Area";
+        Destroy(disc.GetComponent<Collider>());
+        disc.transform.SetParent(go.transform, false);
+        disc.transform.localPosition = Vector3.up * 0.04f;
+        disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        disc.transform.localScale = Vector3.one * (radius * 2f);
+
+        var rend = disc.GetComponent<Renderer>();
+        if (material != null) rend.material = material;
+        else if (rend != null) rend.material.color = fallback;
+
+        var zone = go.AddComponent<CorrosiveCloud>();
+        zone.radius = radius;
+        zone.damagePerTick = damagePerTick;
+        zone.tickInterval = tickInterval;
+        zone.duration = duration;
+        return zone;
+    }
+
     private void Update()
     {
         duration -= Time.deltaTime;

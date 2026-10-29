@@ -67,34 +67,15 @@ public class PlayerCloud : MonoBehaviour
 
         // Spread around the player so several clouds don't sit in one spot.
         Vector2 offset = merged ? Vector2.zero : Random.insideUnitCircle * r;
-        Vector3 pos = transform.position + new Vector3(offset.x, 0f, offset.y);
+        Vector3 pos = new Vector3(transform.position.x + offset.x, PlayerMove.FeetY(transform), transform.position.z + offset.y);
 
-        var go = new GameObject("CorrosiveCloud");
-        go.transform.position = pos;
-
-        // A flat disc showing the area, laid on the ground.
-        GameObject disc = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        disc.name = "Area";
-        Destroy(disc.GetComponent<Collider>());
-        disc.transform.SetParent(go.transform, false);
-        disc.transform.localPosition = Vector3.up * 0.04f;
-        disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-        disc.transform.localScale = Vector3.one * (r * 2f);
-
-        var rend = disc.GetComponent<Renderer>();
-        if (zoneMaterial != null) rend.material = zoneMaterial;
-        else if (rend != null) rend.material.color = new Color(0.6f, 0.2f, 0.7f);
-
-        // The effect sits upright at its own scale beside the disc, and goes
-        // with the cloud when it fades.
-        if (vfxPrefab != null) Instantiate(vfxPrefab, pos, Quaternion.identity, go.transform);
-
-        var cloud = go.AddComponent<CorrosiveCloud>();
-        cloud.radius = r;
-        cloud.damagePerTick = Damage;
-        cloud.tickInterval = tickInterval;
-        cloud.duration = cloudDuration;
+        var cloud = CorrosiveCloud.Create(pos, r, Damage, tickInterval, cloudDuration, zoneMaterial, new Color(0.6f, 0.2f, 0.7f));
         cloud.pullSpeed = pullSpeed;
+
+        // The effect sits upright at its own scale beside the area disc,
+        // and goes with the cloud when it fades.
+        if (vfxPrefab != null) Instantiate(vfxPrefab, pos, Quaternion.identity, cloud.transform);
+
         cloud.dissipated = OnCloudFaded;
         clouds.Add(cloud);
     }
