@@ -3718,16 +3718,16 @@ MonoBehaviour:
   playerHealth: {fileID: 379315894}
   playerMove: {fileID: 379315892}
   playerShoot: {fileID: 379315893}
-  playerMelee: {fileID: 379315897}
   playerOrbShield: {fileID: 379315896}
-  playerBeam: {fileID: 379315899}
   playerMineDropper: {fileID: 379315898}
   playerXP: {fileID: 379315895}
   playerCloud: {fileID: 379315902}
-  playerSporeCloud: {fileID: 379315901}
   playerVines: {fileID: 379315900}
   playerPulse: {fileID: 379315903}
   playerMycelium: {fileID: 379315904}
+  playerDrones: {fileID: 0}
+  playerRain: {fileID: 0}
+  playerShield: {fileID: 0}
 --- !u!4 &242504846
 Transform:
   m_ObjectHideFlags: 0
@@ -5476,13 +5476,10 @@ GameObject:
   - component: {fileID: 379315893}
   - component: {fileID: 379315894}
   - component: {fileID: 379315895}
-  - component: {fileID: 379315897}
   - component: {fileID: 379315896}
-  - component: {fileID: 379315899}
   - component: {fileID: 379315898}
   - component: {fileID: 379315902}
   - component: {fileID: 379315900}
-  - component: {fileID: 379315901}
   - component: {fileID: 379315904}
   - component: {fileID: 379315903}
   - component: {fileID: 379315905}
@@ -5620,32 +5617,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level: 0
-  orbitRadius: 2.2
-  rotSpeed: 2
+  orbitDistance: 7
+  rotSpeed: 3.5
   damage: 6
   hitCooldown: 0.3
+  hitRadius: 0.5
+  shardSize: 0.35
   orbMaterial: {fileID: 2100000, guid: f8370c4c705c2fe4b875263d25e19e8f, type: 2}
   vfxPrefab: {fileID: 7314526620251459061, guid: ccf28ea29cf499744ac31bab90073aba,
     type: 3}
---- !u!114 &379315897
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 379315887}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d232b563e7999bd40b4aa7bc1103bf56, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  level: 0
-  baseInterval: 1.2
-  baseRadius: 4.5
-  baseDamage: 12
-  shockwaveMaterial: {fileID: 2100000, guid: 7ddd3a847019bdf45b7ae44ec9b439f2, type: 2}
-  vfxPrefab: {fileID: 9080140021571130472, guid: 82066d902ed0dd6488ddfd32eb994801,
-    type: 3}
+  merged: 0
+  damageMultiplier: 1
+  extraShards: 0
+  speedMultiplier: 1
+  twoRings: 0
 --- !u!114 &379315898
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5659,33 +5644,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level: 0
-  dropInterval: 2.5
-  mineDamage: 18
-  mineRadius: 3
+  dropEvery: 2
+  maxMines: 3
+  baseDamage: 18
+  damagePerLevel: 6
+  baseRadius: 3
+  radiusPerLevel: 0.3
+  triggerRadius: 1.5
   explosionVfxPrefab: {fileID: 5162910912013668194, guid: cf82839c411151342a7b2337bda9fb34,
     type: 3}
   mineModelPrefab: {fileID: 919132149155446097, guid: e6111f5b56c8aae40b37516593f8ba2a,
     type: 3}
   mineScale: 100
   modelRotationOffset: {x: 270, y: 0, z: 0}
---- !u!114 &379315899
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 379315887}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1aa25183d7055874d96fa022df3a3f86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  level: 0
-  range: 8
-  tickInterval: 0.15
-  damagePerTick: 4
-  impactVfxPrefab: {fileID: 3077343761403282166, guid: f78aaaec3b393e24ca74cd6de8194347,
-    type: 3}
+  mineCapChange: 0
+  dropEveryMultiplier: 1
+  mineSizeMultiplier: 1
+  blastDamageMultiplier: 1
+  blastRadiusMultiplier: 1
+  radiationSeconds: 0
+  stunSeconds: 0
 --- !u!114 &379315900
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5699,34 +5677,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level: 0
-  orbitRadius: 1.6
+  hoverHeight: 0.8
+  bobAmount: 0.15
+  bobSpeed: 2
+  podSpacing: 0.7
   rotSpeed: 1.2
   fireInterval: 1.2
-  damage: 8
+  cooldownCutPerLevel: 0.2
+  baseDamage: 5
+  damagePerLevel: 2
   range: 7
+  spikeSpeed: 10
+  spikeSize: 0.2
+  podModelPrefab: {fileID: 0}
+  podScale: 0.3
   podMaterial: {fileID: 0}
   vfxPrefab: {fileID: 4503612902121041701, guid: 5a936c83b1746f14f9100db745e94f04,
     type: 3}
   fireVfxPrefab: {fileID: 4503612902121041701, guid: 5a936c83b1746f14f9100db745e94f04,
     type: 3}
---- !u!114 &379315901
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 379315887}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2ab9d69735751d64db050539d8f321e6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  level: 0
-  dropInterval: 6
-  radius: 2.5
-  healPerTick: 3
-  zoneMaterial: {fileID: 0}
-  vfxPrefab: {fileID: 0}
+  hitVfxPrefab: {fileID: 0}
+  flowerPrefab: {fileID: 0}
+  flowerScale: 0.5
+  extraPods: 0
+  damageMultiplier: 1
+  splashFraction: 0
+  splashRadius: 1.5
+  healingBloom: 0
+  bloomHeal: 3
+  bloomLifetime: 6
+  bloomsPerSoil: 5
 --- !u!114 &379315902
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5741,10 +5721,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   level: 0
   dropInterval: 3
-  radius: 2.5
-  damagePerTick: 4
-  zoneMaterial: {fileID: 0}
-  vfxPrefab: {fileID: 0}
+  cloudDuration: 4
+  tickInterval: 1.2
+  baseDamage: 12
+  damagePerLevel: 4
+  baseRadius: 4.5
+  radiusPerLevel: 0.4
+  zoneMaterial: {fileID: 2100000, guid: 292306930b800b347809b60f2c0774ce, type: 2}
+  vfxPrefab: {fileID: 6777044345727039488, guid: e48d1f2921556fe43a37b92f408d5dc7,
+    type: 3}
+  merged: 0
+  extraClouds: 0
+  damageMultiplier: 1
+  radiusMultiplier: 1
+  pullSpeed: 0
+  cloudsPerAirRecovery: 0
 --- !u!114 &379315903
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5777,11 +5768,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level: 0
-  dropInterval: 4
-  radius: 2.6
-  damagePerTick: 4
+  baseRadius: 2.6
+  radiusPerLevel: 0.3
+  baseDamage: 1
+  damagePerLevel: 1
+  tickInterval: 0.25
+  slowMultiplier: 0.55
   zoneMaterial: {fileID: 0}
   vfxPrefab: {fileID: 0}
+  radiusMultiplier: 1
+  damageMultiplier: 1
+  hitsPerRoot: 0
+  rootSeconds: 1
+  healPerKill: 0
 --- !u!143 &379315905
 CharacterController:
   m_ObjectHideFlags: 0
@@ -5802,7 +5801,7 @@ CharacterController:
   m_Enabled: 1
   serializedVersion: 3
   m_Height: 2
-  m_Radius: 0.9
+  m_Radius: 0.8
   m_SlopeLimit: 45
   m_StepOffset: 0.6
   m_SkinWidth: 0.05
@@ -9645,7 +9644,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 305045dd99d3ccc45be6d4478fa411f6, type: 2}
+  - {fileID: 10308, guid: 0000000000000000f000000000000000, type: 0}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -46676,6 +46675,74 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 8618039703983278878}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &8647144728533844240
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6777044345727039488, guid: e48d1f2921556fe43a37b92f408d5dc7,
+        type: 3}
+      propertyPath: m_Name
+      value: CorrosiveCloudVFX
+      objectReference: {fileID: 0}
+    - target: {fileID: 7565428077137505934, guid: e48d1f2921556fe43a37b92f408d5dc7,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 75.16991
+      objectReference: {fileID: 0}
+    - target: {fileID: 7565428077137505934, guid: e48d1f2921556fe43a37b92f408d5dc7,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 22.863646
+      objectReference: {fileID: 0}
+    - target: {fileID: 7565428077137505934, guid: e48d1f2921556fe43a37b92f408d5dc7,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 30.800678
+      objectReference: {fileID: 0}
+    - target: {fileID: 7565428077137505934, guid: e48d1f2921556fe43a37b92f408d5dc7,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7565428077137505934, guid: e48d1f2921556fe43a37b92f408d5dc7,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7565428077137505934, guid: e48d1f2921556fe43a37b92f408d5dc7,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7565428077137505934, guid: e48d1f2921556fe43a37b92f408d5dc7,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7565428077137505934, guid: e48d1f2921556fe43a37b92f408d5dc7,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7565428077137505934, guid: e48d1f2921556fe43a37b92f408d5dc7,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7565428077137505934, guid: e48d1f2921556fe43a37b92f408d5dc7,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e48d1f2921556fe43a37b92f408d5dc7, type: 3}
 --- !u!1001 &8737585154889756931
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -47149,3 +47216,4 @@ SceneRoots:
   - {fileID: 3382177617022468175}
   - {fileID: 13739513806349143}
   - {fileID: 2479771424367652773}
+  - {fileID: 8647144728533844240}
