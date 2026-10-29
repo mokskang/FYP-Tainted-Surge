@@ -17,8 +17,14 @@ public class PlayerOrbShield : MonoBehaviour
     public float hitCooldown = 0.3f;
     [Tooltip("How close a shard has to get to an enemy's body to hit it, in metres.")]
     public float hitRadius = 0.5f;
+    [Tooltip("Scale of each shard (on top of the model's own scale).")]
     public float shardSize = 0.35f;
-    public Material orbMaterial;
+    [Tooltip("The shard model. Hits are worked out by distance, so it needs no collider.")]
+    public GameObject shardModelPrefab;
+    [Tooltip("Turns the model to stand the right way up (Meshy models often lie down).")]
+    public Vector3 modelRotationOffset;
+    [Tooltip("How fast each shard spins on itself, in degrees a second.")]
+    public float spinSpeed = 180f;
     public GameObject vfxPrefab; // attached as a child of each orb, not a one-shot burst
 
     [Header("Lv 5 branch (set by the skill)")]
@@ -38,7 +44,9 @@ public class PlayerOrbShield : MonoBehaviour
     private readonly List<GameObject> orbs = new List<GameObject>();
     private readonly Dictionary<GameObject, float> lastHitAt = new Dictionary<GameObject, float>();
     private float angle;
+    private float spin;
     private bool builtMerged;
+    private bool warnedNoModel;
 
     public int ShardCount
     {
@@ -77,6 +85,7 @@ public class PlayerOrbShield : MonoBehaviour
         if (orbs.Count == 0) return;
 
         angle += rotSpeed * speedMultiplier * Time.deltaTime;
+        spin += spinSpeed * Time.deltaTime;
         PlaceOrbs();
         CheckHits();
     }
@@ -95,19 +104,29 @@ public class PlayerOrbShield : MonoBehaviour
             float a = (onOuter ? -angle : angle) + slot * (Mathf.PI * 2f / count);
             float distance = orbitDistance * (onOuter ? OuterRing : 1f);
             orbs[i].transform.position = transform.position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * distance;
+            orbs[i].transform.rotation = Quaternion.Euler(0f, spin, 0f);
         }
     }
 
     private void SpawnOrb()
     {
-        GameObject orb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        orb.name = "OrbShard";
+        // The root spins and is sized; the model inside keeps its own
+        // scale and is only turned upright.
+        var orb = new GameObject("OrbShard");
+        orb.transform.position = transform.position;
         orb.transform.localScale = Vector3.one * (shardSize * SizeFactor);
-        orb.GetComponent<Collider>().isTrigger = true;
 
-        var rend = orb.GetComponent<Renderer>();
-        if (orbMaterial != null) rend.material = orbMaterial;
-        else if (rend != null) rend.material.color = new Color(0.6f, 0.85f, 1f);
+        if (shardModelPrefab != null)
+        {
+            GameObject model = Instantiate(shardModelPrefab, orb.transform);
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.Euler(modelRotationOffset);
+        }
+        else if (!warnedNoModel)
+        {
+            warnedNoModel = true;
+            Debug.LogWarning("Floating Shards has no Shard Model Prefab: the shards are invisible.");
+        }
 
         // Parented, not spawned via VfxSpawner - it should live and die
         // with the orb rather than being a timed one-shot burst.
