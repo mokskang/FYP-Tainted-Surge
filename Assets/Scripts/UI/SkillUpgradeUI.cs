@@ -116,6 +116,8 @@ public class SkillUpgradeUI : MonoBehaviour
     public PlayerVines playerVines;
     public PlayerPulse playerPulse;
     public PlayerMycelium playerMycelium;
+    [Tooltip("Leave empty to have it added to the player when the skill is first picked.")]
+    public PlayerDrones playerDrones;
 
     private SkillOption[] allSkills;
 
@@ -370,12 +372,65 @@ public class SkillUpgradeUI : MonoBehaviour
                 pollution = new[] { Soil(-10) },
                 apply = () => { if (playerMycelium != null) playerMycelium.level += 1; }
             },
+            new SkillOption {
+                skillName = "Guardian Drone",
+                description = "Builds a suicide drone every 4 s (up to 4 stored) and launches one every 2 s at the nearest enemy. Pick up the scrap it leaves to build faster.",
+                category = Category.Fast,
+                pollution = new[] { Waste(4) },
+                apply = () => { var d = Drones(); if (d != null) d.level += 1; },
+                branches = new[]
+                {
+                    new SkillBranch {
+                        branchName = "Scorched Earth Strike",
+                        description = "No more scrap. Store 8 drones, built 8x faster; when full, all of them launch at once in every direction.",
+                        category = Category.Fast,
+                        pollution = new[] { Waste(4) },
+                        apply = () =>
+                        {
+                            var d = Drones();
+                            if (d == null) return;
+                            d.noScrap = true;
+                            d.salvoWhenFull = true;
+                            d.storageMultiplier = 2;
+                            d.buildTimeMultiplier = 1f / 8f;
+                        }
+                    },
+                    new SkillBranch {
+                        branchName = "Mass Production",
+                        description = "Build time -10%, store 1 more drone.",
+                        category = Category.Neutral,
+                        pollution = NoPollution,
+                        apply = () => { var d = Drones(); if (d != null) { d.buildTimeMultiplier = 0.9f; d.extraStorage = 1; } }
+                    },
+                    new SkillBranch {
+                        branchName = "Closed-Loop Recycling",
+                        description = "Scrap is recovered by itself when a drone explodes; every 2 recoveries: Waste -1.",
+                        category = Category.Sustainable,
+                        pollution = NoPollution,
+                        apply = () => { var d = Drones(); if (d != null) { d.autoRecover = true; d.recoveriesPerWaste = 2; } }
+                    },
+                }
+            },
         };
 
         MakePair("Fire Rate", "Rapid Fire", "Efficient Loader");
         MakePair("Damage", "Heavy Rounds", "Recycled Rounds");
 
         if (panel != null) panel.SetActive(false);
+    }
+
+    /// The player's PlayerDrones, added to the player the first time it is
+    /// needed if the scene doesn't have one yet.
+    private PlayerDrones Drones()
+    {
+        if (playerDrones != null) return playerDrones;
+
+        GameObject player = playerXP != null ? playerXP.gameObject : GameObject.FindGameObjectWithTag("Player");
+        if (player == null) return null;
+
+        playerDrones = player.GetComponent<PlayerDrones>();
+        if (playerDrones == null) playerDrones = player.AddComponent<PlayerDrones>();
+        return playerDrones;
     }
 
     private void MakePair(string title, string fastName, string sustainableName)
