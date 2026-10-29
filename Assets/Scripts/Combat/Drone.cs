@@ -15,6 +15,9 @@ public class Drone : MonoBehaviour
     public float damage = 8f;
     public float explosionRadius = 2f;
     public float touchRadius = 0.3f;
+    [Tooltip("Metres a second it climbs or dives to its target's height (or to cruiseY without one).")]
+    public float climbSpeed = 4f;
+    public float cruiseY = float.NaN;
     public GameObject explosionVfxPrefab;
 
     /// Called with the blast position when the drone blows up.
@@ -35,6 +38,21 @@ public class Drone : MonoBehaviour
                 direction = Vector3.RotateTowards(direction, toTarget.normalized, turnSpeed * Mathf.Deg2Rad * Time.deltaTime, 0f);
         }
         transform.position += direction * (speed * Time.deltaTime);
+
+        // Drones leave the carrier up in the air: settle to the target's
+        // middle (or the cruise height) on the way, nose following.
+        float wantY = target != null ? EnemyChase.AimPoint(target.gameObject).y : cruiseY;
+        Vector3 p = transform.position;
+        float climb = 0f;
+        if (!float.IsNaN(wantY))
+        {
+            float newY = Mathf.MoveTowards(p.y, wantY, climbSpeed * Time.deltaTime);
+            climb = newY - p.y;
+            p.y = newY;
+            transform.position = p;
+        }
+        Vector3 travel = direction * (speed * Time.deltaTime) + Vector3.up * climb;
+        if (travel.sqrMagnitude > 1e-8f) transform.rotation = Quaternion.LookRotation(travel.normalized, Vector3.up);
 
         foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
         {
