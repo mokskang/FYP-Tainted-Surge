@@ -59,6 +59,7 @@ public class EnemyChase : MonoBehaviour
 
     private float slowMultiplier = 1f;
     private float slowTimer;
+    private float stunTimer;
 
     /// 0-1 health fraction (reads full until Start has run, so a freshly
     /// spawned boss doesn't flash an empty bar for a frame).
@@ -151,6 +152,13 @@ public class EnemyChase : MonoBehaviour
             return;
         }
 
+        // Stunned: no moving, no attacking.
+        if (stunTimer > 0f)
+        {
+            stunTimer -= Time.deltaTime;
+            return;
+        }
+
         if (target == null) return;
 
         Vector3 toTarget = target.position - transform.position;
@@ -199,6 +207,13 @@ public class EnemyChase : MonoBehaviour
                 push += diff.normalized * (minDist - d) * separationStrength;
         }
         return push;
+    }
+
+    /// Stops the enemy (no moving or attacking) for 'seconds', or longer if
+    /// it is already stunned for longer.
+    public void Stun(float seconds)
+    {
+        stunTimer = Mathf.Max(stunTimer, seconds);
     }
 
     /// Refreshes the slow's duration and keeps the stronger of the current

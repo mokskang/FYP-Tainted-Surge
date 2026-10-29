@@ -241,11 +241,44 @@ public class SkillUpgradeUI : MonoBehaviour
                 apply = () => { if (playerBeam != null) playerBeam.level += 1; }
             },
             new SkillOption {
-                skillName = "Purifying Mine",
-                description = "Unlocks (or upgrades) mines dropped periodically at your feet that explode when enemies get close.",
-                category = Category.Sustainable,
-                pollution = new[] { Soil(-10) },
-                apply = () => { if (playerMineDropper != null) playerMineDropper.level += 1; }
+                skillName = "Land Mine",
+                description = "Every 2 s a mine is laid at your feet (up to 3 waiting) that blows up when enemies touch it. More damage and blast area per level.",
+                category = Category.Fast,
+                pollution = new[] { Soil(3), Waste(1) },
+                apply = () => { if (playerMineDropper != null) playerMineDropper.level += 1; },
+                branches = new[]
+                {
+                    new SkillBranch {
+                        branchName = "Nuclear Blast",
+                        description = "One mine at a time, laid half as often, twice as big. Its blast does 5x damage over 5x the area and leaves radiation for 1.5 s.",
+                        category = Category.Fast,
+                        pollution = new[] { Air(5), Soil(5) },
+                        apply = () =>
+                        {
+                            if (playerMineDropper == null) return;
+                            playerMineDropper.mineCapChange = -2;
+                            playerMineDropper.dropEveryMultiplier = 2f;
+                            playerMineDropper.mineSizeMultiplier = 2f;
+                            playerMineDropper.blastDamageMultiplier = 5f;
+                            playerMineDropper.blastRadiusMultiplier = 5f;
+                            playerMineDropper.radiationSeconds = 1.5f;
+                        }
+                    },
+                    new SkillBranch {
+                        branchName = "Modified Mine",
+                        description = "Blast area x2.",
+                        category = Category.Neutral,
+                        pollution = new[] { Soil(1), Waste(1), Air(1) },
+                        apply = () => { if (playerMineDropper != null) playerMineDropper.blastRadiusMultiplier = 2f; }
+                    },
+                    new SkillBranch {
+                        branchName = "Purifying Mine",
+                        description = "Blasts stun enemies for 2 s.",
+                        category = Category.Sustainable,
+                        pollution = new[] { Air(-2), Soil(-2) },
+                        apply = () => { if (playerMineDropper != null) playerMineDropper.stunSeconds = 2f; }
+                    },
+                }
             },
             new SkillOption {
                 skillName = "Resource Recovery",

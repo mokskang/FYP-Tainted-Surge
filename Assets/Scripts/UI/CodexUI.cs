@@ -262,7 +262,7 @@ public class CodexUI : MonoBehaviour
                 getter = () => skillUpgradeUI.playerBeam.level;
                 setter = v => skillUpgradeUI.playerBeam.level = v;
                 return true;
-            case "Purifying Mine":
+            case "Land Mine":
                 if (skillUpgradeUI.playerMineDropper == null) return false;
                 getter = () => skillUpgradeUI.playerMineDropper.level;
                 setter = v => skillUpgradeUI.playerMineDropper.level = v;
