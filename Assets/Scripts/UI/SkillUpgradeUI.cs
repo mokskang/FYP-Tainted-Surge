@@ -256,10 +256,34 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Corrosive Cloud",
-                description = "Unlocks (or upgrades) a lingering damage zone dropped periodically near you.",
+                description = "Every 3 s toxic clouds settle near you for 4 s, hurting enemies inside. +1 cloud, damage and size per level.",
                 category = Category.Fast,
-                pollution = new[] { Air(6), Soil(6) },
-                apply = () => { if (playerCloud != null) playerCloud.level += 1; }
+                pollution = new[] { Air(3), Soil(1) },
+                apply = () => { if (playerCloud != null) playerCloud.level += 1; },
+                branches = new[]
+                {
+                    new SkillBranch {
+                        branchName = "Corrosion Fog",
+                        description = "All clouds merge into one: 3x the size, 3x the damage.",
+                        category = Category.Fast,
+                        pollution = new[] { Air(4) },
+                        apply = () => { if (playerCloud != null) { playerCloud.merged = true; playerCloud.radiusMultiplier = 3f; playerCloud.damageMultiplier = 3f; } }
+                    },
+                    new SkillBranch {
+                        branchName = "Miasma Zone",
+                        description = "+2 clouds.",
+                        category = Category.Neutral,
+                        pollution = new[] { Air(1) },
+                        apply = () => { if (playerCloud != null) playerCloud.extraClouds += 2; }
+                    },
+                    new SkillBranch {
+                        branchName = "Carbon Capture",
+                        description = "Cloud damage -20%. Clouds pull enemies toward their middle; every 3 clouds that fade: Air -1.",
+                        category = Category.Sustainable,
+                        pollution = new[] { Air(-2) },
+                        apply = () => { if (playerCloud != null) { playerCloud.damageMultiplier = 0.8f; playerCloud.pullSpeed = 1.5f; playerCloud.cloudsPerAirRecovery = 3; } }
+                    },
+                }
             },
             new SkillOption {
                 skillName = "Spore Cloud",

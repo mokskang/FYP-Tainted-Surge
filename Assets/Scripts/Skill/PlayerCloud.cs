@@ -1,15 +1,45 @@
+using System.Collections.Generic;
 using UnityEngine;
 
+/// Corrosive Cloud: every dropInterval, toxic clouds settle near the player
+/// and hurt enemies inside them for cloudDuration. Each level adds a cloud
+/// (Lv 3 = 3 clouds each drop) and there are never more than that many at
+/// once: a new drop fades out the oldest. Lv 5 branches (set by
+/// SkillUpgradeUI) change how the clouds work.
 public class PlayerCloud : MonoBehaviour
 {
     public int level;
     public float dropInterval = 3f;
-    public float radius = 2.5f;
-    public float damagePerTick = 4f;
+    public float cloudDuration = 4f;
+    public float tickInterval = 1.2f;
+
+    public float baseDamage = 12f;
+    public float damagePerLevel = 4f;
+    public float baseRadius = 4.5f;
+    public float radiusPerLevel = 0.4f;
+
     public Material zoneMaterial;
     public GameObject vfxPrefab;
 
+    [Header("Lv 5 branch (set by the skill)")]
+    // Corrosion Fog: one single cloud, bigger and stronger.
+    public bool merged;
+    // Miasma Zone: more clouds.
+    public int extraClouds;
+    public float damageMultiplier = 1f;
+    public float radiusMultiplier = 1f;
+    // Carbon Capture: clouds pull enemies in, and every this many clouds
+    // that fade lower Air pollution by 1 (0 = off).
+    public float pullSpeed;
+    public int cloudsPerAirRecovery;
+
     private float timer;
+    private int cloudsFaded;
+    private readonly List<CorrosiveCloud> clouds = new List<CorrosiveCloud>();
+
+    public int MaxClouds => merged ? 1 : level + extraClouds;
+    public float Radius => (baseRadius + (level - 1) * radiusPerLevel) * radiusMultiplier;
+    public float Damage => (baseDamage + (level - 1) * damagePerLevel) * damageMultiplier;
 
     private void Update()
     {
@@ -19,34 +49,62 @@ public class PlayerCloud : MonoBehaviour
         if (timer > 0f) return;
         timer = dropInterval;
 
-        DropCloud();
+        clouds.RemoveAll(c => c == null);
+        for (int i = 0; i < MaxClouds; i++) DropCloud();
+
+        // Never more than MaxClouds at once: the oldest give way.
+        while (clouds.Count > MaxClouds)
+        {
+            CorrosiveCloud oldest = clouds[0];
+            clouds.RemoveAt(0);
+            oldest.Dissipate();
+        }
     }
 
     private void DropCloud()
     {
-        Vector2 offset = Random.insideUnitCircle * 1.5f;
+        float r = Radius;
+
+        // Spread around the player so several clouds don't sit in one spot.
+        Vector2 offset = merged ? Vector2.zero : Random.insideUnitCircle * r;
         Vector3 pos = transform.position + new Vector3(offset.x, 0f, offset.y);
 
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        go.name = "CorrosiveCloud";
-        Destroy(go.GetComponent<Collider>());
-        go.transform.position = pos + Vector3.up * 0.04f;
-        go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+        var go = new GameObject("CorrosiveCloud");
+        go.transform.position = pos;
 
-        float r = radius + (level - 1) * 0.3f;
-        go.transform.localScale = Vector3.one * (r * 2f);
+        // A flat disc showing the area, laid on the ground.
+        GameObject disc = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        disc.name = "Area";
+        Destroy(disc.GetComponent<Collider>());
+        disc.transform.SetParent(go.transform, false);
+        disc.transform.localPosition = Vector3.up * 0.04f;
+        disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        disc.transform.localScale = Vector3.one * (r * 2f);
 
-        var rend = go.GetComponent<Renderer>();
+        var rend = disc.GetComponent<Renderer>();
         if (zoneMaterial != null) rend.material = zoneMaterial;
         else if (rend != null) rend.material.color = new Color(0.6f, 0.2f, 0.7f);
 
+        // The effect sits upright at its own scale beside the disc, and goes
+        // with the cloud when it fades.
+        if (vfxPrefab != null) Instantiate(vfxPrefab, pos, Quaternion.identity, go.transform);
+
         var cloud = go.AddComponent<CorrosiveCloud>();
         cloud.radius = r;
-        cloud.damagePerTick = damagePerTick + (level - 1) * 1.5f;
+        cloud.damagePerTick = Damage;
+        cloud.tickInterval = tickInterval;
+        cloud.duration = cloudDuration;
+        cloud.pullSpeed = pullSpeed;
+        cloud.dissipated = OnCloudFaded;
+        clouds.Add(cloud);
+    }
 
-        // Spawned independently rather than parented to the flat, rotated
-        // quad - the quad's 90-degree tilt and radius scale would distort
-        // a particle prefab expecting to sit upright at its own scale.
-        VfxSpawner.Spawn(vfxPrefab, pos, Quaternion.identity, cloud.duration);
+    private void OnCloudFaded()
+    {
+        if (cloudsPerAirRecovery <= 0) return;
+
+        cloudsFaded++;
+        if (cloudsFaded % cloudsPerAirRecovery == 0 && PollutionManager.Instance != null)
+            PollutionManager.Instance.Add(PollutionType.Air, -1f);
     }
 }
