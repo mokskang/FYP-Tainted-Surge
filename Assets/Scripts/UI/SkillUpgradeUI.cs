@@ -195,11 +195,35 @@ public class SkillUpgradeUI : MonoBehaviour
                 apply = () => { if (playerMelee != null) playerMelee.level += 1; }
             },
             new SkillOption {
-                skillName = "Reclaimed Shield",
-                description = "Unlocks (or adds) an orbiting shard that damages enemies on contact.",
-                category = Category.Sustainable,
-                pollution = new[] { Waste(-8) },
-                apply = () => { if (playerOrbShield != null) playerOrbShield.level += 1; }
+                skillName = "Floating Shards",
+                description = "Shards circle you and hurt enemies they touch. +1 shard per level.",
+                category = Category.Fast,
+                pollution = new[] { Waste(2) },
+                apply = () => { if (playerOrbShield != null) playerOrbShield.level += 1; },
+                branches = new[]
+                {
+                    new SkillBranch {
+                        branchName = "Tainted Core",
+                        description = "All shards merge into one big spinning shard: +200% damage.",
+                        category = Category.Fast,
+                        pollution = new[] { Waste(4), Soil(3) },
+                        apply = () => { if (playerOrbShield != null) { playerOrbShield.merged = true; playerOrbShield.damageMultiplier = 3f; } }
+                    },
+                    new SkillBranch {
+                        branchName = "Shard Collector",
+                        description = "+2 shards, spinning twice as fast.",
+                        category = Category.Neutral,
+                        pollution = new[] { Waste(1), Soil(-1) },
+                        apply = () => { if (playerOrbShield != null) { playerOrbShield.extraShards = 2; playerOrbShield.speedMultiplier = 2f; } }
+                    },
+                    new SkillBranch {
+                        branchName = "Pure Shards",
+                        description = "-1 shard. The rest split into an inner and an outer ring turning opposite ways, 50% faster.",
+                        category = Category.Sustainable,
+                        pollution = new[] { Waste(-2) },
+                        apply = () => { if (playerOrbShield != null) { playerOrbShield.extraShards = -1; playerOrbShield.twoRings = true; playerOrbShield.speedMultiplier = 1.5f; } }
+                    },
+                }
             },
             new SkillOption {
                 skillName = "Armor Plating",

@@ -252,7 +252,7 @@ public class CodexUI : MonoBehaviour
                 getter = () => skillUpgradeUI.playerMelee.level;
                 setter = v => skillUpgradeUI.playerMelee.level = v;
                 return true;
-            case "Reclaimed Shield":
+            case "Floating Shards":
                 if (skillUpgradeUI.playerOrbShield == null) return false;
                 getter = () => skillUpgradeUI.playerOrbShield.level;
                 setter = v => skillUpgradeUI.playerOrbShield.level = v;
