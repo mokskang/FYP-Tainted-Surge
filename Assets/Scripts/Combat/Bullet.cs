@@ -72,7 +72,7 @@ public class Bullet : MonoBehaviour
     {
         if (!other.CompareTag("Enemy") || hitSet.Contains(other.gameObject)) return;
 
-        HitEnemy(other.gameObject);
+        HitEnemy(other.gameObject, true);
 
         if (splitInto > 0)
         {
@@ -87,7 +87,11 @@ public class Bullet : MonoBehaviour
         Destroy(gameObject);
     }
 
-    private void HitEnemy(GameObject enemyObj)
+    /// 'struck' is true when the bullet itself touched the enemy (false for
+    /// a chain jump): the impact effect then goes where it touched - on the
+    /// enemy's surface, where it can be seen even on a big enemy - facing
+    /// back the way the bullet came.
+    private void HitEnemy(GameObject enemyObj, bool struck = false)
     {
         hitSet.Add(enemyObj);
 
@@ -95,7 +99,12 @@ public class Bullet : MonoBehaviour
         var chase = enemyObj.GetComponent<EnemyChase>();
         if (chase != null) chase.TakeDamage(hitDamage);
 
-        VfxSpawner.Spawn(impactVfxPrefab, EnemyChase.AimPoint(enemyObj), Quaternion.identity);
+        Vector3 back = -velocity;
+        back.y = 0f;
+        if (struck && back.sqrMagnitude > 0.0001f)
+            VfxSpawner.Spawn(impactVfxPrefab, transform.position, Quaternion.LookRotation(back, Vector3.up));
+        else
+            VfxSpawner.Spawn(impactVfxPrefab, EnemyChase.AimPoint(enemyObj), Quaternion.identity);
         if (explosionFraction > 0f) Explode(enemyObj, hitDamage);
 
         if (chainsRemaining <= 0) return;
