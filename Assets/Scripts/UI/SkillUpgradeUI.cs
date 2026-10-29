@@ -31,7 +31,26 @@ public class SkillUpgradeUI : MonoBehaviour
         // Set when this skill is half of a Fast / Sustainable pair.
         public SkillPair pair;
 
+        // Ways the skill can go at MaxLevel, offered right after the pick
+        // that maxes it (usually Fast / Neutral / Sustainable). The chosen
+        // one is kept in chosenBranch.
+        public SkillBranch[] branches;
+        public SkillBranch chosenBranch;
+
         public bool IsMaxed => level >= MaxLevel;
+        public string pollutionText => PollutionChange.Describe(pollution);
+    }
+
+    /// One of a skill's MaxLevel branches: its own effect and its own
+    /// pollution change, applied once when it is chosen.
+    public class SkillBranch
+    {
+        public string branchName;
+        public string description;
+        public Category category;
+        public PollutionChange[] pollution;
+        public System.Action apply;
+
         public string pollutionText => PollutionChange.Describe(pollution);
     }
 
@@ -439,7 +458,9 @@ public class SkillUpgradeUI : MonoBehaviour
     /// The maxed-out bonus, on the card that reaches it.
     private static string MaxBonusText(SkillOption skill)
     {
-        if (skill.level + 1 < MaxLevel || string.IsNullOrEmpty(skill.maxBonus)) return "";
+        if (skill.level + 1 < MaxLevel) return "";
+        if (skill.branches != null && skill.branches.Length > 0) return "\n<b>MAX:</b> choose a branch next.";
+        if (string.IsNullOrEmpty(skill.maxBonus)) return "";
         return "\n<b>MAX:</b> " + skill.maxBonus;
     }
 
@@ -458,12 +479,66 @@ public class SkillUpgradeUI : MonoBehaviour
         }
 
         skill.apply?.Invoke();
-        if (skill.IsMaxed) skill.applyMax?.Invoke();
 
         // Fast skills push the meters up, Sustainable ones pull them down.
         if (PollutionManager.Instance != null)
             PollutionManager.Instance.Apply(skill.pollution);
 
+        if (skill.IsMaxed)
+        {
+            skill.applyMax?.Invoke();
+
+            // The panel stays open for the branch choice; this level-up
+            // finishes once a branch is picked.
+            if (skill.branches != null && skill.branches.Length > 0)
+            {
+                ShowBranches(skill);
+                return;
+            }
+        }
+
+        FinishLevelUp();
+    }
+
+    /// The three cards turn into the skill's MaxLevel branches.
+    private void ShowBranches(SkillOption skill)
+    {
+        for (int i = 0; i < cardButtons.Length; i++)
+        {
+            bool used = i < skill.branches.Length;
+            cardButtons[i].gameObject.SetActive(used);
+            if (!used) continue;
+
+            SetPairLayout(i, false);
+            SkillBranch branch = skill.branches[i];
+
+            if (nameTexts[i] != null) nameTexts[i].text = branch.branchName;
+            if (descTexts[i] != null)
+                descTexts[i].text = "[" + branch.category.ToString().ToUpper() + "]  " + skill.skillName + " MAX\n" +
+                                     branch.description +
+                                     "\n\nPollution: " + branch.pollutionText;
+
+            var cardImage = cardButtons[i].GetComponent<Image>();
+            if (cardImage != null) cardImage.color = CategoryColor[branch.category];
+
+            cardButtons[i].onClick.RemoveAllListeners();
+            cardButtons[i].onClick.AddListener(() => PickBranch(skill, branch));
+        }
+    }
+
+    private void PickBranch(SkillOption skill, SkillBranch branch)
+    {
+        skill.chosenBranch = branch;
+        branch.apply?.Invoke();
+        if (PollutionManager.Instance != null)
+            PollutionManager.Instance.Apply(branch.pollution);
+
+        FinishLevelUp();
+    }
+
+    /// One level-up dealt with: open the next one, or close and resume.
+    private void FinishLevelUp()
+    {
         pendingLevelUps--;
         if (pendingLevelUps > 0)
         {
