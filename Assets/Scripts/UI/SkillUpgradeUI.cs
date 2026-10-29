@@ -107,7 +107,6 @@ public class SkillUpgradeUI : MonoBehaviour
     public PlayerMove playerMove;
     public PlayerShoot playerShoot;
     public PlayerOrbShield playerOrbShield;
-    public PlayerBeam playerBeam;
     public PlayerMineDropper playerMineDropper;
     public PlayerXP playerXP;
     public PlayerCloud playerCloud;
@@ -249,13 +248,6 @@ public class SkillUpgradeUI : MonoBehaviour
                 apply = () => { if (playerShoot != null) playerShoot.extraTargets += 1; },
                 maxBonus = "Bullets burst into 3 fragments on hit.",
                 applyMax = () => { if (playerShoot != null) playerShoot.fragmentCount = 3; }
-            },
-            new SkillOption {
-                skillName = "Reclaimed Heat Beam",
-                description = "Unlocks (or upgrades) an auto-beam that continuously ticks damage on the nearest enemy.",
-                category = Category.Sustainable,
-                pollution = new[] { Air(-6) },
-                apply = () => { if (playerBeam != null) playerBeam.level += 1; }
             },
             new SkillOption {
                 skillName = "Land Mine",

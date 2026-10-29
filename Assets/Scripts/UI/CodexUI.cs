@@ -252,11 +252,6 @@ public class CodexUI : MonoBehaviour
                 getter = () => skillUpgradeUI.playerOrbShield.level;
                 setter = v => skillUpgradeUI.playerOrbShield.level = v;
                 return true;
-            case "Reclaimed Heat Beam":
-                if (skillUpgradeUI.playerBeam == null) return false;
-                getter = () => skillUpgradeUI.playerBeam.level;
-                setter = v => skillUpgradeUI.playerBeam.level = v;
-                return true;
             case "Land Mine":
                 if (skillUpgradeUI.playerMineDropper == null) return false;
                 getter = () => skillUpgradeUI.playerMineDropper.level;
