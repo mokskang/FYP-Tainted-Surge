@@ -29,6 +29,10 @@ public class Bullet : MonoBehaviour
     public int splitInto;
     public float fragmentDamageFraction = 0.4f;
 
+    /// Called with the enemy's position when this bullet's direct hit kills
+    /// it (not its splash). Symbiotic Vines' Healing Bloom listens for this.
+    public System.Action<Vector3> killed;
+
     private const float FragmentSpread = 45f; // degrees either side of straight on
     private const float FragmentLife = 0.6f;
     private const float FragmentSize = 0.18f;
@@ -97,7 +101,12 @@ public class Bullet : MonoBehaviour
 
         float hitDamage = damage * (1f + Mathf.Min(maxPierceBonus, damagePerPierce * enemiesPierced));
         var chase = enemyObj.GetComponent<EnemyChase>();
-        if (chase != null) chase.TakeDamage(hitDamage);
+        if (chase != null)
+        {
+            bool wasAlive = !chase.IsDead;
+            chase.TakeDamage(hitDamage);
+            if (wasAlive && chase.IsDead) killed?.Invoke(enemyObj.transform.position);
+        }
 
         Vector3 back = -velocity;
         back.y = 0f;

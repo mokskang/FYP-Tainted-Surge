@@ -329,10 +329,34 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Symbiotic Vines",
-                description = "Unlocks (or adds) an orbiting pod that periodically fires a spike at the nearest enemy.",
+                description = "A vine pod spirit orbits you and shoots spikes at the nearest enemy. Spike damage 5 (+2 per level), shots 20% faster every level.",
                 category = Category.Sustainable,
-                pollution = new[] { Air(-2), Water(-2), Waste(-2), Soil(-2) },
-                apply = () => { if (playerVines != null) playerVines.level += 1; }
+                pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
+                apply = () => { if (playerVines != null) playerVines.level += 1; },
+                branches = new[]
+                {
+                    new SkillBranch {
+                        branchName = "Acid Spikes",
+                        description = "Spike damage +100%. Each hit also deals the same damage to the enemies around it.",
+                        category = Category.Fast,
+                        pollution = new[] { Soil(2), Water(2) },
+                        apply = () => { if (playerVines != null) { playerVines.damageMultiplier = 2f; playerVines.splashFraction = 1f; } }
+                    },
+                    new SkillBranch {
+                        branchName = "Rapid Growth",
+                        description = "The pod spirit splits in two; each one aims at a different enemy.",
+                        category = Category.Neutral,
+                        pollution = NoPollution,
+                        apply = () => { if (playerVines != null) playerVines.extraPods = 1; }
+                    },
+                    new SkillBranch {
+                        branchName = "Healing Bloom",
+                        description = "Enemies killed by spikes leave a flower for 6 s; walk over it to heal 3 HP. Every 5 flowers picked: Soil -1.",
+                        category = Category.Sustainable,
+                        pollution = new[] { Water(-2), Soil(-1) },
+                        apply = () => { if (playerVines != null) playerVines.healingBloom = true; }
+                    },
+                }
             },
             new SkillOption {
                 skillName = "Greening Pulse",
