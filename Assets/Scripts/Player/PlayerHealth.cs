@@ -61,8 +61,14 @@ public class PlayerHealth : MonoBehaviour
     {
         if (isDead || invincibleTimer > 0f) return;
 
-        hp -= amount * (1f - damageReduction);
+        float damage = amount * (1f - damageReduction);
         invincibleTimer = invincibleDuration;
+
+        // Purifying Shield gets the first say: a blocked hit does nothing.
+        var shield = GetComponent<PlayerShield>();
+        if (shield != null && shield.TryBlock(damage, hp, this)) return;
+
+        hp -= damage;
         Debug.Log("Player HP: " + hp);
         if (hp <= 0f) Die();
     }

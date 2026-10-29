@@ -116,6 +116,7 @@ public class SkillUpgradeUI : MonoBehaviour
     [Tooltip("Leave empty to have it added to the player when the skill is first picked.")]
     public PlayerDrones playerDrones;
     public PlayerRain playerRain;
+    public PlayerShield playerShield;
 
     private SkillOption[] allSkills;
 
@@ -467,6 +468,37 @@ public class SkillUpgradeUI : MonoBehaviour
                     },
                 }
             },
+            new SkillOption {
+                skillName = "Purifying Shield",
+                description = "A shield blocks one hit completely, then recharges in 20 s (10% faster every level). From Lv 3 you hold 2 shields.",
+                category = Category.Sustainable,
+                pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
+                apply = () => { var sh = Shield(); if (sh != null) sh.level += 1; },
+                branches = new[]
+                {
+                    new SkillBranch {
+                        branchName = "Energy Backlash",
+                        description = "When a shield takes a hit it blasts every enemy within 3 m for 30 damage.",
+                        category = Category.Fast,
+                        pollution = new[] { Air(4) },
+                        apply = () => { var sh = Shield(); if (sh != null) sh.burstDamage = 30f; }
+                    },
+                    new SkillBranch {
+                        branchName = "Energy Frame",
+                        description = "Hold 1 more shield.",
+                        category = Category.Neutral,
+                        pollution = NoPollution,
+                        apply = () => { var sh = Shield(); if (sh != null) sh.extraShields = 1; }
+                    },
+                    new SkillBranch {
+                        branchName = "Energy Feedback",
+                        description = "A hit that would kill you is blocked and you heal 50% HP. Ready again once all shields are recharged; the next shield takes 20% longer.",
+                        category = Category.Sustainable,
+                        pollution = new[] { Air(-2) },
+                        apply = () => { var sh = Shield(); if (sh != null) sh.lastStand = true; }
+                    },
+                }
+            },
         };
 
         MakePair("Fire Rate", "Rapid Fire", "Efficient Loader");
@@ -499,6 +531,18 @@ public class SkillUpgradeUI : MonoBehaviour
         playerRain = player.GetComponent<PlayerRain>();
         if (playerRain == null) playerRain = player.AddComponent<PlayerRain>();
         return playerRain;
+    }
+
+    private PlayerShield Shield()
+    {
+        if (playerShield != null) return playerShield;
+
+        GameObject player = playerXP != null ? playerXP.gameObject : GameObject.FindGameObjectWithTag("Player");
+        if (player == null) return null;
+
+        playerShield = player.GetComponent<PlayerShield>();
+        if (playerShield == null) playerShield = player.AddComponent<PlayerShield>();
+        return playerShield;
     }
 
     private void MakePair(string title, string fastName, string sustainableName)
