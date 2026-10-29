@@ -20,6 +20,8 @@ public class PlayerCloud : MonoBehaviour
 
     public Material zoneMaterial;
     public GameObject vfxPrefab;
+    [Tooltip("Cloud radius the effect prefab was built for (its Shape radius); it is scaled to fit every other size.")]
+    public float vfxRadius = 4.5f;
 
     [Header("Lv 5 branch (set by the skill)")]
     // Corrosion Fog: one single cloud, bigger and stronger.
@@ -49,7 +51,8 @@ public class PlayerCloud : MonoBehaviour
         if (timer > 0f) return;
         timer = dropInterval;
 
-        clouds.RemoveAll(c => c == null);
+        // Clouds already fading out no longer count.
+        clouds.RemoveAll(c => c == null || c.IsGone);
         for (int i = 0; i < MaxClouds; i++) DropCloud();
 
         // Never more than MaxClouds at once: the oldest give way.
@@ -72,9 +75,9 @@ public class PlayerCloud : MonoBehaviour
         var cloud = CorrosiveCloud.Create(pos, r, Damage, tickInterval, cloudDuration, zoneMaterial, new Color(0.6f, 0.2f, 0.7f));
         cloud.pullSpeed = pullSpeed;
 
-        // The effect sits upright at its own scale beside the area disc,
-        // and goes with the cloud when it fades.
-        if (vfxPrefab != null) Instantiate(vfxPrefab, pos, Quaternion.identity, cloud.transform);
+        // The effect sits upright beside the area disc, sized to this
+        // cloud, and fades away with it.
+        if (vfxRadius > 0f) cloud.AttachVfx(vfxPrefab, r / vfxRadius);
 
         cloud.dissipated = OnCloudFaded;
         clouds.Add(cloud);

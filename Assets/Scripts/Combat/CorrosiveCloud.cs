@@ -4,6 +4,8 @@ using UnityEngine;
 /// inside its radius each tickInterval (the first tick lands at once),
 /// optionally drags them toward its middle (Carbon Capture), and fades
 /// after 'duration'. PlayerCloud builds it; Dissipate ends it early.
+/// Its area disc fades in and out, and its effect stops puffing and is
+/// left to drift away rather than vanishing at once.
 public class CorrosiveCloud : MonoBehaviour
 {
     public float radius = 4.5f;
@@ -14,11 +16,24 @@ public class CorrosiveCloud : MonoBehaviour
     // Metres a second enemies inside are pulled toward the middle (0 = none).
     public float pullSpeed;
 
+    public float fadeInTime = 0.4f;
+    public float fadeOutTime = 1.5f;
+
     /// Called once when the cloud fades, whether it ran out or was replaced.
     public System.Action dissipated;
 
+    private const string BaseColor = "_BaseColor"; // URP shaders' main colour
+
+    private Material areaMaterial;
+    private Color areaColor;
+    private float age;
+    private float fadeTimer;
+    private float linger;
     private float tickTimer;
     private bool gone;
+
+    /// True from the moment it starts fading: it no longer hurts anything.
+    public bool IsGone => gone;
 
     /// A damage zone on the ground at 'position': an object holding the
     /// zone and a flat disc showing its area (in 'material', or a plain
@@ -43,6 +58,12 @@ public class CorrosiveCloud : MonoBehaviour
         else if (rend != null) rend.material.color = fallback;
 
         var zone = go.AddComponent<CorrosiveCloud>();
+        if (rend != null)
+        {
+            zone.areaMaterial = rend.material;
+            zone.areaColor = zone.areaMaterial.HasProperty(BaseColor) ? zone.areaMaterial.GetColor(BaseColor) : zone.areaMaterial.color;
+            zone.SetAreaAlpha(0f);
+        }
         zone.radius = radius;
         zone.damagePerTick = damagePerTick;
         zone.tickInterval = tickInterval;
@@ -50,8 +71,31 @@ public class CorrosiveCloud : MonoBehaviour
         return zone;
     }
 
+    /// Puts 'prefab' (e.g. the toxic fog) in the cloud, scaled by 'scale'.
+    /// Every particle system in it is set to Hierarchy scaling, so the
+    /// whole effect - puff sizes and spawn area - grows with that scale.
+    public GameObject AttachVfx(GameObject prefab, float scale)
+    {
+        if (prefab == null) return null;
+
+        GameObject vfx = Instantiate(prefab, transform.position, Quaternion.identity, transform);
+        vfx.transform.localScale = Vector3.one * scale;
+        foreach (var ps in vfx.GetComponentsInChildren<ParticleSystem>())
+        {
+            var main = ps.main;
+            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+        }
+        return vfx;
+    }
+
     private void Update()
     {
+        if (gone) { FadeOut(); return; }
+
+        age += Time.deltaTime;
+        if (fadeInTime > 0f && age <= fadeInTime + Time.deltaTime)
+            SetAreaAlpha(Mathf.Clamp01(age / fadeInTime));
+
         duration -= Time.deltaTime;
         if (duration <= 0f) { Dissipate(); return; }
 
@@ -75,7 +119,33 @@ public class CorrosiveCloud : MonoBehaviour
         if (gone) return;
         gone = true;
         dissipated?.Invoke();
-        Destroy(gameObject);
+
+        // Stop making new puffs; the ones already out drift on and fade by
+        // themselves, so the object stays until the last of them is gone.
+        linger = fadeOutTime;
+        foreach (var ps in GetComponentsInChildren<ParticleSystem>())
+        {
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            linger = Mathf.Max(linger, ps.main.startLifetime.constantMax);
+        }
+    }
+
+    private void FadeOut()
+    {
+        fadeTimer += Time.deltaTime;
+        SetAreaAlpha(fadeOutTime > 0f ? 1f - Mathf.Clamp01(fadeTimer / fadeOutTime) : 0f);
+        if (fadeTimer >= linger) Destroy(gameObject);
+    }
+
+    /// 0 = invisible, 1 = the disc's own colour.
+    private void SetAreaAlpha(float k)
+    {
+        if (areaMaterial == null) return;
+
+        Color c = areaColor;
+        c.a *= k;
+        if (areaMaterial.HasProperty(BaseColor)) areaMaterial.SetColor(BaseColor, c);
+        else areaMaterial.color = c;
     }
 
     private void PullEnemies()
