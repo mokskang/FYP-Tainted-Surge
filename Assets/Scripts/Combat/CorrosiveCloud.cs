@@ -71,6 +71,34 @@ public class CorrosiveCloud : MonoBehaviour
         return zone;
     }
 
+    /// Height of the ground for a zone of 'radius' at 'center': the highest
+    /// surface under its middle and four points round it, within maxStep of
+    /// referenceY (the player's feet), so a cloud reaching from the road onto
+    /// a slightly raised pavement isn't buried under it. The player and
+    /// enemies are not ground. Falls back to referenceY when nothing is hit.
+    public static float GroundY(Vector3 center, float radius, float referenceY, float maxStep = 0.5f)
+    {
+        float best = float.NegativeInfinity;
+        for (int i = 0; i < 5; i++)
+        {
+            Vector3 p = center;
+            if (i > 0)
+            {
+                float a = i * Mathf.PI * 0.5f;
+                p += new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (radius * 0.7f);
+            }
+            p.y = referenceY + maxStep;
+
+            foreach (var hit in Physics.RaycastAll(p, Vector3.down, maxStep * 2f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.collider.GetComponentInParent<EnemyChase>() != null) continue;
+                if (hit.collider.GetComponentInParent<PlayerMove>() != null) continue;
+                best = Mathf.Max(best, hit.point.y);
+            }
+        }
+        return best > float.NegativeInfinity ? best : referenceY;
+    }
+
     /// Puts 'prefab' (e.g. the toxic fog) in the cloud, scaled by 'scale'.
     /// Every particle system in it is set to Hierarchy scaling, so the
     /// whole effect - puff sizes and spawn area - grows with that scale.

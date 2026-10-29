@@ -22,6 +22,8 @@ public class PlayerCloud : MonoBehaviour
     public GameObject vfxPrefab;
     [Tooltip("Cloud radius the effect prefab was built for (its Shape radius); it is scaled to fit every other size.")]
     public float vfxRadius = 4.5f;
+    [Tooltip("Raises the effect a little above the ground, so low bubbles aren't hidden by uneven tiles.")]
+    public float vfxLift = 0.1f;
 
     [Header("Lv 5 branch (set by the skill)")]
     // Corrosion Fog: one single cloud, bigger and stronger.
@@ -70,14 +72,16 @@ public class PlayerCloud : MonoBehaviour
 
         // Spread around the player so several clouds don't sit in one spot.
         Vector2 offset = merged ? Vector2.zero : Random.insideUnitCircle * r;
-        Vector3 pos = new Vector3(transform.position.x + offset.x, PlayerMove.FeetY(transform), transform.position.z + offset.y);
+        Vector3 pos = new Vector3(transform.position.x + offset.x, 0f, transform.position.z + offset.y);
+        pos.y = CorrosiveCloud.GroundY(pos, r, PlayerMove.FeetY(transform));
 
         var cloud = CorrosiveCloud.Create(pos, r, Damage, tickInterval, cloudDuration, zoneMaterial, new Color(0.6f, 0.2f, 0.7f));
         cloud.pullSpeed = pullSpeed;
 
         // The effect sits upright beside the area disc, sized to this
         // cloud, and fades away with it.
-        if (vfxRadius > 0f) cloud.AttachVfx(vfxPrefab, r / vfxRadius);
+        GameObject fx = vfxRadius > 0f ? cloud.AttachVfx(vfxPrefab, r / vfxRadius) : null;
+        if (fx != null) fx.transform.localPosition = Vector3.up * vfxLift;
 
         cloud.dissipated = OnCloudFaded;
         clouds.Add(cloud);
