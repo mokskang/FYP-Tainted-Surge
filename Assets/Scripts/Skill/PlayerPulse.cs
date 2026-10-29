@@ -1,7 +1,6 @@
 using UnityEngine;
 
-/// A slow, wide, knockback-heavy AOE - distinct from PlayerMelee (fast,
-/// tighter radius, DPS-focused) even though both reuse ShockwaveEffect.
+/// A slow, wide, knockback-heavy AOE around the player.
 public class PlayerPulse : MonoBehaviour
 {
     public int level;

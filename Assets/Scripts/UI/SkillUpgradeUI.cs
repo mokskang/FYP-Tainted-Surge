@@ -106,13 +106,11 @@ public class SkillUpgradeUI : MonoBehaviour
     public PlayerHealth playerHealth;
     public PlayerMove playerMove;
     public PlayerShoot playerShoot;
-    public PlayerMelee playerMelee;
     public PlayerOrbShield playerOrbShield;
     public PlayerBeam playerBeam;
     public PlayerMineDropper playerMineDropper;
     public PlayerXP playerXP;
     public PlayerCloud playerCloud;
-    public PlayerSporeCloud playerSporeCloud;
     public PlayerVines playerVines;
     public PlayerPulse playerPulse;
     public PlayerMycelium playerMycelium;
@@ -188,13 +186,6 @@ public class SkillUpgradeUI : MonoBehaviour
                 apply = () => { if (playerShoot != null) playerShoot.damageMultiplier += 0.15f; },
                 maxBonus = "Every 5 kills: Waste -1.",
                 applyMax = () => { recyclingKills = true; }
-            },
-            new SkillOption {
-                skillName = "Reclaimer Chainsaw",
-                description = "Unlocks (or upgrades) a melee shockwave that periodically damages nearby enemies.",
-                category = Category.Fast,
-                pollution = new[] { Waste(10) },
-                apply = () => { if (playerMelee != null) playerMelee.level += 1; }
             },
             new SkillOption {
                 skillName = "Floating Shards",
@@ -343,13 +334,6 @@ public class SkillUpgradeUI : MonoBehaviour
                         apply = () => { if (playerCloud != null) { playerCloud.damageMultiplier = 0.8f; playerCloud.pullSpeed = 1.5f; playerCloud.cloudsPerAirRecovery = 3; } }
                     },
                 }
-            },
-            new SkillOption {
-                skillName = "Spore Cloud",
-                description = "Unlocks (or upgrades) a healing zone dropped periodically underfoot - stand in it to regen HP.",
-                category = Category.Sustainable,
-                pollution = new[] { Soil(-6) },
-                apply = () => { if (playerSporeCloud != null) playerSporeCloud.level += 1; }
             },
             new SkillOption {
                 skillName = "Symbiotic Vines",

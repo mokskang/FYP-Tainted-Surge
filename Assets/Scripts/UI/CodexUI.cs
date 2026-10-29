@@ -247,11 +247,6 @@ public class CodexUI : MonoBehaviour
 
         switch (skillName)
         {
-            case "Reclaimer Chainsaw":
-                if (skillUpgradeUI.playerMelee == null) return false;
-                getter = () => skillUpgradeUI.playerMelee.level;
-                setter = v => skillUpgradeUI.playerMelee.level = v;
-                return true;
             case "Floating Shards":
                 if (skillUpgradeUI.playerOrbShield == null) return false;
                 getter = () => skillUpgradeUI.playerOrbShield.level;
@@ -271,11 +266,6 @@ public class CodexUI : MonoBehaviour
                 if (skillUpgradeUI.playerCloud == null) return false;
                 getter = () => skillUpgradeUI.playerCloud.level;
                 setter = v => skillUpgradeUI.playerCloud.level = v;
-                return true;
-            case "Spore Cloud":
-                if (skillUpgradeUI.playerSporeCloud == null) return false;
-                getter = () => skillUpgradeUI.playerSporeCloud.level;
-                setter = v => skillUpgradeUI.playerSporeCloud.level = v;
                 return true;
             case "Symbiotic Vines":
                 if (skillUpgradeUI.playerVines == null) return false;
