@@ -1,0 +1,184 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// Rainfall: a wave of rain clouds appears around the player all at once,
+/// follows them, and rains for rainDuration; then every cloud goes at the
+/// same time and the next wave comes 'cooldown' seconds later. Rain hurts
+/// each enemy under a cloud (to the edge of its body, along the ground).
+/// Each level adds a cloud and dpsPerLevel. The Lv 5 branches (set by
+/// SkillUpgradeUI) add burning rain, more clouds, or a damage blessing.
+public class PlayerRain : MonoBehaviour
+{
+    public int level;
+    public float cooldown = 3f;
+    public float rainDuration = 4f;
+    public int baseClouds = 3;
+    public float baseDps = 5f;
+    public float dpsPerLevel = 3f;
+    public float tickInterval = 0.5f;
+    [Tooltip("Rain falls on a circle this wide under each cloud.")]
+    public float rainRadius = 1.5f;
+    [Tooltip("Clouds sit evenly round the player this far out.")]
+    public float cloudDistance = 3.5f;
+    public float cloudHeight = 5f;
+
+    [Tooltip("Optional cloud model; a flat grey sphere is used when empty.")]
+    public GameObject cloudModelPrefab;
+    public float cloudScale = 1.5f;
+    [Tooltip("Looping rain effect kept under each cloud.")]
+    public GameObject rainVfxPrefab;
+    [Tooltip("Looping fire effect kept on a burning enemy (Sulfur Rain).")]
+    public GameObject burnVfxPrefab;
+
+    [Header("Lv 5 branch (set by the skill)")]
+    // Sulfur Rain: stronger rain that sets enemies alight for burnSeconds,
+    // burning burnFraction of the rain's damage a second (0 = off).
+    public float damageMultiplier = 1f;
+    public float burnFraction;
+    public float burnSeconds = 3f;
+    // Cloud Seeding: more clouds in every wave.
+    public int extraClouds;
+    // Blessed Rain: all of the player's damage +blessingBonus, and every
+    // wavesPerRecovery waves that end lower Soil and Air pollution by 1.
+    public float blessingBonus;
+    public int wavesPerRecovery;
+
+    private readonly List<GameObject> clouds = new List<GameObject>();
+    private float waveTimer;
+    private float tickTimer;
+    private float waveAngle;
+    private int wavesEnded;
+
+    public bool Raining => clouds.Count > 0;
+    public int CloudCount => baseClouds + (level - 1) + extraClouds;
+    public float Dps => (baseDps + (level - 1) * dpsPerLevel) * damageMultiplier;
+
+    private void Update()
+    {
+        if (level <= 0)
+        {
+            if (Raining) EndWave(false);
+            return;
+        }
+
+        waveTimer -= Time.deltaTime;
+        if (!Raining)
+        {
+            if (waveTimer > 0f) return;
+            StartWave();
+        }
+
+        if (waveTimer <= 0f) { EndWave(true); return; }
+
+        PlaceClouds();
+
+        tickTimer -= Time.deltaTime;
+        if (tickTimer <= 0f)
+        {
+            tickTimer += tickInterval;
+            Rain();
+        }
+    }
+
+    /// Blessed Rain: from now on every skill hits 10% harder.
+    public void Bless(float bonus)
+    {
+        blessingBonus = bonus;
+        EnemyChase.playerDamageMultiplier = 1f + bonus;
+    }
+
+    private void StartWave()
+    {
+        waveTimer = rainDuration;
+        tickTimer = 0f; // the first drops hit straight away
+        waveAngle = Random.Range(0f, Mathf.PI * 2f);
+
+        for (int i = 0; i < CloudCount; i++)
+        {
+            GameObject cloud;
+            if (cloudModelPrefab != null)
+            {
+                cloud = Instantiate(cloudModelPrefab);
+                cloud.transform.localScale = Vector3.one * cloudScale;
+            }
+            else
+            {
+                cloud = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                Destroy(cloud.GetComponent<Collider>());
+                var rend = cloud.GetComponent<Renderer>();
+                if (rend != null) rend.material.color = new Color(0.35f, 0.37f, 0.42f);
+                cloud.transform.localScale = new Vector3(cloudScale * 1.6f, cloudScale * 0.6f, cloudScale * 1.6f);
+            }
+            cloud.name = "RainCloud";
+            if (rainVfxPrefab != null)
+                Instantiate(rainVfxPrefab, cloud.transform.position, Quaternion.identity, cloud.transform);
+            clouds.Add(cloud);
+        }
+        PlaceClouds();
+    }
+
+    /// Spread evenly round the player, floating above the ground.
+    private void PlaceClouds()
+    {
+        float y = PlayerMove.FeetY(transform) + cloudHeight;
+        for (int i = 0; i < clouds.Count; i++)
+        {
+            float a = waveAngle + i * (Mathf.PI * 2f / clouds.Count);
+            Vector3 p = transform.position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * cloudDistance;
+            p.y = y;
+            clouds[i].transform.position = p;
+        }
+    }
+
+    /// One tick of rain: every enemy under any cloud is hit once.
+    private void Rain()
+    {
+        float damage = Dps * tickInterval;
+        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        {
+            var chase = e.GetComponent<EnemyChase>();
+            if (chase == null || chase.IsDead || !UnderACloud(e, chase.bodyRadius)) continue;
+
+            chase.TakeDamage(damage, false);
+            if (burnFraction > 0f && !chase.IsDead)
+                Burning.Apply(e, Dps * burnFraction, burnSeconds, burnVfxPrefab);
+        }
+    }
+
+    private bool UnderACloud(GameObject enemy, float bodyRadius)
+    {
+        foreach (var cloud in clouds)
+        {
+            Vector3 offset = enemy.transform.position - cloud.transform.position;
+            offset.y = 0f;
+            if (offset.magnitude - bodyRadius <= rainRadius) return true;
+        }
+        return false;
+    }
+
+    /// All clouds go together. 'finished' is false when the wave is cut
+    /// short (skill removed), which doesn't count toward Blessed Rain.
+    private void EndWave(bool finished)
+    {
+        foreach (var cloud in clouds)
+            if (cloud != null) Destroy(cloud);
+        clouds.Clear();
+        waveTimer = cooldown;
+
+        if (!finished) return;
+        wavesEnded++;
+        if (wavesPerRecovery > 0 && wavesEnded % wavesPerRecovery == 0 && PollutionManager.Instance != null)
+        {
+            PollutionManager.Instance.Add(PollutionType.Soil, -1f);
+            PollutionManager.Instance.Add(PollutionType.Air, -1f);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        foreach (var cloud in clouds)
+            if (cloud != null) Destroy(cloud);
+        // The bonus is static, so it must not outlive this run's player.
+        if (blessingBonus > 0f) EnemyChase.playerDamageMultiplier = 1f;
+    }
+}

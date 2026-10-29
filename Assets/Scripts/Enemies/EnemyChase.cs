@@ -37,6 +37,10 @@ public class EnemyChase : MonoBehaviour
     /// so the level can count kills without each enemy knowing about it.
     public static event System.Action<EnemyChase> Killed;
 
+    /// Every hit an enemy takes comes from one of the player's skills, so
+    /// this scales the damage of all of them at once (Blessed Rain: 1.1).
+    public static float playerDamageMultiplier = 1f;
+
     private float hp;
     private bool started;
     private bool dead;
@@ -235,7 +239,7 @@ public class EnemyChase : MonoBehaviour
         // bullet...) could otherwise pay out XP / onKilled more than once.
         if (dead) return;
 
-        hp -= amount;
+        hp -= amount * playerDamageMultiplier;
         flashTimer = flashDuration;
 
         if (applyKnockback && target != null)

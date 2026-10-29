@@ -115,6 +115,7 @@ public class SkillUpgradeUI : MonoBehaviour
     public PlayerMycelium playerMycelium;
     [Tooltip("Leave empty to have it added to the player when the skill is first picked.")]
     public PlayerDrones playerDrones;
+    public PlayerRain playerRain;
 
     private SkillOption[] allSkills;
 
@@ -435,6 +436,37 @@ public class SkillUpgradeUI : MonoBehaviour
                     },
                 }
             },
+            new SkillOption {
+                skillName = "Rainfall",
+                description = "Every few seconds rain clouds gather round you and follow you, raining for 4 s. 3 clouds (+1 per level), 5 damage a second (+3 per level).",
+                category = Category.Sustainable,
+                pollution = new[] { Air(-1), Soil(-1), Water(-1) },
+                apply = () => { var r = Rain(); if (r != null) r.level += 1; },
+                branches = new[]
+                {
+                    new SkillBranch {
+                        branchName = "Sulfur Rain",
+                        description = "Rain damage x3, and it sets enemies burning: 30% of the rain's damage every second.",
+                        category = Category.Fast,
+                        pollution = new[] { Air(3), Water(3) },
+                        apply = () => { var r = Rain(); if (r != null) { r.damageMultiplier = 3f; r.burnFraction = 0.3f; } }
+                    },
+                    new SkillBranch {
+                        branchName = "Cloud Seeding",
+                        description = "2 more clouds in every wave.",
+                        category = Category.Neutral,
+                        pollution = new[] { Waste(1), Water(1) },
+                        apply = () => { var r = Rain(); if (r != null) r.extraClouds = 2; }
+                    },
+                    new SkillBranch {
+                        branchName = "Blessed Rain",
+                        description = "All your damage +10%. Every 2 waves of rain that end: Soil -1, Air -1.",
+                        category = Category.Sustainable,
+                        pollution = NoPollution,
+                        apply = () => { var r = Rain(); if (r != null) { r.Bless(0.1f); r.wavesPerRecovery = 2; } }
+                    },
+                }
+            },
         };
 
         MakePair("Fire Rate", "Rapid Fire", "Efficient Loader");
@@ -455,6 +487,18 @@ public class SkillUpgradeUI : MonoBehaviour
         playerDrones = player.GetComponent<PlayerDrones>();
         if (playerDrones == null) playerDrones = player.AddComponent<PlayerDrones>();
         return playerDrones;
+    }
+
+    private PlayerRain Rain()
+    {
+        if (playerRain != null) return playerRain;
+
+        GameObject player = playerXP != null ? playerXP.gameObject : GameObject.FindGameObjectWithTag("Player");
+        if (player == null) return null;
+
+        playerRain = player.GetComponent<PlayerRain>();
+        if (playerRain == null) playerRain = player.AddComponent<PlayerRain>();
+        return playerRain;
     }
 
     private void MakePair(string title, string fastName, string sustainableName)
