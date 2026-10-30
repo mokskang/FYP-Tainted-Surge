@@ -22,10 +22,11 @@ public class PlayerRain : MonoBehaviour
     public float cloudDistance = 3.5f;
     public float cloudHeight = 5f;
 
-    [Tooltip("Optional cloud model; a flat grey sphere is used when empty.")]
+    [Tooltip("Optional cloud model; a flat grey sphere is used when empty. It keeps its own prefab scale.")]
     public GameObject cloudModelPrefab;
-    public float cloudScale = 1.5f;
-    [Tooltip("Looping rain effect kept under each cloud.")]
+    [Tooltip("Multiplies the cloud model's size (not the rain effect's).")]
+    public float cloudScale = 1f;
+    [Tooltip("Looping rain effect at each cloud (its origin is the cloud's middle; the ground is cloudHeight below). It stops when the wave ends and its last drops still land.")]
     public GameObject rainVfxPrefab;
     [Tooltip("Looping fire effect kept on a burning enemy (Sulfur Rain).")]
     public GameObject burnVfxPrefab;
@@ -95,23 +96,34 @@ public class PlayerRain : MonoBehaviour
 
         for (int i = 0; i < CloudCount; i++)
         {
-            GameObject cloud;
+            // The root is placed and does the raining; inside it the model
+            // (its prefab scale times cloudScale) and the rain effect (its
+            // own size) sit side by side, so neither scales the other.
+            var cloud = new GameObject("RainCloud");
+            GameObject model;
             if (cloudModelPrefab != null)
             {
-                cloud = Instantiate(cloudModelPrefab);
-                cloud.transform.localScale = Vector3.one * cloudScale;
+                model = Instantiate(cloudModelPrefab, cloud.transform);
+                model.transform.localScale *= cloudScale;
             }
             else
             {
-                cloud = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                Destroy(cloud.GetComponent<Collider>());
-                var rend = cloud.GetComponent<Renderer>();
+                model = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                Destroy(model.GetComponent<Collider>());
+                var rend = model.GetComponent<Renderer>();
                 if (rend != null) rend.material.color = new Color(0.35f, 0.37f, 0.42f);
-                cloud.transform.localScale = new Vector3(cloudScale * 1.6f, cloudScale * 0.6f, cloudScale * 1.6f);
+                model.transform.SetParent(cloud.transform, false);
+                model.transform.localScale = new Vector3(2.4f, 0.9f, 2.4f) * cloudScale;
             }
-            cloud.name = "RainCloud";
+            model.transform.localPosition = Vector3.zero;
+
             if (rainVfxPrefab != null)
-                Instantiate(rainVfxPrefab, cloud.transform.position, Quaternion.identity, cloud.transform);
+            {
+                GameObject rainFx = Instantiate(rainVfxPrefab, cloud.transform);
+                rainFx.transform.localPosition = Vector3.zero;
+            }
+
+            cloud.AddComponent<RainCloud>().Setup(model.transform);
             clouds.Add(cloud);
         }
         PlaceClouds();
@@ -160,8 +172,14 @@ public class PlayerRain : MonoBehaviour
     /// short (skill removed), which doesn't count toward Blessed Rain.
     private void EndWave(bool finished)
     {
+        // All of them go together: each stops raining and shrinks away.
         foreach (var cloud in clouds)
-            if (cloud != null) Destroy(cloud);
+        {
+            if (cloud == null) continue;
+            var look = cloud.GetComponent<RainCloud>();
+            if (look != null) look.Leave();
+            else Destroy(cloud);
+        }
         clouds.Clear();
         waveTimer = cooldown;
 
