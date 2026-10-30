@@ -119,7 +119,16 @@ public class SkillUpgradeUI : MonoBehaviour
     [Tooltip("Each card's category emblem (the images are set below, under Card art per category).")]
     public Image[] categoryImages = new Image[3];
     public TMP_Text[] categoryTexts = new TMP_Text[3];
+    [Tooltip("Off: the category ([FAST] etc.) is left out of the description when there is no category text.")]
+    public bool categoryInDescription = true;
     public TMP_Text[] levelTexts = new TMP_Text[3];
+    [Tooltip("Each card's row of level balls: the Images directly inside it, in order, one per level.")]
+    public Transform[] levelBallRows = new Transform[3];
+    public Color ballOwnedColor = Color.white;
+    public Color ballEmptyColor = new Color(0.25f, 0.25f, 0.25f, 0.6f);
+    [Tooltip("How much the ball this pick gives grows and shrinks (0.15 = 15%), and how fast.")]
+    public float ballPulseSize = 0.15f;
+    public float ballPulseSpeed = 6f;
     [Tooltip("Each pollution type in its own colour.")]
     public TMP_Text[] pollutionTexts = new TMP_Text[3];
     public Image[] topIcons = new Image[3];
@@ -134,7 +143,8 @@ public class SkillUpgradeUI : MonoBehaviour
     public Sprite fastEmblem;
     public Sprite sustainableEmblem;
     public Sprite neutralEmblem;
-    private Sprite[] plainCardSprites; // each card's own sprite, for categories without a base
+    private Sprite[] plainCardSprites;
+    private readonly Image[] pulsingBalls = new Image[3]; // the ball each card's pick gives // each card's own sprite, for categories without a base
 
     public PlayerHealth playerHealth;
     public PlayerMove playerMove;
@@ -674,6 +684,8 @@ public class SkillUpgradeUI : MonoBehaviour
         if (descTexts[i] != null) descTexts[i].gameObject.SetActive(!pair);
         SetShown(IconSlot(i), !pair);
         SetShown(At(categoryTexts, i), !pair);
+        SetShown(At(levelBallRows, i), !pair);
+        if (pair && i < pulsingBalls.Length) pulsingBalls[i] = null;
         SetShown(At(categoryImages, i), !pair);
         SetShown(At(levelTexts, i), !pair);
         SetShown(At(pollutionTexts, i), !pair);
@@ -685,6 +697,7 @@ public class SkillUpgradeUI : MonoBehaviour
     {
         if (nameTexts[i] != null) nameTexts[i].text = pick.skillName;
         SetCardIcon(i, pick.skillName);
+        ShowLevelBalls(i, pick.level, pick.level); // the next ball is the one this pick gives
         FillParts(i, pick.category, LevelText(pick), pick.description + MaxBonusText(pick), pick.pollution);
 
         DressCard(i, pick.category);
@@ -727,9 +740,9 @@ public class SkillUpgradeUI : MonoBehaviour
 
         string head = "";
         if (categoryText != null) categoryText.text = category.ToString().ToUpper();
-        else head += "[" + category.ToString().ToUpper() + "]  ";
+        else if (categoryInDescription) head += "[" + category.ToString().ToUpper() + "]  ";
         if (levelText != null) levelText.text = level;
-        else head += level;
+        else if (At(levelBallRows, i) == null) head += level; // the balls show it otherwise
 
         if (pollutionText != null) pollutionText.text = ColoredPollution(pollution);
 
@@ -789,6 +802,34 @@ public class SkillUpgradeUI : MonoBehaviour
             parts[i] = "<color=#" + hex + ">" + PollutionChange.Describe(new[] { changes[i] }) + "</color>";
         }
         return string.Join("  ", parts);
+    }
+
+    /// Card i's level balls: the first 'owned' lit, ball 'next' (the level
+    /// this pick gives, -1 for none) lit and pulsing, the rest dim.
+    private void ShowLevelBalls(int i, int owned, int next)
+    {
+        Transform row = At(levelBallRows, i);
+        if (i < pulsingBalls.Length) pulsingBalls[i] = null;
+        if (row == null) return;
+
+        int k = 0;
+        foreach (var ball in row.GetComponentsInChildren<Image>())
+        {
+            if (ball.transform.parent != row) continue; // only the row's own balls
+            ball.color = k < owned || k == next ? ballOwnedColor : ballEmptyColor;
+            ball.transform.localScale = Vector3.one;
+            if (k == next && i < pulsingBalls.Length) pulsingBalls[i] = ball;
+            k++;
+        }
+    }
+
+    /// The level-up screen pauses the game, so the pulse runs on real time.
+    private void Update()
+    {
+        if (panel != null && !panel.activeSelf) return;
+        float grow = 1f + ballPulseSize * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * ballPulseSpeed));
+        foreach (var ball in pulsingBalls)
+            if (ball != null) ball.transform.localScale = Vector3.one * grow;
     }
 
     /// Card i's icon; with none for this skill its whole slot (hole art
@@ -911,6 +952,7 @@ public class SkillUpgradeUI : MonoBehaviour
 
             if (nameTexts[i] != null) nameTexts[i].text = branch.branchName;
             SetCardIcon(i, branch.branchName);
+            ShowLevelBalls(i, MaxLevel, -1);
             FillParts(i, branch.category, skill.skillName + " MAX", branch.description, branch.pollution);
 
             DressCard(i, branch.category);
