@@ -3812,6 +3812,10 @@ MonoBehaviour:
   - {fileID: 297172653}
   - {fileID: 555005259}
   - {fileID: 1967099027}
+  categoryImages:
+  - {fileID: 1939353210}
+  - {fileID: 875819907}
+  - {fileID: 964410509}
   categoryTexts:
   - {fileID: 0}
   - {fileID: 0}
@@ -3833,15 +3837,12 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   fastCardBase: {fileID: 21300000, guid: da1d4e3a7fdc917428e0ede4120c4842, type: 3}
-  sustainableCardBase: {fileID: 0}
+  sustainableCardBase: {fileID: 21300000, guid: 6ce338c3d6a410b4cad0d66a1ae395b5,
+    type: 3}
   neutralCardBase: {fileID: 0}
   fastEmblem: {fileID: 21300000, guid: b03150e025760514da92aa7c9bb2ee9b, type: 3}
-  sustainableEmblem: {fileID: 0}
+  sustainableEmblem: {fileID: 21300000, guid: cb90841c6c900d944b4b444bbdf259ae, type: 3}
   neutralEmblem: {fileID: 0}
-  categoryImages:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
   playerHealth: {fileID: 379315894}
   playerMove: {fileID: 379315892}
   playerShoot: {fileID: 379315893}
