@@ -175,7 +175,8 @@ public class PlayerVines : MonoBehaviour
     }
 
     /// The sphere stays as the spike's (now invisible) hit area; the thorn
-    /// model rides inside it, tip along the flight, at its prefab size times
+    /// model rides inside it, tip along the flight, at its prefab size and
+    /// rotation (turned further by spikeModelRotationOffset) times
     /// spikeModelScale whatever spikeSize is.
     private void DressSpike(Bullet spike, Vector3 dir)
     {
@@ -185,7 +186,8 @@ public class PlayerVines : MonoBehaviour
 
         GameObject model = Instantiate(spikeModelPrefab, spike.transform);
         model.transform.localPosition = Vector3.zero;
-        model.transform.localRotation = Quaternion.Euler(spikeModelRotationOffset);
+        // The prefab's own rotation is kept; the offset turns it on top.
+        model.transform.localRotation = Quaternion.Euler(spikeModelRotationOffset) * model.transform.localRotation;
         model.transform.localScale *= spikeModelScale / Mathf.Max(0.0001f, spikeSize);
         // Only the sphere may hit things.
         foreach (var c in model.GetComponentsInChildren<Collider>()) Destroy(c);
