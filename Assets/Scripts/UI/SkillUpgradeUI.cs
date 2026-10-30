@@ -114,7 +114,10 @@ public class SkillUpgradeUI : MonoBehaviour
     [Header("Card parts (optional: anything left empty goes into the description text)")]
     [Tooltip("Icon for each skill or branch, by its name exactly as on the card (e.g. Rapid Fire, Acid Spikes).")]
     public SkillIcon[] icons;
+    [Tooltip("Each card's icon. If it sits inside a slot object (e.g. IconSlot with the hole art), the whole slot is hidden when the skill has no icon.")]
     public Image[] iconImages = new Image[3];
+    [Tooltip("Each card's category emblem (the images are set below, under Card art per category).")]
+    public Image[] categoryImages = new Image[3];
     public TMP_Text[] categoryTexts = new TMP_Text[3];
     public TMP_Text[] levelTexts = new TMP_Text[3];
     [Tooltip("Each pollution type in its own colour.")]
@@ -131,8 +134,6 @@ public class SkillUpgradeUI : MonoBehaviour
     public Sprite fastEmblem;
     public Sprite sustainableEmblem;
     public Sprite neutralEmblem;
-    public Image[] categoryImages = new Image[3];
-
     private Sprite[] plainCardSprites; // each card's own sprite, for categories without a base
 
     public PlayerHealth playerHealth;
@@ -671,7 +672,7 @@ public class SkillUpgradeUI : MonoBehaviour
     {
         if (nameTexts[i] != null) nameTexts[i].gameObject.SetActive(!pair);
         if (descTexts[i] != null) descTexts[i].gameObject.SetActive(!pair);
-        SetShown(At(iconImages, i), !pair);
+        SetShown(IconSlot(i), !pair);
         SetShown(At(categoryTexts, i), !pair);
         SetShown(At(categoryImages, i), !pair);
         SetShown(At(levelTexts, i), !pair);
@@ -683,7 +684,7 @@ public class SkillUpgradeUI : MonoBehaviour
     private void FillCard(int i, SkillOption pick)
     {
         if (nameTexts[i] != null) nameTexts[i].text = pick.skillName;
-        SetIcon(At(iconImages, i), pick.skillName);
+        SetCardIcon(i, pick.skillName);
         FillParts(i, pick.category, LevelText(pick), pick.description + MaxBonusText(pick), pick.pollution);
 
         DressCard(i, pick.category);
@@ -790,6 +791,29 @@ public class SkillUpgradeUI : MonoBehaviour
         return string.Join("  ", parts);
     }
 
+    /// Card i's icon; with none for this skill its whole slot (hole art
+    /// and all) is hidden.
+    private void SetCardIcon(int i, string skillName)
+    {
+        Image icon = At(iconImages, i);
+        if (icon == null) return;
+        Sprite sprite = IconFor(skillName);
+        icon.sprite = sprite;
+        icon.enabled = true;
+        SetShown(IconSlot(i), sprite != null);
+    }
+
+    /// What to show or hide for card i's icon: the object it sits in (its
+    /// slot) unless that is the card itself, otherwise the icon.
+    private Component IconSlot(int i)
+    {
+        Image icon = At(iconImages, i);
+        if (icon == null) return null;
+        Transform parent = icon.transform.parent;
+        bool inSlot = parent != null && cardButtons[i] != null && parent != cardButtons[i].transform;
+        return inSlot ? (Component)parent : icon;
+    }
+
     /// Puts the named skill's icon on 'image', or hides it when there is none.
     private void SetIcon(Image image, string skillName)
     {
@@ -886,7 +910,7 @@ public class SkillUpgradeUI : MonoBehaviour
             SkillBranch branch = skill.branches[i];
 
             if (nameTexts[i] != null) nameTexts[i].text = branch.branchName;
-            SetIcon(At(iconImages, i), branch.branchName);
+            SetCardIcon(i, branch.branchName);
             FillParts(i, branch.category, skill.skillName + " MAX", branch.description, branch.pollution);
 
             DressCard(i, branch.category);
