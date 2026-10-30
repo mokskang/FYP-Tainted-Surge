@@ -408,7 +408,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Scorched Earth Strike",
-                        description = "No more scrap. Store 8 drones, built 8x faster; when full, all of them launch at once in every direction.",
+                        description = "No more scrap. Store 8 drones, built 8x faster; when full, they launch one after another, every 0.25 s.",
                         category = Category.Fast,
                         pollution = new[] { Waste(4) },
                         apply = () =>

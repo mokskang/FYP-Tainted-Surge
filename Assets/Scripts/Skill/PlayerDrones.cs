@@ -37,9 +37,10 @@ public class PlayerDrones : MonoBehaviour
     public float scrapScale = 0.3f;
 
     [Header("Lv 5 branch (set by the skill)")]
-    // Scorched Earth Strike: no scrap; when storage is full every drone
-    // launches at once, outward in all directions.
+    // Scorched Earth Strike: no scrap; once storage is full the drones go
+    // one after another, volleyInterval apart, until the store is empty.
     public bool salvoWhenFull;
+    public float volleyInterval = 0.25f;
     public bool noScrap;
     public float buildTimeMultiplier = 1f;
     public int storageMultiplier = 1;
@@ -56,6 +57,7 @@ public class PlayerDrones : MonoBehaviour
 
     private float launchTimer;
     private int recoveries;
+    private int volleyLeft; // drones still to go in this volley
     private DroneCarrier carrier;
 
     public int Stored { get; private set; }
@@ -77,24 +79,48 @@ public class PlayerDrones : MonoBehaviour
 
         AddProgress(Time.deltaTime / BuildTime);
 
+        launchTimer -= Time.deltaTime;
+
         if (salvoWhenFull)
         {
-            if (Stored >= MaxStored && HatchReady()) Salvo();
+            // Full: the drones stored now go one by one. The hatch stays
+            // open between them and closes after the last.
+            if (volleyLeft == 0 && Stored >= MaxStored) { volleyLeft = Stored; launchTimer = 0f; }
+            if (volleyLeft == 0 || launchTimer > 0f || !HatchReady()) return;
+
+            Transform volleyTarget = NearestEnemy();
+            LaunchOne(volleyTarget, volleyTarget != null ? 3f : SalvoFlightTime);
+            volleyLeft = Stored == 0 ? 0 : volleyLeft - 1;
+            launchTimer = volleyInterval;
             return;
         }
 
-        launchTimer -= Time.deltaTime;
         if (launchTimer > 0f || Stored == 0) return;
 
         // With nobody to hit, drones stay stored until an enemy shows up.
         Transform target = NearestEnemy();
         if (target == null || !HatchReady()) return;
 
-        Vector3 dir = target.position - LaunchFrom;
-        dir.y = 0f;
-        Launch(dir.sqrMagnitude > 0.0001f ? dir.normalized : transform.forward, target, 3f);
-        Stored--;
+        LaunchOne(target, 3f);
         launchTimer = launchEvery;
+    }
+
+    /// One stored drone goes: at 'target', or with nobody to chase straight
+    /// out of the hatch (without a carrier, round the player in turn).
+    private void LaunchOne(Transform target, float flightTime)
+    {
+        Vector3 dir;
+        if (target != null) dir = target.position - LaunchFrom;
+        else if (carrier != null && carrier.gameObject.activeSelf) dir = carrier.LaunchPoint - carrier.transform.position;
+        else
+        {
+            float a = Stored * Mathf.PI * 2f / Mathf.Max(1, MaxStored);
+            dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+        }
+        dir.y = 0f;
+
+        Launch(dir.sqrMagnitude > 0.0001f ? dir.normalized : transform.forward, target, flightTime);
+        Stored--;
     }
 
     /// Where drones start: the carrier's hatch, or the player.
@@ -147,18 +173,6 @@ public class PlayerDrones : MonoBehaviour
             Stored++;
         }
         if (Stored >= MaxStored) BuildProgress = 0f;
-    }
-
-    /// Every stored drone at once, spread evenly all the way round.
-    private void Salvo()
-    {
-        int count = Stored;
-        for (int i = 0; i < count; i++)
-        {
-            float a = i * Mathf.PI * 2f / count;
-            Launch(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), null, SalvoFlightTime);
-        }
-        Stored = 0;
     }
 
     private void Launch(Vector3 direction, Transform target, float flightTime)
