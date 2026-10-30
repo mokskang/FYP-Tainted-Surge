@@ -122,6 +122,19 @@ public class SkillUpgradeUI : MonoBehaviour
     public Image[] topIcons = new Image[3];
     public Image[] bottomIcons = new Image[3];
 
+    [Header("Card art per category (optional)")]
+    [Tooltip("Card background for each category. A category with one shows it in its own colours; one without is tinted its category colour as before.")]
+    public Sprite fastCardBase;
+    public Sprite sustainableCardBase;
+    public Sprite neutralCardBase;
+    [Tooltip("Emblem for each category, shown in categoryImages (e.g. the tainted ball for Fast).")]
+    public Sprite fastEmblem;
+    public Sprite sustainableEmblem;
+    public Sprite neutralEmblem;
+    public Image[] categoryImages = new Image[3];
+
+    private Sprite[] plainCardSprites; // each card's own sprite, for categories without a base
+
     public PlayerHealth playerHealth;
     public PlayerMove playerMove;
     public PlayerShoot playerShoot;
@@ -660,6 +673,7 @@ public class SkillUpgradeUI : MonoBehaviour
         if (descTexts[i] != null) descTexts[i].gameObject.SetActive(!pair);
         SetShown(At(iconImages, i), !pair);
         SetShown(At(categoryTexts, i), !pair);
+        SetShown(At(categoryImages, i), !pair);
         SetShown(At(levelTexts, i), !pair);
         SetShown(At(pollutionTexts, i), !pair);
         cardButtons[i].interactable = !pair;
@@ -672,8 +686,7 @@ public class SkillUpgradeUI : MonoBehaviour
         SetIcon(At(iconImages, i), pick.skillName);
         FillParts(i, pick.category, LevelText(pick), pick.description + MaxBonusText(pick), pick.pollution);
 
-        var cardImage = cardButtons[i].GetComponent<Image>();
-        if (cardImage != null) cardImage.color = CategoryColor[pick.category];
+        DressCard(i, pick.category);
 
         cardButtons[i].onClick.RemoveAllListeners();
         cardButtons[i].onClick.AddListener(() => PickSkill(pick));
@@ -684,8 +697,7 @@ public class SkillUpgradeUI : MonoBehaviour
         // Both halves share the level, so either gives the header's text.
         if (At(pairHeaders, i) != null) pairHeaders[i].text = pair.title + "  " + LevelText(pair.fast);
 
-        var cardImage = cardButtons[i].GetComponent<Image>();
-        if (cardImage != null) cardImage.color = CategoryColor[Category.Neutral];
+        DressCard(i, Category.Neutral);
 
         FillHalf(At(topButtons, i), At(topNames, i), At(topDescs, i), At(topIcons, i), pair.fast);
         FillHalf(At(bottomButtons, i), At(bottomNames, i), At(bottomDescs, i), At(bottomIcons, i), pair.sustainable);
@@ -720,9 +732,48 @@ public class SkillUpgradeUI : MonoBehaviour
 
         if (pollutionText != null) pollutionText.text = ColoredPollution(pollution);
 
+        Image emblem = At(categoryImages, i);
+        if (emblem != null)
+        {
+            Sprite sprite = category == Category.Fast ? fastEmblem : category == Category.Sustainable ? sustainableEmblem : neutralEmblem;
+            emblem.sprite = sprite;
+            emblem.enabled = sprite != null;
+        }
+
         if (descTexts[i] == null) return;
         descTexts[i].text = (head.Length > 0 ? head + "\n" : "") + description +
                             (pollutionText == null ? "\n\nPollution: " + PollutionChange.Describe(pollution) : "");
+    }
+
+    /// Card i's look for a category: its base art in its own colours when
+    /// the category has one, otherwise the card's own sprite tinted the
+    /// category colour.
+    private void DressCard(int i, Category category)
+    {
+        var image = cardButtons[i].GetComponent<Image>();
+        if (image == null) return;
+
+        if (plainCardSprites == null || plainCardSprites.Length != cardButtons.Length)
+        {
+            plainCardSprites = new Sprite[cardButtons.Length];
+            for (int k = 0; k < cardButtons.Length; k++)
+            {
+                var img = cardButtons[k] != null ? cardButtons[k].GetComponent<Image>() : null;
+                plainCardSprites[k] = img != null ? img.sprite : null;
+            }
+        }
+
+        Sprite art = category == Category.Fast ? fastCardBase : category == Category.Sustainable ? sustainableCardBase : neutralCardBase;
+        if (art != null)
+        {
+            image.sprite = art;
+            image.color = Color.white;
+        }
+        else
+        {
+            image.sprite = plainCardSprites[i];
+            image.color = CategoryColor[category];
+        }
     }
 
     /// "Waste +8  Soil -1", each type in its HUD colour.
@@ -838,8 +889,7 @@ public class SkillUpgradeUI : MonoBehaviour
             SetIcon(At(iconImages, i), branch.branchName);
             FillParts(i, branch.category, skill.skillName + " MAX", branch.description, branch.pollution);
 
-            var cardImage = cardButtons[i].GetComponent<Image>();
-            if (cardImage != null) cardImage.color = CategoryColor[branch.category];
+            DressCard(i, branch.category);
 
             cardButtons[i].onClick.RemoveAllListeners();
             cardButtons[i].onClick.AddListener(() => PickBranch(skill, branch));
