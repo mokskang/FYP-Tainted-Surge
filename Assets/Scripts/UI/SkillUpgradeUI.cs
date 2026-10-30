@@ -66,6 +66,14 @@ public class SkillUpgradeUI : MonoBehaviour
         public SkillOption sustainable;
     }
 
+    /// An icon for a skill or branch, matched by its name.
+    [System.Serializable]
+    public class SkillIcon
+    {
+        public string name;
+        public Sprite icon;
+    }
+
     /// Every skill can be picked this many times; the last pick also gives
     /// its maxBonus.
     public const int MaxLevel = 5;
@@ -102,6 +110,17 @@ public class SkillUpgradeUI : MonoBehaviour
     public Button[] bottomButtons = new Button[3];
     public TMP_Text[] bottomNames = new TMP_Text[3];
     public TMP_Text[] bottomDescs = new TMP_Text[3];
+
+    [Header("Card parts (optional: anything left empty goes into the description text)")]
+    [Tooltip("Icon for each skill or branch, by its name exactly as on the card (e.g. Rapid Fire, Acid Spikes).")]
+    public SkillIcon[] icons;
+    public Image[] iconImages = new Image[3];
+    public TMP_Text[] categoryTexts = new TMP_Text[3];
+    public TMP_Text[] levelTexts = new TMP_Text[3];
+    [Tooltip("Each pollution type in its own colour.")]
+    public TMP_Text[] pollutionTexts = new TMP_Text[3];
+    public Image[] topIcons = new Image[3];
+    public Image[] bottomIcons = new Image[3];
 
     public PlayerHealth playerHealth;
     public PlayerMove playerMove;
@@ -639,6 +658,10 @@ public class SkillUpgradeUI : MonoBehaviour
     {
         if (nameTexts[i] != null) nameTexts[i].gameObject.SetActive(!pair);
         if (descTexts[i] != null) descTexts[i].gameObject.SetActive(!pair);
+        SetShown(At(iconImages, i), !pair);
+        SetShown(At(categoryTexts, i), !pair);
+        SetShown(At(levelTexts, i), !pair);
+        SetShown(At(pollutionTexts, i), !pair);
         cardButtons[i].interactable = !pair;
         if (At(pairRoots, i) != null) pairRoots[i].SetActive(pair);
     }
@@ -646,15 +669,8 @@ public class SkillUpgradeUI : MonoBehaviour
     private void FillCard(int i, SkillOption pick)
     {
         if (nameTexts[i] != null) nameTexts[i].text = pick.skillName;
-
-        // Category, level and pollution lines folded into the existing
-        // description text so this doesn't need a new child Text
-        // object on cards already built in the Editor.
-        if (descTexts[i] != null)
-            descTexts[i].text = "[" + pick.category.ToString().ToUpper() + "]  " + LevelText(pick) + "\n" +
-                                 pick.description +
-                                 MaxBonusText(pick) +
-                                 "\n\nPollution: " + pick.pollutionText;
+        SetIcon(At(iconImages, i), pick.skillName);
+        FillParts(i, pick.category, LevelText(pick), pick.description + MaxBonusText(pick), pick.pollution);
 
         var cardImage = cardButtons[i].GetComponent<Image>();
         if (cardImage != null) cardImage.color = CategoryColor[pick.category];
@@ -671,13 +687,14 @@ public class SkillUpgradeUI : MonoBehaviour
         var cardImage = cardButtons[i].GetComponent<Image>();
         if (cardImage != null) cardImage.color = CategoryColor[Category.Neutral];
 
-        FillHalf(At(topButtons, i), At(topNames, i), At(topDescs, i), pair.fast);
-        FillHalf(At(bottomButtons, i), At(bottomNames, i), At(bottomDescs, i), pair.sustainable);
+        FillHalf(At(topButtons, i), At(topNames, i), At(topDescs, i), At(topIcons, i), pair.fast);
+        FillHalf(At(bottomButtons, i), At(bottomNames, i), At(bottomDescs, i), At(bottomIcons, i), pair.sustainable);
     }
 
-    private void FillHalf(Button button, TMP_Text nameText, TMP_Text descText, SkillOption skill)
+    private void FillHalf(Button button, TMP_Text nameText, TMP_Text descText, Image icon, SkillOption skill)
     {
         if (nameText != null) nameText.text = skill.skillName;
+        SetIcon(icon, skill.skillName);
         if (descText != null) descText.text = skill.description + MaxBonusText(skill) + "\n" + skill.pollutionText;
         if (button == null) return;
 
@@ -686,6 +703,63 @@ public class SkillUpgradeUI : MonoBehaviour
 
         button.onClick.RemoveAllListeners();
         button.onClick.AddListener(() => PickSkill(skill));
+    }
+
+    /// Card i's category, level, description and pollution: each into its
+    /// own text when the card has one, otherwise folded into the
+    /// description (the original single-text card).
+    private void FillParts(int i, Category category, string level, string description, PollutionChange[] pollution)
+    {
+        TMP_Text categoryText = At(categoryTexts, i), levelText = At(levelTexts, i), pollutionText = At(pollutionTexts, i);
+
+        string head = "";
+        if (categoryText != null) categoryText.text = category.ToString().ToUpper();
+        else head += "[" + category.ToString().ToUpper() + "]  ";
+        if (levelText != null) levelText.text = level;
+        else head += level;
+
+        if (pollutionText != null) pollutionText.text = ColoredPollution(pollution);
+
+        if (descTexts[i] == null) return;
+        descTexts[i].text = (head.Length > 0 ? head + "\n" : "") + description +
+                            (pollutionText == null ? "\n\nPollution: " + PollutionChange.Describe(pollution) : "");
+    }
+
+    /// "Waste +8  Soil -1", each type in its HUD colour.
+    public static string ColoredPollution(PollutionChange[] changes)
+    {
+        if (changes == null || changes.Length == 0) return "No pollution change";
+        var parts = new string[changes.Length];
+        for (int i = 0; i < changes.Length; i++)
+        {
+            Color c = PollutionPalette.ColorOf(changes[i].type);
+            string hex = ((int)(c.r * 255f)).ToString("X2") + ((int)(c.g * 255f)).ToString("X2") + ((int)(c.b * 255f)).ToString("X2");
+            parts[i] = "<color=#" + hex + ">" + PollutionChange.Describe(new[] { changes[i] }) + "</color>";
+        }
+        return string.Join("  ", parts);
+    }
+
+    /// Puts the named skill's icon on 'image', or hides it when there is none.
+    private void SetIcon(Image image, string skillName)
+    {
+        if (image == null) return;
+        Sprite sprite = IconFor(skillName);
+        image.sprite = sprite;
+        image.enabled = sprite != null;
+    }
+
+    public Sprite IconFor(string skillName)
+    {
+        if (icons == null) return null;
+        foreach (var entry in icons)
+            if (entry != null && entry.icon != null && string.Equals(entry.name?.Trim(), skillName, System.StringComparison.OrdinalIgnoreCase))
+                return entry.icon;
+        return null;
+    }
+
+    private static void SetShown(Component part, bool shown)
+    {
+        if (part != null) part.gameObject.SetActive(shown);
     }
 
     /// Element i of an Inspector array, or null if it is shorter / unset.
@@ -761,10 +835,8 @@ public class SkillUpgradeUI : MonoBehaviour
             SkillBranch branch = skill.branches[i];
 
             if (nameTexts[i] != null) nameTexts[i].text = branch.branchName;
-            if (descTexts[i] != null)
-                descTexts[i].text = "[" + branch.category.ToString().ToUpper() + "]  " + skill.skillName + " MAX\n" +
-                                     branch.description +
-                                     "\n\nPollution: " + branch.pollutionText;
+            SetIcon(At(iconImages, i), branch.branchName);
+            FillParts(i, branch.category, skill.skillName + " MAX", branch.description, branch.pollution);
 
             var cardImage = cardButtons[i].GetComponent<Image>();
             if (cardImage != null) cardImage.color = CategoryColor[branch.category];
