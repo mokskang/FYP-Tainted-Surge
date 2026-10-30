@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class EnemyChase : MonoBehaviour
 {
@@ -28,6 +29,12 @@ public class EnemyChase : MonoBehaviour
     // these from the enemy's family), scaled by deathVfxScale.
     public GameObject deathVfx;
     public float deathVfxScale = 1f;
+
+    // Pathfinding: walkers follow a route round buildings on the baked
+    // NavMesh (straight at the player when there is none); fliers go
+    // straight over everything.
+    public bool flying;
+    public float repathInterval = 0.3f;
 
     /// Called once when this enemy's HP runs out (before it is destroyed).
     /// The pollution boss uses it to trigger its "defeated" payoff.
@@ -64,6 +71,14 @@ public class EnemyChase : MonoBehaviour
     private float slowMultiplier = 1f;
     private float slowTimer;
     private float stunTimer;
+
+    private const float CornerReached = 0.4f; // metres from a route corner that count as there
+    private const float NavSearch = 2f;       // how far off the NavMesh a point may be and still count
+    private NavMeshPath path;
+    private readonly Vector3[] corners = new Vector3[32];
+    private int cornerCount;
+    private int cornerIndex;
+    private float repathTimer = -1f;
 
     /// 0-1 health fraction (reads full until Start has run, so a freshly
     /// spawned boss doesn't flash an empty bar for a frame).
@@ -153,6 +168,7 @@ public class EnemyChase : MonoBehaviour
         {
             knockbackTimer -= Time.deltaTime;
             transform.position += knockback * Time.deltaTime;
+            StayOnNavMesh();
             return;
         }
 
@@ -177,12 +193,20 @@ public class EnemyChase : MonoBehaviour
 
         // Stop closing in once at contactRange instead of always chasing
         // straight to the target, so the enemy settles at the player's
-        // edge rather than walking through their body.
-        Vector3 moveDir = dist > contactRange ? toTarget.normalized : Vector3.zero;
+        // edge rather than walking through their body. On the way it
+        // heads for the next corner of its route round the buildings.
+        Vector3 moveDir = Vector3.zero;
+        if (dist > contactRange)
+        {
+            Vector3 toWaypoint = NextWaypoint() - transform.position;
+            toWaypoint.y = 0f;
+            moveDir = toWaypoint.sqrMagnitude > 0.0001f ? toWaypoint.normalized : toTarget.normalized;
+        }
         moveDir += ComputeSeparation();
 
         if (moveDir.sqrMagnitude > 0.0001f)
             transform.position += moveDir.normalized * moveSpeed * slowMultiplier * Time.deltaTime;
+        StayOnNavMesh();
 
         if (dist < contactRange && hitCooldown <= 0f)
         {
@@ -190,6 +214,62 @@ public class EnemyChase : MonoBehaviour
             if (health != null) health.TakeDamage(contactDamage);
             hitCooldown = 1f;
         }
+    }
+
+    /// Where to walk next: the next corner of the route to the player
+    /// (worked out again every repathInterval), or the player themselves
+    /// for fliers, with no NavMesh, or with no route.
+    private Vector3 NextWaypoint()
+    {
+        if (flying) return target.position;
+
+        repathTimer -= Time.deltaTime;
+        if (repathTimer <= 0f)
+        {
+            // The first one is staggered so a wave doesn't all plan on the same frame.
+            repathTimer = repathInterval * (cornerCount == 0 && path == null ? Random.Range(0.2f, 1f) : 1f);
+            FindRoute();
+        }
+
+        if (cornerCount < 2) return target.position;
+        while (cornerIndex < cornerCount - 1 && FlatDistance(transform.position, corners[cornerIndex]) < CornerReached)
+            cornerIndex++;
+        return corners[cornerIndex];
+    }
+
+    private void FindRoute()
+    {
+        if (path == null) path = new NavMeshPath();
+        cornerCount = 0;
+        if (NavMesh.SamplePosition(transform.position, out NavMeshHit from, NavSearch, NavMesh.AllAreas) &&
+            NavMesh.SamplePosition(target.position, out NavMeshHit to, NavSearch + 1f, NavMesh.AllAreas) &&
+            NavMesh.CalculatePath(from.position, to.position, NavMesh.AllAreas, path) &&
+            path.status != NavMeshPathStatus.PathInvalid)
+        {
+            cornerCount = path.GetCornersNonAlloc(corners);
+            cornerIndex = 1; // corner 0 is where it stands
+        }
+    }
+
+    /// A walker pushed off the walkable area (into a building, by a
+    /// knockback, a pull or the crowd) is put back on its nearest edge.
+    /// Only sideways: its height stays its own.
+    private void StayOnNavMesh()
+    {
+        if (flying) return;
+        if (!NavMesh.SamplePosition(transform.position, out NavMeshHit hit, NavSearch, NavMesh.AllAreas)) return;
+
+        Vector3 p = transform.position;
+        if (FlatDistance(p, hit.position) < 0.01f) return;
+        p.x = hit.position.x;
+        p.z = hit.position.z;
+        transform.position = p;
+    }
+
+    private static float FlatDistance(Vector3 a, Vector3 b)
+    {
+        float dx = a.x - b.x, dz = a.z - b.z;
+        return Mathf.Sqrt(dx * dx + dz * dz);
     }
 
     /// Pushes away from overlapping enemies so a crowd doesn't visually

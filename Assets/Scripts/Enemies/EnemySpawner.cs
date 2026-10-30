@@ -24,6 +24,9 @@ public class EnemySpawner : MonoBehaviour
 
         [Tooltip("Effect played where one dies, e.g. a particle burst. Sized for a regular one; elites, bosses and split copies scale it to their size.")]
         public GameObject deathVfx;
+
+        [Tooltip("Flies straight at the player over buildings instead of walking round them on the NavMesh.")]
+        public bool flying;
     }
 
     public Transform player;
@@ -124,7 +127,7 @@ public class EnemySpawner : MonoBehaviour
         enemyTypes = new EnemyType[]
         {
             new EnemyType { name = "Grunt",   pollutionType = PollutionType.Waste, hpMult = 1f,   speedMult = 1f,   damageMult = 1f,   scale = 1f,   color = PollutionPalette.ColorOf(PollutionType.Waste) },
-            new EnemyType { name = "Runner",  pollutionType = PollutionType.Air,   hpMult = 0.5f, speedMult = 1.5f, damageMult = 0.7f, scale = 0.7f, color = PollutionPalette.ColorOf(PollutionType.Air) },
+            new EnemyType { name = "Runner",  pollutionType = PollutionType.Air,   hpMult = 0.5f, speedMult = 1.5f, damageMult = 0.7f, scale = 0.7f, color = PollutionPalette.ColorOf(PollutionType.Air), flying = true },
             new EnemyType { name = "Brute",   pollutionType = PollutionType.Water, hpMult = 3f,   speedMult = 0.6f, damageMult = 2f,   scale = 1.6f, color = PollutionPalette.ColorOf(PollutionType.Water), splitInto = 2 },
             new EnemyType { name = "Crawler", pollutionType = PollutionType.Soil,  hpMult = 2f,   speedMult = 0.8f, damageMult = 1.2f, scale = 1.3f, color = PollutionPalette.ColorOf(PollutionType.Soil) },
         };
@@ -247,6 +250,19 @@ public class EnemySpawner : MonoBehaviour
         return Spawn(t, false, true, distance, absorbedHp, absorbedCount);
     }
 
+    /// A walker mustn't appear inside a building: move the spot to the
+    /// nearest walkable ground on the NavMesh (sideways only). Without a
+    /// NavMesh, or with nothing walkable near, the spot stays as it is.
+    private static Vector3 OnWalkableGround(Vector3 spot)
+    {
+        if (UnityEngine.AI.NavMesh.SamplePosition(spot, out UnityEngine.AI.NavMeshHit hit, 6f, UnityEngine.AI.NavMesh.AllAreas))
+        {
+            spot.x = hit.position.x;
+            spot.z = hit.position.z;
+        }
+        return spot;
+    }
+
     private EnemyChase Spawn(EnemyType t, bool elite, bool boss, float distance,
                              float absorbedHp = 0f, int absorbedCount = 0)
     {
@@ -258,6 +274,7 @@ public class EnemySpawner : MonoBehaviour
         Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
         Vector3 spawnPos = player.position + offset;
         spawnPos.y = GroundY; // stands on the player's ground
+        if (!t.flying) spawnPos = OnWalkableGround(spawnPos);
 
         GameObject enemy;
         if (t.prefab != null)
@@ -299,6 +316,7 @@ public class EnemySpawner : MonoBehaviour
         float pollutionScale = PollutionScale(t.pollutionType);
 
         var chase = enemy.AddComponent<EnemyChase>();
+        chase.flying = t.flying;
         float baseDamage = chase.contactDamage;
 
         float hp = chase.maxHp * t.hpMult * difficulty * pollutionScale;
