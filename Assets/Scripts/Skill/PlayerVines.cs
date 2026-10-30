@@ -31,6 +31,12 @@ public class PlayerVines : MonoBehaviour
     public float podScale = 0.3f;
     public Material podMaterial;
     public GameObject vfxPrefab;     // attached as a child of each pod, not a one-shot burst
+    [Tooltip("Optional thorn model for the spikes; a small sphere is shown when empty. It keeps its own prefab scale.")]
+    public GameObject spikeModelPrefab;
+    [Tooltip("Multiplies the thorn model's size. The hit area stays spikeSize.")]
+    public float spikeModelScale = 1f;
+    [Tooltip("Turns the thorn model so its tip points the way it flies.")]
+    public Vector3 spikeModelRotationOffset;
     public GameObject fireVfxPrefab; // one-shot burst where a spike launches from
     public GameObject hitVfxPrefab;  // one-shot burst where a spike hits
     [Tooltip("Optional flower model for Healing Bloom; a flat sphere is used when empty.")]
@@ -159,12 +165,30 @@ public class PlayerVines : MonoBehaviour
         Bullet spike = Bullet.Spawn(from, dir * spikeSpeed, Damage, range * 1.5f / spikeSpeed, spikeSize);
         spike.gameObject.name = "VineSpike";
         spike.impactVfxPrefab = hitVfxPrefab;
+        if (spikeModelPrefab != null) DressSpike(spike, dir);
         if (splashFraction > 0f)
         {
             spike.explosionFraction = splashFraction;
             spike.explosionRadius = splashRadius;
         }
         if (healingBloom) spike.killed = DropBloom;
+    }
+
+    /// The sphere stays as the spike's (now invisible) hit area; the thorn
+    /// model rides inside it, tip along the flight, at its prefab size times
+    /// spikeModelScale whatever spikeSize is.
+    private void DressSpike(Bullet spike, Vector3 dir)
+    {
+        var sphere = spike.GetComponent<Renderer>();
+        if (sphere != null) sphere.enabled = false;
+        spike.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
+
+        GameObject model = Instantiate(spikeModelPrefab, spike.transform);
+        model.transform.localPosition = Vector3.zero;
+        model.transform.localRotation = Quaternion.Euler(spikeModelRotationOffset);
+        model.transform.localScale *= spikeModelScale / Mathf.Max(0.0001f, spikeSize);
+        // Only the sphere may hit things.
+        foreach (var c in model.GetComponentsInChildren<Collider>()) Destroy(c);
     }
 
     private void DropBloom(Vector3 at)
