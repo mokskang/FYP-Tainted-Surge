@@ -44,6 +44,8 @@ public class PlayerMycelium : MonoBehaviour
     private GameObject web;
     private Transform ground;
     private Material webMaterial;
+    private Mesh webMesh;
+    private Vector2[] fullUVs;
     private bool growing;
     private float animTime;
     private Sprite shownFrame;
@@ -164,19 +166,25 @@ public class PlayerMycelium : MonoBehaviour
         else ShowFrame(idleFrames[k]);
     }
 
-    /// Shows one sprite on the web: its image, cropped (by the texture's
-    /// tiling and offset) to the sprite's own cell when it comes from a sheet.
+    /// Shows one sprite on the web: its image, cropped to the sprite's own
+    /// cell when it comes from a sheet. The crop moves the quad's UVs rather
+    /// than the texture's tiling/offset, which URP's particle shaders ignore.
     private void ShowFrame(Sprite frame)
     {
         if (frame == null || frame == shownFrame || webMaterial == null) return;
         shownFrame = frame;
 
         Texture2D tex = frame.texture;
+        webMaterial.SetTexture(webMaterial.HasProperty("_BaseMap") ? "_BaseMap" : "_MainTex", tex); // URP shaders use _BaseMap
+        if (webMesh == null || fullUVs == null) return;
+
         Rect cell = frame.rect;
-        string map = webMaterial.HasProperty("_BaseMap") ? "_BaseMap" : "_MainTex"; // URP shaders use _BaseMap
-        webMaterial.SetTexture(map, tex);
-        webMaterial.SetTextureScale(map, new Vector2(cell.width / tex.width, cell.height / tex.height));
-        webMaterial.SetTextureOffset(map, new Vector2(cell.x / tex.width, cell.y / tex.height));
+        float sx = cell.width / tex.width, sy = cell.height / tex.height;
+        float ox = cell.x / tex.width, oy = cell.y / tex.height;
+        var uv = new Vector2[fullUVs.Length];
+        for (int i = 0; i < uv.Length; i++)
+            uv[i] = new Vector2(ox + fullUVs[i].x * sx, oy + fullUVs[i].y * sy);
+        webMesh.uv = uv;
     }
 
     private void BuildWeb()
@@ -192,6 +200,12 @@ public class PlayerMycelium : MonoBehaviour
         if (zoneMaterial != null) rend.material = zoneMaterial;
         else if (rend != null) rend.material.color = new Color(0.5f, 0.35f, 0.2f);
         if (rend != null) webMaterial = rend.material; // this web's own copy, so frames don't touch the asset
+        var filter = quad.GetComponent<MeshFilter>();
+        if (filter != null)
+        {
+            webMesh = filter.mesh; // likewise its own copy of the quad
+            fullUVs = webMesh.uv;
+        }
         ground = quad.transform;
         web.SetActive(false); // shown (and grown) by Update
 
