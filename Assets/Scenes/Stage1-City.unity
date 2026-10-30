@@ -5770,7 +5770,7 @@ MonoBehaviour:
   level: 0
   hoverHeight: 0.8
   bobAmount: 0.15
-  bobSpeed: 2
+  bobSpeed: 5
   podSpacing: 0.7
   rotSpeed: 1.2
   fireInterval: 1.2
@@ -5785,6 +5785,10 @@ MonoBehaviour:
   podScale: 1
   podMaterial: {fileID: 0}
   vfxPrefab: {fileID: 0}
+  spikeModelPrefab: {fileID: 6035598062046188842, guid: ed53ac10aa1d29748bb7795f6d56a998,
+    type: 3}
+  spikeModelScale: 1
+  spikeModelRotationOffset: {x: 0, y: -90, z: 0}
   fireVfxPrefab: {fileID: 0}
   hitVfxPrefab: {fileID: 0}
   flowerPrefab: {fileID: 0}
@@ -5866,8 +5870,20 @@ MonoBehaviour:
   damagePerLevel: 1
   tickInterval: 0.25
   slowMultiplier: 0.55
-  zoneMaterial: {fileID: 0}
+  zoneMaterial: {fileID: 2100000, guid: b81e55c8ff0a3d843bf37f3a9ed5b3b6, type: 2}
   vfxPrefab: {fileID: 0}
+  growFrames:
+  - {fileID: 352665464, guid: 53fe4026d55760f42ae465756f29faa3, type: 3}
+  - {fileID: -1799464578, guid: 53fe4026d55760f42ae465756f29faa3, type: 3}
+  - {fileID: 583063716, guid: 53fe4026d55760f42ae465756f29faa3, type: 3}
+  - {fileID: -824258917, guid: 53fe4026d55760f42ae465756f29faa3, type: 3}
+  - {fileID: -594859376, guid: 53fe4026d55760f42ae465756f29faa3, type: 3}
+  - {fileID: -1561817792, guid: 53fe4026d55760f42ae465756f29faa3, type: 3}
+  - {fileID: -205849612, guid: 53fe4026d55760f42ae465756f29faa3, type: 3}
+  - {fileID: -1435724324, guid: 53fe4026d55760f42ae465756f29faa3, type: 3}
+  idleFrames: []
+  growFps: 12
+  idleFps: 6
   radiusMultiplier: 1
   damageMultiplier: 1
   hitsPerRoot: 0
