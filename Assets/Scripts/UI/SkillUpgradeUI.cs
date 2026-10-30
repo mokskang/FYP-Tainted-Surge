@@ -139,11 +139,16 @@ public class SkillUpgradeUI : MonoBehaviour
     public Sprite fastCardBase;
     public Sprite sustainableCardBase;
     public Sprite neutralCardBase;
-    [Tooltip("Emblem for each category, shown in categoryImages (e.g. the tainted ball for Fast).")]
+    [Tooltip("Emblem for each category (e.g. the tainted ball for Fast). It is shown in categoryImages and is also the picture of that category's level balls.")]
     public Sprite fastEmblem;
     public Sprite sustainableEmblem;
     public Sprite neutralEmblem;
+    [Tooltip("The hole art round the icon for each category. It goes on the other Image(s) in the icon's slot (e.g. Hole in IconSlot); a category without one keeps the slot's own art.")]
+    public Sprite fastHole;
+    public Sprite sustainableHole;
+    public Sprite neutralHole;
     private Sprite[] plainCardSprites;
+    private readonly Dictionary<Image, Sprite> plainSprites = new Dictionary<Image, Sprite>(); // art as built, for categories without their own
     private readonly Image[] pulsingBalls = new Image[3]; // the ball each card's pick gives // each card's own sprite, for categories without a base
 
     public PlayerHealth playerHealth;
@@ -696,8 +701,8 @@ public class SkillUpgradeUI : MonoBehaviour
     private void FillCard(int i, SkillOption pick)
     {
         if (nameTexts[i] != null) nameTexts[i].text = pick.skillName;
-        SetCardIcon(i, pick.skillName);
-        ShowLevelBalls(i, pick.level, pick.level); // the next ball is the one this pick gives
+        SetCardIcon(i, pick.skillName, pick.category);
+        ShowLevelBalls(i, pick.level, pick.level, pick.category); // the next ball is the one this pick gives
         FillParts(i, pick.category, LevelText(pick), pick.description + MaxBonusText(pick), pick.pollution);
 
         DressCard(i, pick.category);
@@ -749,7 +754,7 @@ public class SkillUpgradeUI : MonoBehaviour
         Image emblem = At(categoryImages, i);
         if (emblem != null)
         {
-            Sprite sprite = category == Category.Fast ? fastEmblem : category == Category.Sustainable ? sustainableEmblem : neutralEmblem;
+            Sprite sprite = EmblemFor(category);
             emblem.sprite = sprite;
             emblem.enabled = sprite != null;
         }
@@ -806,7 +811,7 @@ public class SkillUpgradeUI : MonoBehaviour
 
     /// Card i's level balls: the first 'owned' lit, ball 'next' (the level
     /// this pick gives, -1 for none) lit and pulsing, the rest dim.
-    private void ShowLevelBalls(int i, int owned, int next)
+    private void ShowLevelBalls(int i, int owned, int next, Category category)
     {
         Transform row = At(levelBallRows, i);
         if (i < pulsingBalls.Length) pulsingBalls[i] = null;
@@ -816,6 +821,7 @@ public class SkillUpgradeUI : MonoBehaviour
         foreach (var ball in row.GetComponentsInChildren<Image>())
         {
             if (ball.transform.parent != row) continue; // only the row's own balls
+            SetArt(ball, EmblemFor(category));
             ball.color = k < owned || k == next ? ballOwnedColor : ballEmptyColor;
             ball.transform.localScale = Vector3.one;
             if (k == next && i < pulsingBalls.Length) pulsingBalls[i] = ball;
@@ -834,14 +840,33 @@ public class SkillUpgradeUI : MonoBehaviour
 
     /// Card i's icon; with none for this skill its whole slot (hole art
     /// and all) is hidden.
-    private void SetCardIcon(int i, string skillName)
+    private void SetCardIcon(int i, string skillName, Category category)
     {
         Image icon = At(iconImages, i);
         if (icon == null) return;
         Sprite sprite = IconFor(skillName);
         icon.sprite = sprite;
         icon.enabled = true;
-        SetShown(IconSlot(i), sprite != null);
+        Component slot = IconSlot(i);
+        SetShown(slot, sprite != null);
+
+        // The slot's other art (the hole) in this category's style.
+        if (slot == null || slot == icon) return;
+        Sprite hole = category == Category.Fast ? fastHole : category == Category.Sustainable ? sustainableHole : neutralHole;
+        foreach (var art in slot.GetComponentsInChildren<Image>())
+            if (art != icon && art.transform.parent == slot.transform) SetArt(art, hole);
+    }
+
+    private Sprite EmblemFor(Category category)
+    {
+        return category == Category.Fast ? fastEmblem : category == Category.Sustainable ? sustainableEmblem : neutralEmblem;
+    }
+
+    /// 'image' shows 'sprite', or the art it was built with when that is null.
+    private void SetArt(Image image, Sprite sprite)
+    {
+        if (!plainSprites.ContainsKey(image)) plainSprites[image] = image.sprite;
+        image.sprite = sprite != null ? sprite : plainSprites[image];
     }
 
     /// What to show or hide for card i's icon: the object it sits in (its
@@ -951,8 +976,8 @@ public class SkillUpgradeUI : MonoBehaviour
             SkillBranch branch = skill.branches[i];
 
             if (nameTexts[i] != null) nameTexts[i].text = branch.branchName;
-            SetCardIcon(i, branch.branchName);
-            ShowLevelBalls(i, MaxLevel, -1);
+            SetCardIcon(i, branch.branchName, branch.category);
+            ShowLevelBalls(i, MaxLevel, -1, branch.category);
             FillParts(i, branch.category, skill.skillName + " MAX", branch.description, branch.pollution);
 
             DressCard(i, branch.category);
