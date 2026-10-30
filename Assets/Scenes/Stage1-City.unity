@@ -5782,12 +5782,10 @@ MonoBehaviour:
   spikeSize: 0.2
   podModelPrefab: {fileID: 4822257425346321333, guid: 6d795cf489a0e9c4bb439cf4e1febe8e,
     type: 3}
-  podScale: 10
+  podScale: 1
   podMaterial: {fileID: 0}
-  vfxPrefab: {fileID: 4503612902121041701, guid: 5a936c83b1746f14f9100db745e94f04,
-    type: 3}
-  fireVfxPrefab: {fileID: 4503612902121041701, guid: 5a936c83b1746f14f9100db745e94f04,
-    type: 3}
+  vfxPrefab: {fileID: 0}
+  fireVfxPrefab: {fileID: 0}
   hitVfxPrefab: {fileID: 0}
   flowerPrefab: {fileID: 0}
   flowerScale: 0.5
