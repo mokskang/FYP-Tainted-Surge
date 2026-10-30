@@ -22,10 +22,10 @@ public class PlayerMycelium : MonoBehaviour
     public GameObject vfxPrefab;
 
     [Header("Web animation (on the ground quad)")]
-    [Tooltip("Played once, in order, when the web appears; it then rests on the last one.")]
-    public Texture2D[] growFrames;
+    [Tooltip("Played once, in order, when the web appears; it then rests on the last one. Sprites: separate images, or cells sliced from one sheet (slice by grid so every frame is the same size).")]
+    public Sprite[] growFrames;
     [Tooltip("The wobble after growing: last growth frame -> these -> back again, over and over.")]
-    public Texture2D[] idleFrames;
+    public Sprite[] idleFrames;
     public float growFps = 12f;
     public float idleFps = 6f;
 
@@ -46,7 +46,7 @@ public class PlayerMycelium : MonoBehaviour
     private Material webMaterial;
     private bool growing;
     private float animTime;
-    private Texture2D shownFrame;
+    private Sprite shownFrame;
     private Transform vfx;
     private PlayerHealth health;
     private float tickTimer;
@@ -164,12 +164,19 @@ public class PlayerMycelium : MonoBehaviour
         else ShowFrame(idleFrames[k]);
     }
 
-    private void ShowFrame(Texture2D frame)
+    /// Shows one sprite on the web: its image, cropped (by the texture's
+    /// tiling and offset) to the sprite's own cell when it comes from a sheet.
+    private void ShowFrame(Sprite frame)
     {
         if (frame == null || frame == shownFrame || webMaterial == null) return;
         shownFrame = frame;
-        if (webMaterial.HasProperty("_BaseMap")) webMaterial.SetTexture("_BaseMap", frame); // URP shaders
-        else webMaterial.mainTexture = frame;
+
+        Texture2D tex = frame.texture;
+        Rect cell = frame.rect;
+        string map = webMaterial.HasProperty("_BaseMap") ? "_BaseMap" : "_MainTex"; // URP shaders use _BaseMap
+        webMaterial.SetTexture(map, tex);
+        webMaterial.SetTextureScale(map, new Vector2(cell.width / tex.width, cell.height / tex.height));
+        webMaterial.SetTextureOffset(map, new Vector2(cell.x / tex.width, cell.y / tex.height));
     }
 
     private void BuildWeb()
