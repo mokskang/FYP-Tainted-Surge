@@ -25,8 +25,9 @@ public class PlayerVines : MonoBehaviour
     public float spikeSpeed = 10f;
     public float spikeSize = 0.2f;
 
-    [Tooltip("Optional pod model; a plain sphere is used when empty.")]
+    [Tooltip("Optional pod model; a plain sphere is used when empty. The model keeps its own prefab scale.")]
     public GameObject podModelPrefab;
+    [Tooltip("Multiplies the pod's size (on top of the model's own scale). Can be changed while playing.")]
     public float podScale = 0.3f;
     public Material podMaterial;
     public GameObject vfxPrefab;     // attached as a child of each pod, not a one-shot burst
@@ -87,6 +88,7 @@ public class PlayerVines : MonoBehaviour
         {
             float a = angle + i * (Mathf.PI * 2f / pods.Count);
             pods[i].transform.position = above + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * spread;
+            pods[i].transform.localScale = Vector3.one * podScale;
         }
 
         fireTimer -= Time.deltaTime;
@@ -113,21 +115,27 @@ public class PlayerVines : MonoBehaviour
 
     private void SpawnPod()
     {
-        GameObject pod;
+        // The root moves, turns and is sized by podScale; the model inside
+        // keeps the scale and rotation set on its prefab.
+        var pod = new GameObject("VinePod");
+        pod.transform.position = transform.position;
+        pod.transform.localScale = Vector3.one * podScale;
+
+        GameObject model;
         if (podModelPrefab != null)
         {
-            pod = Instantiate(podModelPrefab, transform.position, Quaternion.identity);
+            model = Instantiate(podModelPrefab, pod.transform);
         }
         else
         {
-            pod = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Destroy(pod.GetComponent<Collider>());
-            var rend = pod.GetComponent<Renderer>();
+            model = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Destroy(model.GetComponent<Collider>());
+            var rend = model.GetComponent<Renderer>();
             if (podMaterial != null) rend.material = podMaterial;
             else if (rend != null) rend.material.color = new Color(0.3f, 0.8f, 0.4f);
+            model.transform.SetParent(pod.transform, false);
         }
-        pod.name = "VinePod";
-        pod.transform.localScale = Vector3.one * podScale;
+        model.transform.localPosition = Vector3.zero;
 
         if (vfxPrefab != null)
             Instantiate(vfxPrefab, pod.transform.position, Quaternion.identity, pod.transform);

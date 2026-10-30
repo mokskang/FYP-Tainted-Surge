@@ -142,7 +142,7 @@ public class PlayerDrones : MonoBehaviour
         {
             GameObject go = Instantiate(carrierPrefab, transform.position + Vector3.up * 2.5f, Quaternion.identity);
             go.name = "DroneCarrier";
-            go.transform.localScale = Vector3.one * carrierScale;
+            go.transform.localScale *= carrierScale; // on top of the prefab's own scale
             carrier = go.GetComponent<DroneCarrier>();
             if (carrier == null) carrier = go.AddComponent<DroneCarrier>();
             carrier.player = transform;
