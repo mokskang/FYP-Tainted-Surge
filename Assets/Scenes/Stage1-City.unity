@@ -5780,8 +5780,9 @@ MonoBehaviour:
   range: 7
   spikeSpeed: 10
   spikeSize: 0.2
-  podModelPrefab: {fileID: 0}
-  podScale: 0.3
+  podModelPrefab: {fileID: 4822257425346321333, guid: 6d795cf489a0e9c4bb439cf4e1febe8e,
+    type: 3}
+  podScale: 10
   podMaterial: {fileID: 0}
   vfxPrefab: {fileID: 4503612902121041701, guid: 5a936c83b1746f14f9100db745e94f04,
     type: 3}
@@ -5917,7 +5918,7 @@ MonoBehaviour:
   buildTimeCutPerLevel: 0.05
   maxStored: 4
   launchEvery: 2
-  baseDamage: 8
+  baseDamage: 10
   damagePerLevel: 4
   explosionRadius: 2
   droneSpeed: 10
@@ -5929,10 +5930,12 @@ MonoBehaviour:
     type: 3}
   droneModelRotationOffset: {x: -90, y: 90, z: 0}
   scrapModelPrefab: {fileID: 0}
-  explosionVfxPrefab: {fileID: 0}
+  explosionVfxPrefab: {fileID: 6685354085814781517, guid: 0a735d9f77a2d614684f627aaad11f9a,
+    type: 3}
   droneScale: 0.4
   scrapScale: 0.8
   salvoWhenFull: 0
+  volleyInterval: 0.25
   noScrap: 0
   buildTimeMultiplier: 1
   storageMultiplier: 1
@@ -12040,7 +12043,7 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
         type: 3}
       propertyPath: m_Name
-      value: Meshy_AI_fluffy_sprout_creature_20261029_texture
+      value: GAGA
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
