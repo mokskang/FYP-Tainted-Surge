@@ -21,6 +21,14 @@ public class PlayerMycelium : MonoBehaviour
     [Tooltip("Looping effect kept on the web (e.g. spores), scaled with its radius.")]
     public GameObject vfxPrefab;
 
+    [Header("Web animation (on the ground quad)")]
+    [Tooltip("Played once, in order, when the web appears; it then rests on the last one.")]
+    public Texture2D[] growFrames;
+    [Tooltip("The wobble after growing: last growth frame -> these -> back again, over and over.")]
+    public Texture2D[] idleFrames;
+    public float growFps = 12f;
+    public float idleFps = 6f;
+
     [Header("Lv 5 branch (set by the skill)")]
     // Spore Empire: a bigger, stronger web.
     public float radiusMultiplier = 1f;
@@ -35,6 +43,10 @@ public class PlayerMycelium : MonoBehaviour
     private readonly Dictionary<EnemyChase, int> hitCounts = new Dictionary<EnemyChase, int>();
     private GameObject web;
     private Transform ground;
+    private Material webMaterial;
+    private bool growing;
+    private float animTime;
+    private Texture2D shownFrame;
     private Transform vfx;
     private PlayerHealth health;
     private float tickTimer;
@@ -51,7 +63,12 @@ public class PlayerMycelium : MonoBehaviour
         }
 
         if (web == null) BuildWeb();
-        web.SetActive(true);
+        if (!web.activeSelf)
+        {
+            web.SetActive(true);
+            StartGrowing();
+        }
+        AnimateWeb(Time.deltaTime);
 
         // Lie on the ground under the player, sized to the current radius.
         Vector3 feet = transform.position;
@@ -105,6 +122,56 @@ public class PlayerMycelium : MonoBehaviour
         }
     }
 
+    /// Growth plays from the first frame again (the web just appeared).
+    private void StartGrowing()
+    {
+        animTime = 0f;
+        growing = growFrames != null && growFrames.Length > 0;
+    }
+
+    /// Growth frames once, then the idle wobble going back and forth:
+    /// with growth ending on frame 11 and idle frames 12-14 that is
+    /// 11, 12, 13, 14, 13, 12, 11, 12...
+    private void AnimateWeb(float dt)
+    {
+        // Pick the frame for the time so far, then move the clock on, so
+        // the very first frame is shown too.
+        float t = animTime;
+        animTime += dt;
+        int grown = growFrames != null ? growFrames.Length : 0;
+        int idle = idleFrames != null ? idleFrames.Length : 0;
+
+        if (growing)
+        {
+            int i = Mathf.FloorToInt(t * growFps);
+            if (i < grown) { ShowFrame(growFrames[i]); return; }
+            growing = false;
+            t = 0f;
+            animTime = dt;
+        }
+
+        // The wobble's frames: the last growth frame (if any), then the idle ones.
+        int count = (grown > 0 ? 1 : 0) + idle;
+        if (count == 0) return;
+        int k = 0;
+        if (count > 1)
+        {
+            int cycle = 2 * (count - 1);
+            int step = Mathf.FloorToInt(t * idleFps) % cycle;
+            k = step < count ? step : cycle - step;
+        }
+        if (grown > 0) ShowFrame(k == 0 ? growFrames[grown - 1] : idleFrames[k - 1]);
+        else ShowFrame(idleFrames[k]);
+    }
+
+    private void ShowFrame(Texture2D frame)
+    {
+        if (frame == null || frame == shownFrame || webMaterial == null) return;
+        shownFrame = frame;
+        if (webMaterial.HasProperty("_BaseMap")) webMaterial.SetTexture("_BaseMap", frame); // URP shaders
+        else webMaterial.mainTexture = frame;
+    }
+
     private void BuildWeb()
     {
         web = new GameObject("MyceliumWeb");
@@ -117,7 +184,9 @@ public class PlayerMycelium : MonoBehaviour
         var rend = quad.GetComponent<Renderer>();
         if (zoneMaterial != null) rend.material = zoneMaterial;
         else if (rend != null) rend.material.color = new Color(0.5f, 0.35f, 0.2f);
+        if (rend != null) webMaterial = rend.material; // this web's own copy, so frames don't touch the asset
         ground = quad.transform;
+        web.SetActive(false); // shown (and grown) by Update
 
         if (vfxPrefab != null)
             vfx = Instantiate(vfxPrefab, web.transform.position, Quaternion.identity, web.transform).transform;
