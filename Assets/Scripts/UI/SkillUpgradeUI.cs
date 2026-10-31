@@ -132,6 +132,8 @@ public class SkillUpgradeUI : MonoBehaviour
     public Color neutralBallColor = Color.white;
     [Tooltip("Colour of the balls for levels not reached yet.")]
     public Color ballEmptyColor = new Color(0.25f, 0.25f, 0.25f, 0.6f);
+    [Tooltip("Any Image inside a ball is its glow (e.g. SoftGlow): shown only on lit balls, in the ball colour at this opacity.")]
+    [Range(0f, 1f)] public float ballGlowAlpha = 0.6f;
     [Tooltip("How much the ball this pick gives grows and shrinks (0.15 = 15%), and how fast.")]
     public float ballPulseSize = 0.15f;
     public float ballPulseSpeed = 6f;
@@ -829,7 +831,18 @@ public class SkillUpgradeUI : MonoBehaviour
             if (ball.transform.parent != row) continue; // only the row's own balls
             SetArt(ball, ballSprite != null ? ballSprite : EmblemFor(category));
             Color lit = category == Category.Fast ? fastBallColor : category == Category.Sustainable ? sustainableBallColor : neutralBallColor;
-            ball.color = k < owned || k == next ? lit : ballEmptyColor;
+            bool on = k < owned || k == next;
+            ball.color = on ? lit : ballEmptyColor;
+
+            // Its glow: only round lit balls, in their colour.
+            Color glowColor = lit;
+            glowColor.a *= ballGlowAlpha;
+            foreach (var glow in ball.GetComponentsInChildren<Image>())
+            {
+                if (glow == ball) continue;
+                glow.enabled = on;
+                glow.color = glowColor;
+            }
             ball.transform.localScale = Vector3.one;
             if (k == next && i < pulsingBalls.Length) pulsingBalls[i] = ball;
             k++;
