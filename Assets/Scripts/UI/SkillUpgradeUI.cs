@@ -62,6 +62,9 @@ public class SkillUpgradeUI : MonoBehaviour
     public class SkillPair
     {
         public string title;
+        // What the pair upgrades (e.g. Green Blaster): the header once
+        // the halves show their level with balls.
+        public string weapon;
         public SkillOption fast;
         public SkillOption sustainable;
     }
@@ -150,6 +153,11 @@ public class SkillUpgradeUI : MonoBehaviour
     public Color pollutionDownColor = new Color(0.35f, 0.9f, 0.4f);
     public Image[] topIcons = new Image[3];
     public Image[] bottomIcons = new Image[3];
+    [Tooltip("Level balls and pollution chips on each half of a pair card (they work like the single card's).")]
+    public Transform[] topBallRows = new Transform[3];
+    public Transform[] bottomBallRows = new Transform[3];
+    public Transform[] topPollutionRows = new Transform[3];
+    public Transform[] bottomPollutionRows = new Transform[3];
 
     [Header("Card art per category (optional)")]
     [Tooltip("Card background for each category. A category with one shows it in its own colours; one without is tinted its category colour as before.")]
@@ -166,7 +174,7 @@ public class SkillUpgradeUI : MonoBehaviour
     public Sprite neutralHole;
     private Sprite[] plainCardSprites;
     private readonly Dictionary<Image, Sprite> plainSprites = new Dictionary<Image, Sprite>(); // art as built, for categories without their own
-    private readonly Image[] pulsingBalls = new Image[3]; // the ball each card's pick gives // each card's own sprite, for categories without a base
+    private readonly Dictionary<Transform, Image> pulsingBalls = new Dictionary<Transform, Image>(); // each ball row's ball this pick gives
 
     public PlayerHealth playerHealth;
     public PlayerMove playerMove;
@@ -610,9 +618,9 @@ public class SkillUpgradeUI : MonoBehaviour
         return playerShield;
     }
 
-    private void MakePair(string title, string fastName, string sustainableName)
+    private void MakePair(string title, string fastName, string sustainableName, string weapon = "Green Blaster")
     {
-        var pair = new SkillPair { title = title, fast = FindSkill(fastName), sustainable = FindSkill(sustainableName) };
+        var pair = new SkillPair { title = title, weapon = weapon, fast = FindSkill(fastName), sustainable = FindSkill(sustainableName) };
         pair.fast.pair = pair;
         pair.sustainable.pair = pair;
     }
@@ -707,7 +715,6 @@ public class SkillUpgradeUI : MonoBehaviour
         SetShown(IconSlot(i), !pair);
         SetShown(At(categoryTexts, i), !pair);
         SetShown(At(levelBallRows, i), !pair);
-        if (pair && i < pulsingBalls.Length) pulsingBalls[i] = null;
         SetShown(At(categoryImages, i), !pair);
         SetShown(At(levelTexts, i), !pair);
         SetShown(At(pollutionTexts, i), !pair);
@@ -730,20 +737,25 @@ public class SkillUpgradeUI : MonoBehaviour
 
     private void FillPairCard(int i, SkillPair pair)
     {
-        // Both halves share the level, so either gives the header's text.
-        if (At(pairHeaders, i) != null) pairHeaders[i].text = pair.title + "  " + LevelText(pair.fast);
+        // Both halves share the level, so either gives the header's text;
+        // with balls on the halves the header is just what they upgrade.
+        bool balls = At(topBallRows, i) != null || At(bottomBallRows, i) != null;
+        if (At(pairHeaders, i) != null)
+            pairHeaders[i].text = balls && !string.IsNullOrEmpty(pair.weapon) ? pair.weapon : pair.title + "  " + LevelText(pair.fast);
 
         DressCard(i, Category.Neutral);
 
-        FillHalf(At(topButtons, i), At(topNames, i), At(topDescs, i), At(topIcons, i), pair.fast);
-        FillHalf(At(bottomButtons, i), At(bottomNames, i), At(bottomDescs, i), At(bottomIcons, i), pair.sustainable);
+        FillHalf(At(topButtons, i), At(topNames, i), At(topDescs, i), At(topIcons, i), At(topBallRows, i), At(topPollutionRows, i), pair.fast);
+        FillHalf(At(bottomButtons, i), At(bottomNames, i), At(bottomDescs, i), At(bottomIcons, i), At(bottomBallRows, i), At(bottomPollutionRows, i), pair.sustainable);
     }
 
-    private void FillHalf(Button button, TMP_Text nameText, TMP_Text descText, Image icon, SkillOption skill)
+    private void FillHalf(Button button, TMP_Text nameText, TMP_Text descText, Image icon, Transform ballRow, Transform chips, SkillOption skill)
     {
         if (nameText != null) nameText.text = skill.skillName;
         SetIcon(icon, skill.skillName);
-        if (descText != null) descText.text = skill.description + MaxBonusText(skill) + "\n" + skill.pollutionText;
+        ShowBallRow(ballRow, skill.level, skill.level, skill.category);
+        if (chips != null) ShowPollutionChips(chips, skill.pollution);
+        if (descText != null) descText.text = skill.description + MaxBonusText(skill) + (chips == null ? "\n" + skill.pollutionText : "");
         if (button == null) return;
 
         var image = button.GetComponent<Image>();
@@ -879,9 +891,13 @@ public class SkillUpgradeUI : MonoBehaviour
     /// this pick gives, -1 for none) lit and pulsing, the rest dim.
     private void ShowLevelBalls(int i, int owned, int next, Category category)
     {
-        Transform row = At(levelBallRows, i);
-        if (i < pulsingBalls.Length) pulsingBalls[i] = null;
+        ShowBallRow(At(levelBallRows, i), owned, next, category);
+    }
+
+    private void ShowBallRow(Transform row, int owned, int next, Category category)
+    {
         if (row == null) return;
+        pulsingBalls.Remove(row);
 
         int k = 0;
         foreach (var ball in row.GetComponentsInChildren<Image>())
@@ -902,7 +918,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 glow.color = glowColor;
             }
             ball.transform.localScale = Vector3.one;
-            if (k == next && i < pulsingBalls.Length) pulsingBalls[i] = ball;
+            if (k == next) pulsingBalls[row] = ball;
             k++;
         }
     }
@@ -912,7 +928,7 @@ public class SkillUpgradeUI : MonoBehaviour
     {
         if (panel != null && !panel.activeSelf) return;
         float grow = 1f + ballPulseSize * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * ballPulseSpeed));
-        foreach (var ball in pulsingBalls)
+        foreach (var ball in pulsingBalls.Values)
             if (ball != null) ball.transform.localScale = Vector3.one * grow;
     }
 
