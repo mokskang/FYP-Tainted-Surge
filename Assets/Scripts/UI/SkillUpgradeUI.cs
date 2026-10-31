@@ -124,7 +124,13 @@ public class SkillUpgradeUI : MonoBehaviour
     public TMP_Text[] levelTexts = new TMP_Text[3];
     [Tooltip("Each card's row of level balls: the Images directly inside it, in order, one per level.")]
     public Transform[] levelBallRows = new Transform[3];
-    public Color ballOwnedColor = Color.white;
+    [Tooltip("If set, every level ball shows this (e.g. a white dot to colour below). Left empty, the balls show their category's emblem.")]
+    public Sprite ballSprite;
+    [Tooltip("Colour of the lit balls (owned levels and the one this pick gives) on each category's cards. White keeps the picture's own colours.")]
+    public Color fastBallColor = Color.white;
+    public Color sustainableBallColor = Color.white;
+    public Color neutralBallColor = Color.white;
+    [Tooltip("Colour of the balls for levels not reached yet.")]
     public Color ballEmptyColor = new Color(0.25f, 0.25f, 0.25f, 0.6f);
     [Tooltip("How much the ball this pick gives grows and shrinks (0.15 = 15%), and how fast.")]
     public float ballPulseSize = 0.15f;
@@ -821,8 +827,9 @@ public class SkillUpgradeUI : MonoBehaviour
         foreach (var ball in row.GetComponentsInChildren<Image>())
         {
             if (ball.transform.parent != row) continue; // only the row's own balls
-            SetArt(ball, EmblemFor(category));
-            ball.color = k < owned || k == next ? ballOwnedColor : ballEmptyColor;
+            SetArt(ball, ballSprite != null ? ballSprite : EmblemFor(category));
+            Color lit = category == Category.Fast ? fastBallColor : category == Category.Sustainable ? sustainableBallColor : neutralBallColor;
+            ball.color = k < owned || k == next ? lit : ballEmptyColor;
             ball.transform.localScale = Vector3.one;
             if (k == next && i < pulsingBalls.Length) pulsingBalls[i] = ball;
             k++;
