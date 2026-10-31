@@ -785,7 +785,7 @@ public class SkillUpgradeUI : MonoBehaviour
 
         if (descTexts[i] == null) return;
         descTexts[i].text = (head.Length > 0 ? head + "\n" : "") + description +
-                            (pollutionText == null ? "\n\nPollution: " + PollutionChange.Describe(pollution) : "");
+                            (pollutionText == null && chips == null ? "\n\nPollution: " + PollutionChange.Describe(pollution) : ""); // chips or the text show it otherwise
     }
 
     /// Card i's look for a category: its base art in its own colours when
