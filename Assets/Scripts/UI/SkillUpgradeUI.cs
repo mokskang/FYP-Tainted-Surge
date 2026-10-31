@@ -139,6 +139,15 @@ public class SkillUpgradeUI : MonoBehaviour
     public float ballPulseSpeed = 6f;
     [Tooltip("Each pollution type in its own colour.")]
     public TMP_Text[] pollutionTexts = new TMP_Text[3];
+    [Tooltip("Each card's row of pollution chips: its direct children, one per pollution change. A chip's logo is the first Image inside it (or its own), its amount the first text inside it. Unused chips are hidden.")]
+    public Transform[] pollutionRows = new Transform[3];
+    public Sprite airLogo;
+    public Sprite waterLogo;
+    public Sprite wasteLogo;
+    public Sprite soilLogo;
+    [Tooltip("Amount colour for pollution going up (bad) and going down (good).")]
+    public Color pollutionUpColor = new Color(1f, 0.35f, 0.3f);
+    public Color pollutionDownColor = new Color(0.35f, 0.9f, 0.4f);
     public Image[] topIcons = new Image[3];
     public Image[] bottomIcons = new Image[3];
 
@@ -757,7 +766,14 @@ public class SkillUpgradeUI : MonoBehaviour
         if (levelText != null) levelText.text = level;
         else if (At(levelBallRows, i) == null) head += level; // the balls show it otherwise
 
-        if (pollutionText != null) pollutionText.text = ColoredPollution(pollution);
+        Transform chips = At(pollutionRows, i);
+        if (chips != null) ShowPollutionChips(chips, pollution);
+        if (pollutionText != null)
+        {
+            // With chips the text only speaks up when nothing changes.
+            bool none = pollution == null || pollution.Length == 0;
+            pollutionText.text = chips == null ? ColoredPollution(pollution) : none ? "No pollution change" : "";
+        }
 
         Image emblem = At(categoryImages, i);
         if (emblem != null)
@@ -800,6 +816,48 @@ public class SkillUpgradeUI : MonoBehaviour
         {
             image.sprite = plainCardSprites[i];
             image.color = CategoryColor[category];
+        }
+    }
+
+    /// One chip per pollution change: the type's logo and "+4" / "-4" in
+    /// the up or down colour. Chips left over are hidden.
+    private void ShowPollutionChips(Transform row, PollutionChange[] changes)
+    {
+        int count = changes != null ? changes.Length : 0;
+        int k = 0;
+        foreach (var chip in row.GetComponentsInChildren<Transform>(true))
+        {
+            if (chip.parent != row) continue; // only the row's own chips
+            bool used = k < count;
+            chip.gameObject.SetActive(used);
+            if (used)
+            {
+                PollutionChange change = changes[k];
+                Image logo = null;
+                foreach (var img in chip.GetComponentsInChildren<Image>(true))
+                    if (img.transform != chip) { logo = img; break; }
+                if (logo == null) logo = chip.GetComponent<Image>();
+                if (logo != null) logo.sprite = LogoFor(change.type);
+
+                TMP_Text amount = chip.GetComponentInChildren<TMP_Text>(true);
+                if (amount != null)
+                {
+                    amount.text = (change.amount >= 0f ? "+" : "-") + Mathf.Abs(change.amount).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+                    amount.color = change.amount > 0f ? pollutionUpColor : pollutionDownColor;
+                }
+            }
+            k++;
+        }
+    }
+
+    private Sprite LogoFor(PollutionType type)
+    {
+        switch (type)
+        {
+            case PollutionType.Air: return airLogo;
+            case PollutionType.Water: return waterLogo;
+            case PollutionType.Waste: return wasteLogo;
+            default: return soilLogo;
         }
     }
 
