@@ -758,8 +758,15 @@ public class SkillUpgradeUI : MonoBehaviour
         if (descText != null) descText.text = skill.description + MaxBonusText(skill) + (chips == null ? "\n" + skill.pollutionText : "");
         if (button == null) return;
 
+        // The half wears its category's card base (set its Image to Sliced
+        // with a border so the art fits a wide half), or is tinted without one.
         var image = button.GetComponent<Image>();
-        if (image != null) image.color = CategoryColor[skill.category];
+        if (image != null)
+        {
+            Sprite art = skill.category == Category.Fast ? fastCardBase : skill.category == Category.Sustainable ? sustainableCardBase : neutralCardBase;
+            SetArt(image, art);
+            image.color = art != null ? Color.white : CategoryColor[skill.category];
+        }
 
         button.onClick.RemoveAllListeners();
         button.onClick.AddListener(() => PickSkill(skill));
