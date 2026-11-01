@@ -164,6 +164,10 @@ public class SkillUpgradeUI : MonoBehaviour
     public Sprite fastCardBase;
     public Sprite sustainableCardBase;
     public Sprite neutralCardBase;
+    [Tooltip("Wide art for the halves of a pair card. A category without one uses its card base above.")]
+    public Sprite fastPairBase;
+    public Sprite sustainablePairBase;
+    public Sprite neutralPairBase;
     [Tooltip("Emblem for each category (e.g. the tainted ball for Fast). It is shown in categoryImages and is also the picture of that category's level balls.")]
     public Sprite fastEmblem;
     public Sprite sustainableEmblem;
@@ -758,12 +762,14 @@ public class SkillUpgradeUI : MonoBehaviour
         if (descText != null) descText.text = skill.description + MaxBonusText(skill) + (chips == null ? "\n" + skill.pollutionText : "");
         if (button == null) return;
 
-        // The half wears its category's card base (set its Image to Sliced
-        // with a border so the art fits a wide half), or is tinted without one.
+        // The half wears its category's wide pair art, else its card base (set
+        // the Image to Sliced with a border so tall art fits), or is tinted.
         var image = button.GetComponent<Image>();
         if (image != null)
         {
-            Sprite art = skill.category == Category.Fast ? fastCardBase : skill.category == Category.Sustainable ? sustainableCardBase : neutralCardBase;
+            Sprite art = skill.category == Category.Fast ? (fastPairBase != null ? fastPairBase : fastCardBase)
+                       : skill.category == Category.Sustainable ? (sustainablePairBase != null ? sustainablePairBase : sustainableCardBase)
+                       : (neutralPairBase != null ? neutralPairBase : neutralCardBase);
             SetArt(image, art);
             image.color = art != null ? Color.white : CategoryColor[skill.category];
         }
