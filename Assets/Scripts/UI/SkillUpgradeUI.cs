@@ -218,6 +218,12 @@ public class SkillUpgradeUI : MonoBehaviour
 
     private void Awake()
     {
+        // Pressing a card (or a pair half) tints everything on it, not just
+        // its background.
+        AddTint(cardButtons);
+        AddTint(topButtons);
+        AddTint(bottomButtons);
+
         allSkills = new SkillOption[]
         {
             new SkillOption {
@@ -641,6 +647,13 @@ public class SkillUpgradeUI : MonoBehaviour
         foreach (var s in allSkills)
             if (s.skillName == skillName) return s;
         throw new System.ArgumentException("No skill called " + skillName);
+    }
+
+    private static void AddTint(Button[] buttons)
+    {
+        if (buttons == null) return;
+        foreach (var b in buttons)
+            if (b != null && b.GetComponent<TintWithButton>() == null) b.gameObject.AddComponent<TintWithButton>();
     }
 
     private void OnEnable()
