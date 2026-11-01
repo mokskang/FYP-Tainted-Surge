@@ -158,6 +158,9 @@ public class SkillUpgradeUI : MonoBehaviour
     public Transform[] bottomBallRows = new Transform[3];
     public Transform[] topPollutionRows = new Transform[3];
     public Transform[] bottomPollutionRows = new Transform[3];
+    [Tooltip("Optional: an Image inside each half that wears the pair art instead of the half itself. The code sizes it so the art's board fills the half and anything outside the board (leaves) spills past its edges; the half's own Image turns see-through but still takes the clicks.")]
+    public Image[] topArtImages = new Image[3];
+    public Image[] bottomArtImages = new Image[3];
 
     [Header("Card art per category (optional)")]
     [Tooltip("Card background for each category. A category with one shows it in its own colours; one without is tinted its category colour as before.")]
@@ -168,6 +171,10 @@ public class SkillUpgradeUI : MonoBehaviour
     public Sprite fastPairBase;
     public Sprite sustainablePairBase;
     public Sprite neutralPairBase;
+    [Tooltip("Pixels of each pair art that lie outside its board (Left, Bottom, Right, Top), e.g. leaves. Only used with the art images above, which hang that much past the half.")]
+    public Vector4 fastPairOverhang = new Vector4(21f, 49f, 19f, 50f);
+    public Vector4 sustainablePairOverhang = new Vector4(40f, 52f, 38f, 81f);
+    public Vector4 neutralPairOverhang;
     [Tooltip("Emblem for each category (e.g. the tainted ball for Fast). It is shown in categoryImages and is also the picture of that category's level balls.")]
     public Sprite fastEmblem;
     public Sprite sustainableEmblem;
@@ -749,11 +756,11 @@ public class SkillUpgradeUI : MonoBehaviour
 
         DressCard(i, Category.Neutral);
 
-        FillHalf(At(topButtons, i), At(topNames, i), At(topDescs, i), At(topIcons, i), At(topBallRows, i), At(topPollutionRows, i), pair.fast);
-        FillHalf(At(bottomButtons, i), At(bottomNames, i), At(bottomDescs, i), At(bottomIcons, i), At(bottomBallRows, i), At(bottomPollutionRows, i), pair.sustainable);
+        FillHalf(At(topButtons, i), At(topArtImages, i), At(topNames, i), At(topDescs, i), At(topIcons, i), At(topBallRows, i), At(topPollutionRows, i), pair.fast);
+        FillHalf(At(bottomButtons, i), At(bottomArtImages, i), At(bottomNames, i), At(bottomDescs, i), At(bottomIcons, i), At(bottomBallRows, i), At(bottomPollutionRows, i), pair.sustainable);
     }
 
-    private void FillHalf(Button button, TMP_Text nameText, TMP_Text descText, Image icon, Transform ballRow, Transform chips, SkillOption skill)
+    private void FillHalf(Button button, Image artImage, TMP_Text nameText, TMP_Text descText, Image icon, Transform ballRow, Transform chips, SkillOption skill)
     {
         if (nameText != null) nameText.text = skill.skillName;
         SetIcon(icon, skill.skillName);
@@ -762,14 +769,23 @@ public class SkillUpgradeUI : MonoBehaviour
         if (descText != null) descText.text = skill.description + MaxBonusText(skill) + (chips == null ? "\n" + skill.pollutionText : "");
         if (button == null) return;
 
-        // The half wears its category's wide pair art, else its card base (set
-        // the Image to Sliced with a border so tall art fits), or is tinted.
+        // The half wears its category's wide pair art, else its card base, or
+        // is tinted. With an art image the art goes on that instead, and the
+        // half's own Image stays only to take the clicks.
+        Sprite art = skill.category == Category.Fast ? (fastPairBase != null ? fastPairBase : fastCardBase)
+                   : skill.category == Category.Sustainable ? (sustainablePairBase != null ? sustainablePairBase : sustainableCardBase)
+                   : (neutralPairBase != null ? neutralPairBase : neutralCardBase);
         var image = button.GetComponent<Image>();
-        if (image != null)
+        if (artImage != null)
         {
-            Sprite art = skill.category == Category.Fast ? (fastPairBase != null ? fastPairBase : fastCardBase)
-                       : skill.category == Category.Sustainable ? (sustainablePairBase != null ? sustainablePairBase : sustainableCardBase)
-                       : (neutralPairBase != null ? neutralPairBase : neutralCardBase);
+            SetArt(artImage, art);
+            artImage.color = art != null ? Color.white : CategoryColor[skill.category];
+            artImage.raycastTarget = false;
+            HangPast(artImage.rectTransform, art, art != null ? OverhangFor(skill.category) : Vector4.zero);
+            if (image != null) image.color = Color.clear; // invisible, still clickable
+        }
+        else if (image != null)
+        {
             SetArt(image, art);
             image.color = art != null ? Color.white : CategoryColor[skill.category];
         }
@@ -974,6 +990,29 @@ public class SkillUpgradeUI : MonoBehaviour
     {
         if (!plainSprites.ContainsKey(image)) plainSprites[image] = image.sprite;
         image.sprite = sprite != null ? sprite : plainSprites[image];
+    }
+
+    private Vector4 OverhangFor(Category category) =>
+        category == Category.Fast ? fastPairOverhang
+        : category == Category.Sustainable ? sustainablePairOverhang
+        : neutralPairOverhang;
+
+    /// Stretches 'rect' over its parent so the art's board (the sprite less
+    /// 'overhang' pixels: Left, Bottom, Right, Top) lands exactly on the
+    /// parent and the overhang spills past it. Done with anchors, so it keeps
+    /// fitting if the half is resized.
+    private static void HangPast(RectTransform rect, Sprite art, Vector4 overhang)
+    {
+        if (rect == null) return;
+        float w = art != null ? art.rect.width : 0f, h = art != null ? art.rect.height : 0f;
+        float boardW = w - overhang.x - overhang.z, boardH = h - overhang.y - overhang.w;
+        if (boardW <= 0f || boardH <= 0f) overhang = Vector4.zero; // no art or a bad overhang: just fill
+        else overhang = new Vector4(overhang.x / boardW, overhang.y / boardH, overhang.z / boardW, overhang.w / boardH);
+
+        rect.anchorMin = new Vector2(-overhang.x, -overhang.y);
+        rect.anchorMax = new Vector2(1f + overhang.z, 1f + overhang.w);
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
     }
 
     /// What to show or hide for card i's icon: the object it sits in (its
