@@ -261,13 +261,13 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             // ---- auto-shot: damage (Fast / Sustainable pair) ----
             new SkillOption {
-                skillName = "Heavy Rounds",
-                description = "Auto-shot damage +30%.",
+                skillName = "Piercing Rounds",
+                description = "Auto-shot damage +20%, bullets pierce +1 more enemy.",
                 category = Category.Fast,
-                pollution = new[] { Soil(4), Air(3) },
-                apply = () => { if (playerShoot != null) playerShoot.damageMultiplier += 0.30f; },
-                maxBonus = "Hits explode, dealing 50% damage to enemies around.",
-                applyMax = () => { if (playerShoot != null) playerShoot.explosionFraction = 0.5f; }
+                pollution = new[] { Soil(3), Air(3) },
+                apply = () => { if (playerShoot != null) { playerShoot.damageMultiplier += 0.20f; playerShoot.pierceLevel += 1; } },
+                maxBonus = "Bullets pierce every enemy in line, +10% damage per enemy pierced (up to +50%).",
+                applyMax = () => { if (playerShoot != null) playerShoot.pierceAll = true; }
             },
             new SkillOption {
                 skillName = "Recycled Rounds",
@@ -322,15 +322,6 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Sustainable,
                 pollution = new[] { Air(-3), Water(-3), Waste(-3), Soil(-3) },
                 apply = () => { if (playerHealth != null) playerHealth.regenPerSecond += 0.8f; }
-            },
-            new SkillOption {
-                skillName = "Piercing Rounds",
-                description = "Auto-shot bullets pierce +1 more enemy before stopping.",
-                category = Category.Fast,
-                pollution = new[] { Air(3), Waste(3) },
-                apply = () => { if (playerShoot != null) playerShoot.pierceLevel += 1; },
-                maxBonus = "Bullets pierce every enemy in line, +10% damage per enemy pierced (up to +50%).",
-                applyMax = () => { if (playerShoot != null) playerShoot.pierceAll = true; }
             },
             new SkillOption {
                 skillName = "Scrap Scatter",
@@ -592,7 +583,7 @@ public class SkillUpgradeUI : MonoBehaviour
         };
 
         MakePair("Fire Rate", "Rapid Fire", "Efficient Loader");
-        MakePair("Damage", "Heavy Rounds", "Recycled Rounds");
+        MakePair("Damage", "Piercing Rounds", "Recycled Rounds");
 
         if (panel != null) panel.SetActive(false);
     }

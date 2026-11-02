@@ -30,11 +30,6 @@ public class PlayerShoot : MonoBehaviour
     // added to fireRateMultiplier.
     public float stillFireRateBonus;
 
-    // Heavy Rounds Lv 5: hits explode, dealing this share of the bullet's
-    // damage to enemies around (0 = off). The effect is optional, e.g. an
-    // explosion from the effects pack.
-    public float explosionFraction;
-    public GameObject explosionVfxPrefab;
 
     // Piercing Rounds Lv 5: bullets pierce every enemy in their path, each
     // one pierced adding 10% damage to the next hit (up to +50%).
@@ -211,8 +206,6 @@ public class PlayerShoot : MonoBehaviour
         b.pierceRemaining = pierceAll ? int.MaxValue : pierceLevel;
         b.damagePerPierce = pierceAll ? 0.1f : 0f;
         b.splitInto = fragmentCount;
-        b.explosionFraction = explosionFraction;
-        b.explosionVfxPrefab = explosionVfxPrefab;
 
         if (muzzle != null) VfxSpawner.Spawn(muzzleVfxPrefab, muzzle.position, muzzle.rotation);
         else VfxSpawner.Spawn(muzzleVfxPrefab, from, Quaternion.identity);

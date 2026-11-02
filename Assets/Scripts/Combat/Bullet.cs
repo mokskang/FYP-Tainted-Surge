@@ -13,7 +13,7 @@ public class Bullet : MonoBehaviour
     public GameObject impactVfxPrefab;
     public int pierceRemaining;
 
-    // Heavy Rounds Lv 5: every hit also deals this share of the bullet's
+    // Splash (Acid Spikes): every hit also deals this share of the bullet's
     // damage to the other enemies within explosionRadius (0 = off).
     public float explosionFraction;
     public float explosionRadius = 2f;
