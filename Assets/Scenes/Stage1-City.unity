@@ -6812,13 +6812,13 @@ MonoBehaviour:
   pollutionUpColor: {r: 1, g: 0.35, b: 0.3, a: 1}
   pollutionDownColor: {r: 0.34901962, g: 0.9019608, b: 0.5666976, a: 1}
   topIcons:
-  - {fileID: 1565281664}
-  - {fileID: 1225132979}
-  - {fileID: 1514308517}
+  - {fileID: 1406596927}
+  - {fileID: 1417784541}
+  - {fileID: 1619248704}
   bottomIcons:
-  - {fileID: 301588987}
-  - {fileID: 1867580834}
-  - {fileID: 1445733819}
+  - {fileID: 2071861665}
+  - {fileID: 977871182}
+  - {fileID: 322160677}
   topBallRows:
   - {fileID: 1255037917}
   - {fileID: 1098521235}
@@ -8544,7 +8544,7 @@ GameObject:
   - component: {fileID: 322160678}
   - component: {fileID: 322160677}
   m_Layer: 5
-  m_Name: Image
+  m_Name: Logo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27982,7 +27982,7 @@ GameObject:
   - component: {fileID: 977871183}
   - component: {fileID: 977871182}
   m_Layer: 5
-  m_Name: Image
+  m_Name: Logo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37239,7 +37239,7 @@ GameObject:
   - component: {fileID: 1406596928}
   - component: {fileID: 1406596927}
   m_Layer: 5
-  m_Name: Image
+  m_Name: Logo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37808,7 +37808,7 @@ GameObject:
   - component: {fileID: 1417784542}
   - component: {fileID: 1417784541}
   m_Layer: 5
-  m_Name: Image
+  m_Name: Logo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43351,7 +43351,7 @@ GameObject:
   - component: {fileID: 1619248705}
   - component: {fileID: 1619248704}
   m_Layer: 5
-  m_Name: Image
+  m_Name: Logo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -57854,7 +57854,7 @@ GameObject:
   - component: {fileID: 2071861666}
   - component: {fileID: 2071861665}
   m_Layer: 5
-  m_Name: Image
+  m_Name: Logo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
