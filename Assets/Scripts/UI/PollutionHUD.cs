@@ -106,6 +106,7 @@ public class PollutionHUD : MonoBehaviour
         if (Mathf.Abs(delta) < 0.5f) return;
 
         int i = (int)type;
+        if (deltaTexts[i] == null) return; // the tubes show their own
         deltaTexts[i].text = (delta > 0f ? "+" : "-") + Mathf.RoundToInt(Mathf.Abs(delta));
         deltaTexts[i].color = delta > 0f ? IncreaseText : DecreaseText;
         deltaTimers[i] = DeltaDuration;
@@ -135,6 +136,7 @@ public class PollutionHUD : MonoBehaviour
             // Ease toward the real value so a skill pick visibly slides the bar.
             shown[i] = Mathf.Lerp(shown[i], actual, 1f - Mathf.Exp(-10f * dt));
             if (Mathf.Abs(shown[i] - actual) < 0.05f) shown[i] = actual;
+            if (fills[i] == null) continue; // no bar panel: the tubes show the meters
 
             RectTransform fillRt = fills[i].rectTransform;
             fillRt.anchorMax = new Vector2(Mathf.Clamp01(shown[i] / PollutionManager.MaxValue), 1f);
@@ -274,7 +276,8 @@ public class PollutionHUD : MonoBehaviour
     {
         Canvas canvas = HudBuilder.CreateCanvas(transform, "PollutionHUD", 5);
 
-        BuildPanel(canvas.transform);
+        // Test tubes built in the Editor take the place of the bar panel.
+        if (FindObjectOfType<PollutionTubesUI>() == null) BuildPanel(canvas.transform);
         BuildBanner(canvas.transform);
         BuildBossBar(canvas.transform);
     }
