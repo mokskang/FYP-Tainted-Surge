@@ -224,7 +224,10 @@ public class PauseMenu : MonoBehaviour
             var stats = player.GetComponent<PlayerStats>();
 
             if (xp != null)
-                Line("Level", xp.level + "  (" + Mathf.FloorToInt(xp.xp) + " / " + Mathf.CeilToInt(xp.XpToNextLevel) + " XP)");
+            {
+                Line("Level", xp.level.ToString());
+                Line("XP", Mathf.FloorToInt(xp.xp) + " / " + Mathf.CeilToInt(xp.XpToNextLevel));
+            }
             if (health != null)
             {
                 Line("HP", Mathf.CeilToInt(health.Hp) + " / " + Mathf.CeilToInt(health.maxHp));
@@ -254,6 +257,9 @@ public class PauseMenu : MonoBehaviour
             }
         }
 
+        // One stat a line in both columns, or the values drift off their names.
+        if (statNames != null) statNames.enableWordWrapping = false;
+        if (statValues != null) statValues.enableWordWrapping = false;
         if (statNames != null) statNames.text = names.ToString().TrimEnd();
         if (statValues != null) statValues.text = values.ToString().TrimEnd();
         if (skillsText != null) skillsText.text = SkillsTaken();
