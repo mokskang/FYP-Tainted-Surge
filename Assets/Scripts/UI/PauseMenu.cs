@@ -45,7 +45,7 @@ public class PauseMenu : MonoBehaviour
     public Vector2 tooltipOffset = new Vector2(18f, -18f);
 
     [Header("Items page (optional)")]
-    [Tooltip("For now there are no items, so this just says so.")]
+    [Tooltip("For now there are no items, so this stays empty.")]
     public TMP_Text itemsText;
 
     [System.Serializable]
@@ -258,7 +258,7 @@ public class PauseMenu : MonoBehaviour
         if (statValues != null) statValues.text = values.ToString().TrimEnd();
         if (skillsText != null) skillsText.text = SkillsTaken();
         FillSkillRows();
-        if (itemsText != null) itemsText.text = "No items yet";
+        if (itemsText != null) itemsText.text = ""; // no items in the game yet: the page stays empty
     }
 
     /// One row per skill taken (a pair once), copied from the template.
