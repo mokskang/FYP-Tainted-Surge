@@ -66,7 +66,8 @@ public class PlayerVines : MonoBehaviour
 
     public int PodCount => level > 0 ? 1 + extraPods : 0;
     public float Damage => (baseDamage + (level - 1) * damagePerLevel) * damageMultiplier;
-    public float FireInterval => fireInterval * Mathf.Pow(1f - cooldownCutPerLevel, Mathf.Max(0, level - 1));
+    public float FireInterval => fireInterval * Mathf.Pow(1f - cooldownCutPerLevel, Mathf.Max(0, level - 1)) * PlayerStats.CooldownOf(this);
+    public float Range => range * PlayerStats.AreaOf(this);
 
     private void Update()
     {
@@ -162,14 +163,14 @@ public class PlayerVines : MonoBehaviour
         if (flat.sqrMagnitude > 0.0001f) pod.transform.rotation = Quaternion.LookRotation(flat, Vector3.up);
         VfxSpawner.Spawn(fireVfxPrefab, from, Quaternion.LookRotation(dir, Vector3.up));
 
-        Bullet spike = Bullet.Spawn(from, dir * spikeSpeed, Damage, range * 1.5f / spikeSpeed, spikeSize);
+        Bullet spike = Bullet.Spawn(from, dir * spikeSpeed, Damage, Range * 1.5f / spikeSpeed, spikeSize);
         spike.gameObject.name = "VineSpike";
         spike.impactVfxPrefab = hitVfxPrefab;
         if (spikeModelPrefab != null) DressSpike(spike, dir);
         if (splashFraction > 0f)
         {
             spike.explosionFraction = splashFraction;
-            spike.explosionRadius = splashRadius;
+            spike.explosionRadius = splashRadius * PlayerStats.AreaOf(this);
         }
         if (healingBloom) spike.killed = DropBloom;
     }
@@ -239,7 +240,7 @@ public class PlayerVines : MonoBehaviour
             offset.y = 0f;
             var chase = e.GetComponent<EnemyChase>();
             float d = Mathf.Max(0f, offset.magnitude - (chase != null ? chase.bodyRadius : 0f));
-            if (d > range) continue;
+            if (d > Range) continue;
 
             int at = 0;
             while (at < distances.Count && distances[at] <= d) at++;

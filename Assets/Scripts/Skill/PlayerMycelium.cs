@@ -53,7 +53,7 @@ public class PlayerMycelium : MonoBehaviour
     private PlayerHealth health;
     private float tickTimer;
 
-    public float Radius => (baseRadius + (level - 1) * radiusPerLevel) * radiusMultiplier;
+    public float Radius => (baseRadius + (level - 1) * radiusPerLevel) * radiusMultiplier * PlayerStats.AreaOf(this);
     public float Damage => (baseDamage + (level - 1) * damagePerLevel) * damageMultiplier;
 
     private void Update()

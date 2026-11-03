@@ -48,7 +48,7 @@ public class PlayerShield : MonoBehaviour
     public bool LastStandReady => lastStand && lastStandReady;
 
     public int MaxShields => level <= 0 ? 0 : baseShields + (level >= extraShieldLevel ? 1 : 0) + extraShields;
-    public float RechargeTime => rechargeTime * Mathf.Pow(1f - rechargeCutPerLevel, Mathf.Max(0, level - 1));
+    public float RechargeTime => rechargeTime * Mathf.Pow(1f - rechargeCutPerLevel, Mathf.Max(0, level - 1)) * PlayerStats.CooldownOf(this);
 
     private void Update()
     {
@@ -105,7 +105,8 @@ public class PlayerShield : MonoBehaviour
 
     private void Burst()
     {
-        VfxSpawner.Spawn(burstVfxPrefab, transform.position, Quaternion.identity);
+        GameObject burstFx = VfxSpawner.Spawn(burstVfxPrefab, transform.position, Quaternion.identity);
+        if (burstFx != null) burstFx.transform.localScale *= PlayerStats.AreaOf(this);
         foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
         {
             var chase = e.GetComponent<EnemyChase>();
@@ -113,7 +114,7 @@ public class PlayerShield : MonoBehaviour
 
             Vector3 offset = e.transform.position - transform.position;
             offset.y = 0f;
-            if (offset.magnitude - chase.bodyRadius <= burstRadius) chase.TakeDamage(burstDamage);
+            if (offset.magnitude - chase.bodyRadius <= burstRadius * PlayerStats.AreaOf(this)) chase.TakeDamage(burstDamage);
         }
     }
 

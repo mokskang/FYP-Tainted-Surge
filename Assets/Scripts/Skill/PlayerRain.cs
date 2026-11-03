@@ -49,6 +49,7 @@ public class PlayerRain : MonoBehaviour
     private float tickTimer;
     private float waveAngle;
     private int wavesEnded;
+    private float waveArea = 1f;
 
     public bool Raining => clouds.Count > 0;
     public int CloudCount => baseClouds + (level - 1) + extraClouds;
@@ -91,6 +92,7 @@ public class PlayerRain : MonoBehaviour
     private void StartWave()
     {
         waveTimer = rainDuration;
+        waveArea = PlayerStats.AreaOf(this); // fixed for the wave, so the clouds don't resize mid-rain
         tickTimer = 0f; // the first drops hit straight away
         waveAngle = Random.Range(0f, Mathf.PI * 2f);
 
@@ -104,7 +106,7 @@ public class PlayerRain : MonoBehaviour
             if (cloudModelPrefab != null)
             {
                 model = Instantiate(cloudModelPrefab, cloud.transform);
-                model.transform.localScale *= cloudScale;
+                model.transform.localScale *= cloudScale * waveArea;
             }
             else
             {
@@ -113,7 +115,7 @@ public class PlayerRain : MonoBehaviour
                 var rend = model.GetComponent<Renderer>();
                 if (rend != null) rend.material.color = new Color(0.35f, 0.37f, 0.42f);
                 model.transform.SetParent(cloud.transform, false);
-                model.transform.localScale = new Vector3(2.4f, 0.9f, 2.4f) * cloudScale;
+                model.transform.localScale = new Vector3(2.4f, 0.9f, 2.4f) * (cloudScale * waveArea);
             }
             model.transform.localPosition = Vector3.zero;
 
@@ -121,6 +123,7 @@ public class PlayerRain : MonoBehaviour
             {
                 GameObject rainFx = Instantiate(rainVfxPrefab, cloud.transform);
                 rainFx.transform.localPosition = Vector3.zero;
+                rainFx.transform.localScale *= waveArea; // a wider rain for a bigger area
             }
 
             cloud.AddComponent<RainCloud>().Setup(model.transform);
@@ -136,7 +139,7 @@ public class PlayerRain : MonoBehaviour
         for (int i = 0; i < clouds.Count; i++)
         {
             float a = waveAngle + i * (Mathf.PI * 2f / clouds.Count);
-            Vector3 p = transform.position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * cloudDistance;
+            Vector3 p = transform.position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (cloudDistance * waveArea);
             p.y = y;
             clouds[i].transform.position = p;
         }
@@ -163,7 +166,7 @@ public class PlayerRain : MonoBehaviour
         {
             Vector3 offset = enemy.transform.position - cloud.transform.position;
             offset.y = 0f;
-            if (offset.magnitude - bodyRadius <= rainRadius) return true;
+            if (offset.magnitude - bodyRadius <= rainRadius * waveArea) return true;
         }
         return false;
     }
@@ -181,7 +184,7 @@ public class PlayerRain : MonoBehaviour
             else Destroy(cloud);
         }
         clouds.Clear();
-        waveTimer = cooldown;
+        waveTimer = cooldown * PlayerStats.CooldownOf(this);
 
         if (!finished) return;
         wavesEnded++;

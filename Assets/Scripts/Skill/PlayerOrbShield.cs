@@ -102,7 +102,7 @@ public class PlayerOrbShield : MonoBehaviour
             int count = onOuter ? outer : inner;
 
             float a = (onOuter ? -angle : angle) + slot * (Mathf.PI * 2f / count);
-            float distance = orbitDistance * (onOuter ? OuterRing : 1f);
+            float distance = orbitDistance * (onOuter ? OuterRing : 1f) * PlayerStats.AreaOf(this);
             orbs[i].transform.position = transform.position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * distance;
             orbs[i].transform.rotation = Quaternion.Euler(0f, spin, 0f);
         }

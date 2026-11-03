@@ -61,6 +61,10 @@ public class PlayerHealth : MonoBehaviour
     {
         if (isDead || invincibleTimer > 0f) return;
 
+        // A dodged hit misses completely (and gives no invincibility).
+        var stats = GetComponent<PlayerStats>();
+        if (stats != null && stats.RollDodge()) return;
+
         float damage = amount * (1f - damageReduction);
         invincibleTimer = invincibleDuration;
 

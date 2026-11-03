@@ -42,7 +42,7 @@ public class PlayerCloud : MonoBehaviour
     private readonly List<CorrosiveCloud> clouds = new List<CorrosiveCloud>();
 
     public int MaxClouds => merged ? 1 : level + extraClouds;
-    public float Radius => (baseRadius + (level - 1) * radiusPerLevel) * radiusMultiplier;
+    public float Radius => (baseRadius + (level - 1) * radiusPerLevel) * radiusMultiplier * PlayerStats.AreaOf(this);
     public float Damage => (baseDamage + (level - 1) * damagePerLevel) * damageMultiplier;
 
     private void Update()
@@ -51,7 +51,7 @@ public class PlayerCloud : MonoBehaviour
 
         timer -= Time.deltaTime;
         if (timer > 0f) return;
-        timer = dropInterval;
+        timer = dropInterval * PlayerStats.CooldownOf(this);
 
         // Clouds already fading out no longer count.
         clouds.RemoveAll(c => c == null || c.IsGone);

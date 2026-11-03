@@ -42,7 +42,7 @@ public class PlayerMineDropper : MonoBehaviour
 
     public int MaxMines => Mathf.Max(1, maxMines + mineCapChange);
     public float BlastDamage => (baseDamage + (level - 1) * damagePerLevel) * blastDamageMultiplier;
-    public float BlastRadius => (baseRadius + (level - 1) * radiusPerLevel) * blastRadiusMultiplier;
+    public float BlastRadius => (baseRadius + (level - 1) * radiusPerLevel) * blastRadiusMultiplier * PlayerStats.AreaOf(this);
 
     private void Update()
     {
@@ -50,7 +50,7 @@ public class PlayerMineDropper : MonoBehaviour
 
         timer -= Time.deltaTime;
         if (timer > 0f) return;
-        timer = dropEvery * dropEveryMultiplier;
+        timer = dropEvery * dropEveryMultiplier * PlayerStats.CooldownOf(this);
 
         mines.RemoveAll(m => m == null); // set off since
         if (mines.Count < MaxMines) DropMine();

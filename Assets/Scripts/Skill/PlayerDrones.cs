@@ -65,7 +65,7 @@ public class PlayerDrones : MonoBehaviour
     public float BuildProgress { get; private set; }
 
     public int MaxStored => maxStored * storageMultiplier + extraStorage;
-    public float BuildTime => buildTime * Mathf.Max(0.05f, 1f - buildTimeCutPerLevel * (level - 1)) * buildTimeMultiplier;
+    public float BuildTime => buildTime * Mathf.Max(0.05f, 1f - buildTimeCutPerLevel * (level - 1)) * buildTimeMultiplier * PlayerStats.CooldownOf(this);
     public float Damage => baseDamage + (level - 1) * damagePerLevel;
 
     private void Update()
@@ -102,7 +102,7 @@ public class PlayerDrones : MonoBehaviour
         if (target == null || !HatchReady()) return;
 
         LaunchOne(target, 3f);
-        launchTimer = launchEvery;
+        launchTimer = launchEvery * PlayerStats.CooldownOf(this);
     }
 
     /// One stored drone goes: at 'target', or with nobody to chase straight
@@ -206,7 +206,7 @@ public class PlayerDrones : MonoBehaviour
         drone.lifetime = flightTime;
         drone.cruiseY = PlayerMove.FeetY(transform) + CruiseHeight;
         drone.damage = Damage;
-        drone.explosionRadius = explosionRadius;
+        drone.explosionRadius = explosionRadius * PlayerStats.AreaOf(this);
         drone.explosionVfxPrefab = explosionVfxPrefab;
         drone.exploded = OnDroneExploded;
     }

@@ -19,13 +19,13 @@ public class PlayerPulse : MonoBehaviour
         cooldown -= Time.deltaTime;
         if (cooldown > 0f) return;
 
-        cooldown = Mathf.Max(4f, baseInterval - (level - 1) * 0.5f);
+        cooldown = Mathf.Max(4f, baseInterval - (level - 1) * 0.5f) * PlayerStats.CooldownOf(this);
         Emit();
     }
 
     private void Emit()
     {
-        float radius = baseRadius + (level - 1) * 1f;
+        float radius = (baseRadius + (level - 1) * 1f) * PlayerStats.AreaOf(this);
         float damage = baseDamage + (level - 1) * 5f;
 
         ShockwaveEffect.Spawn(transform.position, radius, 0.4f, pulseMaterial);
