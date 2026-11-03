@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,8 +6,7 @@ using UnityEngine.UI;
 /// tube you place the tube picture (inside its own empty slot) and,
 /// optionally, a number and a "+8" text; this script adds the coloured
 /// water behind the glass, raises and lowers it with the meter (the surface
-/// keeps its shape), sends bubbles up through it, and flashes the water
-/// when the meter is critical. While this is in the scene PollutionHUD
+/// keeps its shape) and flashes the water when the meter is critical. While this is in the scene PollutionHUD
 /// leaves out its old bar panel; the screen tint, banner and boss bar stay.
 /// Animations use unscaled time, so they keep going on the level-up screen.
 public class PollutionTubesUI : MonoBehaviour
@@ -28,7 +26,6 @@ public class PollutionTubesUI : MonoBehaviour
     public Tube[] tubes = new Tube[PollutionManager.TypeCount];
     [Tooltip("TubeWater: a white water column (tinted per pollution). Its Sprite Border keeps the surface and the rounded bottom from stretching.")]
     public Sprite waterSprite;
-    public Sprite bubbleSprite;
 
     [Header("Fit to the tube picture")]
     [Tooltip("The inside of the glass on the tube picture, as fractions of the picture: x, y from its bottom-left corner, then width and height.")]
@@ -37,16 +34,14 @@ public class PollutionTubesUI : MonoBehaviour
     public float surfaceDepth = 0.086f;
 
     [Header("Look")]
-    [Range(0f, 1f)] public float waterAlpha = 0.9f;
-    [Tooltip("Bubbles a second in a full tube (fewer as it empties, none when empty).")]
-    public float bubblesPerSecond = 1.5f;
-    [Tooltip("Bubble size range, as a share of the glass width.")]
-    public Vector2 bubbleSize = new Vector2(0.14f, 0.26f);
-    [Tooltip("How fast bubbles rise, in glass heights a second.")]
-    public float bubbleRise = 0.35f;
-    [Tooltip("How far bubbles sway sideways, as a share of the glass width.")]
-    public float bubbleWobble = 0.06f;
-    [Range(0f, 1f)] public float bubbleAlpha = 0.85f;
+    [Tooltip("Water colour per tube (Air, Water, Waste, Soil); its alpha is how see-through the water is. Deeper than the pollution colours used for text, so the water reads clearly.")]
+    public Color[] waterColors =
+    {
+        new Color(0.82f, 0.64f, 0.10f), // Air: mustard
+        new Color(0.10f, 0.48f, 0.82f), // Water: blue
+        new Color(0.70f, 0.18f, 0.52f), // Waste: magenta
+        new Color(0.48f, 0.29f, 0.11f), // Soil: brown
+    };
     public float deltaRise = 14f;
     public float deltaDuration = 1.4f;
 
@@ -56,25 +51,14 @@ public class PollutionTubesUI : MonoBehaviour
     private static readonly Color IncreaseText = new Color(1f, 0.45f, 0.40f);
     private static readonly Color DecreaseText = new Color(0.50f, 1f, 0.55f);
 
-    private class Bubble
-    {
-        public RectTransform rt;
-        public Image image;
-        public float x, y, size, speed, phase, age, pop = -1f;
-    }
-
     private class Live
     {
         public PollutionType type;
         public RectTransform area;   // same rect as the tube picture
         public RectTransform glass;  // the inside of the glass (masked)
         public Image water;
-        public RectTransform bubbleLayer;
-        public readonly List<Bubble> bubbles = new List<Bubble>();
-        public readonly Stack<Bubble> spare = new Stack<Bubble>();
         public float shown;
         public int shownInt = -1;
-        public float spawnTimer;
         public float deltaTimer;
         public Vector2 deltaHome;
         public Color deltaColor;
@@ -142,12 +126,6 @@ public class PollutionTubesUI : MonoBehaviour
         w.anchorMax = new Vector2(1f, 0f);
         w.pivot = new Vector2(0.5f, 0f);
 
-        l.bubbleLayer = NewRect("Bubbles", l.glass);
-        l.bubbleLayer.anchorMin = Vector2.zero;
-        l.bubbleLayer.anchorMax = Vector2.one;
-        l.bubbleLayer.offsetMin = Vector2.zero;
-        l.bubbleLayer.offsetMax = Vector2.zero;
-
         if (t.delta != null)
         {
             l.deltaHome = t.delta.rectTransform.anchoredPosition;
@@ -207,12 +185,9 @@ public class PollutionTubesUI : MonoBehaviour
 
             bool critical = actual >= manager.CriticalLevel;
             bool warning = actual >= manager.WarningLevel;
-            Color c = PollutionPalette.ColorOf(l.type);
+            Color c = WaterColor(i);
             if (critical) c = Color.Lerp(c, Color.white, 0.4f * pulse);
-            c.a = waterAlpha;
             l.water.color = c;
-
-            UpdateBubbles(l, dt, c);
 
             TMP_Text value = tubes[i].value;
             if (value != null)
@@ -282,82 +257,8 @@ public class PollutionTubesUI : MonoBehaviour
         l.water.enabled = top > 0f;
     }
 
-    private void UpdateBubbles(Live l, float dt, Color water)
-    {
-        Rect g = l.glass.rect;
-        if (g.width <= 0f || g.height <= 0f) return;
-        float level = WaterLevelY(l);
-        float fill = Mathf.Clamp01(level / g.height);
-
-        if (bubbleSprite != null && fill > 0.05f && bubblesPerSecond > 0f)
-        {
-            l.spawnTimer -= dt;
-            if (l.spawnTimer <= 0f)
-            {
-                SpawnBubble(l, g);
-                l.spawnTimer = Random.Range(0.5f, 1.5f) / (bubblesPerSecond * fill);
-            }
-        }
-
-        Color tint = Color.Lerp(water, Color.white, 0.6f);
-        for (int b = l.bubbles.Count - 1; b >= 0; b--)
-        {
-            Bubble bub = l.bubbles[b];
-            bub.age += dt;
-            bub.y += bub.speed * dt;
-            // At the surface (or once the water has drained below it) it pops:
-            // swells a little and fades.
-            if (bub.pop < 0f && bub.y + bub.size * 0.5f >= level) bub.pop = 0f;
-            float alpha = bubbleAlpha * Mathf.Clamp01(bub.age / 0.25f);
-            float scale = 1f;
-            if (bub.pop >= 0f)
-            {
-                bub.pop += dt;
-                float t = bub.pop / 0.18f;
-                if (t >= 1f) { Recycle(l, b); continue; }
-                alpha *= 1f - t;
-                scale = 1f + 0.35f * t;
-            }
-            float x = bub.x + Mathf.Sin(bub.age * 3f + bub.phase) * bubbleWobble * g.width;
-            bub.rt.anchoredPosition = new Vector2(x, bub.y);
-            bub.rt.sizeDelta = new Vector2(bub.size, bub.size) * scale;
-            tint.a = alpha;
-            bub.image.color = tint;
-        }
-    }
-
-    private void SpawnBubble(Live l, Rect g)
-    {
-        Bubble b = l.spare.Count > 0 ? l.spare.Pop() : null;
-        if (b == null)
-        {
-            b = new Bubble { rt = NewRect("Bubble", l.bubbleLayer) };
-            b.image = b.rt.gameObject.AddComponent<Image>();
-            b.image.raycastTarget = false;
-            b.rt.anchorMin = Vector2.zero;
-            b.rt.anchorMax = Vector2.zero;
-            b.rt.pivot = new Vector2(0.5f, 0.5f);
-        }
-        b.image.sprite = bubbleSprite;
-        b.rt.gameObject.SetActive(true);
-        b.size = Random.Range(bubbleSize.x, bubbleSize.y) * g.width;
-        float margin = b.size * 0.5f + bubbleWobble * g.width;
-        b.x = margin < g.width - margin ? Random.Range(margin, g.width - margin) : g.width * 0.5f;
-        b.y = b.size * 0.5f;
-        b.speed = bubbleRise * g.height * Random.Range(0.8f, 1.2f);
-        b.phase = Random.Range(0f, Mathf.PI * 2f);
-        b.age = 0f;
-        b.pop = -1f;
-        l.bubbles.Add(b);
-    }
-
-    private static void Recycle(Live l, int index)
-    {
-        Bubble b = l.bubbles[index];
-        l.bubbles.RemoveAt(index);
-        b.rt.gameObject.SetActive(false);
-        l.spare.Push(b);
-    }
+    private Color WaterColor(int i) =>
+        waterColors != null && i < waterColors.Length ? waterColors[i] : PollutionPalette.ColorOf((PollutionType)i);
 
     private void UpdateDelta(Live l, TMP_Text text, float dt)
     {
