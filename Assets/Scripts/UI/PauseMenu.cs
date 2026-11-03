@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using TMPro;
@@ -6,7 +7,10 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// The pause screen, built in the Editor. The pause key (Esc) freezes the
-/// game and shows the player's stats and the skills taken so far; it only
+/// game and shows the player's stats and the skills taken so far (as rows
+/// copied from a template, or as plain text), with tabs to switch between
+/// pages such as Skills and Items. Scroll Views inside the screen start at
+/// the top each time it opens. It only
 /// opens during normal play (not over the level-up cards, the result screen
 /// or after death). Buttons: Resume, Restart (this level again) and Quit
 /// (a menu scene if one is named, otherwise the game closes).
@@ -21,8 +25,42 @@ public class PauseMenu : MonoBehaviour
     public TMP_Text statNames;
     [Tooltip("The values, one a line, lined up with Stat Names (e.g. right-aligned beside it).")]
     public TMP_Text statValues;
-    [Tooltip("The skills taken so far, with their levels.")]
+    [Tooltip("Plain-text list of the skills taken (used when there is no row template).")]
     public TMP_Text skillsText;
+
+    [Header("Skill list as rows (optional)")]
+    [Tooltip("A row inside the list's Content (a Vertical Layout Group). It is copied once per skill taken and itself stays hidden.")]
+    public PauseSkillRow skillRowTemplate;
+    [Tooltip("Shown instead of the rows while no skill has been taken.")]
+    public GameObject noSkillsMessage;
+
+    [Header("Skill tooltip (optional)")]
+    [Tooltip("Box shown while a skill row is hovered; hidden otherwise. Keep it last in the panel so it draws on top, with Raycast Target off on everything in it.")]
+    public RectTransform tooltip;
+    public TMP_Text tooltipTitle;
+    public TMP_Text tooltipText;
+    [Tooltip("Follow the mouse (kept on screen). Off: it stays where it was placed.")]
+    public bool tooltipFollowsMouse = true;
+    [Tooltip("Gap between the mouse and the tooltip, in screen pixels.")]
+    public Vector2 tooltipOffset = new Vector2(18f, -18f);
+
+    [Header("Items page (optional)")]
+    [Tooltip("For now there are no items, so this just says so.")]
+    public TMP_Text itemsText;
+
+    [System.Serializable]
+    public class Tab
+    {
+        public Button button;
+        [Tooltip("What this tab shows (e.g. the skills Scroll View); hidden while another tab is open.")]
+        public GameObject content;
+    }
+
+    [Header("Tabs (optional)")]
+    public Tab[] tabs;
+    [Tooltip("Colour of the open tab's button, and of the others.")]
+    public Color tabSelectedColor = Color.white;
+    public Color tabNormalColor = new Color(0.6f, 0.6f, 0.6f, 1f);
 
     [Header("Buttons (all optional)")]
     public Button resumeButton;
@@ -32,6 +70,9 @@ public class PauseMenu : MonoBehaviour
     public string quitToScene;
 
     public bool IsPaused { get; private set; }
+    public int OpenTab { get; private set; }
+
+    private readonly List<PauseSkillRow> rows = new List<PauseSkillRow>();
 
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
@@ -41,6 +82,31 @@ public class PauseMenu : MonoBehaviour
         if (resumeButton != null) resumeButton.onClick.AddListener(Resume);
         if (restartButton != null) restartButton.onClick.AddListener(Restart);
         if (quitButton != null) quitButton.onClick.AddListener(Quit);
+        if (skillRowTemplate != null) skillRowTemplate.gameObject.SetActive(false);
+        HideTooltip();
+        if (tabs != null)
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                int index = i;
+                if (tabs[i] != null && tabs[i].button != null) tabs[i].button.onClick.AddListener(() => ShowTab(index));
+            }
+        ShowTab(0);
+    }
+
+    /// Opens tab i: shows its content, hides the others, marks its button.
+    public void ShowTab(int index)
+    {
+        if (tabs == null || tabs.Length == 0) return;
+        OpenTab = Mathf.Clamp(index, 0, tabs.Length - 1);
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            Tab t = tabs[i];
+            if (t == null) continue;
+            bool open = i == OpenTab;
+            if (t.content != null) t.content.SetActive(open);
+            if (t.button != null && t.button.targetGraphic != null)
+                t.button.targetGraphic.color = open ? tabSelectedColor : tabNormalColor;
+        }
     }
 
     private void Update()
@@ -54,6 +120,34 @@ public class PauseMenu : MonoBehaviour
     private void LateUpdate()
     {
         if (IsPaused && Time.timeScale != 0f) Time.timeScale = 0f;
+        if (tooltip != null && tooltip.gameObject.activeSelf && tooltipFollowsMouse) PlaceTooltip(Input.mousePosition);
+    }
+
+    public void ShowTooltip(string title, string text)
+    {
+        if (tooltip == null) return;
+        if (tooltipTitle != null) tooltipTitle.text = title;
+        if (tooltipText != null) tooltipText.text = text;
+        tooltip.gameObject.SetActive(true);
+        if (tooltipFollowsMouse) PlaceTooltip(Input.mousePosition);
+    }
+
+    public void HideTooltip()
+    {
+        if (tooltip != null) tooltip.gameObject.SetActive(false);
+    }
+
+    /// Puts the tooltip's top-left corner by the mouse, flipped to the
+    /// other side when it would run off the screen.
+    private void PlaceTooltip(Vector3 mouse)
+    {
+        tooltip.pivot = new Vector2(0f, 1f);
+        Vector3 scale = tooltip.lossyScale;
+        float w = tooltip.rect.width * scale.x, h = tooltip.rect.height * scale.y;
+        float x = mouse.x + tooltipOffset.x, y = mouse.y + tooltipOffset.y;
+        if (x + w > Screen.width) x = mouse.x - tooltipOffset.x - w;
+        if (y - h < 0f) y = mouse.y - tooltipOffset.y + h;
+        tooltip.position = new Vector3(Mathf.Max(0f, x), Mathf.Min(Screen.height, y), 0f);
     }
 
     /// Only during normal play: the level-up cards and the result screen
@@ -71,11 +165,19 @@ public class PauseMenu : MonoBehaviour
         IsPaused = true;
         Time.timeScale = 0f;
         Refresh();
-        if (panel != null) panel.SetActive(true);
+        ShowTab(OpenTab);
+        if (panel != null)
+        {
+            panel.SetActive(true);
+            // Lists start at the top every time.
+            foreach (var scroll in panel.GetComponentsInChildren<ScrollRect>(true))
+                scroll.verticalNormalizedPosition = 1f;
+        }
     }
 
     public void Resume()
     {
+        HideTooltip();
         IsPaused = false;
         Time.timeScale = 1f;
         if (panel != null) panel.SetActive(false);
@@ -155,6 +257,54 @@ public class PauseMenu : MonoBehaviour
         if (statNames != null) statNames.text = names.ToString().TrimEnd();
         if (statValues != null) statValues.text = values.ToString().TrimEnd();
         if (skillsText != null) skillsText.text = SkillsTaken();
+        FillSkillRows();
+        if (itemsText != null) itemsText.text = "No items yet";
+    }
+
+    /// One row per skill taken (a pair once), copied from the template.
+    private void FillSkillRows()
+    {
+        if (skillRowTemplate == null) return;
+        var ui = FindObjectOfType<SkillUpgradeUI>();
+        var taken = new List<SkillUpgradeUI.SkillOption>();
+        if (ui != null && ui.AllSkills != null)
+            foreach (var s in ui.AllSkills)
+                if (s.level > 0 && !(s.pair != null && s.pair.sustainable == s)) taken.Add(s);
+
+        while (rows.Count < taken.Count)
+        {
+            GameObject copy = Instantiate(skillRowTemplate.gameObject, skillRowTemplate.transform.parent);
+            copy.name = "SkillRow";
+            rows.Add(copy.GetComponent<PauseSkillRow>());
+        }
+        for (int i = 0; i < rows.Count; i++)
+        {
+            bool used = i < taken.Count;
+            rows[i].gameObject.SetActive(used);
+            if (used) { FillRow(rows[i], taken[i], ui); rows[i].menu = this; }
+        }
+        if (noSkillsMessage != null) noSkillsMessage.SetActive(taken.Count == 0);
+    }
+
+    private static void FillRow(PauseSkillRow row, SkillUpgradeUI.SkillOption s, SkillUpgradeUI ui)
+    {
+        string name = s.pair != null ? s.pair.fast.skillName + " / " + s.pair.sustainable.skillName : s.skillName;
+        if (row.nameText != null) row.nameText.text = name;
+        row.title = name + "  " + (s.IsMaxed ? "MAX" : "Lv " + s.level);
+        row.description = Describe(s);
+        if (row.levelText != null) row.levelText.text = s.IsMaxed ? "MAX" : "Lv " + s.level;
+        if (row.branchText != null)
+        {
+            row.branchText.gameObject.SetActive(s.chosenBranch != null);
+            if (s.chosenBranch != null) row.branchText.text = s.chosenBranch.branchName;
+        }
+        if (row.icon != null)
+        {
+            Sprite icon = ui.IconFor(s.skillName);
+            if (icon == null && s.pair != null) icon = ui.IconFor(s.pair.sustainable.skillName);
+            row.icon.sprite = icon;
+            row.icon.enabled = icon != null;
+        }
     }
 
     /// "Rapid Fire / Efficient Loader  Lv 3", "Rainfall  MAX > Sulfur Rain"...
@@ -174,6 +324,36 @@ public class PauseMenu : MonoBehaviour
             sb.AppendLine();
         }
         return sb.Length > 0 ? sb.ToString().TrimEnd() : "No skills yet";
+    }
+
+    /// What the tooltip says: the skill (both halves of a pair), its max
+    /// bonus once maxed, and the branch taken.
+    private static string Describe(SkillUpgradeUI.SkillOption s)
+    {
+        var sb = new StringBuilder();
+        if (s.pair != null)
+        {
+            sb.Append("<b>").Append(s.pair.fast.skillName).Append(":</b> ").AppendLine(s.pair.fast.description);
+            sb.Append("<b>").Append(s.pair.sustainable.skillName).Append(":</b> ").Append(s.pair.sustainable.description);
+        }
+        else sb.Append(s.description);
+
+        if (s.IsMaxed && s.chosenBranch != null)
+            sb.Append("\n\n<b>").Append(s.chosenBranch.branchName).Append(":</b> ").Append(s.chosenBranch.description);
+        else if (s.IsMaxed)
+        {
+            // A pair's bonus comes from the half picked at Lv 5; both are listed.
+            string bonus = s.pair != null ? JoinBonus(s.pair.fast, s.pair.sustainable) : s.maxBonus;
+            if (!string.IsNullOrEmpty(bonus)) sb.Append("\n\n<b>MAX:</b> ").Append(bonus);
+        }
+        return sb.ToString();
+    }
+
+    private static string JoinBonus(SkillUpgradeUI.SkillOption a, SkillUpgradeUI.SkillOption b)
+    {
+        bool hasA = !string.IsNullOrEmpty(a.maxBonus), hasB = !string.IsNullOrEmpty(b.maxBonus);
+        if (hasA && hasB) return a.skillName + ": " + a.maxBonus + " / " + b.skillName + ": " + b.maxBonus;
+        return hasA ? a.maxBonus : hasB ? b.maxBonus : null;
     }
 
     private static string N(float v) => v.ToString("0.#", Inv);
