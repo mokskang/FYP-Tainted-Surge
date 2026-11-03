@@ -13,6 +13,7 @@ public class PlayerHealth : MonoBehaviour
     private bool isDead;
     private float invincibleTimer;
 
+    public float Hp => hp;
     public float HpRatio => maxHp > 0f ? hp / maxHp : 0f;
     public bool IsDead => isDead;
 
