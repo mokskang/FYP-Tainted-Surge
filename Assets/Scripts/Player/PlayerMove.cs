@@ -1,9 +1,9 @@
 using UnityEngine;
 
-/// Moves the player relative to the camera: W walks up the screen, S back
-/// down it (A / D turn the camera instead, see CameraFollow), and the
-/// model faces the mouse pointer. Both can be switched back to the old
-/// way (WASD walking, facing where you walk). With a Character Controller
+/// Moves the player: the model faces the mouse pointer, W walks the way it
+/// faces and S backs away (A / D turn the camera instead, see
+/// CameraFollow). Each can be switched back to the old way (WASD walking
+/// up / down / across the screen, facing where you walk). With a Character Controller
 /// on the player (recommended) walls and buildings block the player, who
 /// slides along them and steps up kerbs; without one the player simply
 /// moves through everything.
@@ -23,8 +23,10 @@ public class PlayerMove : MonoBehaviour
     [Header("Controls")]
     [Tooltip("The model faces the mouse pointer (the spot on the ground under it). Off: it faces where the player walks.")]
     public bool faceMouse = true;
-    [Tooltip("Only W / S walk (up / down the screen); A / D are left to turn the camera (CameraFollow's keys). Off: A / D walk sideways too.")]
+    [Tooltip("Only W / S walk; A / D are left to turn the camera (CameraFollow's keys). Off: A / D walk sideways too.")]
     public bool forwardBackOnly = true;
+    [Tooltip("With Face Mouse: W walks the way the model faces (toward the mouse) and S backs away. Off: W walks up the screen and S down it.")]
+    public bool walkWhereFacing = true;
 
     private CharacterController controller;
     private float fallSpeed;
@@ -44,16 +46,25 @@ public class PlayerMove : MonoBehaviour
         float h = forwardBackOnly ? 0f : Input.GetAxisRaw("Horizontal");
         float v = Input.GetAxisRaw("Vertical");
 
-        // "Up" and "right" on the screen, laid flat on the ground. They
-        // follow the camera, which can be turned with Q / E (CameraFollow),
-        // so W always walks toward the top of the screen.
         Camera cam = Camera.main;
-        Vector3 right = cam != null ? Flat(cam.transform.right) : Vector3.right;
-        Vector3 forward = cam != null ? Flat(cam.transform.forward) : Vector3.forward;
+        if (faceMouse && cam != null) FaceMouse(cam); // turn first, so W follows this frame's facing
+
+        // W's way: where the model faces, or else "up" on the screen (the
+        // camera's, which A / D turn), laid flat on the ground.
+        Vector3 right, forward;
+        if (walkWhereFacing && faceMouse && cam != null && model != null && Flat(model.forward).sqrMagnitude > 0.0001f)
+        {
+            forward = Flat(model.forward);
+            right = Vector3.Cross(Vector3.up, forward);
+        }
+        else
+        {
+            right = cam != null ? Flat(cam.transform.right) : Vector3.right;
+            forward = cam != null ? Flat(cam.transform.forward) : Vector3.forward;
+        }
 
         Vector3 move = (right * h + forward * v).normalized * moveSpeed;
-        if (faceMouse && cam != null) FaceMouse(cam);
-        else FaceMoveDirection(move);
+        if (!(faceMouse && cam != null)) FaceMoveDirection(move);
 
         if (controller == null || !controller.enabled)
         {
