@@ -28,6 +28,10 @@ public class PlayerCloud : MonoBehaviour
     public GameObject fogVfxPrefab;
     [Tooltip("Cloud radius the fog effect was built for; it is scaled to fit the real one.")]
     public float fogVfxRadius = 17f;
+    [Tooltip("Carbon Capture (Lv 5): effect for its clouds (built for the same radius as the usual one). Empty: the usual effect.")]
+    public GameObject captureVfxPrefab;
+    [Tooltip("Carbon Capture clouds' area fades in and out this many times more slowly.")]
+    public float captureFadeSlowdown = 2.5f;
 
     [Header("Lv 5 branch (set by the skill)")]
     // Corrosion Fog: one single cloud, bigger and stronger.
@@ -85,8 +89,15 @@ public class PlayerCloud : MonoBehaviour
         // The effect sits upright beside the area disc, sized to this
         // cloud, and fades away with it.
         bool fog = merged && fogVfxPrefab != null && fogVfxRadius > 0f;
+        bool capture = !fog && pullSpeed > 0f && captureVfxPrefab != null;
+        if (capture)
+        {
+            cloud.fadeInTime *= captureFadeSlowdown;
+            cloud.fadeOutTime *= captureFadeSlowdown;
+        }
         GameObject fx = fog ? cloud.AttachVfx(fogVfxPrefab, r / fogVfxRadius)
-                      : vfxRadius > 0f ? cloud.AttachVfx(vfxPrefab, r / vfxRadius) : null;
+                      : vfxRadius <= 0f ? null
+                      : cloud.AttachVfx(capture ? captureVfxPrefab : vfxPrefab, r / vfxRadius);
         if (fx != null) fx.transform.localPosition = Vector3.up * vfxLift;
 
         cloud.dissipated = OnCloudFaded;

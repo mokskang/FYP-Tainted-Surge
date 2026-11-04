@@ -11796,6 +11796,9 @@ MonoBehaviour:
   fogVfxPrefab: {fileID: 6777044345727039488, guid: 532fd6d147f84d35a3145b643be94bff,
     type: 3}
   fogVfxRadius: 17
+  captureVfxPrefab: {fileID: 6777044345727039488, guid: 0493b97ec4c54183bdebf27052b24e79,
+    type: 3}
+  captureFadeSlowdown: 2.5
   merged: 0
   extraClouds: 0
   damageMultiplier: 1
