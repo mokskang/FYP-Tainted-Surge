@@ -11983,6 +11983,10 @@ MonoBehaviour:
   rainVfxPrefab: {fileID: 5168743600247776409, guid: 3913ad9aa1bb02441988595491c05de8,
     type: 3}
   burnVfxPrefab: {fileID: 0}
+  sulfurRainVfxPrefab: {fileID: 1537281591914802511, guid: 0e901981a7f04a30a7e57a3d8daa37a6,
+    type: 3}
+  blessedRainVfxPrefab: {fileID: 137301444518487914, guid: c0deb6b55f4b4d7f9797647e501b08b0,
+    type: 3}
   damageMultiplier: 1
   burnFraction: 0
   burnSeconds: 3

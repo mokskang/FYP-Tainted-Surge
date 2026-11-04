@@ -31,6 +31,17 @@ public class PlayerRain : MonoBehaviour
     [Tooltip("Looping fire effect kept on a burning enemy (Sulfur Rain).")]
     public GameObject burnVfxPrefab;
 
+    [Header("Lv 5 looks (optional)")]
+    [Tooltip("Sulfur Rain's rain (e.g. yellow-green, with a grey haze on the ground). Empty: the usual rain.")]
+    public GameObject sulfurRainVfxPrefab;
+    [Tooltip("Blessed Rain's rain (e.g. green, with twinkles thrown off the cloud). Empty: the usual rain.")]
+    public GameObject blessedRainVfxPrefab;
+    [Tooltip("Cloud colours for each branch, set on the cloud model's shader (Tint and Shadow Color of the toon cloud).")]
+    public Color sulfurCloudTint = new Color(0.42f, 0.46f, 0.24f);
+    public Color sulfurCloudShadow = new Color(0.72f, 0.78f, 0.4f);
+    public Color blessedCloudTint = new Color(0.3f, 0.55f, 0.38f);
+    public Color blessedCloudShadow = new Color(0.6f, 0.86f, 0.62f);
+
     [Header("Lv 5 branch (set by the skill)")]
     // Sulfur Rain: stronger rain that sets enemies alight for burnSeconds,
     // burning burnFraction of the rain's damage a second (0 = off).
@@ -119,9 +130,15 @@ public class PlayerRain : MonoBehaviour
             }
             model.transform.localPosition = Vector3.zero;
 
-            if (rainVfxPrefab != null)
+            if (burnFraction > 0f) TintCloud(model, sulfurCloudTint, sulfurCloudShadow);
+            else if (blessingBonus > 0f) TintCloud(model, blessedCloudTint, blessedCloudShadow);
+
+            GameObject rainPrefab = burnFraction > 0f && sulfurRainVfxPrefab != null ? sulfurRainVfxPrefab
+                                  : blessingBonus > 0f && blessedRainVfxPrefab != null ? blessedRainVfxPrefab
+                                  : rainVfxPrefab;
+            if (rainPrefab != null)
             {
-                GameObject rainFx = Instantiate(rainVfxPrefab, cloud.transform);
+                GameObject rainFx = Instantiate(rainPrefab, cloud.transform);
                 rainFx.transform.localPosition = Vector3.zero;
                 rainFx.transform.localScale *= waveArea; // a wider rain for a bigger area
             }
@@ -130,6 +147,20 @@ public class PlayerRain : MonoBehaviour
             clouds.Add(cloud);
         }
         PlaceClouds();
+    }
+
+    /// Recolours the cloud for a branch through a property block, so the
+    /// shared cloud material itself is left alone.
+    private static void TintCloud(GameObject model, Color tint, Color shadow)
+    {
+        var block = new MaterialPropertyBlock();
+        foreach (var r in model.GetComponentsInChildren<Renderer>())
+        {
+            r.GetPropertyBlock(block);
+            block.SetColor("_Tint", tint);
+            block.SetColor("_ShadowColor", shadow);
+            r.SetPropertyBlock(block);
+        }
     }
 
     /// Spread evenly round the player, floating above the ground.
