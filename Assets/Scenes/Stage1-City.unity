@@ -12110,7 +12110,7 @@ MonoBehaviour:
     model: {fileID: 1990000002}
     shown: []
     weapon: {fileID: 379315909}
-  current: 0
+  current: 1
 --- !u!1 &381042828
 GameObject:
   m_ObjectHideFlags: 0
@@ -15636,7 +15636,7 @@ Transform:
   m_GameObject: {fileID: 489849687}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 1.8}
+  m_LocalPosition: {x: 0.105, y: 0, z: 1.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -59598,7 +59598,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1990000002
 Transform:
   m_ObjectHideFlags: 0
@@ -59641,7 +59641,7 @@ Transform:
   m_GameObject: {fileID: 1990000003}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.16, y: 0.005, z: 2.015}
+  m_LocalPosition: {x: -0.039, y: 0.005, z: 2.015}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -59649,9 +59649,16 @@ Transform:
   - {fileID: 1990000011}
   m_Father: {fileID: 1990000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &1990000008 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8bf886ae21ff531458c89652a83b8110,
+    type: 3}
+  m_PrefabInstance: {fileID: 206488320}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1990000009 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 5443487430779455426, guid: 96ce8162dcefaa447aeac086b4fa941f, type: 3}
+  m_CorrespondingSourceObject: {fileID: 5443487430779455426, guid: 96ce8162dcefaa447aeac086b4fa941f,
+    type: 3}
   m_PrefabInstance: {fileID: 8030243701033875169}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1990000010
@@ -59679,18 +59686,12 @@ Transform:
   m_GameObject: {fileID: 1990000010}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.84}
+  m_LocalPosition: {x: 0.078, y: 0.178, z: 0.84}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1990000004}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!4 &1990000008 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8bf886ae21ff531458c89652a83b8110,
-    type: 3}
-  m_PrefabInstance: {fileID: 206488320}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1991864479 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1909383769277423383, guid: d43eb8005d374c145b8464b6a38e1ccb,
@@ -70655,6 +70656,21 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5443487430779455426, guid: 96ce8162dcefaa447aeac086b4fa941f,
         type: 3}
+      propertyPath: m_LocalScale.x
+      value: 17.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5443487430779455426, guid: 96ce8162dcefaa447aeac086b4fa941f,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 17.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5443487430779455426, guid: 96ce8162dcefaa447aeac086b4fa941f,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 17.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5443487430779455426, guid: 96ce8162dcefaa447aeac086b4fa941f,
+        type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
@@ -70702,18 +70718,6 @@ PrefabInstance:
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: -88.993
-      objectReference: {fileID: 0}
-    - target: {fileID: 5443487430779455426, guid: 96ce8162dcefaa447aeac086b4fa941f, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 17.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 5443487430779455426, guid: 96ce8162dcefaa447aeac086b4fa941f, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 17.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 5443487430779455426, guid: 96ce8162dcefaa447aeac086b4fa941f, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 17.5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
