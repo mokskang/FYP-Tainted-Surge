@@ -11610,6 +11610,9 @@ MonoBehaviour:
   burstCount: 1
   burstGap: 0.08
   stillFireRateBonus: 0
+  stillDelay: 2
+  stillBonusVfxPrefab: {fileID: 2458302495556796597, guid: fc3a2b0f3cdb4f0bbc72929a6edcd649,
+    type: 3}
   pierceAll: 0
   fragmentCount: 0
   gunPivot: {fileID: 855403528}

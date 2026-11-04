@@ -36,10 +36,13 @@ public class PlayerShoot : MonoBehaviour
     public int burstCount = 1;
     public float burstGap = 0.08f;
 
-    // Extra fire rate while the player stands still (Efficient Loader Lv 5),
-    // added to fireRateMultiplier.
+    // Extra fire rate once the player has stood still for stillDelay seconds
+    // (Efficient Loader Lv 5), added to fireRateMultiplier.
     public float stillFireRateBonus;
-
+    [Tooltip("Efficient Loader Lv 5: seconds of standing still before the extra fire rate starts.")]
+    public float stillDelay = 2f;
+    [Tooltip("Effect kept at the player's feet while that extra fire rate is on (e.g. green sparks rising); it stops as soon as they move.")]
+    public GameObject stillBonusVfxPrefab;
 
     // Piercing Rounds Lv 5: bullets pierce every enemy in their path, each
     // one pierced adding 10% damage to the next hit (up to +50%).
@@ -80,6 +83,12 @@ public class PlayerShoot : MonoBehaviour
     private int burstLeft;
     private float burstTimer;
     private Vector3 lastPosition;
+    private float stillTime;
+    private ParticleSystem[] stillFx;
+    private bool stillFxOn;
+
+    /// Efficient Loader Lv 5's extra fire rate is on right now.
+    public bool StillBonusActive => stillFireRateBonus > 0f && stillTime >= stillDelay;
 
     private Vector3 recoilRestPosition;
     private Quaternion recoilRestRotation;
@@ -102,6 +111,8 @@ public class PlayerShoot : MonoBehaviour
         step.y = 0f;
         bool standingStill = step.magnitude <= StillSpeed * Time.deltaTime;
         lastPosition = transform.position;
+        stillTime = standingStill ? stillTime + Time.deltaTime : 0f;
+        ShowStillBonus(StillBonusActive);
 
         cooldown -= Time.deltaTime;
 
@@ -122,8 +133,28 @@ public class PlayerShoot : MonoBehaviour
 
         burstLeft = burstCount - 1;
         burstTimer = burstGap;
-        float rateBonus = standingStill ? stillFireRateBonus : 0f;
+        float rateBonus = StillBonusActive ? stillFireRateBonus : 0f;
         cooldown = 1f / (fireRate * (fireRateMultiplier + rateBonus));
+    }
+
+    /// Starts the standing-still effect when the bonus comes on and stops it
+    /// (letting the sparks already out finish) when it goes.
+    private void ShowStillBonus(bool on)
+    {
+        if (stillBonusVfxPrefab == null || on == stillFxOn) return;
+        if (stillFx == null)
+        {
+            GameObject fx = Instantiate(stillBonusVfxPrefab, transform);
+            fx.transform.localPosition = new Vector3(0f, PlayerMove.FeetY(transform) - transform.position.y, 0f);
+            fx.transform.localRotation = Quaternion.identity;
+            stillFx = fx.GetComponentsInChildren<ParticleSystem>();
+        }
+        stillFxOn = on;
+        foreach (var ps in stillFx)
+        {
+            if (on) ps.Play(true);
+            else ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
     }
 
     /// One bullet at each of the nearest (1 + extraTargets) enemies, aimed

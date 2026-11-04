@@ -256,7 +256,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Sustainable,
                 pollution = new[] { Waste(-4) },
                 apply = () => { if (playerShoot != null) playerShoot.fireRateMultiplier += 0.12f; },
-                maxBonus = "Fire rate +45% while standing still.",
+                maxBonus = "Fire rate +45% after standing still for 2 s.",
                 applyMax = () => { if (playerShoot != null) playerShoot.stillFireRateBonus = 0.45f; }
             },
             // ---- auto-shot: damage (Fast / Sustainable pair) ----
