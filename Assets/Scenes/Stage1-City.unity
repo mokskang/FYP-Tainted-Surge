@@ -11684,6 +11684,12 @@ MonoBehaviour:
   spinSpeed: 180
   vfxPrefab: {fileID: 2367068729151538741, guid: 7e717ceb63f17e443b924f8152d1984a,
     type: 3}
+  pureTrailPrefab: {fileID: 8852380287587554198, guid: b43b8245815d41ca896de1ea3fd4bdea,
+    type: 3}
+  taintedTrailPrefab: {fileID: 4427340362085229835, guid: 4b819bc00fda479db4438cd2de4ff5e7,
+    type: 3}
+  taintedAuraPrefab: {fileID: 5354272463839483175, guid: 84b327b2ac2a4130875f28b05798f097,
+    type: 3}
   merged: 0
   damageMultiplier: 1
   extraShards: 0

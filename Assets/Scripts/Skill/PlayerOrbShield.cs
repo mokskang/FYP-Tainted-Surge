@@ -27,6 +27,14 @@ public class PlayerOrbShield : MonoBehaviour
     public float spinSpeed = 180f;
     public GameObject vfxPrefab; // attached as a child of each orb, not a one-shot burst
 
+    [Header("Lv 5 looks (optional)")]
+    [Tooltip("Pure Shards: trail behind each shard (e.g. green).")]
+    public GameObject pureTrailPrefab;
+    [Tooltip("Tainted Core: trail behind the big shard (e.g. a strong dark grey one).")]
+    public GameObject taintedTrailPrefab;
+    [Tooltip("Tainted Core: halo kept round the big shard.")]
+    public GameObject taintedAuraPrefab;
+
     [Header("Lv 5 branch (set by the skill)")]
     // Tainted Core: one big shard (MergedSize times the size and reach).
     public bool merged;
@@ -46,6 +54,7 @@ public class PlayerOrbShield : MonoBehaviour
     private float angle;
     private float spin;
     private bool builtMerged;
+    private bool builtTwoRings;
     private bool warnedNoModel;
 
     public int ShardCount
@@ -61,12 +70,13 @@ public class PlayerOrbShield : MonoBehaviour
 
     private void Update()
     {
-        // A merge changes every shard's size: build them again.
-        if (builtMerged != merged)
+        // A merge changes every shard's size, and a branch its look: build them again.
+        if (builtMerged != merged || builtTwoRings != twoRings)
         {
             foreach (var orb in orbs) if (orb != null) Destroy(orb);
             orbs.Clear();
             builtMerged = merged;
+            builtTwoRings = twoRings;
         }
 
         while (orbs.Count < ShardCount)
@@ -132,6 +142,18 @@ public class PlayerOrbShield : MonoBehaviour
         // with the orb rather than being a timed one-shot burst.
         if (vfxPrefab != null)
             Object.Instantiate(vfxPrefab, orb.transform.position, Quaternion.identity, orb.transform);
+
+        // Lv 5 looks follow the shard as their own objects, so they fade
+        // out instead of being cut off when it is rebuilt.
+        if (merged)
+        {
+            TrailFollow.Attach(taintedTrailPrefab, orb.transform);
+            TrailFollow.Attach(taintedAuraPrefab, orb.transform);
+        }
+        else if (twoRings)
+        {
+            TrailFollow.Attach(pureTrailPrefab, orb.transform);
+        }
 
         orbs.Add(orb);
     }
