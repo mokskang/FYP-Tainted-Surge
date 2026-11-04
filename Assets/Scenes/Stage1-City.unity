@@ -12066,10 +12066,13 @@ MonoBehaviour:
     type: 3}
   jetVfxPrefab: {fileID: 5903584384180771655, guid: 68ee0d20b3dc4f2fa52dde0b93b9dc8a,
     type: 3}
-  vfxLength: 5
-  vfxWidth: 3
+  vfxLength: 12
+  vfxWidth: 6
   burnVfxPrefab: {fileID: 2571468954663599122, guid: 08e2aa2e95594d028533e8d0226b153c,
     type: 3}
+  overheatVfxPrefab: {fileID: 3984801388992369745, guid: 3ee63782ff504a10a63214016bb16ae9,
+    type: 3}
+  rampTint: {r: 0.95, g: 0.42, b: 0.28, a: 1}
   blastVfxPrefab: {fileID: 3585589662904395800, guid: 6dfadc8494a04adabddc959d0c136513,
     type: 3}
   vfxBlastRadius: 2.5

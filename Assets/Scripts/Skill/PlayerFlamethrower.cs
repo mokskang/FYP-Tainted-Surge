@@ -46,6 +46,10 @@ public class PlayerFlamethrower : MonoBehaviour
     public float vfxWidth = 3f;
     [Tooltip("Kept on an enemy while it burns (Sticky Fuel).")]
     public GameObject burnVfxPrefab;
+    [Tooltip("Kept on a burning enemy once Overheat Detonation is on (e.g. with bubbles rising off it). Empty: the burn effect above.")]
+    public GameObject overheatVfxPrefab;
+    [Tooltip("Accelerant Lv 5: the flame's colour is multiplied by this once its damage has climbed all the way (deeper, redder fire), easing in as it climbs.")]
+    public Color rampTint = new Color(0.95f, 0.42f, 0.28f);
     [Tooltip("Overheat Detonation's blast, built for vfxBlastRadius.")]
     public GameObject blastVfxPrefab;
     public float vfxBlastRadius = 2.5f;
@@ -103,10 +107,12 @@ public class PlayerFlamethrower : MonoBehaviour
     {
         get
         {
-            float ramp = rampBonus > 0f && rampSeconds > 0f ? rampBonus * Mathf.Clamp01(sprayTime / rampSeconds) : 0f;
-            return tickDamage * (damageMultiplier + ramp);
+            return tickDamage * (damageMultiplier + rampBonus * RampFraction);
         }
     }
+
+    /// How far Accelerant Lv 5's climb has got this spray (0 - 1).
+    public float RampFraction => rampBonus > 0f && rampSeconds > 0f ? Mathf.Clamp01(sprayTime / rampSeconds) : 0f;
 
     /// The way the flame points: the way the player faces, along the ground.
     public Vector3 Facing
@@ -163,6 +169,7 @@ public class PlayerFlamethrower : MonoBehaviour
         if (sprayLeft <= 0.001f) { EndSpray(); return; }
 
         sprayTime += Time.deltaTime;
+        if (rampBonus > 0f) TintFlames(Color.Lerp(Color.white, rampTint, RampFraction));
         tickTimer -= Time.deltaTime;
         if (tickTimer <= 0f)
         {
@@ -217,7 +224,11 @@ public class PlayerFlamethrower : MonoBehaviour
             chase.TakeDamage(damage, false);
             if (chase.IsDead) { Detonate(at); continue; }
             if (burnFraction > 0f)
-                Burning.Apply(enemy, damage * burnFraction, burnSeconds, burnVfxPrefab, blastFraction > 0f ? (System.Action<Vector3>)Detonate : null);
+            {
+                bool overheat = blastFraction > 0f;
+                GameObject look = overheat && overheatVfxPrefab != null ? overheatVfxPrefab : burnVfxPrefab;
+                Burning.Apply(enemy, damage * burnFraction, burnSeconds, look, overheat ? (System.Action<Vector3>)Detonate : null);
+            }
         }
     }
 
@@ -299,6 +310,7 @@ public class PlayerFlamethrower : MonoBehaviour
                 }
             }
             FitFlames();
+            TintFlames(Color.white);
         }
 
         foreach (var fx in flameFx)
@@ -318,7 +330,22 @@ public class PlayerFlamethrower : MonoBehaviour
         fx.transform.localPosition = Vector3.zero;
         fx.transform.localRotation = Quaternion.AngleAxis(angle, Vector3.up);
         flameShare[fx] = share;
+        foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>())
+            baseColor[ps] = ps.main.startColor.color;
         return fx;
+    }
+
+    private readonly Dictionary<ParticleSystem, Color> baseColor = new Dictionary<ParticleSystem, Color>();
+
+    /// Every flame effect's particles from now on: their own colour times 'tint'.
+    private void TintFlames(Color tint)
+    {
+        foreach (var pair in baseColor)
+        {
+            if (pair.Key == null) continue;
+            var main = pair.Key.main;
+            main.startColor = pair.Value * tint;
+        }
     }
 
     private readonly Dictionary<GameObject, float> flameShare = new Dictionary<GameObject, float>();
@@ -342,5 +369,6 @@ public class PlayerFlamethrower : MonoBehaviour
             if (fx != null) Destroy(fx);
         flameFx.Clear();
         flameShare.Clear();
+        baseColor.Clear();
     }
 }
