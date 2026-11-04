@@ -1,14 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// Flamethrower (the second character's own weapon, in place of the Green
-/// Blaster): every sprayInterval seconds it sprays fire the way the player
-/// faces for sprayDuration seconds, hurting every enemy in the flame each
+/// Flamethrower (MOMO's own weapon, in place of Jiji's Green Blaster):
+/// every sprayInterval seconds it sprays fire the way the player faces for
+/// sprayDuration seconds, hurting every enemy in the flame each
 /// tickInterval. The flame is a wedge on the ground, startWidth wide at the
 /// nozzle and 'Width' wide 'Length' metres out; enemies count as in it when
-/// any part of their body is.
+/// any part of their body is. When the nozzle sits out in front of the
+/// player (a gun held ahead), the gap between the player and the nozzle
+/// burns too, startWidth wide, so enemies pressed up against the player are
+/// not missed.
 ///
-/// Its skills (SkillUpgradeUI, the Flamethrower pairs) change the fields
+/// Its skills (SkillUpgradeUI, the Flamethrower group) change the fields
 /// below; it has no level of its own, it is on from the start. Turn the
 /// component off for a character that doesn't carry it: its skills are then
 /// never offered.
@@ -194,13 +197,16 @@ public class PlayerFlamethrower : MonoBehaviour
         Vector3 from = Nozzle;
         Vector3 dir = Facing;
         float damage = TickDamage;
+        Vector3 ahead = from - transform.position;
+        ahead.y = 0f;
+        float back = Mathf.Max(0f, Vector3.Dot(ahead, dir)); // nozzle to player
 
         var hit = new List<EnemyChase>();
         foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
         {
             var chase = e.GetComponent<EnemyChase>();
             if (chase == null || chase.IsDead) continue;
-            if (InAnyFlame(from, dir, e.transform.position, chase.bodyRadius)) hit.Add(chase);
+            if (InAnyFlame(from, dir, e.transform.position, chase.bodyRadius, back)) hit.Add(chase);
         }
 
         foreach (var chase in hit)
@@ -215,11 +221,12 @@ public class PlayerFlamethrower : MonoBehaviour
         }
     }
 
-    /// In the main flame, or (Don't Play with Fire!) one of the side ones.
-    public bool InAnyFlame(Vector3 from, Vector3 dir, Vector3 point, float radius)
+    /// In the main flame (reaching 'back' metres behind the nozzle too), or
+    /// (Don't Play with Fire!) one of the side ones.
+    public bool InAnyFlame(Vector3 from, Vector3 dir, Vector3 point, float radius, float back = 0f)
     {
         float len = Length, wid = Width;
-        if (InFlame(from, dir, len, startWidth, wid, point, radius)) return true;
+        if (InFlame(from, dir, len, startWidth, wid, point, radius, back)) return true;
         if (!sideFlames) return false;
         float sideLen = len * sideFlameShare, sideWid = wid * sideFlameShare, sideStart = startWidth * sideFlameShare;
         return InFlame(from, Quaternion.AngleAxis(sideFlameAngle, Vector3.up) * dir, sideLen, sideStart, sideWid, point, radius)
@@ -227,15 +234,16 @@ public class PlayerFlamethrower : MonoBehaviour
     }
 
     /// A wedge on the ground from 'from' along 'dir': 'startWide' wide at
-    /// the start, 'endWide' wide 'len' metres out. Height is ignored.
-    public static bool InFlame(Vector3 from, Vector3 dir, float len, float startWide, float endWide, Vector3 point, float radius)
+    /// the start, 'endWide' wide 'len' metres out, plus a strip 'startWide'
+    /// wide reaching 'back' metres behind the start. Height is ignored.
+    public static bool InFlame(Vector3 from, Vector3 dir, float len, float startWide, float endWide, Vector3 point, float radius, float back = 0f)
     {
         Vector3 d = point - from;
         d.y = 0f;
         dir.y = 0f;
         dir.Normalize();
         float along = Vector3.Dot(d, dir);
-        if (along < -radius || along > len + radius) return false;
+        if (along < -back - radius || along > len + radius) return false;
         float side = Mathf.Abs(Vector3.Dot(d, Vector3.Cross(Vector3.up, dir)));
         float halfWide = Mathf.Lerp(startWide, endWide, Mathf.Clamp01(along / Mathf.Max(0.0001f, len))) * 0.5f;
         return side <= halfWide + radius;
