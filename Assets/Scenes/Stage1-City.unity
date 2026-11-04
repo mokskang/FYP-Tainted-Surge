@@ -11718,10 +11718,16 @@ MonoBehaviour:
     type: 3}
   purifyVfxPrefab: {fileID: 6685354085814781517, guid: f069a725bc38488aa40432b9d6394efb,
     type: 3}
-  mineModelPrefab: {fileID: 2370848261851619746, guid: 2be04d808058f2644be4e2e5d197293a,
+  mineModelPrefab: {fileID: 919132149155446097, guid: 07e26ba7ade207a4aaed2667aac14e5b,
     type: 3}
-  mineScale: 100
+  mineScale: 200
   modelRotationOffset: {x: 270, y: 0, z: 0}
+  nuclearMineModelPrefab: {fileID: 919132149155446097, guid: ba1c2ea9027b81d46b02c0c51b456251,
+    type: 3}
+  nuclearMineScale: 200
+  purifyMineModelPrefab: {fileID: 2370848261851619746, guid: 2be04d808058f2644be4e2e5d197293a,
+    type: 3}
+  purifyMineScale: 100
   mineCapChange: 0
   dropEveryMultiplier: 1
   mineSizeMultiplier: 1

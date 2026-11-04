@@ -31,6 +31,12 @@ public class PlayerMineDropper : MonoBehaviour
     // Fixes imported models whose own forward/up axes don't line up with
     // Unity's convention - tune in the Inspector, no need to touch code.
     public Vector3 modelRotationOffset;
+    [Tooltip("Nuclear Blast's mine model (empty: the usual one) and its size, like Mine Scale (Meshy models import 100x small, hence the big numbers). It is still made twice as big by the branch.")]
+    public GameObject nuclearMineModelPrefab;
+    public float nuclearMineScale = 200f;
+    [Tooltip("Purifying Mine's mine model (empty: the usual one) and its size, like Mine Scale.")]
+    public GameObject purifyMineModelPrefab;
+    public float purifyMineScale = 100f;
 
     [Header("Lv 5 branch (set by the skill)")]
     public int mineCapChange;               // Nuclear Blast: -2
@@ -68,10 +74,16 @@ public class PlayerMineDropper : MonoBehaviour
         // On the ground at the player's feet, not at their middle.
         Vector3 pos = new Vector3(transform.position.x, PlayerMove.FeetY(transform), transform.position.z);
 
+        // The branch decides the model: Nuclear Blast and Purifying Mine have their own.
+        GameObject model = mineModelPrefab;
+        float scale = mineScale;
+        if (radiationSeconds > 0f && nuclearMineModelPrefab != null) { model = nuclearMineModelPrefab; scale = nuclearMineScale; }
+        else if (stunSeconds > 0f && purifyMineModelPrefab != null) { model = purifyMineModelPrefab; scale = purifyMineScale; }
+
         GameObject go;
-        if (mineModelPrefab != null)
+        if (model != null)
         {
-            go = Object.Instantiate(mineModelPrefab, pos, Quaternion.Euler(modelRotationOffset));
+            go = Object.Instantiate(model, pos, Quaternion.Euler(modelRotationOffset));
         }
         else
         {
@@ -82,7 +94,7 @@ public class PlayerMineDropper : MonoBehaviour
 
         go.name = "Mine";
         go.transform.position = pos;
-        go.transform.localScale = Vector3.one * (mineScale * mineSizeMultiplier);
+        go.transform.localScale = Vector3.one * (scale * mineSizeMultiplier);
 
         // Mine.cs only ever checks distances, never physics collisions, so
         // the model doesn't need a Collider for gameplay to work.
