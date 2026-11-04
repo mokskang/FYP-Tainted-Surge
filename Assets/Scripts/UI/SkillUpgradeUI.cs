@@ -551,7 +551,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Purifying Shield",
-                description = "A shield blocks one hit completely, then recharges in 20 s (10% faster every level). From Lv 3 you hold 2 shields.",
+                description = "A shield blocks one hit completely, then recharges in 20 s (10% faster every level). From Lv 3 you hold 2 shields (3 at most).",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
                 apply = () => { var sh = Shield(); if (sh != null) sh.level += 1; },

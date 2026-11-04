@@ -22,6 +22,20 @@ public class PlayerShield : MonoBehaviour
     public GameObject burstVfxPrefab;
     public GameObject lastStandVfxPrefab;
 
+    [Tooltip("Never more shields than this, whatever adds them.")]
+    public int maxShieldCap = 3;
+    [Tooltip("Bubble colour by shields up: element 0 = 1 shield, 1 = 2 shields, 2 = 3 shields. Set on the bubble shader's colour property below.")]
+    public Color[] shieldColors =
+    {
+        new Color(0.75f, 1f, 0.2f),     // 1 shield: yellow-green
+        new Color(0.298f, 1f, 0.582f),  // 2 shields: mint
+        new Color(0.35f, 0.8f, 1f),     // 3 shields: light blue
+    };
+    [Tooltip("The bubble shader's colour property.")]
+    public string shieldColorProperty = "_RimColor";
+    [Tooltip("How fast the bubble eases to its new colour (1 / seconds).")]
+    public float colorChangeSpeed = 6f;
+
     [Header("Lv 5 branch (set by the skill)")]
     // Energy Backlash: a shield taking a hit blasts the enemies around
     // the player for burstDamage (0 = off).
@@ -38,6 +52,10 @@ public class PlayerShield : MonoBehaviour
     public float lastStandPenalty = 0.2f;
 
     private GameObject shieldVfx;
+    private Renderer[] shieldRenderers;
+    private MaterialPropertyBlock shieldBlock;
+    private Color shownColor;
+    private bool colorSet;
     private bool started;
     private bool lastStandReady;
     private float rechargeFactor = 1f;
@@ -47,7 +65,11 @@ public class PlayerShield : MonoBehaviour
     public float RechargeProgress { get; private set; }
     public bool LastStandReady => lastStand && lastStandReady;
 
-    public int MaxShields => level <= 0 ? 0 : baseShields + (level >= extraShieldLevel ? 1 : 0) + extraShields;
+    public int MaxShields => level <= 0 ? 0 : Mathf.Min(maxShieldCap, baseShields + (level >= extraShieldLevel ? 1 : 0) + extraShields);
+
+    /// The bubble's colour for the shields up now.
+    public Color ShieldColor => shieldColors == null || shieldColors.Length == 0 ? Color.white
+        : shieldColors[Mathf.Clamp(Shields - 1, 0, shieldColors.Length - 1)];
     public float RechargeTime => rechargeTime * Mathf.Pow(1f - rechargeCutPerLevel, Mathf.Max(0, level - 1)) * PlayerStats.CooldownOf(this);
 
     private void Update()
@@ -75,6 +97,28 @@ public class PlayerShield : MonoBehaviour
         }
 
         ShowShield(Shields > 0);
+        TintShield();
+    }
+
+    /// Eases the bubble to the colour for the shields up now.
+    private void TintShield()
+    {
+        if (shieldVfx == null || !shieldVfx.activeSelf) return;
+        if (shieldRenderers == null)
+        {
+            shieldRenderers = shieldVfx.GetComponentsInChildren<Renderer>();
+            shieldBlock = new MaterialPropertyBlock();
+        }
+        Color target = ShieldColor;
+        shownColor = colorSet ? Color.Lerp(shownColor, target, 1f - Mathf.Exp(-colorChangeSpeed * Time.deltaTime)) : target;
+        colorSet = true;
+        foreach (var r in shieldRenderers)
+        {
+            if (r == null) continue;
+            r.GetPropertyBlock(shieldBlock);
+            shieldBlock.SetColor(shieldColorProperty, shownColor);
+            r.SetPropertyBlock(shieldBlock);
+        }
     }
 
     /// Called by PlayerHealth before a hit lands ('damage' after armour,
