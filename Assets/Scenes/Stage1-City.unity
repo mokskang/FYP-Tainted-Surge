@@ -11983,9 +11983,12 @@ MonoBehaviour:
   extraShieldLevel: 3
   shieldVfxPrefab: {fileID: 8660450834667650216, guid: 39e8bbaa26c4ea94fa0cce6f9d042938,
     type: 3}
-  blockVfxPrefab: {fileID: 0}
-  burstVfxPrefab: {fileID: 0}
-  lastStandVfxPrefab: {fileID: 0}
+  blockVfxPrefab: {fileID: 8852380287587554198, guid: 602d795a6461474ba5bd9763f559e250,
+    type: 3}
+  burstVfxPrefab: {fileID: 4494289139160384286, guid: e985aeb8d6c2409ea4446024ad473237,
+    type: 3}
+  lastStandVfxPrefab: {fileID: 662976687211467739, guid: e2f1288805d6407eada2f464d2d0b0e7,
+    type: 3}
   burstDamage: 0
   burstRadius: 3
   extraShields: 0

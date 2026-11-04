@@ -17,9 +17,11 @@ public class PlayerShield : MonoBehaviour
 
     [Tooltip("Looping effect around the player while at least one shield is up (e.g. a see-through bubble).")]
     public GameObject shieldVfxPrefab;
-    [Tooltip("One-shot burst when a shield takes a hit.")]
+    [Tooltip("One-shot burst when a shield takes a hit (at the player's middle). Its particles take the colour of the shield that broke, except any named Flash.")]
     public GameObject blockVfxPrefab;
+    [Tooltip("Energy Backlash's blast, at the player's feet, sized with Skill Area and tinted like the block effect.")]
     public GameObject burstVfxPrefab;
+    [Tooltip("Energy Feedback saving the player, at their feet.")]
     public GameObject lastStandVfxPrefab;
 
     [Tooltip("Never more shields than this, whatever adds them.")]
@@ -129,9 +131,10 @@ public class PlayerShield : MonoBehaviour
 
         if (Shields > 0)
         {
+            Color broken = ShieldColor; // the colour of the layer that just broke
             Shields--;
-            VfxSpawner.Spawn(blockVfxPrefab, transform.position, Quaternion.identity);
-            if (burstDamage > 0f) Burst();
+            Tint(VfxSpawner.Spawn(blockVfxPrefab, transform.position, Quaternion.identity), broken);
+            if (burstDamage > 0f) Burst(broken);
             if (Shields == 0) ShowShield(false);
             return true;
         }
@@ -141,15 +144,33 @@ public class PlayerShield : MonoBehaviour
             lastStandReady = false;
             rechargeFactor = 1f + lastStandPenalty;
             health.Heal(health.maxHp * lastStandHeal);
-            VfxSpawner.Spawn(lastStandVfxPrefab, transform.position, Quaternion.identity);
+            VfxSpawner.Spawn(lastStandVfxPrefab, Feet, Quaternion.identity);
             return true;
         }
         return false;
     }
 
-    private void Burst()
+    private Vector3 Feet => new Vector3(transform.position.x, PlayerMove.FeetY(transform), transform.position.z);
+
+    /// Gives the effect's particles 'color' (keeping their alpha), except
+    /// any system on an object named Flash, which stays as made.
+    private static void Tint(GameObject fx, Color color)
     {
-        GameObject burstFx = VfxSpawner.Spawn(burstVfxPrefab, transform.position, Quaternion.identity);
+        if (fx == null) return;
+        foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>())
+        {
+            if (ps.gameObject.name == "Flash") continue;
+            var main = ps.main;
+            Color c = color;
+            c.a = main.startColor.color.a;
+            main.startColor = c;
+        }
+    }
+
+    private void Burst(Color color)
+    {
+        GameObject burstFx = VfxSpawner.Spawn(burstVfxPrefab, Feet, Quaternion.identity);
+        Tint(burstFx, color);
         if (burstFx != null) burstFx.transform.localScale *= PlayerStats.AreaOf(this);
         foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
         {
