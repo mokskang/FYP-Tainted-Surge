@@ -27,6 +27,18 @@ public class SkillUpgradeUI : MonoBehaviour
         // the card that takes it there). Empty / null = nothing extra yet.
         public string maxBonus;
         public System.Action applyMax;
+        // Extra pollution on the pick that reaches MaxLevel (on top of the
+        // usual one), e.g. a Flamethrower Lv 5. Null = none.
+        public PollutionChange[] maxPollution;
+
+        // Skills of one group (e.g. "Flamethrower") take one card between
+        // them: two of them, drawn at random, as its two halves. Each keeps
+        // its own level. Null = not in a group.
+        public string group;
+
+        // Only offered while this says yes (e.g. the character carries the
+        // weapon it upgrades). Null = always.
+        public System.Func<bool> available;
 
         // Set when this skill is half of a Fast / Sustainable pair.
         public SkillPair pair;
@@ -59,6 +71,9 @@ public class SkillUpgradeUI : MonoBehaviour
     /// one level: every pick raises both, and the player chooses which one's
     /// effect (and pollution) that level gets. The pick that reaches MaxLevel
     /// decides which of the two max bonuses is unlocked.
+    /// (A group's card is shown as a pair too, made up for that card: its
+    /// halves are just two skills of the group, top in 'fast' and bottom in
+    /// 'sustainable', each with its own level.)
     public class SkillPair
     {
         public string title;
@@ -67,6 +82,8 @@ public class SkillUpgradeUI : MonoBehaviour
         public string weapon;
         public SkillOption fast;
         public SkillOption sustainable;
+        // False for a group's made-up pair: the halves level up on their own.
+        public bool sharedLevel = true;
     }
 
     /// An icon for a skill or branch, matched by its name.
@@ -201,6 +218,8 @@ public class SkillUpgradeUI : MonoBehaviour
     public PlayerDrones playerDrones;
     public PlayerRain playerRain;
     public PlayerShield playerShield;
+    [Tooltip("The second character's weapon. Leave empty to find it on the player; its skills are only offered while it is on.")]
+    public PlayerFlamethrower playerFlamethrower;
 
     private SkillOption[] allSkills;
 
@@ -243,6 +262,7 @@ public class SkillUpgradeUI : MonoBehaviour
             // ---- auto-shot: fire rate (Fast / Sustainable pair) ----
             new SkillOption {
                 skillName = "Rapid Fire",
+                available = BlasterOn,
                 description = "Auto-shot fire rate +25%.",
                 category = Category.Fast,
                 pollution = new[] { Waste(8) },
@@ -252,6 +272,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Efficient Loader",
+                available = BlasterOn,
                 description = "Auto-shot fire rate +12%.",
                 category = Category.Sustainable,
                 pollution = new[] { Waste(-4) },
@@ -262,6 +283,7 @@ public class SkillUpgradeUI : MonoBehaviour
             // ---- auto-shot: damage (Fast / Sustainable pair) ----
             new SkillOption {
                 skillName = "Piercing Rounds",
+                available = BlasterOn,
                 description = "Auto-shot damage +20%, bullets pierce +1 more enemy.",
                 category = Category.Fast,
                 pollution = new[] { Soil(3), Air(3) },
@@ -271,6 +293,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Recycled Rounds",
+                available = BlasterOn,
                 description = "Auto-shot damage +15%.",
                 category = Category.Sustainable,
                 pollution = new[] { Waste(-6) },
@@ -325,6 +348,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Scrap Scatter",
+                available = BlasterOn,
                 description = "Auto-shot fires at +1 more enemy per shot.",
                 category = Category.Fast,
                 pollution = new[] { Waste(10) },
@@ -580,6 +604,63 @@ public class SkillUpgradeUI : MonoBehaviour
                     },
                 }
             },
+            // ---- Flamethrower (the second character's weapon): all Fast; any two
+            //      of the four share a card, drawn at random ----
+            new SkillOption {
+                skillName = "Pressurized Tank",
+                description = "Flame damage +30%.",
+                category = Category.Fast,
+                group = "Flamethrower",
+                available = FlamethrowerOn,
+                pollution = new[] { Air(3) },
+                apply = () => { var f = Flamethrower(); if (f != null) f.damageMultiplier += 0.3f; },
+                maxBonus = "High-Pressure Butane: the flame becomes a straight jet. Width -33%, spray time -20%, damage +200%.",
+                maxPollution = new[] { Air(5) },
+                applyMax = () =>
+                {
+                    var f = Flamethrower();
+                    if (f == null) return;
+                    f.jet = true;
+                    f.widthMultiplier *= 0.67f;
+                    f.durationMultiplier *= 0.8f;
+                    f.damageMultiplier += 2f;
+                }
+            },
+            new SkillOption {
+                skillName = "Refined Nozzle",
+                description = "Flame reach +10%, width +10%.",
+                category = Category.Fast,
+                group = "Flamethrower",
+                available = FlamethrowerOn,
+                pollution = new[] { Air(3) },
+                apply = () => { var f = Flamethrower(); if (f != null) { f.lengthMultiplier += 0.1f; f.widthMultiplier += 0.1f; } },
+                maxBonus = "Don't Play with Fire!: two small flames spray beside the main one, a third as long and as wide.",
+                maxPollution = new[] { Air(5) },
+                applyMax = () => { var f = Flamethrower(); if (f != null) f.sideFlames = true; }
+            },
+            new SkillOption {
+                skillName = "Accelerant",
+                description = "Flame cooldown -20%, spray time +20%.",
+                category = Category.Fast,
+                group = "Flamethrower",
+                available = FlamethrowerOn,
+                pollution = new[] { Air(2), Waste(1) },
+                apply = () => { var f = Flamethrower(); if (f != null) { f.cooldownMultiplier *= 0.8f; f.durationMultiplier += 0.2f; } },
+                maxBonus = "Flame damage keeps climbing while it sprays, up to +50% after 3 s.",
+                applyMax = () => { var f = Flamethrower(); if (f != null) { f.rampBonus = 0.5f; f.rampSeconds = 3f; } }
+            },
+            new SkillOption {
+                skillName = "Sticky Fuel",
+                description = "Flames set enemies burning for 3 s: +50% of the flame's damage every second.",
+                category = Category.Fast,
+                group = "Flamethrower",
+                available = FlamethrowerOn,
+                pollution = new[] { Air(2), Soil(2) },
+                apply = () => { var f = Flamethrower(); if (f != null) f.burnFraction += 0.5f; },
+                maxBonus = "Overheat Detonation: enemies the fire kills blow up in a dust blast, dealing 50% damage to the others nearby.",
+                maxPollution = new[] { Air(2), Soil(2), Waste(2) },
+                applyMax = () => { var f = Flamethrower(); if (f != null) f.blastFraction = 0.5f; }
+            },
         };
 
         MakePair("Fire Rate", "Rapid Fire", "Efficient Loader");
@@ -612,6 +693,29 @@ public class SkillUpgradeUI : MonoBehaviour
         playerRain = player.GetComponent<PlayerRain>();
         if (playerRain == null) playerRain = player.AddComponent<PlayerRain>();
         return playerRain;
+    }
+
+    /// The Green Blaster is on this character (its skills are offered).
+    private bool BlasterOn() => playerShoot != null && playerShoot.isActiveAndEnabled;
+
+    /// The Flamethrower is on this character (its skills are offered).
+    private bool FlamethrowerOn()
+    {
+        var f = Flamethrower();
+        return f != null && f.isActiveAndEnabled;
+    }
+
+    /// The player's PlayerFlamethrower. It is never added: a character
+    /// either carries it or not.
+    private PlayerFlamethrower Flamethrower()
+    {
+        if (playerFlamethrower != null) return playerFlamethrower;
+
+        GameObject player = playerXP != null ? playerXP.gameObject : GameObject.FindGameObjectWithTag("Player");
+        if (player == null) return null;
+
+        playerFlamethrower = player.GetComponent<PlayerFlamethrower>();
+        return playerFlamethrower;
     }
 
     private PlayerShield Shield()
@@ -675,10 +779,16 @@ public class SkillUpgradeUI : MonoBehaviour
     private void ShowPanel()
     {
         // Maxed skills are never offered again. A pair goes in once (as its
-        // Fast half) so it takes a single card.
+        // Fast half) so it takes a single card, and so does a group (as its
+        // first skill left; the card draws its two halves later).
         var pool = new List<SkillOption>();
+        var groups = new HashSet<string>();
         foreach (var s in allSkills)
-            if (!s.IsMaxed && (s.pair == null || s.pair.fast == s)) pool.Add(s);
+        {
+            if (!Offerable(s) || (s.pair != null && s.pair.fast != s)) continue;
+            if (s.group != null && !groups.Add(s.group)) continue;
+            pool.Add(s);
+        }
 
         if (pool.Count == 0)
         {
@@ -709,16 +819,46 @@ public class SkillUpgradeUI : MonoBehaviour
         for (int i = 0; i < picks.Count; i++)
         {
             SkillOption pick = picks[i];
-            bool showPair = pick.pair != null && At(pairRoots, i) != null;
+            SkillPair pair = pick.group != null ? DrawGroupPair(pick.group, At(pairRoots, i) != null) : pick.pair;
+            if (pick.group != null && pair == null) pick = OneOfGroup(pick.group); // one left, or no pair layout
+            bool showPair = pair != null && At(pairRoots, i) != null;
 
             // No pair layout on this card yet: offer one side of the pair.
             if (pick.pair != null && !showPair)
                 pick = Random.value < 0.5f ? pick.pair.fast : pick.pair.sustainable;
 
             SetPairLayout(i, showPair);
-            if (showPair) FillPairCard(i, pick.pair);
+            if (showPair) FillPairCard(i, pair);
             else FillCard(i, pick);
         }
+    }
+
+    private static bool Offerable(SkillOption s) => !s.IsMaxed && (s.available == null || s.available());
+
+    /// Two different skills of the group still to be had, at random, as a
+    /// made-up pair (the weapon is the group's name). Null when fewer than
+    /// two are left or the card has no pair layout.
+    private SkillPair DrawGroupPair(string group, bool hasPairLayout)
+    {
+        if (!hasPairLayout) return null;
+        var left = new List<SkillOption>();
+        foreach (var s in allSkills)
+            if (s.group == group && Offerable(s)) left.Add(s);
+        if (left.Count < 2) return null;
+
+        int a = Random.Range(0, left.Count);
+        int b = Random.Range(0, left.Count - 1);
+        if (b >= a) b++;
+        return new SkillPair { title = group, weapon = group, fast = left[a], sustainable = left[b], sharedLevel = false };
+    }
+
+    /// One skill of the group still to be had, at random.
+    private SkillOption OneOfGroup(string group)
+    {
+        var left = new List<SkillOption>();
+        foreach (var s in allSkills)
+            if (s.group == group && Offerable(s)) left.Add(s);
+        return left[Random.Range(0, left.Count)];
     }
 
     /// Switches card i between its usual single-skill look and the pair
@@ -742,7 +882,7 @@ public class SkillUpgradeUI : MonoBehaviour
         if (nameTexts[i] != null) nameTexts[i].text = pick.skillName;
         SetCardIcon(i, pick.skillName, pick.category);
         ShowLevelBalls(i, pick.level, pick.level, pick.category); // the next ball is the one this pick gives
-        FillParts(i, pick.category, LevelText(pick), pick.description + MaxBonusText(pick), pick.pollution);
+        FillParts(i, pick.category, LevelText(pick), pick.description + MaxBonusText(pick), PollutionOnPick(pick));
 
         DressCard(i, pick.category);
 
@@ -756,7 +896,7 @@ public class SkillUpgradeUI : MonoBehaviour
         // with balls on the halves the header is just what they upgrade.
         bool balls = At(topBallRows, i) != null || At(bottomBallRows, i) != null;
         if (At(pairHeaders, i) != null)
-            pairHeaders[i].text = balls && !string.IsNullOrEmpty(pair.weapon) ? pair.weapon : pair.title + "  " + LevelText(pair.fast);
+            pairHeaders[i].text = (balls || !pair.sharedLevel) && !string.IsNullOrEmpty(pair.weapon) ? pair.weapon : pair.title + "  " + LevelText(pair.fast);
 
         DressCard(i, Category.Neutral);
 
@@ -769,8 +909,9 @@ public class SkillUpgradeUI : MonoBehaviour
         if (nameText != null) nameText.text = skill.skillName;
         SetIcon(icon, skill.skillName);
         ShowBallRow(ballRow, skill.level, skill.level, skill.category);
-        if (chips != null) ShowPollutionChips(chips, skill.pollution);
-        if (descText != null) descText.text = skill.description + MaxBonusText(skill) + (chips == null ? "\n" + skill.pollutionText : "");
+        PollutionChange[] pollution = PollutionOnPick(skill);
+        if (chips != null) ShowPollutionChips(chips, pollution);
+        if (descText != null) descText.text = skill.description + MaxBonusText(skill) + (chips == null ? "\n" + PollutionChange.Describe(pollution) : "");
         if (button == null) return;
 
         // The half wears its category's wide pair art, else its card base, or
@@ -1068,6 +1209,25 @@ public class SkillUpgradeUI : MonoBehaviour
         return "Lv " + skill.level + " -> " + (next >= MaxLevel ? "<b>MAX</b>" : next.ToString());
     }
 
+    /// What picking 'skill' now does to pollution: its usual change, plus its
+    /// max pollution when this pick reaches MaxLevel (same types added up).
+    public static PollutionChange[] PollutionOnPick(SkillOption skill)
+    {
+        if (skill.maxPollution == null || skill.maxPollution.Length == 0 || skill.level + 1 < MaxLevel) return skill.pollution;
+        var sum = new List<PollutionChange>();
+        foreach (var list in new[] { skill.pollution, skill.maxPollution })
+        {
+            if (list == null) continue;
+            foreach (var c in list)
+            {
+                int k = sum.FindIndex(x => x.type == c.type);
+                if (k < 0) sum.Add(new PollutionChange(c.type, c.amount));
+                else sum[k] = new PollutionChange(c.type, sum[k].amount + c.amount);
+            }
+        }
+        return sum.ToArray();
+    }
+
     /// The maxed-out bonus, on the card that reaches it.
     private static string MaxBonusText(SkillOption skill)
     {
@@ -1100,6 +1260,8 @@ public class SkillUpgradeUI : MonoBehaviour
         if (skill.IsMaxed)
         {
             skill.applyMax?.Invoke();
+            if (skill.maxPollution != null && PollutionManager.Instance != null)
+                PollutionManager.Instance.Apply(skill.maxPollution);
 
             // The panel stays open for the branch choice; this level-up
             // finishes once a branch is picked.

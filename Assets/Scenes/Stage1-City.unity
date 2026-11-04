@@ -7363,6 +7363,7 @@ MonoBehaviour:
   playerDrones: {fileID: 0}
   playerRain: {fileID: 0}
   playerShield: {fileID: 0}
+  playerFlamethrower: {fileID: 379315909}
 --- !u!4 &242504846
 Transform:
   m_ObjectHideFlags: 0
@@ -11532,6 +11533,7 @@ GameObject:
   - component: {fileID: 379315907}
   - component: {fileID: 379315908}
   - component: {fileID: 379315905}
+  - component: {fileID: 379315909}
   m_Layer: 0
   m_Name: PlayerCapsule
   m_TagString: Player
@@ -11556,6 +11558,50 @@ Transform:
   - {fileID: 855403528}
   m_Father: {fileID: 1906762769}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &379315909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 379315887}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 027bd87d46654cab95ac79b3cd606a9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sprayInterval: 3
+  sprayDuration: 4
+  tickInterval: 0.5
+  tickDamage: 8
+  length: 5
+  width: 3
+  startWidth: 0.6
+  nozzle: {fileID: 0}
+  nozzleOffset: 0.6
+  flameHeight: 1
+  flameVfxPrefab: {fileID: 8852380287587554198, guid: 0eefa8e92c90433a9f08d9038925dfd3, type: 3}
+  jetVfxPrefab: {fileID: 5903584384180771655, guid: 68ee0d20b3dc4f2fa52dde0b93b9dc8a, type: 3}
+  vfxLength: 5
+  vfxWidth: 3
+  burnVfxPrefab: {fileID: 2571468954663599122, guid: 08e2aa2e95594d028533e8d0226b153c, type: 3}
+  blastVfxPrefab: {fileID: 3585589662904395800, guid: 6dfadc8494a04adabddc959d0c136513, type: 3}
+  vfxBlastRadius: 2.5
+  damageMultiplier: 1
+  durationMultiplier: 1
+  lengthMultiplier: 1
+  widthMultiplier: 1
+  cooldownMultiplier: 1
+  burnFraction: 0
+  burnSeconds: 3
+  rampBonus: 0
+  rampSeconds: 3
+  sideFlames: 0
+  sideFlameShare: 0.33
+  sideFlameAngle: 45
+  jet: 0
+  blastFraction: 0
+  blastRadius: 2.5
 --- !u!114 &379315892
 MonoBehaviour:
   m_ObjectHideFlags: 0

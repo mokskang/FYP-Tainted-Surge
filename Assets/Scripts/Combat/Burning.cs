@@ -6,6 +6,9 @@ public class Burning : MonoBehaviour
 {
     public float damagePerSecond;
     public float timeLeft;
+    /// Called with the enemy's position if the burn kills it (Overheat
+    /// Detonation listens for this).
+    public System.Action<Vector3> killed;
 
     private const float TickInterval = 0.5f;
 
@@ -14,8 +17,8 @@ public class Burning : MonoBehaviour
     private float tickTimer = TickInterval;
 
     /// Sets the enemy alight, or keeps it burning: the stronger burn and the
-    /// longer time win.
-    public static void Apply(GameObject enemy, float damagePerSecond, float seconds, GameObject vfxPrefab)
+    /// longer time win. 'killed' (if given) is told when the burn kills it.
+    public static void Apply(GameObject enemy, float damagePerSecond, float seconds, GameObject vfxPrefab, System.Action<Vector3> killed = null)
     {
         var burn = enemy.GetComponent<Burning>();
         if (burn == null)
@@ -26,6 +29,7 @@ public class Burning : MonoBehaviour
         }
         burn.damagePerSecond = Mathf.Max(burn.damagePerSecond, damagePerSecond);
         burn.timeLeft = Mathf.Max(burn.timeLeft, seconds);
+        if (killed != null) burn.killed = killed;
     }
 
     private void Update()
@@ -38,7 +42,9 @@ public class Burning : MonoBehaviour
         if (tickTimer <= 0f)
         {
             tickTimer += TickInterval;
+            Vector3 at = transform.position;
             chase.TakeDamage(damagePerSecond * TickInterval, false);
+            if (chase.IsDead) { killed?.Invoke(at); return; }
         }
 
         if (timeLeft <= 0f)
