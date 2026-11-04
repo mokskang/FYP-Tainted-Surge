@@ -1,13 +1,15 @@
 using UnityEngine;
 
-/// A bullet's trail, kept as its own object so it isn't cut off when the
-/// bullet is destroyed: it follows the bullet, facing the way it flies, and
-/// once the bullet is gone it stops emitting, lets what is already drawn
+/// A trail kept as its own object so it isn't cut off when what it follows
+/// (a bullet, a drone) is destroyed: it follows it - a bullet facing the
+/// way it flies, anything else turned as it is - and once it is gone it
+/// stops emitting, lets what is already drawn
 /// fade (the Trail Renderer's Time, the particles' lifetime) and removes
 /// itself. Works with Trail Renderers and/or Particle Systems in the prefab.
 public class TrailFollow : MonoBehaviour
 {
     public Bullet bullet;
+    public Transform target;
 
     private bool released;
     private float linger;
@@ -23,10 +25,25 @@ public class TrailFollow : MonoBehaviour
         return follow;
     }
 
+    /// A trail that follows 'followed' (position and rotation).
+    public static TrailFollow Attach(GameObject prefab, Transform followed)
+    {
+        if (prefab == null || followed == null) return null;
+        GameObject go = Instantiate(prefab, followed.position, followed.rotation);
+        var follow = go.AddComponent<TrailFollow>();
+        follow.target = followed;
+        return follow;
+    }
+
     private void LateUpdate()
     {
         if (!released)
         {
+            if (bullet == null && target != null)
+            {
+                transform.SetPositionAndRotation(target.position, target.rotation);
+                return;
+            }
             if (bullet != null)
             {
                 transform.position = bullet.transform.position;

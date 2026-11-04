@@ -11931,6 +11931,12 @@ MonoBehaviour:
   droneModelRotationOffset: {x: -90, y: 90, z: 0}
   scrapModelPrefab: {fileID: 6899212360577912047, guid: ec86d953eddf30b48a99414020d6c1ee,
     type: 3}
+  scrapHintVfxPrefab: {fileID: 8065665786651714180, guid: 5ebffe8ebf8240ad82e95690e56a636c,
+    type: 3}
+  droneTrailPrefab: {fileID: 8852380287587554198, guid: 88e2ffadcfe74e3b8af32080583c401f,
+    type: 3}
+  recoverOrbPrefab: {fileID: 7138772851610222958, guid: 36871e4472f546e4b81226b25c487169,
+    type: 3}
   explosionVfxPrefab: {fileID: 6685354085814781517, guid: 0a735d9f77a2d614684f627aaad11f9a,
     type: 3}
   droneScale: 0.4

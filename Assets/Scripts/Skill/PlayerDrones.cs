@@ -32,6 +32,12 @@ public class PlayerDrones : MonoBehaviour
     [Tooltip("Turns the drone model so its nose points the way it flies.")]
     public Vector3 droneModelRotationOffset;
     public GameObject scrapModelPrefab;
+    [Tooltip("Played on scrap waiting on the ground (white glow, red sparks rising) so the player notices it.")]
+    public GameObject scrapHintVfxPrefab;
+    [Tooltip("Trail behind each drone in flight (e.g. white air streaks). It fades on its own after the drone blows up.")]
+    public GameObject droneTrailPrefab;
+    [Tooltip("Closed-Loop Recycling: an orb with a trail that flies from the blast back to the carrier.")]
+    public GameObject recoverOrbPrefab;
     public GameObject explosionVfxPrefab;
     public float droneScale = 0.4f;
     public float scrapScale = 0.3f;
@@ -209,6 +215,7 @@ public class PlayerDrones : MonoBehaviour
         drone.explosionRadius = explosionRadius * PlayerStats.AreaOf(this);
         drone.explosionVfxPrefab = explosionVfxPrefab;
         drone.exploded = OnDroneExploded;
+        TrailFollow.Attach(droneTrailPrefab, go.transform);
     }
 
     private void OnDroneExploded(Vector3 at)
@@ -217,6 +224,8 @@ public class PlayerDrones : MonoBehaviour
 
         if (autoRecover)
         {
+            Transform home = carrier != null && carrier.gameObject.activeInHierarchy ? carrier.transform : transform;
+            RecoverOrb.Launch(recoverOrbPrefab, at, home);
             CollectScrap();
             recoveries++;
             if (recoveriesPerWaste > 0 && recoveries % recoveriesPerWaste == 0 && PollutionManager.Instance != null)
@@ -244,7 +253,9 @@ public class PlayerDrones : MonoBehaviour
         go.name = "DroneScrap";
         go.transform.position = at;
         go.transform.localScale = Vector3.one * scrapScale;
-        go.AddComponent<DroneScrap>().owner = this;
+        var scrap = go.AddComponent<DroneScrap>();
+        scrap.owner = this;
+        scrap.hintVfxPrefab = scrapHintVfxPrefab;
     }
 
     private Transform NearestEnemy()
