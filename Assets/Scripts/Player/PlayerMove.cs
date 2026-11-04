@@ -104,7 +104,7 @@ public class PlayerMove : MonoBehaviour
     {
         if (model == null) return;
         if (HoldingFacing(cam)) return;
-        Vector3? spot = PointOnGround(cam, AimScreenPosition, FeetY(transform));
+        Vector3? spot = MouseOnGround(cam, FeetY(transform));
         if (spot == null) return;
 
         Vector3 look = spot.Value - transform.position;
@@ -118,18 +118,15 @@ public class PlayerMove : MonoBehaviour
     private bool HoldingFacing(Camera cam)
     {
         if (!holdFacingWhileTurning) return false;
-        // AimCursor already keeps the pointer over the same ground spot while
-        // the view turns, so the facing needs no holding.
-        if (AimCursor.Active != null && AimCursor.Active.pinToGroundWhileTurning) return false;
         var follow = cam.GetComponent<CameraFollow>();
         if (follow != null && follow.Turning)
         {
             facingHeld = true;
-            heldMousePosition = AimScreenPosition;
+            heldMousePosition = Input.mousePosition;
             return true;
         }
         if (!facingHeld) return false;
-        if (((Vector3)AimScreenPosition - heldMousePosition).magnitude < mouseWakePixels) return true;
+        if ((Input.mousePosition - heldMousePosition).magnitude < mouseWakePixels) return true;
         facingHeld = false;
         return false;
     }
@@ -140,20 +137,11 @@ public class PlayerMove : MonoBehaviour
         model.rotation = Quaternion.RotateTowards(model.rotation, facing, turnSpeed * Time.deltaTime);
     }
 
-    /// Where the pointer is on the screen: the game's own AimCursor while
-    /// it is on, otherwise the system mouse.
-    public static Vector2 AimScreenPosition =>
-        AimCursor.Active != null ? AimCursor.Active.ScreenPosition : (Vector2)Input.mousePosition;
-
     /// Where the mouse pointer meets the flat ground at height 'groundY',
     /// or null when it points at the sky.
-    public static Vector3? MouseOnGround(Camera cam, float groundY) => PointOnGround(cam, AimScreenPosition, groundY);
-
-    /// Where screen point 'screen' meets the flat ground at height
-    /// 'groundY', or null when it is up in the sky.
-    public static Vector3? PointOnGround(Camera cam, Vector2 screen, float groundY)
+    public static Vector3? MouseOnGround(Camera cam, float groundY)
     {
-        Ray ray = cam.ScreenPointToRay(screen);
+        Ray ray = cam.ScreenPointToRay(Input.mousePosition);
         if (Mathf.Abs(ray.direction.y) < 0.0001f) return null;
         float t = (groundY - ray.origin.y) / ray.direction.y;
         if (t <= 0f) return null;
