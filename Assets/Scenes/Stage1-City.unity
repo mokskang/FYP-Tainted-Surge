@@ -11730,7 +11730,7 @@ MonoBehaviour:
   modelRotationOffset: {x: 270, y: 0, z: 0}
   nuclearMineModelPrefab: {fileID: 3154822535825573421, guid: 38229b1bf24de9f499f9cee16898f412,
     type: 3}
-  nuclearMineScale: 200
+  nuclearMineScale: 10
   purifyMineModelPrefab: {fileID: 2370848261851619746, guid: 2be04d808058f2644be4e2e5d197293a,
     type: 3}
   purifyMineScale: 100
