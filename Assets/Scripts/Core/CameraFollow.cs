@@ -30,6 +30,9 @@ public class CameraFollow : MonoBehaviour
     private float yaw;                // how far the view is turned right now (degrees)
     private float targetYaw;          // how far the keys have asked it to turn
 
+    /// A turn key is held, or the view is still easing round after one.
+    public bool Turning => Input.GetKey(turnLeftKey) || Input.GetKey(turnRightKey) || Mathf.Abs(targetYaw - yaw) > 0.5f;
+
     // LateUpdate runs after Update, so the camera reads the player's
     // position for this frame only after PlayerMove has already moved it.
     private void LateUpdate()

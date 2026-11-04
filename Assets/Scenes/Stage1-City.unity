@@ -11579,6 +11579,8 @@ MonoBehaviour:
   faceMouse: 1
   forwardBackOnly: 1
   walkWhereFacing: 1
+  holdFacingWhileTurning: 1
+  mouseWakePixels: 4
 --- !u!114 &379315893
 MonoBehaviour:
   m_ObjectHideFlags: 0

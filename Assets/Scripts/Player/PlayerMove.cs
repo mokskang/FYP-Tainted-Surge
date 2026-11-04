@@ -27,6 +27,13 @@ public class PlayerMove : MonoBehaviour
     public bool forwardBackOnly = true;
     [Tooltip("With Face Mouse: W walks the way the model faces (toward the mouse) and S backs away. Off: W walks up the screen and S down it.")]
     public bool walkWhereFacing = true;
+    [Tooltip("With Face Mouse: while the camera turns (A / D) the model keeps its facing, instead of swinging round as the ground slides past under the pointer. It follows the pointer again once the mouse is moved.")]
+    public bool holdFacingWhileTurning = true;
+    [Tooltip("How far (pixels) the mouse has to move after a turn before the model follows it again.")]
+    public float mouseWakePixels = 4f;
+
+    private bool facingHeld;
+    private Vector3 heldMousePosition;
 
     private CharacterController controller;
     private float fallSpeed;
@@ -96,6 +103,7 @@ public class PlayerMove : MonoBehaviour
     private void FaceMouse(Camera cam)
     {
         if (model == null) return;
+        if (HoldingFacing(cam)) return;
         Vector3? spot = MouseOnGround(cam, FeetY(transform));
         if (spot == null) return;
 
@@ -103,6 +111,24 @@ public class PlayerMove : MonoBehaviour
         look.y = 0f;
         if (look.sqrMagnitude < 0.01f) return; // pointer right on the player
         TurnModel(look);
+    }
+
+    /// True while the facing is held: the camera is turning, or it has
+    /// stopped but the mouse hasn't been moved since.
+    private bool HoldingFacing(Camera cam)
+    {
+        if (!holdFacingWhileTurning) return false;
+        var follow = cam.GetComponent<CameraFollow>();
+        if (follow != null && follow.Turning)
+        {
+            facingHeld = true;
+            heldMousePosition = Input.mousePosition;
+            return true;
+        }
+        if (!facingHeld) return false;
+        if ((Input.mousePosition - heldMousePosition).magnitude < mouseWakePixels) return true;
+        facingHeld = false;
+        return false;
     }
 
     private void TurnModel(Vector3 direction)
