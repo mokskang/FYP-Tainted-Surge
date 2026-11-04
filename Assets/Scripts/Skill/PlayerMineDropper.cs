@@ -19,6 +19,13 @@ public class PlayerMineDropper : MonoBehaviour
     public float triggerRadius = 1.5f;
 
     public GameObject explosionVfxPrefab;
+    [Tooltip("Nuclear Blast's explosion (the mushroom cloud), built for a blast of Nuclear Vfx Radius and scaled to the real one. Empty: the usual explosion.")]
+    public GameObject nuclearVfxPrefab;
+    public float nuclearVfxRadius = 21f;
+    [Tooltip("Kept on Nuclear Blast's radiation area while it lasts (haze, rising radiation signs), built for the same radius.")]
+    public GameObject radiationVfxPrefab;
+    [Tooltip("Purifying Mine's explosion (the usual one in greens), same size as the usual one. Empty: the usual explosion.")]
+    public GameObject purifyVfxPrefab;
     public GameObject mineModelPrefab; // falls back to a plain cube if left empty
     public float mineScale = 0.4f;
     // Fixes imported models whose own forward/up axes don't line up with
@@ -85,6 +92,17 @@ public class PlayerMineDropper : MonoBehaviour
         mine.triggerRadius = triggerRadius * mineSizeMultiplier;
         mine.explosionVfxPrefab = explosionVfxPrefab;
         mine.vfxScale = BlastRadius / baseRadius;
+        if (radiationSeconds > 0f && nuclearVfxPrefab != null && nuclearVfxRadius > 0f)
+        {
+            mine.explosionVfxPrefab = nuclearVfxPrefab;
+            mine.vfxScale = BlastRadius / nuclearVfxRadius;
+        }
+        else if (stunSeconds > 0f && purifyVfxPrefab != null)
+        {
+            mine.explosionVfxPrefab = purifyVfxPrefab;
+        }
+        mine.radiationVfxPrefab = radiationVfxPrefab;
+        mine.radiationVfxRadius = nuclearVfxRadius;
         mine.stunSeconds = stunSeconds;
         mine.radiationSeconds = radiationSeconds;
         mine.radiationDamagePerTick = BlastDamage * RadiationShare;

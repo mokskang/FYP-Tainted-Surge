@@ -23,6 +23,9 @@ public class Mine : MonoBehaviour
     // enemies inside every RadiationTick seconds.
     public float radiationSeconds;
     public float radiationDamagePerTick;
+    // Its look (haze, rising signs), built for radiationVfxRadius and scaled to the area.
+    public GameObject radiationVfxPrefab;
+    public float radiationVfxRadius = 21f;
 
     private const float RadiationTick = 0.5f;
 
@@ -71,8 +74,12 @@ public class Mine : MonoBehaviour
         }
 
         if (radiationSeconds > 0f)
-            CorrosiveCloud.Create(transform.position, explosionRadius, radiationDamagePerTick, RadiationTick,
-                                  radiationSeconds, null, new Color(0.45f, 0.9f, 0.2f, 0.6f), "Radiation");
+        {
+            var radiation = CorrosiveCloud.Create(transform.position, explosionRadius, radiationDamagePerTick, RadiationTick,
+                                                  radiationSeconds, null, new Color(0.45f, 0.9f, 0.2f, 0.6f), "Radiation");
+            if (radiation != null && radiationVfxRadius > 0f)
+                radiation.AttachVfx(radiationVfxPrefab, explosionRadius / radiationVfxRadius);
+        }
 
         Destroy(gameObject);
     }
