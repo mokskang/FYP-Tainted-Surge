@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2018451384553960637}
   - component: {fileID: 4316152269007159415}
   m_Layer: 0
-  m_Name: Mine
+  m_Name: PurifyMine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

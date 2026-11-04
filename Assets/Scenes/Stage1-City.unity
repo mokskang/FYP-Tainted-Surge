@@ -11724,11 +11724,11 @@ MonoBehaviour:
     type: 3}
   purifyVfxPrefab: {fileID: 6685354085814781517, guid: f069a725bc38488aa40432b9d6394efb,
     type: 3}
-  mineModelPrefab: {fileID: 919132149155446097, guid: 07e26ba7ade207a4aaed2667aac14e5b,
+  mineModelPrefab: {fileID: 8591416662064195594, guid: 5da924d8bbfaa6b41b30d108d85f54f5,
     type: 3}
-  mineScale: 200
+  mineScale: 10
   modelRotationOffset: {x: 270, y: 0, z: 0}
-  nuclearMineModelPrefab: {fileID: 919132149155446097, guid: ba1c2ea9027b81d46b02c0c51b456251,
+  nuclearMineModelPrefab: {fileID: 3154822535825573421, guid: 38229b1bf24de9f499f9cee16898f412,
     type: 3}
   nuclearMineScale: 200
   purifyMineModelPrefab: {fileID: 2370848261851619746, guid: 2be04d808058f2644be4e2e5d197293a,
@@ -12014,6 +12014,13 @@ MonoBehaviour:
     type: 3}
   lastStandVfxPrefab: {fileID: 662976687211467739, guid: e2f1288805d6407eada2f464d2d0b0e7,
     type: 3}
+  maxShieldCap: 3
+  shieldColors:
+  - {r: 0.75, g: 1, b: 0.2, a: 1}
+  - {r: 0.298, g: 1, b: 0.582, a: 1}
+  - {r: 0.35, g: 0.8, b: 1, a: 1}
+  shieldColorProperty: _RimColor
+  colorChangeSpeed: 6
   burstDamage: 0
   burstRadius: 3
   extraShields: 0
@@ -71514,6 +71521,7 @@ SceneRoots:
   - {fileID: 1949267377}
   - {fileID: 571296744}
   - {fileID: 1208519689}
+  - {fileID: 1552222902}
   - {fileID: 1153672863}
   - {fileID: 1042567384}
   - {fileID: 774997944}
@@ -71532,4 +71540,3 @@ SceneRoots:
   - {fileID: 13739513806349143}
   - {fileID: 206488320}
   - {fileID: 816701746}
-  - {fileID: 1552222902}
