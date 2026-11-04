@@ -84,7 +84,7 @@ TrailRenderer:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 0.45050436
+        value: 0.7
         inSlope: 0
         outSlope: 0
         tangentMode: 0
