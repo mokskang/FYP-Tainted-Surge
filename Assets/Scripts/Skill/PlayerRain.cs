@@ -20,7 +20,10 @@ public class PlayerRain : MonoBehaviour
     public float rainRadius = 1.5f;
     [Tooltip("Clouds sit evenly round the player this far out.")]
     public float cloudDistance = 3.5f;
-    public float cloudHeight = 5f;
+    [Tooltip("How high above the player's feet the clouds float. The rain effects reach down to the ground from any height.")]
+    public float cloudHeight = 8f;
+    [Tooltip("The cloud height the rain effects were made for: their splashes and ground haze sit this far below the cloud, and their drops fall this far.")]
+    public float rainVfxDesignHeight = 5f;
 
     [Tooltip("Optional cloud model; a flat grey sphere is used when empty. It keeps its own prefab scale.")]
     public GameObject cloudModelPrefab;
@@ -141,12 +144,43 @@ public class PlayerRain : MonoBehaviour
                 GameObject rainFx = Instantiate(rainPrefab, cloud.transform);
                 rainFx.transform.localPosition = Vector3.zero;
                 rainFx.transform.localScale *= waveArea; // a wider rain for a bigger area
+                FitRainToHeight(rainFx.transform);
             }
 
             cloud.AddComponent<RainCloud>().Setup(model.transform);
             clouds.Add(cloud);
         }
         PlaceClouds();
+    }
+
+    /// The rain effects are made for a cloud rainVfxDesignHeight above the
+    /// ground. For another cloudHeight, the parts below the cloud (splashes,
+    /// ground haze) are put back on the ground, and the falling drops
+    /// (Stretched Billboard particles) live longer so they still reach it.
+    private void FitRainToHeight(Transform rainFx)
+    {
+        if (rainVfxDesignHeight <= 0f) return;
+        // Each part keeps its height above the ground (a splash 0, the haze
+        // 0.7 m), whatever the cloud's height and the effect's scale.
+        float scaleY = Mathf.Max(0.0001f, rainFx.localScale.y);
+        foreach (Transform part in rainFx)
+        {
+            Vector3 p = part.localPosition;
+            if (p.y >= 0f) continue;
+            float aboveGround = rainVfxDesignHeight + p.y;
+            p.y = (aboveGround - cloudHeight) / scaleY;
+            part.localPosition = p;
+        }
+
+        float fall = cloudHeight / rainVfxDesignHeight;
+        if (Mathf.Approximately(fall, 1f)) return;
+        foreach (var ps in rainFx.GetComponentsInChildren<ParticleSystem>())
+        {
+            var pr = ps.GetComponent<ParticleSystemRenderer>();
+            if (pr == null || pr.renderMode != ParticleSystemRenderMode.Stretch) continue;
+            var main = ps.main;
+            main.startLifetimeMultiplier *= fall;
+        }
     }
 
     /// Recolours the cloud for a branch through a property block, so the
