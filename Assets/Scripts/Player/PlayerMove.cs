@@ -1,9 +1,12 @@
 using UnityEngine;
 
-/// Moves the player with WASD, relative to the camera. With a Character
-/// Controller on the player (recommended) walls and buildings block the
-/// player, who slides along them and steps up kerbs; without one the player
-/// simply moves through everything.
+/// Moves the player relative to the camera: W walks up the screen, S back
+/// down it (A / D turn the camera instead, see CameraFollow), and the
+/// model faces the mouse pointer. Both can be switched back to the old
+/// way (WASD walking, facing where you walk). With a Character Controller
+/// on the player (recommended) walls and buildings block the player, who
+/// slides along them and steps up kerbs; without one the player simply
+/// moves through everything.
 public class PlayerMove : MonoBehaviour
 {
     public float moveSpeed = 5f;
@@ -16,6 +19,12 @@ public class PlayerMove : MonoBehaviour
 
     [Tooltip("How fast the model turns, in degrees per second.")]
     public float turnSpeed = 720f;
+
+    [Header("Controls")]
+    [Tooltip("The model faces the mouse pointer (the spot on the ground under it). Off: it faces where the player walks.")]
+    public bool faceMouse = true;
+    [Tooltip("Only W / S walk (up / down the screen); A / D are left to turn the camera (CameraFollow's keys). Off: A / D walk sideways too.")]
+    public bool forwardBackOnly = true;
 
     private CharacterController controller;
     private float fallSpeed;
@@ -32,7 +41,7 @@ public class PlayerMove : MonoBehaviour
 
     private void Update()
     {
-        float h = Input.GetAxisRaw("Horizontal");
+        float h = forwardBackOnly ? 0f : Input.GetAxisRaw("Horizontal");
         float v = Input.GetAxisRaw("Vertical");
 
         // "Up" and "right" on the screen, laid flat on the ground. They
@@ -43,7 +52,8 @@ public class PlayerMove : MonoBehaviour
         Vector3 forward = cam != null ? Flat(cam.transform.forward) : Vector3.forward;
 
         Vector3 move = (right * h + forward * v).normalized * moveSpeed;
-        FaceMoveDirection(move);
+        if (faceMouse && cam != null) FaceMouse(cam);
+        else FaceMoveDirection(move);
 
         if (controller == null || !controller.enabled)
         {
@@ -68,9 +78,37 @@ public class PlayerMove : MonoBehaviour
     private void FaceMoveDirection(Vector3 move)
     {
         if (model == null || move.sqrMagnitude < 0.01f) return;
+        TurnModel(move);
+    }
 
-        Quaternion facing = Quaternion.LookRotation(move, Vector3.up);
+    /// Turns the model toward the spot on the ground under the mouse pointer.
+    private void FaceMouse(Camera cam)
+    {
+        if (model == null) return;
+        Vector3? spot = MouseOnGround(cam, FeetY(transform));
+        if (spot == null) return;
+
+        Vector3 look = spot.Value - transform.position;
+        look.y = 0f;
+        if (look.sqrMagnitude < 0.01f) return; // pointer right on the player
+        TurnModel(look);
+    }
+
+    private void TurnModel(Vector3 direction)
+    {
+        Quaternion facing = Quaternion.LookRotation(direction, Vector3.up);
         model.rotation = Quaternion.RotateTowards(model.rotation, facing, turnSpeed * Time.deltaTime);
+    }
+
+    /// Where the mouse pointer meets the flat ground at height 'groundY',
+    /// or null when it points at the sky.
+    public static Vector3? MouseOnGround(Camera cam, float groundY)
+    {
+        Ray ray = cam.ScreenPointToRay(Input.mousePosition);
+        if (Mathf.Abs(ray.direction.y) < 0.0001f) return null;
+        float t = (groundY - ray.origin.y) / ray.direction.y;
+        if (t <= 0f) return null;
+        return ray.origin + ray.direction * t;
     }
 
     /// Height of the player's feet - the ground the fight happens on: the

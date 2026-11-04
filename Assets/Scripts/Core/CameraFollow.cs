@@ -1,8 +1,9 @@
 using UnityEngine;
 
 /// Keeps the camera at a fixed spot behind and above the player, always
-/// looking at them, and lets the player turn the view around them with Q
-/// and E (hold the key to keep turning).
+/// looking at them, and lets the player turn the view around them with A
+/// and D (hold the key to keep turning; PlayerMove leaves A / D to the
+/// camera).
 ///
 /// Where the camera sits is set by 'offset' alone, so moving the player or
 /// the camera around in the scene never knocks it off. Turning swings the
@@ -17,8 +18,8 @@ public class CameraFollow : MonoBehaviour
     public Vector3 offset = new Vector3(0f, 15f, -15f);
 
     [Header("Turning the view")]
-    public KeyCode turnLeftKey = KeyCode.Q;
-    public KeyCode turnRightKey = KeyCode.E;
+    public KeyCode turnLeftKey = KeyCode.A;
+    public KeyCode turnRightKey = KeyCode.D;
 
     [Tooltip("Degrees per second while the key is held.")]
     public float turnSpeed = 90f;

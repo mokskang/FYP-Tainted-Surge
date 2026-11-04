@@ -11576,6 +11576,8 @@ MonoBehaviour:
   gravity: 20
   model: {fileID: 276561616}
   turnSpeed: 720
+  faceMouse: 1
+  forwardBackOnly: 1
 --- !u!114 &379315893
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43514,8 +43516,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   target: {fileID: 379315888}
   offset: {x: 0, y: 30, z: -30}
-  turnLeftKey: 113
-  turnRightKey: 101
+  turnLeftKey: 97
+  turnRightKey: 100
   turnSpeed: 90
   turnSmoothing: 10
 --- !u!1001 &1462388178
