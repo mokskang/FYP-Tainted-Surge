@@ -12057,7 +12057,7 @@ MonoBehaviour:
   tickInterval: 0.25
   tickDamage: 18
   length: 12
-  width: 6
+  width: 10
   startWidth: 2
   nozzle: {fileID: 1990000011}
   nozzleOffset: 0.6
