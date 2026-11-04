@@ -27,9 +27,11 @@ public class SkillUpgradeUI : MonoBehaviour
         // the card that takes it there). Empty / null = nothing extra yet.
         public string maxBonus;
         public System.Action applyMax;
-        // Extra pollution on the pick that reaches MaxLevel (on top of the
-        // usual one), e.g. a Flamethrower Lv 5. Null = none.
+        // Pollution of the max bonus, e.g. a Flamethrower Lv 5. Null = none.
         public PollutionChange[] maxPollution;
+        // True: the pick that reaches MaxLevel gives only the max bonus and
+        // its pollution, not the usual per-level effect and pollution too.
+        public bool maxOnly;
 
         // Skills of one group (e.g. "Flamethrower") take one card between
         // them: two of them, drawn at random, as its two halves. Each keeps
@@ -612,6 +614,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Fast,
                 group = "Flamethrower",
                 available = FlamethrowerOn,
+                maxOnly = true,
                 pollution = new[] { Air(3) },
                 apply = () => { var f = Flamethrower(); if (f != null) f.damageMultiplier += 0.3f; },
                 maxBonus = "High-Pressure Butane: the flame becomes a straight jet. Width -33%, spray time -20%, damage +200%.",
@@ -632,6 +635,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Fast,
                 group = "Flamethrower",
                 available = FlamethrowerOn,
+                maxOnly = true,
                 pollution = new[] { Air(3) },
                 apply = () => { var f = Flamethrower(); if (f != null) { f.lengthMultiplier += 0.1f; f.widthMultiplier += 0.1f; } },
                 maxBonus = "Don't Play with Fire!: two small flames spray beside the main one, a third as long and as wide.",
@@ -644,9 +648,11 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Fast,
                 group = "Flamethrower",
                 available = FlamethrowerOn,
+                maxOnly = true,
                 pollution = new[] { Air(2), Waste(1) },
                 apply = () => { var f = Flamethrower(); if (f != null) { f.cooldownMultiplier *= 0.8f; f.durationMultiplier += 0.2f; } },
                 maxBonus = "Flame damage keeps climbing while it sprays, up to +50% after 3 s.",
+                maxPollution = new[] { Air(3), Waste(2), Soil(1) },
                 applyMax = () => { var f = Flamethrower(); if (f != null) { f.rampBonus = 0.5f; f.rampSeconds = 3f; } }
             },
             new SkillOption {
@@ -655,6 +661,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Fast,
                 group = "Flamethrower",
                 available = FlamethrowerOn,
+                maxOnly = true,
                 pollution = new[] { Air(2), Soil(2) },
                 apply = () => { var f = Flamethrower(); if (f != null) f.burnFraction += 0.5f; },
                 maxBonus = "Overheat Detonation: enemies the fire kills blow up in a dust blast, dealing 50% damage to the others nearby.",
@@ -882,7 +889,7 @@ public class SkillUpgradeUI : MonoBehaviour
         if (nameTexts[i] != null) nameTexts[i].text = pick.skillName;
         SetCardIcon(i, pick.skillName, pick.category);
         ShowLevelBalls(i, pick.level, pick.level, pick.category); // the next ball is the one this pick gives
-        FillParts(i, pick.category, LevelText(pick), pick.description + MaxBonusText(pick), PollutionOnPick(pick));
+        FillParts(i, pick.category, LevelText(pick), DescriptionOnPick(pick), PollutionOnPick(pick));
 
         DressCard(i, pick.category);
 
@@ -911,7 +918,7 @@ public class SkillUpgradeUI : MonoBehaviour
         ShowBallRow(ballRow, skill.level, skill.level, skill.category);
         PollutionChange[] pollution = PollutionOnPick(skill);
         if (chips != null) ShowPollutionChips(chips, pollution);
-        if (descText != null) descText.text = skill.description + MaxBonusText(skill) + (chips == null ? "\n" + PollutionChange.Describe(pollution) : "");
+        if (descText != null) descText.text = DescriptionOnPick(skill) + (chips == null ? "\n" + PollutionChange.Describe(pollution) : "");
         if (button == null) return;
 
         // The half wears its category's wide pair art, else its card base, or
@@ -1209,11 +1216,22 @@ public class SkillUpgradeUI : MonoBehaviour
         return "Lv " + skill.level + " -> " + (next >= MaxLevel ? "<b>MAX</b>" : next.ToString());
     }
 
+    /// What the card for picking 'skill' now says it does.
+    public static string DescriptionOnPick(SkillOption skill)
+    {
+        if (skill.maxOnly && skill.level + 1 >= MaxLevel && !string.IsNullOrEmpty(skill.maxBonus))
+            return "<b>MAX:</b> " + skill.maxBonus;
+        return skill.description + MaxBonusText(skill);
+    }
+
     /// What picking 'skill' now does to pollution: its usual change, plus its
-    /// max pollution when this pick reaches MaxLevel (same types added up).
+    /// max pollution when this pick reaches MaxLevel (same types added up),
+    /// or for a maxOnly skill just the max pollution.
     public static PollutionChange[] PollutionOnPick(SkillOption skill)
     {
-        if (skill.maxPollution == null || skill.maxPollution.Length == 0 || skill.level + 1 < MaxLevel) return skill.pollution;
+        bool maxing = skill.level + 1 >= MaxLevel;
+        if (maxing && skill.maxOnly) return skill.maxPollution ?? NoPollution;
+        if (skill.maxPollution == null || skill.maxPollution.Length == 0 || !maxing) return skill.pollution;
         var sum = new List<PollutionChange>();
         foreach (var list in new[] { skill.pollution, skill.maxPollution })
         {
@@ -1251,10 +1269,12 @@ public class SkillUpgradeUI : MonoBehaviour
             skill.level++;
         }
 
-        skill.apply?.Invoke();
+        // A maxOnly skill's last pick gives its max bonus alone (below).
+        bool usual = !(skill.maxOnly && skill.IsMaxed);
+        if (usual) skill.apply?.Invoke();
 
         // Fast skills push the meters up, Sustainable ones pull them down.
-        if (PollutionManager.Instance != null)
+        if (usual && PollutionManager.Instance != null)
             PollutionManager.Instance.Apply(skill.pollution);
 
         if (skill.IsMaxed)
