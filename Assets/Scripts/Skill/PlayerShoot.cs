@@ -12,6 +12,16 @@ public class PlayerShoot : MonoBehaviour
     public GameObject chainVfxPrefab;
     public GameObject impactVfxPrefab;
     public GameObject muzzleVfxPrefab;
+
+    [Header("Bullet look (optional)")]
+    [Tooltip("Model shown for each bullet instead of the plain sphere (its forward, Z, points the way it flies). Its colliders are switched off.")]
+    public GameObject bulletModelPrefab;
+    [Tooltip("Multiplies the model's own prefab size.")]
+    public float bulletModelScale = 1f;
+    [Tooltip("Trail behind bullets that pierce (Piercing Rounds): a prefab with a Trail Renderer and/or Particle Systems. It fades out on its own after the bullet is gone.")]
+    public GameObject pierceTrailPrefab;
+    [Tooltip("Trail once bullets pierce everything (Piercing Rounds Lv 5). Empty: the pierce trail above.")]
+    public GameObject pierceAllTrailPrefab;
     public int pierceLevel;
     public int extraTargets; // fires at (1 + extraTargets) nearest enemies per shot
 
@@ -206,6 +216,9 @@ public class PlayerShoot : MonoBehaviour
         b.pierceRemaining = pierceAll ? int.MaxValue : pierceLevel;
         b.damagePerPierce = pierceAll ? 0.1f : 0f;
         b.splitInto = fragmentCount;
+        b.UseModel(bulletModelPrefab, bulletModelScale);
+        if (pierceAll) TrailFollow.Attach(pierceAllTrailPrefab != null ? pierceAllTrailPrefab : pierceTrailPrefab, b);
+        else if (pierceLevel > 0) TrailFollow.Attach(pierceTrailPrefab, b);
 
         if (muzzle != null) VfxSpawner.Spawn(muzzleVfxPrefab, muzzle.position, muzzle.rotation);
         else VfxSpawner.Spawn(muzzleVfxPrefab, from, Quaternion.identity);

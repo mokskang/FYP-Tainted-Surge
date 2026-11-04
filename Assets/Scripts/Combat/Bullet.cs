@@ -29,6 +29,10 @@ public class Bullet : MonoBehaviour
     public int splitInto;
     public float fragmentDamageFraction = 0.4f;
 
+    // The bullet's look (set by UseModel); fragments take a smaller copy.
+    private GameObject modelPrefab;
+    private float modelScale = 1f;
+
     /// Called with the enemy's position when this bullet's direct hit kills
     /// it (not its splash). Symbiotic Vines' Healing Bloom listens for this.
     public System.Action<Vector3> killed;
@@ -36,6 +40,7 @@ public class Bullet : MonoBehaviour
     private const float FragmentSpread = 45f; // degrees either side of straight on
     private const float FragmentLife = 0.6f;
     private const float FragmentSize = 0.18f;
+    private const float FragmentModelShare = 0.6f; // a fragment's model, next to the bullet's
 
     private readonly HashSet<GameObject> hitSet = new HashSet<GameObject>();
     private int enemiesPierced;
@@ -62,6 +67,29 @@ public class Bullet : MonoBehaviour
         b.damage = damage;
         b.life = life;
         return b;
+    }
+
+    /// Shows 'prefab' instead of the plain sphere, at the prefab's own size
+    /// times 'scale' and turned so its forward (Z) points the way the bullet
+    /// flies. The model's colliders are switched off: the bullet's own
+    /// trigger sphere still does the hitting.
+    public void UseModel(GameObject prefab, float scale = 1f)
+    {
+        if (prefab == null) return;
+        modelPrefab = prefab;
+        modelScale = scale;
+
+        var rend = GetComponent<Renderer>();
+        if (rend != null) rend.enabled = false;
+
+        GameObject model = Instantiate(prefab, transform);
+        model.name = "Model";
+        foreach (var col in model.GetComponentsInChildren<Collider>()) col.enabled = false;
+        model.transform.localPosition = Vector3.zero;
+        float own = Mathf.Max(0.0001f, transform.localScale.x);
+        model.transform.localScale = prefab.transform.localScale * (scale / own);
+        if (velocity.sqrMagnitude > 0f)
+            model.transform.rotation = Quaternion.LookRotation(velocity.normalized, Vector3.up) * prefab.transform.localRotation;
     }
 
     private void Update()
@@ -165,6 +193,7 @@ public class Bullet : MonoBehaviour
 
             Bullet fragment = Spawn(transform.position, dir * speed, damage * fragmentDamageFraction, FragmentLife, FragmentSize);
             fragment.impactVfxPrefab = impactVfxPrefab;
+            fragment.UseModel(modelPrefab, modelScale * FragmentModelShare);
             fragment.hitSet.UnionWith(hitSet);
         }
     }
