@@ -36804,7 +36804,7 @@ MonoBehaviour:
     splitInto: 0
     deathVfx: {fileID: 0}
     flying: 0
-    trailVfx: {fileID: 2466708169640345587, guid: 643f7faaddac4b43854e0a2912d27088, type: 3}
+    trailVfx: {fileID: 0}
     mudPatchVfx: {fileID: 0}
   - name: Runner
     pollutionType: 0
@@ -36834,7 +36834,7 @@ MonoBehaviour:
     deathVfx: {fileID: 7950128309445432811, guid: 2f383f8c6b4223e4686eb5a15459a855,
       type: 3}
     flying: 0
-    trailVfx: {fileID: 8065665786651714180, guid: ab9b2d22c97746cd95779c8716ff3182, type: 3}
+    trailVfx: {fileID: 0}
     mudPatchVfx: {fileID: 0}
   - name: Crawler
     pollutionType: 3
@@ -36850,7 +36850,7 @@ MonoBehaviour:
       type: 3}
     flying: 0
     trailVfx: {fileID: 0}
-    mudPatchVfx: {fileID: 2094163682355963957, guid: 46409f823f0342a7916f2fdffa4e93b6, type: 3}
+    mudPatchVfx: {fileID: 1631784137235253402, guid: 46409f823f0342a7916f2fdffa4e93b6, type: 3}
   eliteTypes:
   - name: Boulder Rusher
     pollutionType: 3
@@ -36866,7 +36866,7 @@ MonoBehaviour:
       type: 3}
     flying: 0
     trailVfx: {fileID: 0}
-    mudPatchVfx: {fileID: 6237969728424281699, guid: 7e102a277804468db291c5e418ac705c, type: 3}
+    mudPatchVfx: {fileID: 1064942989025391608, guid: 7e102a277804468db291c5e418ac705c, type: 3}
     kind: 0
     packSize: 1
     packInterval: 25
@@ -36885,7 +36885,7 @@ MonoBehaviour:
     deathVfx: {fileID: 6685354085814781517, guid: 0a735d9f77a2d614684f627aaad11f9a,
       type: 3}
     flying: 0
-    trailVfx: {fileID: 4660916666998071162, guid: adc8a5c25d3f44c7aa8d2e4364cd1aba, type: 3}
+    trailVfx: {fileID: 3276188673287913532, guid: adc8a5c25d3f44c7aa8d2e4364cd1aba, type: 3}
     mudPatchVfx: {fileID: 0}
     kind: 1
     packSize: 1
@@ -36904,13 +36904,14 @@ MonoBehaviour:
     deathVfx: {fileID: 7950128309445432811, guid: 2f383f8c6b4223e4686eb5a15459a855,
       type: 3}
     flying: 0
-    trailVfx: {fileID: 5700353355093606767, guid: b1fe42ef39474fbd80cbaea513ba9ae3, type: 3}
+    trailVfx: {fileID: 0}
     mudPatchVfx: {fileID: 0}
     kind: 2
     packSize: 1
     packInterval: 25
     projectilePrefab: {fileID: 0}
-    attackVfx: {fileID: 4494289139160384286, guid: 5b1a226d912b4800b267e34463b25df6,
+    projectileTrailVfx: {fileID: 662976687211467739, guid: b1fe42ef39474fbd80cbaea513ba9ae3, type: 3}
+    attackVfx: {fileID: 8852380287587554198, guid: 5b1a226d912b4800b267e34463b25df6,
       type: 3}
   - name: Fume Spirit
     pollutionType: 0

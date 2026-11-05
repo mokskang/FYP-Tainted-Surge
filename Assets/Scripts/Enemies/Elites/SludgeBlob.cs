@@ -12,9 +12,10 @@ public class SludgeBlob : MonoBehaviour
     public GameObject splashVfxPrefab;
 
     private float t;
+    private GameObject trail;
 
     public static SludgeBlob Launch(Vector3 from, Vector3 to, float flightTime, float arcHeight, float splashRadius,
-                                    float damage, GameObject prefab, Color color, GameObject splashVfx)
+                                    float damage, GameObject prefab, Color color, GameObject splashVfx, GameObject trailVfx = null)
     {
         GameObject go;
         if (prefab != null) go = Instantiate(prefab, from, Quaternion.identity);
@@ -36,6 +37,11 @@ public class SludgeBlob : MonoBehaviour
         blob.splashRadius = splashRadius;
         blob.damage = damage;
         blob.splashVfxPrefab = splashVfx;
+        if (trailVfx != null)
+        {
+            // The trail stays behind when the blob lands, letting its last drops fall.
+            blob.trail = Instantiate(trailVfx, from, Quaternion.identity, go.transform);
+        }
         return blob;
     }
 
@@ -52,6 +58,17 @@ public class SludgeBlob : MonoBehaviour
     private void Land()
     {
         VfxSpawner.Spawn(splashVfxPrefab, to, Quaternion.identity);
+        if (trail != null)
+        {
+            float linger = 0f;
+            foreach (var ps in trail.GetComponentsInChildren<ParticleSystem>())
+            {
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                linger = Mathf.Max(linger, ps.main.startLifetime.constantMax);
+            }
+            trail.transform.SetParent(null, true);
+            Destroy(trail, linger);
+        }
         var player = GameObject.FindGameObjectWithTag("Player");
         if (player != null)
         {

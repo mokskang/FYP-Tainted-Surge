@@ -51,6 +51,8 @@ public class EnemySpawner : MonoBehaviour
         public float packInterval = 3f;
         [Tooltip("Sludge Spitter: the flying blob (empty: a sphere in its colour).")]
         public GameObject projectilePrefab;
+        [Tooltip("Sludge Spitter: trail the blob leaves as it flies (e.g. sludge dripping off it).")]
+        public GameObject projectileTrailVfx;
         [Tooltip("Sludge Spitter: where its blob lands. Fume Spirit: the fumes it leaves.")]
         public GameObject attackVfx;
     }
@@ -242,8 +244,8 @@ public class EnemySpawner : MonoBehaviour
             case EliteKind.SludgeSpitter:
                 var spit = c.gameObject.AddComponent<SludgeSpitter>();
                 spit.blobPrefab = e.projectilePrefab;
+                spit.blobTrailVfx = e.projectileTrailVfx;
                 spit.splashVfxPrefab = e.attackVfx;
-                spit.blobColor = PollutionPalette.ColorOf(PollutionType.Water);
                 break;
             case EliteKind.FumeSpirit:
                 c.gameObject.AddComponent<FumeSpirit>().fumeVfxPrefab = e.attackVfx;
