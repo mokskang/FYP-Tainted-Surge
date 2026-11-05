@@ -27,6 +27,11 @@ public class EnemySpawner : MonoBehaviour
 
         [Tooltip("Flies straight at the player over buildings instead of walking round them on the NavMesh.")]
         public bool flying;
+
+        [Tooltip("Trail left while it moves (a World-space effect emitting by distance), kept at the middle of its body.")]
+        public GameObject trailVfx;
+        [Tooltip("Soil: mud patches it leaves along its way (this effect), slowing the player who steps in them.")]
+        public GameObject mudPatchVfx;
     }
 
     /// The kinds of elite with their own behaviour (one per pollution meter).
@@ -34,17 +39,16 @@ public class EnemySpawner : MonoBehaviour
 
     /// An elite of its own kind for one pollution meter: it appears instead
     /// of a plain bigger elite of that family once the meter is High
-    /// (highFrom). One that comes in packs (packSize > 1, e.g. Can Popper)
-    /// isn't rolled for: a pack is sent every packInterval seconds while
-    /// the meter is High.
+    /// (highFrom). Can Poppers aren't rolled for: packSize of them dart
+    /// across the map every packInterval seconds while Waste is High.
     [System.Serializable]
     public class EliteType : EnemyType
     {
         public EliteKind kind;
-        [Tooltip("How many come out at once (Can Popper: a pack running across the map). 1 = one at a time, rolled like other elites.")]
+        [Tooltip("Can Popper: how many are sent at once, each darting its own way across the map.")]
         public int packSize = 1;
-        [Tooltip("Seconds between packs, while the meter is High.")]
-        public float packInterval = 25f;
+        [Tooltip("Can Popper: seconds between sends, while the meter is High.")]
+        public float packInterval = 3f;
         [Tooltip("Sludge Spitter: the flying blob (empty: a sphere in its colour).")]
         public GameObject projectilePrefab;
         [Tooltip("Sludge Spitter: where its blob lands. Fume Spirit: the fumes it leaves.")]
@@ -152,7 +156,7 @@ public class EnemySpawner : MonoBehaviour
         eliteTypes = new EliteType[]
         {
             new EliteType { name = "Boulder Rusher", kind = EliteKind.BoulderRusher, pollutionType = PollutionType.Soil,  hpMult = 4f,   speedMult = 0.9f, damageMult = 2f,   scale = 1.6f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Soil), Color.white, 0.3f) },
-            new EliteType { name = "Can Popper",     kind = EliteKind.CanPopper,     pollutionType = PollutionType.Waste, hpMult = 0.4f, speedMult = 2.6f, damageMult = 0.8f, scale = 0.5f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Waste), Color.white, 0.3f), packSize = 10, packInterval = 25f },
+            new EliteType { name = "Can Popper",     kind = EliteKind.CanPopper,     pollutionType = PollutionType.Waste, hpMult = 0.4f, speedMult = 4f,   damageMult = 0.8f, scale = 0.5f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Waste), Color.white, 0.3f), packSize = 1, packInterval = 3f },
             new EliteType { name = "Sludge Spitter", kind = EliteKind.SludgeSpitter, pollutionType = PollutionType.Water, hpMult = 2.5f, speedMult = 0.8f, damageMult = 1.5f, scale = 1.3f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Water), Color.white, 0.3f) },
             new EliteType { name = "Fume Spirit",    kind = EliteKind.FumeSpirit,    pollutionType = PollutionType.Air,   hpMult = 1.5f, speedMult = 1.3f, damageMult = 1.2f, scale = 1f,   color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Air), Color.white, 0.3f), flying = true },
         };
@@ -163,11 +167,11 @@ public class EnemySpawner : MonoBehaviour
     {
         if (eliteTypes == null) return null;
         foreach (var e in eliteTypes)
-            if (e != null && e.pollutionType == type && e.packSize <= 1) return e;
+            if (e != null && e.pollutionType == type && e.kind != EliteKind.CanPopper) return e;
         return null;
     }
 
-    /// Packs (Can Popper) go out every packInterval while their meter is High.
+    /// Can Poppers go out every packInterval while their meter is High.
     private void UpdatePacks()
     {
         if (eliteTypes == null) return;
@@ -177,9 +181,9 @@ public class EnemySpawner : MonoBehaviour
         for (int i = 0; i < eliteTypes.Length; i++)
         {
             EliteType e = eliteTypes[i];
-            if (e == null || e.packSize <= 1) continue;
+            if (e == null || e.kind != EliteKind.CanPopper) continue;
             bool high = pollution != null && pollutionDifficulty > 0f && pollution.Get(e.pollutionType) >= highFrom;
-            if (!high) { packTimers[i] = Mathf.Min(packTimers[i], 3f); continue; } // the first pack soon after it turns High
+            if (!high) { packTimers[i] = 3f; continue; } // the first one 3 s after the meter turns High
             packTimers[i] -= Time.deltaTime;
             if (packTimers[i] > 0f) continue;
             packTimers[i] = Mathf.Max(1f, e.packInterval);
@@ -187,29 +191,28 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    /// A pack of 'packSize' runs in a straight line across the map, from
-    /// spawnDistance out on one side, through near the player, and away.
+    /// 'packSize' Can Poppers, each darting in a straight line across the
+    /// map its own way: from spawnDistance out on a random side, through a
+    /// random spot within popperSpread of the player, and away.
     public void SendPack(EliteType e)
     {
         if (player == null) return;
-        float angle = Random.Range(0f, Mathf.PI * 2f);
-        Vector3 side = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
-        Vector3 aim = player.position + new Vector3(Random.Range(-3f, 3f), 0f, Random.Range(-3f, 3f));
-        Vector3 start = player.position + side * spawnDistance;
-        Vector3 dir = aim - start;
-        dir.y = 0f;
-        dir.Normalize();
-        Vector3 across = Vector3.Cross(Vector3.up, dir);
-
-        for (int i = 0; i < e.packSize; i++)
+        for (int i = 0; i < Mathf.Max(1, e.packSize); i++)
         {
-            // A loose bunch: spread across the line and a little along it.
-            Vector3 pos = start + across * Random.Range(-2.5f, 2.5f) - dir * Random.Range(0f, 3f);
-            EnemyChase c = SpawnElite(e, pos);
+            float angle = Random.Range(0f, Mathf.PI * 2f);
+            Vector3 start = player.position + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * spawnDistance;
+            Vector2 near = Random.insideUnitCircle * popperSpread;
+            Vector3 dir = player.position + new Vector3(near.x, 0f, near.y) - start;
+            dir.y = 0f;
+            dir.Normalize();
+            EnemyChase c = SpawnElite(e, start);
             var popper = c != null ? c.GetComponent<CanPopper>() : null;
             if (popper != null) { popper.direction = dir; popper.leaveDistance = spawnDistance * 2.5f; }
         }
     }
+
+    [Tooltip("Can Poppers cross within this many metres of the player, each a different way.")]
+    public float popperSpread = 8f;
 
     /// One elite of its own kind: built like any enemy of its family (its
     /// own stats, model and colour), worth elite XP, with its behaviour.
@@ -517,6 +520,8 @@ public class EnemySpawner : MonoBehaviour
 
         if (!boss && t.splitInto > 0) chase.onKilled += () => Split(t, chase);
 
+        AddTrails(t, enemy, chase);
+
         return chase;
     }
 
@@ -547,6 +552,38 @@ public class EnemySpawner : MonoBehaviour
             piece.xpValue = parent.xpValue * 0.5f;
             piece.deathVfxScale = parent.deathVfxScale * 0.5f;
         }
+    }
+
+    /// The family's moving trail (kept at the middle of its body) and, for
+    /// Soil, the mud it leaves behind.
+    private static void AddTrails(EnemyType t, GameObject enemy, EnemyChase chase)
+    {
+        if (t.trailVfx != null)
+        {
+            GameObject trail = Instantiate(t.trailVfx, BodyCenter(enemy), Quaternion.identity, enemy.transform);
+            trail.name = "Trail";
+        }
+        if (t.mudPatchVfx != null)
+        {
+            var mud = enemy.AddComponent<MudTrail>();
+            mud.patchVfx = t.mudPatchVfx;
+            mud.radius = Mathf.Max(1f, chase.bodyRadius);
+        }
+    }
+
+    /// The middle of a model, from its renderers (they are up to date the
+    /// moment it is placed; a collider may not be yet).
+    private static Vector3 BodyCenter(GameObject model)
+    {
+        bool any = false;
+        Bounds b = new Bounds();
+        foreach (var rend in model.GetComponentsInChildren<Renderer>())
+        {
+            if (rend.bounds.extents.sqrMagnitude <= 0f) continue;
+            if (!any) { b = rend.bounds; any = true; }
+            else b.Encapsulate(rend.bounds);
+        }
+        return any ? b.center : model.transform.position;
     }
 
     /// Half the width of a model seen from above, measured from its

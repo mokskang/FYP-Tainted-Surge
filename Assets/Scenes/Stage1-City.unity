@@ -36804,6 +36804,8 @@ MonoBehaviour:
     splitInto: 0
     deathVfx: {fileID: 0}
     flying: 0
+    trailVfx: {fileID: 2466708169640345587, guid: 643f7faaddac4b43854e0a2912d27088, type: 3}
+    mudPatchVfx: {fileID: 0}
   - name: Runner
     pollutionType: 0
     hpMult: 0.5
@@ -36817,6 +36819,8 @@ MonoBehaviour:
     deathVfx: {fileID: 5664025590340595064, guid: 6c49f56300027434da8ea39a7b73b19b,
       type: 3}
     flying: 0
+    trailVfx: {fileID: 8852380287587554198, guid: 451f3409f77a40c1bc91a1e9566b6d13, type: 3}
+    mudPatchVfx: {fileID: 0}
   - name: Brute
     pollutionType: 1
     hpMult: 1
@@ -36830,6 +36834,8 @@ MonoBehaviour:
     deathVfx: {fileID: 7950128309445432811, guid: 2f383f8c6b4223e4686eb5a15459a855,
       type: 3}
     flying: 0
+    trailVfx: {fileID: 8065665786651714180, guid: ab9b2d22c97746cd95779c8716ff3182, type: 3}
+    mudPatchVfx: {fileID: 0}
   - name: Crawler
     pollutionType: 3
     hpMult: 2
@@ -36843,6 +36849,8 @@ MonoBehaviour:
     deathVfx: {fileID: 3930200746772542007, guid: 3be6e044a7bf3bf4a912a62969f95aca,
       type: 3}
     flying: 0
+    trailVfx: {fileID: 0}
+    mudPatchVfx: {fileID: 2094163682355963957, guid: 46409f823f0342a7916f2fdffa4e93b6, type: 3}
   eliteTypes:
   - name: Boulder Rusher
     pollutionType: 3
@@ -36856,6 +36864,8 @@ MonoBehaviour:
     deathVfx: {fileID: 3930200746772542007, guid: 3be6e044a7bf3bf4a912a62969f95aca,
       type: 3}
     flying: 0
+    trailVfx: {fileID: 0}
+    mudPatchVfx: {fileID: 6237969728424281699, guid: 7e102a277804468db291c5e418ac705c, type: 3}
     kind: 0
     packSize: 1
     packInterval: 25
@@ -36864,7 +36874,7 @@ MonoBehaviour:
   - name: Can Popper
     pollutionType: 2
     hpMult: 0.4
-    speedMult: 2.6
+    speedMult: 4
     damageMult: 0.8
     scale: 1
     color: {r: 0.846, g: 0.547, b: 0.739, a: 1}
@@ -36873,9 +36883,11 @@ MonoBehaviour:
     deathVfx: {fileID: 6685354085814781517, guid: 0a735d9f77a2d614684f627aaad11f9a,
       type: 3}
     flying: 0
+    trailVfx: {fileID: 4660916666998071162, guid: adc8a5c25d3f44c7aa8d2e4364cd1aba, type: 3}
+    mudPatchVfx: {fileID: 0}
     kind: 1
-    packSize: 10
-    packInterval: 25
+    packSize: 1
+    packInterval: 3
     projectilePrefab: {fileID: 0}
     attackVfx: {fileID: 0}
   - name: Sludge Spitter
@@ -36890,6 +36902,8 @@ MonoBehaviour:
     deathVfx: {fileID: 7950128309445432811, guid: 2f383f8c6b4223e4686eb5a15459a855,
       type: 3}
     flying: 0
+    trailVfx: {fileID: 5700353355093606767, guid: b1fe42ef39474fbd80cbaea513ba9ae3, type: 3}
+    mudPatchVfx: {fileID: 0}
     kind: 2
     packSize: 1
     packInterval: 25
@@ -36908,12 +36922,15 @@ MonoBehaviour:
     deathVfx: {fileID: 5664025590340595064, guid: 6c49f56300027434da8ea39a7b73b19b,
       type: 3}
     flying: 1
+    trailVfx: {fileID: 320808613019509633, guid: 9f39a556652348b39c72daf7103d7141, type: 3}
+    mudPatchVfx: {fileID: 0}
     kind: 3
     packSize: 1
     packInterval: 25
     projectilePrefab: {fileID: 0}
     attackVfx: {fileID: 8852380287587554198, guid: 25ff7af5b41748a998d5af69abce9b5f,
       type: 3}
+  popperSpread: 8
 --- !u!4 &1208519689
 Transform:
   m_ObjectHideFlags: 0

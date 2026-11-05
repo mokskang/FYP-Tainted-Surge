@@ -30,6 +30,19 @@ public class PlayerMove : MonoBehaviour
     // as ground.
     private float floorY;
     private float lastViewYaw = float.NaN;
+    private float slowMultiplier = 1f;
+    private float slowTimer;
+
+    /// How much slows hold the player back right now (1 = not slowed).
+    public float SlowMultiplier => slowMultiplier;
+
+    /// Slows the player to 'multiplier' of their speed for 'seconds' (the
+    /// stronger slow and the longer time win), e.g. mud left by Soil enemies.
+    public void ApplySlow(float multiplier, float seconds)
+    {
+        if (slowTimer <= 0f || multiplier < slowMultiplier) slowMultiplier = multiplier;
+        slowTimer = Mathf.Max(slowTimer, seconds);
+    }
 
     private void Awake()
     {
@@ -42,6 +55,12 @@ public class PlayerMove : MonoBehaviour
         float h = Input.GetAxisRaw("Horizontal");
         float v = Input.GetAxisRaw("Vertical");
 
+        if (slowTimer > 0f)
+        {
+            slowTimer -= Time.deltaTime;
+            if (slowTimer <= 0f) slowMultiplier = 1f;
+        }
+
         // "Up" and "right" on the screen, laid flat on the ground. They
         // follow the camera, which can be turned with Q / E (CameraFollow),
         // so W always walks toward the top of the screen.
@@ -51,7 +70,7 @@ public class PlayerMove : MonoBehaviour
 
         TurnWithView(forward, cam != null);
 
-        Vector3 move = (right * h + forward * v).normalized * moveSpeed;
+        Vector3 move = (right * h + forward * v).normalized * moveSpeed * slowMultiplier;
         FaceMoveDirection(move);
 
         if (controller == null || !controller.enabled)
