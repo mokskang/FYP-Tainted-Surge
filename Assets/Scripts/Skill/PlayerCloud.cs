@@ -22,6 +22,9 @@ public class PlayerCloud : MonoBehaviour
     public GameObject vfxPrefab;
     [Tooltip("Cloud radius the effect prefab was built for (its Shape radius); it is scaled to fit every other size.")]
     public float vfxRadius = 4.5f;
+    [Tooltip("Clouds settle anywhere around the player from Min Spawn Distance out to this far (metres), not on the player. The merged Corrosion Fog stays on the player.")]
+    public float spawnRange = 12f;
+    public float minSpawnDistance = 2f;
     [Tooltip("Raises the effect a little above the ground, so low bubbles aren't hidden by uneven tiles.")]
     public float vfxLift = 0.1f;
     [Tooltip("Corrosion Fog (Lv 5): the one big merged cloud uses this effect instead. Empty: the usual effect, scaled up.")]
@@ -74,12 +77,21 @@ public class PlayerCloud : MonoBehaviour
         }
     }
 
+    /// A random point evenly spread over the ring between 'inner' and 'outer'.
+    private static Vector2 RandomInRing(float inner, float outer)
+    {
+        float angle = Random.Range(0f, Mathf.PI * 2f);
+        float d = Mathf.Sqrt(Random.Range(inner * inner, outer * outer));
+        return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * d;
+    }
+
     private void DropCloud()
     {
         float r = Radius;
 
-        // Spread around the player so several clouds don't sit in one spot.
-        Vector2 offset = merged ? Vector2.zero : Random.insideUnitCircle * r;
+        // Anywhere around the player (evenly over the ring between
+        // minSpawnDistance and spawnRange), not on top of them.
+        Vector2 offset = merged ? Vector2.zero : RandomInRing(minSpawnDistance, Mathf.Max(minSpawnDistance, spawnRange) * PlayerStats.AreaOf(this));
         Vector3 pos = new Vector3(transform.position.x + offset.x, 0f, transform.position.z + offset.y);
         pos.y = CorrosiveCloud.GroundY(pos, r, PlayerMove.FeetY(transform));
 

@@ -44,6 +44,7 @@ public class RainCloud : MonoBehaviour
     {
         model = cloudModel;
         Radius = radius;
+        if (wantFaded && fadeMaterial != null) alpha = fadedAlpha; // see-through from the start
         fullScale = model.localScale;
         model.localScale = Vector3.zero;
         phase = Random.Range(0f, Mathf.PI * 2f);

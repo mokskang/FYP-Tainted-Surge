@@ -28,7 +28,9 @@ public class PlayerRain : MonoBehaviour
     public float rainVfxRadius = 1.5f;
 
     [Header("See-through clouds")]
-    [Tooltip("A cloud between the camera and the player turns see-through, so the player stays in view.")]
+    [Tooltip("Every cloud is see-through all the time.")]
+    public bool alwaysSeeThrough = true;
+    [Tooltip("Otherwise: a cloud between the camera and the player turns see-through, so the player stays in view.")]
     public bool fadeBlockingClouds = true;
     [Tooltip("See-through material for a fading cloud (a transparent Lit material); its colour and alpha are set per cloud.")]
     public Material cloudFadeMaterial;
@@ -167,6 +169,7 @@ public class PlayerRain : MonoBehaviour
             look.fadeColor = fadeColor;
             look.fadedAlpha = fadedAlpha;
             look.fadeSpeed = fadeSpeed;
+            look.SetFaded(alwaysSeeThrough);
             look.Setup(model.transform, CloudRadius(model));
             clouds.Add(cloud);
         }
@@ -242,7 +245,7 @@ public class PlayerRain : MonoBehaviour
         {
             var look = cloud.GetComponent<RainCloud>();
             if (look == null) continue;
-            look.SetFaded(fadeBlockingClouds && cam != null && Blocks(eye, transform.position, cloud.transform.position, look.Radius));
+            look.SetFaded(alwaysSeeThrough || (fadeBlockingClouds && cam != null && Blocks(eye, transform.position, cloud.transform.position, look.Radius)));
         }
     }
 
