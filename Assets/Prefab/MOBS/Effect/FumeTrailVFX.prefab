@@ -320,7 +320,7 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 1.0
+      scalar: 1
       minScalar: 0.6
       maxCurve:
         serializedVersion: 2
@@ -1022,7 +1022,7 @@ ParticleSystem:
           time: 0
           value: 0.4
           inSlope: 0
-          outSlope: 2.9999999999999996
+          outSlope: 3
           tangentMode: 0
           weightedMode: 0
           inWeight: 0.33333334
@@ -1030,7 +1030,7 @@ ParticleSystem:
         - serializedVersion: 3
           time: 0.2
           value: 1
-          inSlope: 2.9999999999999996
+          inSlope: 3
           outSlope: -1.25
           tangentMode: 0
           weightedMode: 0
@@ -5317,7 +5317,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationX:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 0
       minScalar: 0
       maxCurve:
@@ -5370,7 +5370,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationY:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 0
       minScalar: 0
       maxCurve:
