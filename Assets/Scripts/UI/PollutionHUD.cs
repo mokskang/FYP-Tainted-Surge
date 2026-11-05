@@ -187,6 +187,13 @@ public class PollutionHUD : MonoBehaviour
         text.color = c;
     }
 
+    // How strong the screen tint gets (alpha at its heaviest): the coloured
+    // edges and the haze over the whole view, and the red warning pulse.
+    private const float TintEdges = 0.35f;   // was 0.6
+    private const float TintHaze = 0.08f;    // was 0.16
+    private const float DangerBase = 0.06f;  // was 0.12
+    private const float DangerPulse = 0.12f; // was 0.28
+
     private void UpdateAtmosphere(float now)
     {
         // Mix the four colours, weighting each by its meter squared so the
@@ -212,12 +219,14 @@ public class PollutionHUD : MonoBehaviour
         float average01 = shownSum / (PollutionManager.TypeCount * PollutionManager.MaxValue);
         float strength = Mathf.InverseLerp(0.15f, 0.9f, average01);
 
-        vignette.color = new Color(r, g, b, 0.6f * strength);
-        haze.color = new Color(r, g, b, 0.16f * strength);
+        vignette.color = new Color(r, g, b, TintEdges * strength);
+        haze.color = new Color(r, g, b, TintHaze * strength);
 
+        // Red edges pulse once a meter passes its warning line - kept soft
+        // (and slower) so they warn without taking over the screen.
         float danger = Mathf.InverseLerp(manager.WarningLevel, PollutionManager.MaxValue, manager.Highest);
-        float dangerPulse = 0.5f + 0.5f * Mathf.Sin(now * (2f + 4f * danger));
-        dangerVignette.color = new Color(0.85f, 0.08f, 0.08f, danger * (0.12f + 0.28f * dangerPulse));
+        float dangerPulse = 0.5f + 0.5f * Mathf.Sin(now * (1.5f + 2.5f * danger));
+        dangerVignette.color = new Color(0.85f, 0.08f, 0.08f, danger * (DangerBase + DangerPulse * dangerPulse));
     }
 
     private void UpdateBanner(float dt)

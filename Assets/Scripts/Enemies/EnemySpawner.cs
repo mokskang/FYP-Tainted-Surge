@@ -278,7 +278,12 @@ public class EnemySpawner : MonoBehaviour
         runTime += Time.deltaTime;
         if (halted) return;
 
-        UpdatePacks();
+        // A pollution boss is the whole encounter: regular waves and elites
+        // (Can Poppers included) hold off until it is dead.
+        var pollution = PollutionManager.Instance;
+        bool bossUp = pollution != null && pollution.BossActive;
+
+        if (!bossUp) UpdatePacks();
 
         timer -= Time.deltaTime;
         if (timer > 0f) return;
@@ -287,10 +292,7 @@ public class EnemySpawner : MonoBehaviour
         interval *= PollutionIntervalFactor();
         timer = Mathf.Max(minSpawnInterval * 0.5f, interval);
 
-        // A pollution boss is the whole encounter: regular waves hold off
-        // until it is dead.
-        var pollution = PollutionManager.Instance;
-        if (pollution != null && pollution.BossActive) return;
+        if (bossUp) return;
 
         SpawnEnemy();
     }

@@ -12,7 +12,7 @@ public class SludgeSpitter : EliteMover
     public float firstSpitDelay = 0.6f;
     public float flightTime = 0.9f;
     public float arcHeight = 3f;
-    public float splashRadius = 1.6f;
+    public float splashRadius = 2.4f;
     [Tooltip("The splash's damage, times its touch damage.")]
     public float splashDamageMult = 1f;
     [Tooltip("The flying blob (empty: a small sphere in its colour).")]
@@ -20,8 +20,9 @@ public class SludgeSpitter : EliteMover
     public Color blobColor = new Color(0.3f, 0.68f, 0.66f); // the Spitter's blue-green
     [Tooltip("Trail the blob leaves as it flies (e.g. sludge dripping off it).")]
     public GameObject blobTrailVfx;
-    [Tooltip("Played where the blob lands.")]
+    [Tooltip("Played where the blob lands, built for a splash of Splash Vfx Radius and scaled to the real one.")]
     public GameObject splashVfxPrefab;
+    public float splashVfxRadius = 1.6f;
     [Tooltip("Seconds from the start of the spit (its Animator's Spit trigger: swell, look up) to the blob flying out.")]
     public float spitWindUp = 0.5f;
 
@@ -62,6 +63,6 @@ public class SludgeSpitter : EliteMover
         Vector3 to = self.Target.position;
         to.y = PlayerMove.FeetY(self.Target);
         SludgeBlob.Launch(from, to, flightTime, arcHeight, splashRadius, self.contactDamage * splashDamageMult,
-                          blobPrefab, blobColor, splashVfxPrefab, blobTrailVfx);
+                          blobPrefab, blobColor, splashVfxPrefab, blobTrailVfx, splashVfxRadius);
     }
 }

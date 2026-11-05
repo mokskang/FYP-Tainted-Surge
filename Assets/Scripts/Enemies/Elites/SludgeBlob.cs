@@ -10,12 +10,15 @@ public class SludgeBlob : MonoBehaviour
     public float splashRadius = 1.6f;
     public float damage = 10f;
     public GameObject splashVfxPrefab;
+    [Tooltip("The splash radius the splash effect was built for (0: shown at its own size).")]
+    public float splashVfxRadius;
 
     private float t;
     private GameObject trail;
 
     public static SludgeBlob Launch(Vector3 from, Vector3 to, float flightTime, float arcHeight, float splashRadius,
-                                    float damage, GameObject prefab, Color color, GameObject splashVfx, GameObject trailVfx = null)
+                                    float damage, GameObject prefab, Color color, GameObject splashVfx, GameObject trailVfx = null,
+                                    float splashVfxRadius = 0f)
     {
         GameObject go;
         if (prefab != null) go = Instantiate(prefab, from, Quaternion.identity);
@@ -37,6 +40,7 @@ public class SludgeBlob : MonoBehaviour
         blob.splashRadius = splashRadius;
         blob.damage = damage;
         blob.splashVfxPrefab = splashVfx;
+        blob.splashVfxRadius = splashVfxRadius;
         if (trailVfx != null)
         {
             // The trail stays behind when the blob lands, letting its last drops fall.
@@ -57,7 +61,8 @@ public class SludgeBlob : MonoBehaviour
 
     private void Land()
     {
-        VfxSpawner.Spawn(splashVfxPrefab, to, Quaternion.identity);
+        GameObject fx = VfxSpawner.Spawn(splashVfxPrefab, to, Quaternion.identity);
+        if (fx != null && splashVfxRadius > 0f) fx.transform.localScale *= splashRadius / splashVfxRadius;
         if (trail != null)
         {
             float linger = 0f;
