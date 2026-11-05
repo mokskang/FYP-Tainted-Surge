@@ -11718,8 +11718,8 @@ MonoBehaviour:
   maxMines: 3
   baseDamage: 18
   damagePerLevel: 6
-  baseRadius: 3
-  radiusPerLevel: 0.3
+  baseRadius: 4
+  radiusPerLevel: 0.4
   triggerRadius: 1.5
   explosionVfxPrefab: {fileID: 6685354085814781517, guid: 0a735d9f77a2d614684f627aaad11f9a,
     type: 3}
@@ -11728,11 +11728,13 @@ MonoBehaviour:
   nuclearVfxRadius: 21
   radiationVfxPrefab: {fileID: 5700353355093606767, guid: 52a16fea6d3d4d6b93ed2f94a88f5355,
     type: 3}
+  explosionVfxRadius: 3
   purifyVfxPrefab: {fileID: 6685354085814781517, guid: f069a725bc38488aa40432b9d6394efb,
     type: 3}
   mineModelPrefab: {fileID: 8591416662064195594, guid: 5da924d8bbfaa6b41b30d108d85f54f5,
     type: 3}
   mineScale: 15
+  groundLift: 0.05
   modelRotationOffset: {x: 270, y: 0, z: 0}
   nuclearMineModelPrefab: {fileID: 3154822535825573421, guid: 38229b1bf24de9f499f9cee16898f412,
     type: 3}
@@ -11932,7 +11934,7 @@ MonoBehaviour:
   launchEvery: 2
   baseDamage: 10
   damagePerLevel: 4
-  explosionRadius: 2
+  explosionRadius: 2.8
   droneSpeed: 10
   scrapProgress: 0.3
   carrierPrefab: {fileID: 8907031985114085491, guid: ab40df5122aca33438bf1e7545d408db,
@@ -11951,6 +11953,7 @@ MonoBehaviour:
     type: 3}
   explosionVfxPrefab: {fileID: 6685354085814781517, guid: 0a735d9f77a2d614684f627aaad11f9a,
     type: 3}
+  explosionVfxRadius: 3
   droneScale: 0.4
   scrapScale: 18
   salvoWhenFull: 0
@@ -11980,13 +11983,19 @@ MonoBehaviour:
   baseDps: 5
   dpsPerLevel: 3
   tickInterval: 0.5
-  rainRadius: 1.5
-  cloudDistance: 3.5
+  rainRadius: 2.5
+  cloudDistance: 4.5
   cloudHeight: 8
   rainVfxDesignHeight: 5
+  rainVfxRadius: 1.5
+  fadeBlockingClouds: 1
+  cloudFadeMaterial: {fileID: 2100000, guid: 685dfd10e36242dd8f9de9d643ad16e5, type: 2}
+  fadedAlpha: 0.25
+  fadeSpeed: 4
+  cloudFadeColor: {r: 0.45, g: 0.5, b: 0.56, a: 1}
   cloudModelPrefab: {fileID: 5228935844267856491, guid: d31767b3680d22545aa46f42ca7d8151,
     type: 3}
-  cloudScale: 1
+  cloudScale: 1.6
   rainVfxPrefab: {fileID: 5168743600247776409, guid: 3913ad9aa1bb02441988595491c05de8,
     type: 3}
   burnVfxPrefab: {fileID: 0}
@@ -43428,7 +43437,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.1
-  far clip plane: 100
+  far clip plane: 200
   field of view: 40
   orthographic: 0
   orthographic size: 10
@@ -43519,7 +43528,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 379315888}
-  offset: {x: 0, y: 30, z: -30}
+  offset: {x: 0, y: 40, z: -40}
   turnLeftKey: 113
   turnRightKey: 101
   turnSpeed: 90

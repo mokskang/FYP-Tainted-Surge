@@ -19,6 +19,8 @@ public class Drone : MonoBehaviour
     public float climbSpeed = 4f;
     public float cruiseY = float.NaN;
     public GameObject explosionVfxPrefab;
+    [Tooltip("The explosion effect's size, to match the blast.")]
+    public float vfxScale = 1f;
 
     /// Called with the blast position when the drone blows up.
     public System.Action<Vector3> exploded;
@@ -65,7 +67,16 @@ public class Drone : MonoBehaviour
         if (done) return;
         done = true;
 
-        VfxSpawner.Spawn(explosionVfxPrefab, transform.position, Quaternion.identity);
+        GameObject vfx = VfxSpawner.Spawn(explosionVfxPrefab, transform.position, Quaternion.identity);
+        if (vfx != null && !Mathf.Approximately(vfxScale, 1f))
+        {
+            vfx.transform.localScale *= vfxScale;
+            foreach (var ps in vfx.GetComponentsInChildren<ParticleSystem>())
+            {
+                var main = ps.main;
+                main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            }
+        }
         foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
         {
             if (DistanceToBody(e) > explosionRadius) continue;

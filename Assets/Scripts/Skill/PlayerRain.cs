@@ -24,6 +24,19 @@ public class PlayerRain : MonoBehaviour
     public float cloudHeight = 8f;
     [Tooltip("The cloud height the rain effects were made for: their splashes and ground haze sit this far below the cloud, and their drops fall this far.")]
     public float rainVfxDesignHeight = 5f;
+    [Tooltip("The rain radius the rain effects were made for; they are widened (with more drops) to the real one.")]
+    public float rainVfxRadius = 1.5f;
+
+    [Header("See-through clouds")]
+    [Tooltip("A cloud between the camera and the player turns see-through, so the player stays in view.")]
+    public bool fadeBlockingClouds = true;
+    [Tooltip("See-through material for a fading cloud (a transparent Lit material); its colour and alpha are set per cloud.")]
+    public Material cloudFadeMaterial;
+    [Tooltip("How see-through a blocking cloud gets (0 = invisible, 1 = solid).")]
+    [Range(0f, 1f)] public float fadedAlpha = 0.25f;
+    public float fadeSpeed = 4f;
+    [Tooltip("A faded cloud's colour (the usual cloud). The Lv 5 clouds use their own colours.")]
+    public Color cloudFadeColor = new Color(0.45f, 0.5f, 0.56f);
 
     [Tooltip("Optional cloud model; a flat grey sphere is used when empty. It keeps its own prefab scale.")]
     public GameObject cloudModelPrefab;
@@ -87,6 +100,7 @@ public class PlayerRain : MonoBehaviour
         if (waveTimer <= 0f) { EndWave(true); return; }
 
         PlaceClouds();
+        FadeBlockingClouds();
 
         tickTimer -= Time.deltaTime;
         if (tickTimer <= 0f)
@@ -133,8 +147,9 @@ public class PlayerRain : MonoBehaviour
             }
             model.transform.localPosition = Vector3.zero;
 
-            if (burnFraction > 0f) TintCloud(model, sulfurCloudTint, sulfurCloudShadow);
-            else if (blessingBonus > 0f) TintCloud(model, blessedCloudTint, blessedCloudShadow);
+            Color fadeColor = cloudFadeColor;
+            if (burnFraction > 0f) { TintCloud(model, sulfurCloudTint, sulfurCloudShadow); fadeColor = Color.Lerp(sulfurCloudTint, sulfurCloudShadow, 0.5f); }
+            else if (blessingBonus > 0f) { TintCloud(model, blessedCloudTint, blessedCloudShadow); fadeColor = Color.Lerp(blessedCloudTint, blessedCloudShadow, 0.5f); }
 
             GameObject rainPrefab = burnFraction > 0f && sulfurRainVfxPrefab != null ? sulfurRainVfxPrefab
                                   : blessingBonus > 0f && blessedRainVfxPrefab != null ? blessedRainVfxPrefab
@@ -143,11 +158,16 @@ public class PlayerRain : MonoBehaviour
             {
                 GameObject rainFx = Instantiate(rainPrefab, cloud.transform);
                 rainFx.transform.localPosition = Vector3.zero;
-                rainFx.transform.localScale *= waveArea; // a wider rain for a bigger area
                 FitRainToHeight(rainFx.transform);
+                ScaleRainArea(rainFx.transform, rainRadius * waveArea / Mathf.Max(0.01f, rainVfxRadius));
             }
 
-            cloud.AddComponent<RainCloud>().Setup(model.transform);
+            var look = cloud.AddComponent<RainCloud>();
+            look.fadeMaterial = cloudFadeMaterial;
+            look.fadeColor = fadeColor;
+            look.fadedAlpha = fadedAlpha;
+            look.fadeSpeed = fadeSpeed;
+            look.Setup(model.transform, CloudRadius(model));
             clouds.Add(cloud);
         }
         PlaceClouds();
@@ -181,6 +201,57 @@ public class PlayerRain : MonoBehaviour
             var main = ps.main;
             main.startLifetimeMultiplier *= fall;
         }
+    }
+
+    /// Widens the rain effect 'factor' times: every particle system's shape
+    /// gets that much wider and rains factor^2 as much, so the rain stays
+    /// as thick (Local scaling mode ignores the effect's own scale).
+    private static void ScaleRainArea(Transform rainFx, float factor)
+    {
+        if (Mathf.Abs(factor - 1f) < 0.001f) return;
+        foreach (var ps in rainFx.GetComponentsInChildren<ParticleSystem>())
+        {
+            var shape = ps.shape;
+            shape.radius *= factor;
+            var emission = ps.emission;
+            emission.rateOverTimeMultiplier *= factor * factor;
+            var main = ps.main;
+            main.maxParticles = Mathf.CeilToInt(main.maxParticles * factor * factor);
+        }
+    }
+
+    /// Half the size of the cloud model (at its full size), for telling
+    /// whether it is in the way of the camera.
+    private static float CloudRadius(GameObject model)
+    {
+        float r = 0f;
+        foreach (var rend in model.GetComponentsInChildren<Renderer>())
+        {
+            Vector3 e = rend.bounds.extents;
+            r = Mathf.Max(r, Mathf.Max(e.x, Mathf.Max(e.y, e.z)));
+        }
+        return r > 0f ? r : 1.5f;
+    }
+
+    /// Clouds in the line from the camera to the player turn see-through.
+    private void FadeBlockingClouds()
+    {
+        Camera cam = Camera.main;
+        Vector3 eye = cam != null ? cam.transform.position : Vector3.zero;
+        foreach (var cloud in clouds)
+        {
+            var look = cloud.GetComponent<RainCloud>();
+            if (look == null) continue;
+            look.SetFaded(fadeBlockingClouds && cam != null && Blocks(eye, transform.position, cloud.transform.position, look.Radius));
+        }
+    }
+
+    /// The segment from 'eye' to 'target' passes within 'radius' of 'center'.
+    public static bool Blocks(Vector3 eye, Vector3 target, Vector3 center, float radius)
+    {
+        Vector3 seg = target - eye;
+        float t = seg.sqrMagnitude > 0f ? Mathf.Clamp01(Vector3.Dot(center - eye, seg) / seg.sqrMagnitude) : 0f;
+        return (eye + seg * t - center).sqrMagnitude <= radius * radius;
     }
 
     /// Recolours the cloud for a branch through a property block, so the

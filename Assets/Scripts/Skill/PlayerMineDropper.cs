@@ -26,8 +26,12 @@ public class PlayerMineDropper : MonoBehaviour
     public GameObject radiationVfxPrefab;
     [Tooltip("Purifying Mine's explosion (the usual one in greens), same size as the usual one. Empty: the usual explosion.")]
     public GameObject purifyVfxPrefab;
+    [Tooltip("The blast radius the explosion effects were built for; they are scaled to the real blast.")]
+    public float explosionVfxRadius = 3f;
     public GameObject mineModelPrefab; // falls back to a plain cube if left empty
     public float mineScale = 0.4f;
+    [Tooltip("The mine model sits this far above the ground (its lowest point), so it never sinks in.")]
+    public float groundLift = 0.05f;
     // Fixes imported models whose own forward/up axes don't line up with
     // Unity's convention - tune in the Inspector, no need to touch code.
     public Vector3 modelRotationOffset;
@@ -69,6 +73,16 @@ public class PlayerMineDropper : MonoBehaviour
         if (mines.Count < MaxMines) DropMine();
     }
 
+    /// Lifts 'go' so the lowest point of its model is at 'groundY' (a model
+    /// whose pivot is its middle would otherwise sink half into the ground).
+    private static void SitOnGround(GameObject go, float groundY)
+    {
+        float lowest = float.MaxValue;
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+            if (r.bounds.extents.sqrMagnitude > 0f) lowest = Mathf.Min(lowest, r.bounds.min.y);
+        if (lowest < float.MaxValue) go.transform.position += Vector3.up * (groundY - lowest);
+    }
+
     private void DropMine()
     {
         // On the ground at the player's feet, not at their middle.
@@ -95,6 +109,7 @@ public class PlayerMineDropper : MonoBehaviour
         go.name = "Mine";
         go.transform.position = pos;
         go.transform.localScale = Vector3.one * (scale * mineSizeMultiplier);
+        SitOnGround(go, pos.y + groundLift);
 
         // Mine.cs only ever checks distances, never physics collisions, so
         // the model doesn't need a Collider for gameplay to work.
@@ -103,7 +118,7 @@ public class PlayerMineDropper : MonoBehaviour
         mine.explosionRadius = BlastRadius;
         mine.triggerRadius = triggerRadius * mineSizeMultiplier;
         mine.explosionVfxPrefab = explosionVfxPrefab;
-        mine.vfxScale = BlastRadius / baseRadius;
+        mine.vfxScale = BlastRadius / Mathf.Max(0.01f, explosionVfxRadius);
         if (radiationSeconds > 0f && nuclearVfxPrefab != null && nuclearVfxRadius > 0f)
         {
             mine.explosionVfxPrefab = nuclearVfxPrefab;

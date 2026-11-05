@@ -39,6 +39,8 @@ public class PlayerDrones : MonoBehaviour
     [Tooltip("Closed-Loop Recycling: an orb with a trail that flies from the blast back to the carrier.")]
     public GameObject recoverOrbPrefab;
     public GameObject explosionVfxPrefab;
+    [Tooltip("The blast radius the explosion effect was built for; it is scaled to the real blast.")]
+    public float explosionVfxRadius = 3f;
     public float droneScale = 0.4f;
     public float scrapScale = 0.3f;
 
@@ -214,6 +216,7 @@ public class PlayerDrones : MonoBehaviour
         drone.damage = Damage;
         drone.explosionRadius = explosionRadius * PlayerStats.AreaOf(this);
         drone.explosionVfxPrefab = explosionVfxPrefab;
+        drone.vfxScale = drone.explosionRadius / Mathf.Max(0.01f, explosionVfxRadius);
         drone.exploded = OnDroneExploded;
         TrailFollow.Attach(droneTrailPrefab, go.transform);
     }
