@@ -68,6 +68,10 @@ public class EnemyChase : MonoBehaviour
     private Vector3 knockback;
     private float knockbackTimer;
 
+    // An elite's own way of moving (EliteMover: charging, crossing the
+    // map, standing off to spit); it can hand back to the usual chase.
+    private EliteMover mover;
+
     private float slowMultiplier = 1f;
     private float slowTimer;
     private float stunTimer;
@@ -98,6 +102,12 @@ public class EnemyChase : MonoBehaviour
     /// True once HP has run out, even if Destroy hasn't taken effect yet.
     public bool IsDead { get { return dead; } }
 
+    /// The player this enemy goes after (null until Start).
+    public Transform Target => target;
+
+    /// How much slows hold it back right now (1 = not slowed).
+    public float SlowMultiplier => slowMultiplier;
+
     /// Where to aim at an enemy and show hits on it: the middle of its
     /// collider. A model's own position is at its feet - or, for a flying
     /// one, on the ground below it.
@@ -117,6 +127,8 @@ public class EnemyChase : MonoBehaviour
         rend = GetComponent<Renderer>();
         if (rend != null) baseColor = rend.material.color;
         else FindModelMaterials();
+
+        mover = GetComponent<EliteMover>();
     }
 
     private void OnDestroy()
@@ -185,6 +197,14 @@ public class EnemyChase : MonoBehaviour
         toTarget.y = 0f;
         float dist = toTarget.magnitude;
 
+        // An elite moving its own way this frame: it still hurts on touch.
+        if (mover != null && mover.isActiveAndEnabled && mover.Move(this, toTarget, dist))
+        {
+            StayOnNavMesh();
+            TryContactHit(dist);
+            return;
+        }
+
         if (dist > 0.01f)
         {
             Quaternion facing = Quaternion.LookRotation(toTarget, Vector3.up);
@@ -208,12 +228,33 @@ public class EnemyChase : MonoBehaviour
             transform.position += moveDir.normalized * moveSpeed * slowMultiplier * Time.deltaTime;
         StayOnNavMesh();
 
-        if (dist < contactRange && hitCooldown <= 0f)
-        {
-            var health = target.GetComponent<PlayerHealth>();
-            if (health != null) health.TakeDamage(contactDamage);
-            hitCooldown = 1f;
-        }
+        TryContactHit(dist);
+    }
+
+    /// Touching the player: a hit, at most once a second.
+    private void TryContactHit(float dist)
+    {
+        if (dist >= contactRange || hitCooldown > 0f) return;
+        var health = target.GetComponent<PlayerHealth>();
+        if (health != null) health.TakeDamage(contactDamage);
+        hitCooldown = 1f;
+    }
+
+    /// Turns toward 'direction' (along the ground) at turnSpeed.
+    public void TurnToward(Vector3 direction)
+    {
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.0001f) return;
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(direction, Vector3.up), turnSpeed * Time.deltaTime);
+    }
+
+    /// Steps along 'direction' at 'speed' (held back by slows), for elites
+    /// that move their own way.
+    public void Step(Vector3 direction, float speed)
+    {
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.0001f) return;
+        transform.position += direction.normalized * speed * slowMultiplier * Time.deltaTime;
     }
 
     /// Where to walk next: the next corner of the route to the player

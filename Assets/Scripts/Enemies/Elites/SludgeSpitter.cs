@@ -1,0 +1,53 @@
+using UnityEngine;
+
+/// Sludge Spitter (Water elite): walks toward the player until they are
+/// within sightRange, then stands and lobs a blob of sludge at the spot
+/// they stand on every spitInterval seconds. The blob splashes on landing,
+/// hurting the player if they are still within splashRadius.
+public class SludgeSpitter : EliteMover
+{
+    public float sightRange = 10f;
+    public float spitInterval = 3f;
+    [Tooltip("Seconds after first seeing the player before the first spit.")]
+    public float firstSpitDelay = 0.6f;
+    public float flightTime = 0.9f;
+    public float arcHeight = 3f;
+    public float splashRadius = 1.6f;
+    [Tooltip("The splash's damage, times its touch damage.")]
+    public float splashDamageMult = 1f;
+    [Tooltip("The flying blob (empty: a small sphere in its colour).")]
+    public GameObject blobPrefab;
+    public Color blobColor = new Color(0.29f, 0.64f, 0.78f);
+    [Tooltip("Played where the blob lands.")]
+    public GameObject splashVfxPrefab;
+
+    private float timer = -1f;
+
+    public override bool Move(EnemyChase self, Vector3 toPlayer, float distance)
+    {
+        if (distance > sightRange || self.Target == null)
+        {
+            timer = -1f; // lost sight: the next sighting waits again
+            return false;
+        }
+
+        self.TurnToward(toPlayer);
+        if (timer < 0f) timer = firstSpitDelay;
+        timer -= Time.deltaTime;
+        if (timer <= 0f)
+        {
+            timer = spitInterval;
+            Spit(self);
+        }
+        return true;
+    }
+
+    private void Spit(EnemyChase self)
+    {
+        Vector3 from = EnemyChase.AimPoint(gameObject);
+        Vector3 to = self.Target.position;
+        to.y = PlayerMove.FeetY(self.Target);
+        SludgeBlob.Launch(from, to, flightTime, arcHeight, splashRadius, self.contactDamage * splashDamageMult,
+                          blobPrefab, blobColor, splashVfxPrefab);
+    }
+}

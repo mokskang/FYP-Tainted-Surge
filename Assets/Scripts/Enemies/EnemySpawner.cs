@@ -29,6 +29,28 @@ public class EnemySpawner : MonoBehaviour
         public bool flying;
     }
 
+    /// The kinds of elite with their own behaviour (one per pollution meter).
+    public enum EliteKind { BoulderRusher, CanPopper, SludgeSpitter, FumeSpirit }
+
+    /// An elite of its own kind for one pollution meter: it appears instead
+    /// of a plain bigger elite of that family once the meter is High
+    /// (highFrom). One that comes in packs (packSize > 1, e.g. Can Popper)
+    /// isn't rolled for: a pack is sent every packInterval seconds while
+    /// the meter is High.
+    [System.Serializable]
+    public class EliteType : EnemyType
+    {
+        public EliteKind kind;
+        [Tooltip("How many come out at once (Can Popper: a pack running across the map). 1 = one at a time, rolled like other elites.")]
+        public int packSize = 1;
+        [Tooltip("Seconds between packs, while the meter is High.")]
+        public float packInterval = 25f;
+        [Tooltip("Sludge Spitter: the flying blob (empty: a sphere in its colour).")]
+        public GameObject projectilePrefab;
+        [Tooltip("Sludge Spitter: where its blob lands. Fume Spirit: the fumes it leaves.")]
+        public GameObject attackVfx;
+    }
+
     public Transform player;
     public float spawnInterval = 2f;
     public float minSpawnInterval = 0.5f;
@@ -78,6 +100,10 @@ public class EnemySpawner : MonoBehaviour
     // Awake so existing scene setups don't need to configure it by hand.
     public EnemyType[] enemyTypes;
 
+    [Tooltip("Elites with their own behaviour, one per pollution meter. Left empty, the defaults are filled in on Awake. A meter without one gets plain bigger elites.")]
+    public EliteType[] eliteTypes;
+    private float[] packTimers;
+
     // Elites appear from the High tier (highFrom) and become more common up
     // to this chance at a full meter.
     private const float MaxEliteChance = 0.45f;
@@ -114,6 +140,113 @@ public class EnemySpawner : MonoBehaviour
     private void Awake()
     {
         if (enemyTypes == null || enemyTypes.Length == 0) FillDefaultEnemyTypes();
+        if (eliteTypes == null || eliteTypes.Length == 0) FillDefaultEliteTypes();
+    }
+
+    /// The pollution-60 elites: Boulder Rusher (Soil), Can Popper (Waste),
+    /// Sludge Spitter (Water), Fume Spirit (Air). Also on the component's
+    /// right-click menu.
+    [ContextMenu("Fill Default Elite Types")]
+    private void FillDefaultEliteTypes()
+    {
+        eliteTypes = new EliteType[]
+        {
+            new EliteType { name = "Boulder Rusher", kind = EliteKind.BoulderRusher, pollutionType = PollutionType.Soil,  hpMult = 4f,   speedMult = 0.9f, damageMult = 2f,   scale = 1.6f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Soil), Color.white, 0.3f) },
+            new EliteType { name = "Can Popper",     kind = EliteKind.CanPopper,     pollutionType = PollutionType.Waste, hpMult = 0.4f, speedMult = 2.6f, damageMult = 0.8f, scale = 0.5f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Waste), Color.white, 0.3f), packSize = 10, packInterval = 25f },
+            new EliteType { name = "Sludge Spitter", kind = EliteKind.SludgeSpitter, pollutionType = PollutionType.Water, hpMult = 2.5f, speedMult = 0.8f, damageMult = 1.5f, scale = 1.3f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Water), Color.white, 0.3f) },
+            new EliteType { name = "Fume Spirit",    kind = EliteKind.FumeSpirit,    pollutionType = PollutionType.Air,   hpMult = 1.5f, speedMult = 1.3f, damageMult = 1.2f, scale = 1f,   color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Air), Color.white, 0.3f), flying = true },
+        };
+    }
+
+    /// This meter's own elite (rolled one at a time), or null.
+    private EliteType RolledEliteFor(PollutionType type)
+    {
+        if (eliteTypes == null) return null;
+        foreach (var e in eliteTypes)
+            if (e != null && e.pollutionType == type && e.packSize <= 1) return e;
+        return null;
+    }
+
+    /// Packs (Can Popper) go out every packInterval while their meter is High.
+    private void UpdatePacks()
+    {
+        if (eliteTypes == null) return;
+        if (packTimers == null || packTimers.Length != eliteTypes.Length) packTimers = new float[eliteTypes.Length];
+        var pollution = PollutionManager.Instance;
+
+        for (int i = 0; i < eliteTypes.Length; i++)
+        {
+            EliteType e = eliteTypes[i];
+            if (e == null || e.packSize <= 1) continue;
+            bool high = pollution != null && pollutionDifficulty > 0f && pollution.Get(e.pollutionType) >= highFrom;
+            if (!high) { packTimers[i] = Mathf.Min(packTimers[i], 3f); continue; } // the first pack soon after it turns High
+            packTimers[i] -= Time.deltaTime;
+            if (packTimers[i] > 0f) continue;
+            packTimers[i] = Mathf.Max(1f, e.packInterval);
+            SendPack(e);
+        }
+    }
+
+    /// A pack of 'packSize' runs in a straight line across the map, from
+    /// spawnDistance out on one side, through near the player, and away.
+    public void SendPack(EliteType e)
+    {
+        if (player == null) return;
+        float angle = Random.Range(0f, Mathf.PI * 2f);
+        Vector3 side = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+        Vector3 aim = player.position + new Vector3(Random.Range(-3f, 3f), 0f, Random.Range(-3f, 3f));
+        Vector3 start = player.position + side * spawnDistance;
+        Vector3 dir = aim - start;
+        dir.y = 0f;
+        dir.Normalize();
+        Vector3 across = Vector3.Cross(Vector3.up, dir);
+
+        for (int i = 0; i < e.packSize; i++)
+        {
+            // A loose bunch: spread across the line and a little along it.
+            Vector3 pos = start + across * Random.Range(-2.5f, 2.5f) - dir * Random.Range(0f, 3f);
+            EnemyChase c = SpawnElite(e, pos);
+            var popper = c != null ? c.GetComponent<CanPopper>() : null;
+            if (popper != null) { popper.direction = dir; popper.leaveDistance = spawnDistance * 2.5f; }
+        }
+    }
+
+    /// One elite of its own kind: built like any enemy of its family (its
+    /// own stats, model and colour), worth elite XP, with its behaviour.
+    public EnemyChase SpawnElite(EliteType e, Vector3? at = null)
+    {
+        EnemyChase c = Spawn(e, false, false, spawnDistance);
+        if (c == null) return null;
+        if (at.HasValue)
+        {
+            Vector3 p = at.Value;
+            p.y = c.transform.position.y;
+            c.transform.position = p;
+        }
+        c.xpValue *= EliteXpMult;
+        c.gameObject.name = e.name;
+
+        switch (e.kind)
+        {
+            case EliteKind.BoulderRusher:
+                c.gameObject.AddComponent<BoulderRusher>();
+                break;
+            case EliteKind.CanPopper:
+                c.flying = true; // straight across, over whatever is in the way
+                c.gameObject.AddComponent<CanPopper>();
+                c.deathVfxScale *= 0.6f; // a small burst
+                break;
+            case EliteKind.SludgeSpitter:
+                var spit = c.gameObject.AddComponent<SludgeSpitter>();
+                spit.blobPrefab = e.projectilePrefab;
+                spit.splashVfxPrefab = e.attackVfx;
+                spit.blobColor = PollutionPalette.ColorOf(PollutionType.Water);
+                break;
+            case EliteKind.FumeSpirit:
+                c.gameObject.AddComponent<FumeSpirit>().fumeVfxPrefab = e.attackVfx;
+                break;
+        }
+        return c;
     }
 
 
@@ -139,6 +272,8 @@ public class EnemySpawner : MonoBehaviour
 
         runTime += Time.deltaTime;
         if (halted) return;
+
+        UpdatePacks();
 
         timer -= Time.deltaTime;
         if (timer > 0f) return;
@@ -226,7 +361,11 @@ public class EnemySpawner : MonoBehaviour
 
         EnemyType t = PickType();
         bool elite = Random.value < EliteChance(t.pollutionType);
-        Spawn(t, elite, false, spawnDistance);
+        // A meter with an elite of its own sends that; otherwise a bigger,
+        // tougher one of the family.
+        EliteType own = elite ? RolledEliteFor(t.pollutionType) : null;
+        if (own != null) SpawnElite(own);
+        else Spawn(t, elite, false, spawnDistance);
     }
 
     /// Called by PollutionManager when a meter hits critical. The boss is a
