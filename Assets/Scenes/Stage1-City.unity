@@ -11819,8 +11819,8 @@ MonoBehaviour:
   vfxPrefab: {fileID: 6777044345727039488, guid: e48d1f2921556fe43a37b92f408d5dc7,
     type: 3}
   vfxRadius: 4.5
-  spawnRange: 12
-  minSpawnDistance: 2
+  spawnRange: 15
+  minSpawnDistance: 10
   vfxLift: 0.1
   fogVfxPrefab: {fileID: 6777044345727039488, guid: 532fd6d147f84d35a3145b643be94bff,
     type: 3}
@@ -11993,7 +11993,7 @@ MonoBehaviour:
   alwaysSeeThrough: 1
   fadeBlockingClouds: 1
   cloudFadeMaterial: {fileID: 2100000, guid: 685dfd10e36242dd8f9de9d643ad16e5, type: 2}
-  fadedAlpha: 0.4
+  fadedAlpha: 0.3
   fadeSpeed: 4
   cloudFadeColor: {r: 0.45, g: 0.5, b: 0.56, a: 1}
   cloudModelPrefab: {fileID: 5228935844267856491, guid: d31767b3680d22545aa46f42ca7d8151,
