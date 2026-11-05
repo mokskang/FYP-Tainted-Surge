@@ -11732,7 +11732,7 @@ MonoBehaviour:
     type: 3}
   mineModelPrefab: {fileID: 8591416662064195594, guid: 5da924d8bbfaa6b41b30d108d85f54f5,
     type: 3}
-  mineScale: 10
+  mineScale: 15
   modelRotationOffset: {x: 270, y: 0, z: 0}
   nuclearMineModelPrefab: {fileID: 3154822535825573421, guid: 38229b1bf24de9f499f9cee16898f412,
     type: 3}
@@ -11816,7 +11816,7 @@ MonoBehaviour:
   zoneMaterial: {fileID: 2100000, guid: 292306930b800b347809b60f2c0774ce, type: 2}
   vfxPrefab: {fileID: 6777044345727039488, guid: e48d1f2921556fe43a37b92f408d5dc7,
     type: 3}
-  vfxRadius: 4.5
+  vfxRadius: 8
   vfxLift: 0.1
   fogVfxPrefab: {fileID: 6777044345727039488, guid: 532fd6d147f84d35a3145b643be94bff,
     type: 3}
@@ -11937,7 +11937,7 @@ MonoBehaviour:
   scrapProgress: 0.3
   carrierPrefab: {fileID: 8907031985114085491, guid: ab40df5122aca33438bf1e7545d408db,
     type: 3}
-  carrierScale: 1
+  carrierScale: 0.8
   droneModelPrefab: {fileID: 6601244478306752641, guid: f0f277abeaaefe14c8a66c05b762a26c,
     type: 3}
   droneModelRotationOffset: {x: -90, y: 90, z: 0}
@@ -12119,7 +12119,7 @@ MonoBehaviour:
     shown:
     - {fileID: 1990000020}
     weapon: {fileID: 379315909}
-  current: 1
+  current: 0
 --- !u!1 &381042828
 GameObject:
   m_ObjectHideFlags: 0
