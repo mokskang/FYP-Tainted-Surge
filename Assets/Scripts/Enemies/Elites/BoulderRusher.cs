@@ -21,6 +21,14 @@ public class BoulderRusher : EliteMover
     [Tooltip("Touching the player while charging hurts this many times as much.")]
     public float chargeDamageMult = 1.5f;
 
+    [Header("Rolling (its Animator)")]
+    [Tooltip("How fast the roll plays while charging, winding up and resting (1 = walking).")]
+    public float chargeRollSpeed = 3.5f;
+    public float windUpRollSpeed = 0.2f;
+    public float restRollSpeed = 0.5f;
+
+    private Animator roll;
+
     public enum State { Walking, WindingUp, Charging, Resting }
     public State Current { get; private set; } = State.Walking;
 
@@ -34,8 +42,12 @@ public class BoulderRusher : EliteMover
 
     public override bool Move(EnemyChase self, Vector3 toPlayer, float distance)
     {
-        if (!scaleKnown) { baseScale = transform.localScale; scaleKnown = true; }
+        if (!scaleKnown) { baseScale = transform.localScale; scaleKnown = true; roll = GetComponentInChildren<Animator>(); }
         float dt = Time.deltaTime;
+        if (roll != null)
+            roll.speed = Current == State.Charging ? chargeRollSpeed
+                       : Current == State.WindingUp ? windUpRollSpeed
+                       : Current == State.Resting ? restRollSpeed : 1f;
 
         switch (Current)
         {

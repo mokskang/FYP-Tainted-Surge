@@ -20,8 +20,12 @@ public class SludgeSpitter : EliteMover
     public Color blobColor = new Color(0.29f, 0.64f, 0.78f);
     [Tooltip("Played where the blob lands.")]
     public GameObject splashVfxPrefab;
+    [Tooltip("Seconds from the start of the spit (its Animator's Spit trigger: swell, look up) to the blob flying out.")]
+    public float spitWindUp = 0.5f;
 
     private float timer = -1f;
+    private float launchIn = -1f;
+    private Animator anim;
 
     public override bool Move(EnemyChase self, Vector3 toPlayer, float distance)
     {
@@ -32,12 +36,20 @@ public class SludgeSpitter : EliteMover
         }
 
         self.TurnToward(toPlayer);
+        if (launchIn >= 0f)
+        {
+            launchIn -= Time.deltaTime;
+            if (launchIn < 0f) Spit(self);
+        }
         if (timer < 0f) timer = firstSpitDelay;
         timer -= Time.deltaTime;
         if (timer <= 0f)
         {
             timer = spitInterval;
-            Spit(self);
+            // The spit animation first (swell up, look up); the blob comes out at its peak.
+            if (anim == null) anim = GetComponentInChildren<Animator>();
+            if (anim != null && spitWindUp > 0f) { anim.SetTrigger("Spit"); launchIn = spitWindUp; }
+            else Spit(self);
         }
         return true;
     }
