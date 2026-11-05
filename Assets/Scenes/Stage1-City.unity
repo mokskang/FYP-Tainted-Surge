@@ -36802,7 +36802,7 @@ MonoBehaviour:
     prefab: {fileID: 1234574704666873627, guid: 838932a500876dc4ba3da073d8a87f78,
       type: 3}
     splitInto: 0
-    deathVfx: {fileID: 0}
+    deathVfx: {fileID: 4866099688398078422, guid: 04b641bd63ff493fbf795d94489cea7f, type: 3}
     flying: 0
     trailVfx: {fileID: 0}
     mudPatchVfx: {fileID: 0}
@@ -36862,8 +36862,7 @@ MonoBehaviour:
     prefab: {fileID: 2083676808452202251, guid: 6179a867d61e443fb00a260269220777,
       type: 3}
     splitInto: 0
-    deathVfx: {fileID: 3930200746772542007, guid: 3be6e044a7bf3bf4a912a62969f95aca,
-      type: 3}
+    deathVfx: {fileID: 8065665786651714180, guid: ee0a5790dc3241029d7883061e5dbb2b, type: 3}
     flying: 0
     trailVfx: {fileID: 0}
     mudPatchVfx: {fileID: 1064942989025391608, guid: 7e102a277804468db291c5e418ac705c, type: 3}
@@ -36882,8 +36881,7 @@ MonoBehaviour:
     prefab: {fileID: 7139276418091416186, guid: 83b4773f62a54ac9a5cb113091b3efbc,
       type: 3}
     splitInto: 0
-    deathVfx: {fileID: 6685354085814781517, guid: 0a735d9f77a2d614684f627aaad11f9a,
-      type: 3}
+    deathVfx: {fileID: 2697712055505572309, guid: f9ac021b1e9e48848b7742012ed541f6, type: 3}
     flying: 0
     trailVfx: {fileID: 3276188673287913532, guid: adc8a5c25d3f44c7aa8d2e4364cd1aba, type: 3}
     mudPatchVfx: {fileID: 0}
@@ -36901,8 +36899,7 @@ MonoBehaviour:
     color: {r: 0.503, g: 0.747, b: 0.846, a: 1}
     prefab: {fileID: 757894547466727414, guid: 2567afffd1ce4768a63fa97a9bc29243, type: 3}
     splitInto: 0
-    deathVfx: {fileID: 7950128309445432811, guid: 2f383f8c6b4223e4686eb5a15459a855,
-      type: 3}
+    deathVfx: {fileID: 4765020596436104119, guid: 3250c7fb40604945af483a03b539b43a, type: 3}
     flying: 0
     trailVfx: {fileID: 0}
     mudPatchVfx: {fileID: 0}
@@ -36923,8 +36920,7 @@ MonoBehaviour:
     prefab: {fileID: 4768681487261891140, guid: ba994cf7a7f24c1fbb05b38e2677bce7,
       type: 3}
     splitInto: 0
-    deathVfx: {fileID: 5664025590340595064, guid: 6c49f56300027434da8ea39a7b73b19b,
-      type: 3}
+    deathVfx: {fileID: 1537281591914802511, guid: 41e2e97dadbb47e9a40c5617923eef2b, type: 3}
     flying: 1
     trailVfx: {fileID: 320808613019509633, guid: 9f39a556652348b39c72daf7103d7141, type: 3}
     mudPatchVfx: {fileID: 0}

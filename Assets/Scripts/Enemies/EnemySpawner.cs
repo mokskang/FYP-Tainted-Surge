@@ -239,7 +239,6 @@ public class EnemySpawner : MonoBehaviour
             case EliteKind.CanPopper:
                 c.flying = true; // straight across, over whatever is in the way
                 c.gameObject.AddComponent<CanPopper>();
-                c.deathVfxScale *= 0.6f; // a small burst
                 break;
             case EliteKind.SludgeSpitter:
                 var spit = c.gameObject.AddComponent<SludgeSpitter>();
