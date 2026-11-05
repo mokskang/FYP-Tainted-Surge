@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// Flamethrower (MOMO's own weapon, in place of Jiji's Green Blaster):
-/// every sprayInterval seconds it sprays fire the way the player faces for
-/// sprayDuration seconds, hurting every enemy in the flame each
+/// every sprayInterval seconds it sprays fire toward the mouse pointer (or,
+/// with aimWithMouse off, the way the character faces) for sprayDuration
+/// seconds, hurting every enemy in the flame each
 /// tickInterval. The flame is a wedge on the ground, startWidth wide at the
 /// nozzle and 'Width' wide 'Length' metres out; enemies count as in it when
 /// any part of their body is. When the nozzle sits out in front of the
@@ -36,6 +37,14 @@ public class PlayerFlamethrower : MonoBehaviour
     public Transform nozzle;
     public float nozzleOffset = 0.6f;
     public float flameHeight = 1f;
+
+    [Header("Aim")]
+    [Tooltip("The flame points at the mouse pointer on the ground; the character still faces where it walks. Off: the flame goes the way the character faces.")]
+    public bool aimWithMouse = true;
+    [Tooltip("Turned to point at the mouse (e.g. FlamePivot, which holds the gun out from the character). Its blue (Z) arrow is the aim.")]
+    public Transform aimPivot;
+    [Tooltip("How fast the aim swings round to the pointer, in degrees per second.")]
+    public float aimTurnSpeed = 900f;
 
     [Header("Looks (optional)")]
     [Tooltip("The flame: a looping effect pointing along its Z, built to be vfxLength long and vfxWidth wide. It is stretched to the real flame.")]
@@ -94,6 +103,7 @@ public class PlayerFlamethrower : MonoBehaviour
     private readonly List<GameObject> flameFx = new List<GameObject>();
     private bool fxUsesJet;
     private PlayerMove move;
+    private Vector3 aimDirection = Vector3.forward;
 
     public bool Spraying => sprayLeft > 0f;
     public float Length => length * lengthMultiplier * PlayerStats.AreaOf(this);
@@ -114,11 +124,20 @@ public class PlayerFlamethrower : MonoBehaviour
     /// How far Accelerant Lv 5's climb has got this spray (0 - 1).
     public float RampFraction => rampBonus > 0f && rampSeconds > 0f ? Mathf.Clamp01(sprayTime / rampSeconds) : 0f;
 
-    /// The way the flame points: the way the player faces, along the ground.
+    /// The way the flame points, along the ground: toward the mouse (the aim
+    /// pivot's way, or the aim kept here without one), or the way the
+    /// character faces.
     public Vector3 Facing
     {
         get
         {
+            if (aimWithMouse)
+            {
+                if (aimPivot == null) return aimDirection;
+                Vector3 a = aimPivot.forward;
+                a.y = 0f;
+                return a.sqrMagnitude > 0.0001f ? a.normalized : aimDirection;
+            }
             if (move == null) move = GetComponent<PlayerMove>();
             Transform faced = move != null && move.model != null ? move.model : transform;
             Vector3 f = faced.forward;
@@ -152,6 +171,8 @@ public class PlayerFlamethrower : MonoBehaviour
 
     private void Update()
     {
+        AimAtMouse();
+
         if (!Spraying)
         {
             cooldown -= Time.deltaTime;
@@ -182,6 +203,29 @@ public class PlayerFlamethrower : MonoBehaviour
     {
         if (aim == null) return;
         aim.SetPositionAndRotation(Nozzle, Quaternion.LookRotation(Facing, Vector3.up));
+    }
+
+    /// Swings the aim (and the pivot holding the gun) toward the spot on the
+    /// ground under the mouse pointer, at aimTurnSpeed.
+    private void AimAtMouse()
+    {
+        if (!aimWithMouse) return;
+        Camera cam = Camera.main;
+        if (cam == null) return;
+        Vector3? spot = PlayerMove.MouseOnGround(cam, PlayerMove.FeetY(transform));
+        if (spot == null) return;
+
+        Vector3 want = spot.Value - transform.position;
+        want.y = 0f;
+        if (want.sqrMagnitude < 0.01f) return; // pointer right on the player
+        Quaternion target = Quaternion.LookRotation(want.normalized, Vector3.up);
+
+        Quaternion from = aimPivot != null ? aimPivot.rotation : Quaternion.LookRotation(aimDirection, Vector3.up);
+        Quaternion now = Quaternion.RotateTowards(from, target, aimTurnSpeed * Time.deltaTime);
+        if (aimPivot != null) aimPivot.rotation = now;
+        aimDirection = now * Vector3.forward;
+        aimDirection.y = 0f;
+        aimDirection.Normalize();
     }
 
     private void StartSpray()
