@@ -11718,7 +11718,7 @@ MonoBehaviour:
   maxMines: 3
   baseDamage: 18
   damagePerLevel: 6
-  baseRadius: 4
+  baseRadius: 6
   radiusPerLevel: 0.4
   triggerRadius: 1.5
   explosionVfxPrefab: {fileID: 6685354085814781517, guid: 0a735d9f77a2d614684f627aaad11f9a,
@@ -11728,9 +11728,9 @@ MonoBehaviour:
   nuclearVfxRadius: 21
   radiationVfxPrefab: {fileID: 5700353355093606767, guid: 52a16fea6d3d4d6b93ed2f94a88f5355,
     type: 3}
-  explosionVfxRadius: 3
   purifyVfxPrefab: {fileID: 6685354085814781517, guid: f069a725bc38488aa40432b9d6394efb,
     type: 3}
+  explosionVfxRadius: 3
   mineModelPrefab: {fileID: 8591416662064195594, guid: 5da924d8bbfaa6b41b30d108d85f54f5,
     type: 3}
   mineScale: 15
@@ -11813,12 +11813,12 @@ MonoBehaviour:
   tickInterval: 1.2
   baseDamage: 12
   damagePerLevel: 4
-  baseRadius: 4.5
+  baseRadius: 8
   radiusPerLevel: 0.4
   zoneMaterial: {fileID: 2100000, guid: 292306930b800b347809b60f2c0774ce, type: 2}
   vfxPrefab: {fileID: 6777044345727039488, guid: e48d1f2921556fe43a37b92f408d5dc7,
     type: 3}
-  vfxRadius: 8
+  vfxRadius: 4.5
   vfxLift: 0.1
   fogVfxPrefab: {fileID: 6777044345727039488, guid: 532fd6d147f84d35a3145b643be94bff,
     type: 3}
@@ -11934,7 +11934,7 @@ MonoBehaviour:
   launchEvery: 2
   baseDamage: 10
   damagePerLevel: 4
-  explosionRadius: 2.8
+  explosionRadius: 4
   droneSpeed: 10
   scrapProgress: 0.3
   carrierPrefab: {fileID: 8907031985114085491, guid: ab40df5122aca33438bf1e7545d408db,
