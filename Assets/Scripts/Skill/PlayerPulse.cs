@@ -19,7 +19,7 @@ public class PlayerPulse : MonoBehaviour
         cooldown -= Time.deltaTime;
         if (cooldown > 0f) return;
 
-        cooldown = Mathf.Max(4f, baseInterval - (level - 1) * 0.5f) * PlayerStats.CooldownOf(this);
+        cooldown = PlayerStats.NextCooldown(this, Mathf.Max(4f, baseInterval - (level - 1) * 0.5f) * PlayerStats.CooldownOf(this));
         Emit();
     }
 

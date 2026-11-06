@@ -104,7 +104,7 @@ public class PlayerVines : MonoBehaviour
         // Wait (ready to fire) until something comes into range.
         List<GameObject> targets = EnemiesInRange();
         if (targets.Count == 0) return;
-        fireTimer = FireInterval;
+        fireTimer = PlayerStats.NextCooldown(this, FireInterval);
 
         // Pod i aims at the i-th nearest enemy, so two pods spread their
         // shots; with fewer enemies than pods they share the nearest.

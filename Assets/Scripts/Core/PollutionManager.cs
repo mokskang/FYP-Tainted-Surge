@@ -165,7 +165,11 @@ public class PollutionManager : MonoBehaviour
         if (dt <= 0f) return;
 
         for (int i = 0; i < TypeCount; i++)
-            values[i] = Mathf.Clamp(values[i] + profile.DriftOf((PollutionType)i) * dt, 0f, MaxValue);
+        {
+            float drift = profile.DriftOf((PollutionType)i);
+            if (drift > 0f) drift *= riseRateMultiplier; // Face Mask
+            values[i] = Mathf.Clamp(values[i] + drift * dt, 0f, MaxValue);
+        }
 
         sampleTimer += dt;
         if (sampleTimer >= 1f)
@@ -202,6 +206,9 @@ public class PollutionManager : MonoBehaviour
     {
         paused = value;
     }
+
+    /// Face Mask: pollution creeps up this much slower (0.95 = 5% slower).
+    public float riseRateMultiplier = 1f;
 
     public void Announce(string message, Color color)
     {

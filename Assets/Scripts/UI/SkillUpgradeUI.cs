@@ -247,19 +247,82 @@ public class SkillUpgradeUI : MonoBehaviour
 
         allSkills = new SkillOption[]
         {
+            // ---- neutral: passive boosts, no pollution ----
             new SkillOption {
-                skillName = "Reinforced Frame",
-                description = "Max HP +20, heal 20 now.",
+                skillName = "Light Step",
+                description = "Move speed +7%.",
                 category = Category.Neutral,
                 pollution = NoPollution,
-                apply = () => { if (playerHealth != null) playerHealth.ApplyMaxHpBonus(20f); }
+                apply = () => { if (playerMove != null) playerMove.moveSpeed *= 1.07f; },
+                maxBonus = "Every 5 s, a burst of +50% move speed for 2 s.",
+                applyMax = () => { if (playerMove != null) { playerMove.burstEvery = 5f; playerMove.burstBonus = 0.5f; playerMove.burstSeconds = 2f; } }
             },
             new SkillOption {
-                skillName = "Lightweight Frame",
-                description = "Move speed +15%.",
+                skillName = "Excited",
+                description = "Skill cooldowns -5%.",
                 category = Category.Neutral,
                 pollution = NoPollution,
-                apply = () => { if (playerMove != null) playerMove.moveSpeed *= 1.15f; }
+                apply = () => { var st = Stats(); if (st != null) st.cooldownReduction += 0.05f; },
+                maxBonus = "Every 5th use of a skill, that use's cooldown is 2 s shorter.",
+                applyMax = () => { var st = Stats(); if (st != null) { st.castCut = 2f; st.castsPerCut = 5; } }
+            },
+            new SkillOption {
+                skillName = "Gem Affinity",
+                description = "Gem pickup range +33%.",
+                category = Category.Neutral,
+                pollution = NoPollution,
+                apply = () => { if (playerXP != null) playerXP.pickupRadiusMultiplier += 0.33f; },
+                maxBonus = "Gain a level at once, and every gem on the field flies to you.",
+                applyMax = () =>
+                {
+                    foreach (var gem in FindObjectsOfType<ExpGem>()) gem.Attract();
+                    if (playerXP != null) playerXP.AddXp(Mathf.Max(0f, playerXP.XpToNextLevel - playerXP.xp) / Mathf.Max(0.01f, playerXP.xpGainMultiplier));
+                }
+            },
+            new SkillOption {
+                skillName = "Clean Pro",
+                description = "All damage +10%.",
+                category = Category.Neutral,
+                pollution = NoPollution,
+                apply = () => { var st = Stats(); if (st != null) st.damageBonus += 0.1f; },
+                maxBonus = "+15% damage to enemies above half their health.",
+                applyMax = () => { var st = Stats(); if (st != null) st.bonusVsHealthy = 0.15f; }
+            },
+            new SkillOption {
+                skillName = "Agile",
+                description = "Dodge chance +5%.",
+                category = Category.Neutral,
+                pollution = NoPollution,
+                apply = () => { var st = Stats(); if (st != null) st.dodgeChance += 0.05f; },
+                maxBonus = "Every 30 s, the next hit is dodged for sure.",
+                applyMax = () => { var st = Stats(); if (st != null) st.sureDodgeEvery = 30f; }
+            },
+            new SkillOption {
+                skillName = "Regenerate",
+                description = "Heal 0.5% of max HP every second.",
+                category = Category.Neutral,
+                pollution = NoPollution,
+                apply = () => { if (playerHealth != null) playerHealth.regenPercentPerSecond += 0.005f; },
+                maxBonus = "Dropping below 20% HP heals 8% of max HP a second for 4 s.",
+                applyMax = () => { if (playerHealth != null) { playerHealth.lowHpRegenPercent = 0.08f; playerHealth.lowHpThreshold = 0.2f; playerHealth.lowHpRegenSeconds = 4f; } }
+            },
+            new SkillOption {
+                skillName = "Robust",
+                description = "Max HP +5%.",
+                category = Category.Neutral,
+                pollution = NoPollution,
+                apply = () => { if (playerHealth != null) playerHealth.ApplyMaxHpBonus(playerHealth.maxHp * 0.05f); },
+                maxBonus = "Every level-up heals 30% of max HP.",
+                applyMax = () => { if (playerHealth != null) playerHealth.levelUpHeal = 0.3f; }
+            },
+            new SkillOption {
+                skillName = "Resilience",
+                description = "Damage taken -5%.",
+                category = Category.Neutral,
+                pollution = NoPollution,
+                apply = () => { if (playerHealth != null) playerHealth.ApplyDamageReduction(0.05f); },
+                maxBonus = "Taking a hit deals 50% of it to the enemies around you.",
+                applyMax = () => { if (playerHealth != null) { playerHealth.thornsFraction = 0.5f; playerHealth.thornsRadius = 3f; } }
             },
             // ---- auto-shot: fire rate (Fast / Sustainable pair) ----
             new SkillOption {
@@ -333,13 +396,6 @@ public class SkillUpgradeUI : MonoBehaviour
                         apply = () => { if (playerOrbShield != null) { playerOrbShield.extraShards = -1; playerOrbShield.twoRings = true; playerOrbShield.speedMultiplier = 1.5f; } }
                     },
                 }
-            },
-            new SkillOption {
-                skillName = "Armor Plating",
-                description = "Damage taken -15% (stacks, capped).",
-                category = Category.Neutral,
-                pollution = NoPollution,
-                apply = () => { if (playerHealth != null) playerHealth.ApplyDamageReduction(0.15f); }
             },
             new SkillOption {
                 skillName = "Regenerative Coating",
@@ -700,6 +756,13 @@ public class SkillUpgradeUI : MonoBehaviour
         playerRain = player.GetComponent<PlayerRain>();
         if (playerRain == null) playerRain = player.AddComponent<PlayerRain>();
         return playerRain;
+    }
+
+    /// The player's shared stats (added if missing).
+    private PlayerStats Stats()
+    {
+        GameObject player = playerXP != null ? playerXP.gameObject : GameObject.FindGameObjectWithTag("Player");
+        return PlayerStats.For(player);
     }
 
     /// The Green Blaster is on this character (its skills are offered).

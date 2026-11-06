@@ -238,7 +238,7 @@ public class PlayerFlamethrower : MonoBehaviour
     private void EndSpray()
     {
         sprayLeft = 0f;
-        cooldown = Cooldown;
+        cooldown = PlayerStats.NextCooldown(this, Cooldown);
         ShowFlames(false);
     }
 

@@ -48,6 +48,13 @@ public class EnemyChase : MonoBehaviour
     /// this scales the damage of all of them at once (Blessed Rain: 1.1).
     public static float playerDamageMultiplier = 1f;
 
+    /// The pollution meter this enemy's family grows out of (set by EnemySpawner).
+    public PollutionType family;
+    public bool HasFamily;
+
+    // The player's stats: damage bonuses against this enemy, and Glue Trap's slow.
+    private PlayerStats playerStats;
+
     private float hp;
     private bool started;
     private bool dead;
@@ -122,7 +129,7 @@ public class EnemyChase : MonoBehaviour
         hp = maxHp;
         started = true;
         var player = GameObject.FindGameObjectWithTag("Player");
-        if (player != null) target = player.transform;
+        if (player != null) { target = player.transform; playerStats = player.GetComponent<PlayerStats>(); }
 
         rend = GetComponent<Renderer>();
         if (rend != null) baseColor = rend.material.color;
@@ -225,7 +232,7 @@ public class EnemyChase : MonoBehaviour
         moveDir += ComputeSeparation();
 
         if (moveDir.sqrMagnitude > 0.0001f)
-            transform.position += moveDir.normalized * moveSpeed * slowMultiplier * Time.deltaTime;
+            transform.position += moveDir.normalized * moveSpeed * slowMultiplier * GlueSlow * Time.deltaTime;
         StayOnNavMesh();
 
         TryContactHit(dist);
@@ -254,8 +261,11 @@ public class EnemyChase : MonoBehaviour
     {
         direction.y = 0f;
         if (direction.sqrMagnitude < 0.0001f) return;
-        transform.position += direction.normalized * speed * slowMultiplier * Time.deltaTime;
+        transform.position += direction.normalized * speed * slowMultiplier * GlueSlow * Time.deltaTime;
     }
+
+    /// Glue Trap: every enemy moves a little slower.
+    private float GlueSlow => playerStats != null ? Mathf.Clamp01(1f - playerStats.enemySlow) : 1f;
 
     /// Where to walk next: the next corner of the route to the player
     /// (worked out again every repathInterval), or the player themselves
@@ -360,7 +370,7 @@ public class EnemyChase : MonoBehaviour
         // bullet...) could otherwise pay out XP / onKilled more than once.
         if (dead) return;
 
-        hp -= amount * playerDamageMultiplier;
+        hp -= amount * playerDamageMultiplier * (playerStats != null ? playerStats.DamageMultiplierAgainst(this) : 1f);
         flashTimer = flashDuration;
 
         if (applyKnockback && target != null)

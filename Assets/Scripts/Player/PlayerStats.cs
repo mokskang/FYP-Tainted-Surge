@@ -15,6 +15,30 @@ public class PlayerStats : MonoBehaviour
     public float dodgeChance;
     public float maxDodgeChance = 0.6f;
 
+    [Header("Damage (neutral skills, items)")]
+    [Tooltip("All skill damage +this (0.1 = +10%), added up.")]
+    public float damageBonus;
+    [Tooltip("Clean Pro Lv 5: extra damage to enemies above half their health.")]
+    public float bonusVsHealthy;
+    [Tooltip("Vacuum Cleaner: extra damage to Waste enemies.")]
+    public float bonusVsWaste;
+    [Tooltip("Glue Trap: every enemy moves this much slower (0.07 = 7%).")]
+    public float enemySlow;
+
+    [Header("Lv 5 extras (set by the skills)")]
+    [Tooltip("Agile Lv 5: every this many seconds the next hit is dodged for sure (0 = off).")]
+    public float sureDodgeEvery;
+    [Tooltip("Excited Lv 5: every Casts Per Cut uses of a skill, that use's cooldown is this many seconds shorter (0 = off).")]
+    public float castCut;
+    public int castsPerCut = 5;
+
+    private float sureDodgeTimer;
+    private bool sureDodgeReady;
+    private readonly System.Collections.Generic.Dictionary<Component, int> casts = new System.Collections.Generic.Dictionary<Component, int>();
+
+    /// Agile Lv 5's sure dodge is waiting for the next hit.
+    public bool SureDodgeReady => sureDodgeReady;
+
     /// Fired when a hit is dodged (e.g. for a "Dodge" pop-up later).
     public event System.Action Dodged;
 
@@ -44,11 +68,52 @@ public class PlayerStats : MonoBehaviour
         return stats != null ? stats.Area : 1f;
     }
 
-    /// Rolls the dodge for one hit.
+    /// Rolls the dodge for one hit (Agile Lv 5's sure dodge goes first).
     public bool RollDodge()
     {
+        if (sureDodgeReady)
+        {
+            sureDodgeReady = false;
+            sureDodgeTimer = 0f;
+            Dodged?.Invoke();
+            return true;
+        }
         if (Dodge <= 0f || Random.value >= Dodge) return false;
         Dodged?.Invoke();
         return true;
+    }
+
+    private void Update()
+    {
+        if (sureDodgeEvery <= 0f || sureDodgeReady) return;
+        sureDodgeTimer += Time.deltaTime;
+        if (sureDodgeTimer >= sureDodgeEvery) sureDodgeReady = true;
+    }
+
+    /// How hard the player's skills hit 'enemy': the damage bonus, plus the
+    /// bonuses against enemies above half health and against Waste enemies.
+    public float DamageMultiplierAgainst(EnemyChase enemy)
+    {
+        float m = 1f + damageBonus;
+        if (enemy != null)
+        {
+            if (bonusVsHealthy > 0f && enemy.HpRatio > 0.5f) m += bonusVsHealthy;
+            if (bonusVsWaste > 0f && enemy.HasFamily && enemy.family == PollutionType.Waste) m += bonusVsWaste;
+        }
+        return m;
+    }
+
+    /// A skill is used again and its cooldown starts: the cooldown to use.
+    /// With Excited Lv 5, every castsPerCut-th use of the same skill comes
+    /// back castCut seconds sooner (then the count starts again).
+    public static float NextCooldown(Component skill, float cooldown)
+    {
+        var stats = skill != null ? skill.GetComponent<PlayerStats>() : null;
+        if (stats == null || stats.castCut <= 0f || stats.castsPerCut <= 0) return cooldown;
+        stats.casts.TryGetValue(skill, out int n);
+        n++;
+        if (n >= stats.castsPerCut) { stats.casts[skill] = 0; return Mathf.Max(0.1f, cooldown - stats.castCut); }
+        stats.casts[skill] = n;
+        return cooldown;
     }
 }

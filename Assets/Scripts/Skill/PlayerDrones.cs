@@ -110,7 +110,7 @@ public class PlayerDrones : MonoBehaviour
         if (target == null || !HatchReady()) return;
 
         LaunchOne(target, 3f);
-        launchTimer = launchEvery * PlayerStats.CooldownOf(this);
+        launchTimer = PlayerStats.NextCooldown(this, launchEvery * PlayerStats.CooldownOf(this));
     }
 
     /// One stored drone goes: at 'target', or with nobody to chase straight

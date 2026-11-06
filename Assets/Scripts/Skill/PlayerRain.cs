@@ -323,7 +323,7 @@ public class PlayerRain : MonoBehaviour
             else Destroy(cloud);
         }
         clouds.Clear();
-        waveTimer = cooldown * PlayerStats.CooldownOf(this);
+        waveTimer = PlayerStats.NextCooldown(this, cooldown * PlayerStats.CooldownOf(this));
 
         if (!finished) return;
         wavesEnded++;

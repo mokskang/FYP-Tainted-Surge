@@ -33,6 +33,16 @@ public class PlayerMove : MonoBehaviour
     private float slowMultiplier = 1f;
     private float slowTimer;
 
+    [Header("Light Step Lv 5")]
+    [Tooltip("Every this many seconds a burst of speed (0 = off).")]
+    public float burstEvery;
+    public float burstBonus = 0.5f;
+    public float burstSeconds = 2f;
+    private float burstTimer;
+
+    /// A Light Step burst is on right now.
+    public bool Bursting => burstEvery > 0f && burstTimer < burstSeconds;
+
     /// How much slows hold the player back right now (1 = not slowed).
     public float SlowMultiplier => slowMultiplier;
 
@@ -55,6 +65,12 @@ public class PlayerMove : MonoBehaviour
         float h = Input.GetAxisRaw("Horizontal");
         float v = Input.GetAxisRaw("Vertical");
 
+        if (burstEvery > 0f)
+        {
+            burstTimer += Time.deltaTime;
+            if (burstTimer >= burstEvery) burstTimer -= burstEvery; // the burst opens each cycle
+        }
+
         if (slowTimer > 0f)
         {
             slowTimer -= Time.deltaTime;
@@ -70,7 +86,7 @@ public class PlayerMove : MonoBehaviour
 
         TurnWithView(forward, cam != null);
 
-        Vector3 move = (right * h + forward * v).normalized * moveSpeed * slowMultiplier;
+        Vector3 move = (right * h + forward * v).normalized * moveSpeed * slowMultiplier * (Bursting ? 1f + burstBonus : 1f);
         FaceMoveDirection(move);
 
         if (controller == null || !controller.enabled)

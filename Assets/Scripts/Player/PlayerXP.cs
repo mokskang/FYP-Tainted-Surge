@@ -21,6 +21,13 @@ public class PlayerXP : MonoBehaviour
 
     [Tooltip("Exp gems within this distance fly to the player.")]
     public float pickupRadius = 3f;
+    [Tooltip("Gem Affinity: pickup range x this (added up: +0.33 a level).")]
+    public float pickupRadiusMultiplier = 1f;
+    [Tooltip("Eco Poster: XP from gems x this.")]
+    public float gemXpMultiplier = 1f;
+
+    /// How close a gem has to be to start flying to the player.
+    public float PickupRadius => pickupRadius * pickupRadiusMultiplier;
 
     /// XP needed to go from the current level to the next one.
     public float XpToNextLevel => XpNeededAt(level);
@@ -48,6 +55,8 @@ public class PlayerXP : MonoBehaviour
     private void OnLevelUp()
     {
         Debug.Log("Level up! Now level " + level);
+        var health = GetComponent<PlayerHealth>();
+        if (health != null) health.OnLevelUp();
         if (skillUpgradeUI != null) skillUpgradeUI.OnPlayerLevelUp();
     }
 }

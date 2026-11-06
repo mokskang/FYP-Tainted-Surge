@@ -58,6 +58,14 @@ public class ExpGem : MonoBehaviour
         xpValue = xp;
     }
 
+    /// Flies to the player now, however far away (Gem Affinity Lv 5).
+    public void Attract()
+    {
+        if (flying) return;
+        flying = true;
+        speed = flySpeed;
+    }
+
     private void Start()
     {
         meshes = GetComponentsInChildren<MeshRenderer>();
@@ -109,7 +117,7 @@ public class ExpGem : MonoBehaviour
 
         if (!flying)
         {
-            if (distance > player.pickupRadius) return false;
+            if (distance > player.PickupRadius) return false;
             flying = true;
             speed = flySpeed;
         }
@@ -119,7 +127,7 @@ public class ExpGem : MonoBehaviour
 
         if (distance <= Mathf.Max(step, CollectDistance))
         {
-            player.AddXp(xpValue);
+            player.AddXp(xpValue * player.gemXpMultiplier);
             Destroy(gameObject);
             return true;
         }

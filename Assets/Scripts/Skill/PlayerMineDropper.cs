@@ -67,7 +67,7 @@ public class PlayerMineDropper : MonoBehaviour
 
         timer -= Time.deltaTime;
         if (timer > 0f) return;
-        timer = dropEvery * dropEveryMultiplier * PlayerStats.CooldownOf(this);
+        timer = PlayerStats.NextCooldown(this, dropEvery * dropEveryMultiplier * PlayerStats.CooldownOf(this));
 
         mines.RemoveAll(m => m == null); // set off since
         if (mines.Count < MaxMines) DropMine();

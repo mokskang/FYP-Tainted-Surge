@@ -62,7 +62,7 @@ public class PlayerCloud : MonoBehaviour
 
         timer -= Time.deltaTime;
         if (timer > 0f) return;
-        timer = dropInterval * PlayerStats.CooldownOf(this);
+        timer = PlayerStats.NextCooldown(this, dropInterval * PlayerStats.CooldownOf(this));
 
         // Clouds already fading out no longer count.
         clouds.RemoveAll(c => c == null || c.IsGone);

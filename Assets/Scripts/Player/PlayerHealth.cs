@@ -9,6 +9,24 @@ public class PlayerHealth : MonoBehaviour
     public float damageReduction;
     public float maxDamageReduction = 0.6f;
 
+    [Header("Neutral skills / items")]
+    [Tooltip("Regenerate, Energy Drink: also heals this share of max HP every second (0.005 = 0.5%).")]
+    public float regenPercentPerSecond;
+    [Tooltip("Regenerate Lv 5: dropping below Low Hp Threshold heals this share of max HP a second for Low Hp Regen Seconds (once each time it drops that low).")]
+    public float lowHpRegenPercent;
+    public float lowHpThreshold = 0.2f;
+    public float lowHpRegenSeconds = 4f;
+    [Tooltip("Robust Lv 5: every level-up heals this share of max HP.")]
+    public float levelUpHeal;
+    [Tooltip("Resilience Lv 5: a hit taken hurts the enemies within Thorns Radius by this share of it.")]
+    public float thornsFraction;
+    public float thornsRadius = 3f;
+    [Tooltip("Played around the player when the thorns hit back.")]
+    public GameObject thornsVfx;
+
+    private float lowRegenLeft;
+    private bool lowRegenArmed = true;
+
     private float hp;
     private bool isDead;
     private float invincibleTimer;
@@ -26,8 +44,18 @@ public class PlayerHealth : MonoBehaviour
     {
         invincibleTimer -= Time.deltaTime;
 
-        if (!isDead && regenPerSecond > 0f)
-            hp = Mathf.Min(maxHp, hp + regenPerSecond * Time.deltaTime);
+        if (!isDead)
+        {
+            // Regenerate Lv 5: once each time it drops low, a burst of healing.
+            if (lowHpRegenPercent > 0f)
+            {
+                if (HpRatio >= lowHpThreshold) lowRegenArmed = true;
+                else if (lowRegenArmed) { lowRegenArmed = false; lowRegenLeft = lowHpRegenSeconds; }
+            }
+            float perSecond = regenPerSecond + maxHp * (regenPercentPerSecond + (lowRegenLeft > 0f ? lowHpRegenPercent : 0f));
+            lowRegenLeft -= Time.deltaTime;
+            if (perSecond > 0f) hp = Mathf.Min(maxHp, hp + perSecond * Time.deltaTime);
+        }
 
         // Kept alive (not disabled) after death specifically so this can
         // still listen for the restart key.
@@ -37,8 +65,14 @@ public class PlayerHealth : MonoBehaviour
 
     public void ApplyMaxHpBonus(float amount)
     {
-        maxHp += amount;
-        hp = Mathf.Min(maxHp, hp + amount);
+        maxHp = Mathf.Max(1f, maxHp + amount);
+        hp = Mathf.Clamp(hp + amount, 1f, maxHp);
+    }
+
+    /// A level-up: Robust Lv 5 heals.
+    public void OnLevelUp()
+    {
+        if (levelUpHeal > 0f) Heal(maxHp * levelUpHeal);
     }
 
     public void ApplyDamageReduction(float amount)
@@ -74,8 +108,24 @@ public class PlayerHealth : MonoBehaviour
         if (shield != null && shield.TryBlock(damage, hp, this)) return;
 
         hp -= damage;
+        HitBack(damage);
         Debug.Log("Player HP: " + hp);
         if (hp <= 0f) Die();
+    }
+
+    /// Resilience Lv 5: the enemies close by take a share of the hit.
+    private void HitBack(float damage)
+    {
+        if (thornsFraction <= 0f || damage <= 0f) return;
+        VfxSpawner.Spawn(thornsVfx, transform.position, Quaternion.identity);
+        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        {
+            Vector3 d = e.transform.position - transform.position;
+            d.y = 0f;
+            var chase = e.GetComponent<EnemyChase>();
+            if (chase == null || chase.IsDead || d.magnitude - chase.bodyRadius > thornsRadius) continue;
+            chase.TakeDamage(damage * thornsFraction);
+        }
     }
 
     private void Die()
