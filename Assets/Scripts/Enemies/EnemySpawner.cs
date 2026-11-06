@@ -45,7 +45,7 @@ public class EnemySpawner : MonoBehaviour
     public class EliteType : EnemyType
     {
         public EliteKind kind;
-        [Tooltip("Can Popper: how many are sent at once, each darting its own way across the map.")]
+        [Tooltip("Can Popper: how many are sent at once, each darting its own way across the map (from its own side).")]
         public int packSize = 1;
         [Tooltip("Can Popper: seconds between sends, while the meter is High.")]
         public float packInterval = 3f;
@@ -161,7 +161,7 @@ public class EnemySpawner : MonoBehaviour
         eliteTypes = new EliteType[]
         {
             new EliteType { name = "Boulder Rusher", kind = EliteKind.BoulderRusher, pollutionType = PollutionType.Soil,  hpMult = 4f,   speedMult = 0.9f, damageMult = 2f,   scale = 1.6f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Soil), Color.white, 0.3f) },
-            new EliteType { name = "Can Popper",     kind = EliteKind.CanPopper,     pollutionType = PollutionType.Waste, hpMult = 0.4f, speedMult = 4f,   damageMult = 0.8f, scale = 0.5f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Waste), Color.white, 0.3f), packSize = 1, packInterval = 3f },
+            new EliteType { name = "Can Popper",     kind = EliteKind.CanPopper,     pollutionType = PollutionType.Waste, hpMult = 0.4f, speedMult = 4f,   damageMult = 0.8f, scale = 0.5f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Waste), Color.white, 0.3f), packSize = 5, packInterval = 3f },
             new EliteType { name = "Sludge Spitter", kind = EliteKind.SludgeSpitter, pollutionType = PollutionType.Water, hpMult = 2.5f, speedMult = 0.8f, damageMult = 1.5f, scale = 1.3f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Water), Color.white, 0.3f) },
             new EliteType { name = "Fume Spirit",    kind = EliteKind.FumeSpirit,    pollutionType = PollutionType.Air,   hpMult = 1.5f, speedMult = 1.3f, damageMult = 1.2f, scale = 1f,   color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Air), Color.white, 0.3f), flying = true },
         };
@@ -197,14 +197,19 @@ public class EnemySpawner : MonoBehaviour
     }
 
     /// 'packSize' Can Poppers, each darting in a straight line across the
-    /// map its own way: from spawnDistance out on a random side, through a
-    /// random spot within popperSpread of the player, and away.
+    /// map its own way: from spawnDistance out, each from its own side (the
+    /// circle round the player shared out between them, with a little
+    /// jitter), through a random spot within popperSpread of the player,
+    /// and away.
     public void SendPack(EliteType e)
     {
         if (player == null) return;
-        for (int i = 0; i < Mathf.Max(1, e.packSize); i++)
+        int n = Mathf.Max(1, e.packSize);
+        float slice = Mathf.PI * 2f / n;
+        float first = Random.Range(0f, Mathf.PI * 2f);
+        for (int i = 0; i < n; i++)
         {
-            float angle = Random.Range(0f, Mathf.PI * 2f);
+            float angle = first + slice * i + Random.Range(-0.3f, 0.3f) * slice;
             Vector3 start = player.position + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * spawnDistance;
             Vector2 near = Random.insideUnitCircle * popperSpread;
             Vector3 dir = player.position + new Vector3(near.x, 0f, near.y) - start;
@@ -243,6 +248,8 @@ public class EnemySpawner : MonoBehaviour
                 break;
             case EliteKind.CanPopper:
                 c.flying = true; // straight across, over whatever is in the way
+                c.knockbackForce = 0f; // hits don't knock it off its line
+                c.knockbackDuration = 0f;
                 c.gameObject.AddComponent<CanPopper>();
                 break;
             case EliteKind.SludgeSpitter:

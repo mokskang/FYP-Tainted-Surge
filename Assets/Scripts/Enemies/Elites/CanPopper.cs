@@ -1,9 +1,10 @@
 using UnityEngine;
 
-/// Can Popper (Waste elite): small and very fast, it comes in a pack that
-/// runs in a straight line right across the map (EnemySpawner sends the
-/// pack through near the player) and vanishes once it is far out the other
-/// side. Killed, it bursts: the player within blastRadius is hurt.
+/// Can Popper (Waste elite): small and very fast. Five come out at once,
+/// each from its own side, and each runs its own straight line right across
+/// the map (EnemySpawner sends them through near the player), vanishing once
+/// far out the other side. Hits don't knock it back. Killed, it bursts: the
+/// player within blastRadius is hurt.
 public class CanPopper : EliteMover
 {
     [Tooltip("The way it runs, set when it is sent out.")]

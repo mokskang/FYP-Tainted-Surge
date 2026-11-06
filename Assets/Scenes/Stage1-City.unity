@@ -36886,7 +36886,7 @@ MonoBehaviour:
     trailVfx: {fileID: 3276188673287913532, guid: adc8a5c25d3f44c7aa8d2e4364cd1aba, type: 3}
     mudPatchVfx: {fileID: 0}
     kind: 1
-    packSize: 1
+    packSize: 5
     packInterval: 3
     projectilePrefab: {fileID: 0}
     attackVfx: {fileID: 0}
