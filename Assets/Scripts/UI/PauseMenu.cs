@@ -264,7 +264,23 @@ public class PauseMenu : MonoBehaviour
         if (statValues != null) statValues.text = values.ToString().TrimEnd();
         if (skillsText != null) skillsText.text = SkillsTaken();
         FillSkillRows();
-        if (itemsText != null) itemsText.text = ""; // no items in the game yet: the page stays empty
+        if (itemsText != null) itemsText.text = ItemsOwned();
+    }
+
+    /// Each item picked up: its name, then what it does (and its pollution).
+    private static string ItemsOwned()
+    {
+        var items = ItemSystem.Instance;
+        if (items == null || items.Owned.Count == 0) return "No items yet. Elites sometimes drop one; pollution bosses always do.";
+        var sb = new System.Text.StringBuilder();
+        foreach (var i in items.Owned)
+        {
+            sb.Append("<b>").Append(i.name).Append("</b>\n").Append(i.description);
+            string cost = i.pollutionText;
+            if (!string.IsNullOrEmpty(cost)) sb.Append("  <color=#B0B0B0>(").Append(cost).Append(")</color>");
+            sb.Append("\n\n");
+        }
+        return sb.ToString().TrimEnd();
     }
 
     /// One row per skill taken (a pair once), copied from the template.

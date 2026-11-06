@@ -330,6 +330,7 @@ public class PollutionManager : MonoBehaviour
     private void OnBossKilled()
     {
         PollutionType type = activeBossType;
+        if (activeBoss != null && ItemSystem.Instance != null) ItemSystem.Instance.DropAt(activeBoss.transform.position, true);
         EndBossFight();
         BossKills++;
 

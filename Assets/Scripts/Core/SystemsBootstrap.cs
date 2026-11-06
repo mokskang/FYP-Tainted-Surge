@@ -30,6 +30,7 @@ public static class SystemsBootstrap
         OccluderFader.EnsureOnMainCamera();
         PollutionManager.EnsureExists();
         LevelManager.EnsureExists();
+        ItemSystem.EnsureExists();
     }
 
     /// The HUD canvas (health bar, XP bar, timer and the skill cards) is often

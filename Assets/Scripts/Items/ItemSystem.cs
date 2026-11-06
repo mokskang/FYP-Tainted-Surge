@@ -1,0 +1,129 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// The items: passive extras the player picks up from fallen elites (a
+/// chance) and pollution bosses (always). Each item is owned at most once;
+/// a pickup gives one the player doesn't have yet, at random, and some cost
+/// pollution like a Fast skill. The pause screen's Items page lists the ones
+/// owned.
+///
+/// Drop the ItemSystem prefab into a level for the pickup's glow and the
+/// Fuel Bottle's flames; a level without one gets a plain one at start.
+/// It finds the player itself.
+public class ItemSystem : MonoBehaviour
+{
+    public class Item
+    {
+        public string name;
+        public string description;
+        public PollutionChange[] pollution;
+        public System.Action apply;
+        public string pollutionText => PollutionChange.Describe(pollution);
+    }
+
+    public static ItemSystem Instance { get; private set; }
+
+    [Tooltip("Chance an elite drops an item when it dies (0-1). Pollution bosses always drop one.")]
+    [Range(0f, 1f)] public float eliteDropChance = 0.2f;
+    [Tooltip("The item lying on the ground, waiting to be picked up; its own size is kept. Empty: a small golden box.")]
+    public GameObject pickupPrefab;
+    [Tooltip("A glow on the ground under it (stays still while the item bobs).")]
+    public GameObject pickupGlowVfx;
+    [Tooltip("How close the player has to come to pick an item up.")]
+    public float pickupRadius = 1.8f;
+
+    [Header("Fuel Bottle")]
+    [Tooltip("The burning patch a bottle leaves, built for Fire Radius.")]
+    public GameObject fireVfxPrefab;
+    [Tooltip("The bottle while it flies (empty: a small sphere).")]
+    public GameObject bottlePrefab;
+
+    private readonly List<Item> owned = new List<Item>();
+    private Item[] items;
+    private GameObject player;
+
+    public Item[] AllItems => items;
+    public IReadOnlyList<Item> Owned => owned;
+    public bool AllOwned => owned.Count >= items.Length;
+
+    private static PollutionChange P(PollutionType t, float a) => new PollutionChange(t, a);
+
+    private void Awake()
+    {
+        Instance = this;
+        items = new Item[]
+        {
+            new Item { name = "Vacuum Cleaner", description = "Waste enemies take +15% damage.", pollution = new[] { P(PollutionType.Air, 5) },
+                       apply = () => { var st = Stats(); if (st != null) st.bonusVsWaste += 0.15f; } },
+            new Item { name = "Fuel Bottle", description = "Every 5 s, throws a fuel bottle at an enemy: the spot burns for 3 s, 20 damage a second.",
+                       pollution = new[] { P(PollutionType.Air, 2), P(PollutionType.Waste, 1) },
+                       apply = () => { var p = Player(); if (p == null) return; var t = p.GetComponent<FuelBottleThrower>() ?? p.AddComponent<FuelBottleThrower>(); t.fireVfxPrefab = fireVfxPrefab; t.bottlePrefab = bottlePrefab; } },
+            new Item { name = "Face Mask", description = "Pollution creeps up 5% slower.", pollution = new PollutionChange[0],
+                       apply = () => { if (PollutionManager.Instance != null) PollutionManager.Instance.riseRateMultiplier *= 0.95f; } },
+            new Item { name = "Antibiotics", description = "Damage taken -5%.", pollution = new PollutionChange[0],
+                       apply = () => { var h = Health(); if (h != null) h.ApplyDamageReduction(0.05f); } },
+            new Item { name = "Adrenaline", description = "Invincibility after a hit lasts 20% longer. Max HP -20.", pollution = new PollutionChange[0],
+                       apply = () => { var h = Health(); if (h != null) { h.invincibleDuration *= 1.2f; h.ApplyMaxHpBonus(-20f); } } },
+            new Item { name = "Energy Drink", description = "Heal 0.5% of max HP every second.", pollution = new PollutionChange[0],
+                       apply = () => { var h = Health(); if (h != null) h.regenPercentPerSecond += 0.005f; } },
+            new Item { name = "Sample Tube", description = "5% fewer enemies.", pollution = new[] { P(PollutionType.Air, 1), P(PollutionType.Water, 1), P(PollutionType.Waste, 1), P(PollutionType.Soil, 1) },
+                       apply = () => { var sp = FindObjectOfType<EnemySpawner>(); if (sp != null) sp.spawnRateMultiplier *= 0.95f; } },
+            new Item { name = "Glue Trap", description = "Enemies move 7% slower.", pollution = new[] { P(PollutionType.Soil, 1) },
+                       apply = () => { var st = Stats(); if (st != null) st.enemySlow += 0.07f; } },
+            new Item { name = "Eco Poster", description = "Gems give +20% XP.", pollution = new PollutionChange[0],
+                       apply = () => { var xp = Player() != null ? Player().GetComponent<PlayerXP>() : null; if (xp != null) xp.gemXpMultiplier += 0.2f; } },
+        };
+    }
+
+    /// Levels without one of their own still get items (a plain golden box,
+    /// no glow; the Fuel Bottle's fire an orange disc). Called by SystemsBootstrap.
+    public static void EnsureExists()
+    {
+        if (Instance != null || FindObjectOfType<ItemSystem>() != null) return;
+        new GameObject("ItemSystem").AddComponent<ItemSystem>();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    private GameObject Player()
+    {
+        if (player == null) player = GameObject.FindGameObjectWithTag("Player");
+        return player;
+    }
+    private PlayerStats Stats() => PlayerStats.For(Player());
+    private PlayerHealth Health() => Player() != null ? Player().GetComponent<PlayerHealth>() : null;
+
+    public bool Has(string itemName) => owned.Exists(i => i.name == itemName);
+
+    /// One item the player doesn't own yet, at random (null when they own them all).
+    public Item RandomUnowned()
+    {
+        var left = new List<Item>();
+        foreach (var i in items) if (!owned.Contains(i)) left.Add(i);
+        return left.Count > 0 ? left[Random.Range(0, left.Count)] : null;
+    }
+
+    /// The player gets 'item': its effect, its pollution, and a banner.
+    public void Grant(Item item)
+    {
+        if (item == null || owned.Contains(item)) return;
+        owned.Add(item);
+        item.apply?.Invoke();
+        var pollution = PollutionManager.Instance;
+        if (pollution == null) return;
+        pollution.Apply(item.pollution);
+        pollution.Announce("ITEM: " + item.name.ToUpper() + " - " + item.description, new Color(1f, 0.85f, 0.4f));
+    }
+
+    /// An elite fell at 'at': maybe an item. A boss: always (while any are left).
+    public void DropAt(Vector3 at, bool always)
+    {
+        if (AllOwned) return;
+        if (!always && Random.value >= eliteDropChance) return;
+        if (Player() != null) at.y = PlayerMove.FeetY(Player().transform); // on the floor, even under a flying boss
+        ItemPickup.Create(at, pickupPrefab, pickupGlowVfx, pickupRadius);
+    }
+}

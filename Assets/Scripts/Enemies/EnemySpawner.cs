@@ -90,6 +90,9 @@ public class EnemySpawner : MonoBehaviour
     // up hundreds of them.
     public int maxEnemies = 120;
 
+    [Tooltip("How many enemies come, x this (items lower it: Sample Tube 0.95 = 5% fewer). Stretches the time between spawns and the live-enemy cap alike.")]
+    public float spawnRateMultiplier = 1f;
+
     // Pollution boss health = bossHp + bossHpPerKill * bosses already beaten,
     // then scaled up by how polluted that meter is.
     public float bossHp = 800f;
@@ -230,6 +233,8 @@ public class EnemySpawner : MonoBehaviour
         }
         c.xpValue *= EliteXpMult;
         c.gameObject.name = e.name;
+        var fallen = c.transform;
+        c.onKilled += () => { if (ItemSystem.Instance != null && fallen != null) ItemSystem.Instance.DropAt(fallen.position, false); };
 
         switch (e.kind)
         {
@@ -289,7 +294,7 @@ public class EnemySpawner : MonoBehaviour
 
         float interval = Mathf.Max(minSpawnInterval, spawnInterval - runTime * 0.01f);
         interval *= PollutionIntervalFactor();
-        timer = Mathf.Max(minSpawnInterval * 0.5f, interval);
+        timer = Mathf.Max(minSpawnInterval * 0.5f, interval) / Mathf.Max(0.05f, spawnRateMultiplier);
 
         if (bossUp) return;
 
@@ -363,7 +368,7 @@ public class EnemySpawner : MonoBehaviour
 
     private void SpawnEnemy()
     {
-        if (GameObject.FindGameObjectsWithTag("Enemy").Length >= maxEnemies) return;
+        if (GameObject.FindGameObjectsWithTag("Enemy").Length >= Mathf.CeilToInt(maxEnemies * spawnRateMultiplier)) return;
 
         EnemyType t = PickType();
         bool elite = Random.value < EliteChance(t.pollutionType);
@@ -462,6 +467,8 @@ public class EnemySpawner : MonoBehaviour
 
         var chase = enemy.AddComponent<EnemyChase>();
         chase.flying = t.flying;
+        chase.family = t.pollutionType;
+        chase.HasFamily = true;
         float baseDamage = chase.contactDamage;
 
         float hp = chase.maxHp * t.hpMult * difficulty * pollutionScale;
