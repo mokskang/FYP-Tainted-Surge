@@ -33,6 +33,20 @@ public class PlayerMove : MonoBehaviour
     private float slowMultiplier = 1f;
     private float slowTimer;
 
+    // A short speed-up from a skill (Air Pulse's Tailwind): bonus, seconds left.
+    private float boostBonus;
+    private float boostTimer;
+
+    /// +'bonus' move speed (0.1 = +10%) for 'seconds'. A new boost replaces
+    /// a weaker one and refreshes the time; boosts don't stack.
+    public void SpeedBoost(float bonus, float seconds)
+    {
+        if (boostTimer <= 0f || bonus >= boostBonus) boostBonus = bonus;
+        boostTimer = Mathf.Max(boostTimer, seconds);
+    }
+
+    public bool Boosted => boostTimer > 0f;
+
     [Header("Light Step Lv 5")]
     [Tooltip("Every this many seconds a burst of speed (0 = off).")]
     public float burstEvery;
@@ -71,6 +85,8 @@ public class PlayerMove : MonoBehaviour
             if (burstTimer >= burstEvery) burstTimer -= burstEvery; // the burst opens each cycle
         }
 
+        if (boostTimer > 0f) boostTimer -= Time.deltaTime;
+
         if (slowTimer > 0f)
         {
             slowTimer -= Time.deltaTime;
@@ -86,7 +102,7 @@ public class PlayerMove : MonoBehaviour
 
         TurnWithView(forward, cam != null);
 
-        Vector3 move = (right * h + forward * v).normalized * moveSpeed * slowMultiplier * (Bursting ? 1f + burstBonus : 1f);
+        Vector3 move = (right * h + forward * v).normalized * moveSpeed * slowMultiplier * (Bursting ? 1f + burstBonus : 1f) * (Boosted ? 1f + boostBonus : 1f);
         FaceMoveDirection(move);
 
         if (controller == null || !controller.enabled)

@@ -1,6 +1,11 @@
 using UnityEngine;
 
-/// A slow, wide, knockback-heavy AOE around the player.
+/// Air Pulse: a slow, wide blast of air round the player that damages and
+/// knocks back every enemy in reach. Lv 5 branches:
+///  - Compressed Air Blades (Fast): no knockback; the blast becomes
+///    'bladeCount' air blades flying out every way, x bladeDamageMultiplier.
+///  - Aftershock (Neutral): a smaller blast follows each one.
+///  - Tailwind (Sustainable): each blast speeds the player up for a while.
 public class PlayerPulse : MonoBehaviour
 {
     public int level;
@@ -10,11 +15,42 @@ public class PlayerPulse : MonoBehaviour
     public Material pulseMaterial;
     public GameObject vfxPrefab;
 
+    [Header("Compressed Air Blades (Fast)")]
+    public bool blades;
+    public int bladeCount = 8;
+    public float bladeDamageMultiplier = 3f;
+    [Tooltip("Metres a second.")]
+    public float bladeSpeed = 20f;
+    [Tooltip("How wide a blade cuts (enemies whose body is within half of this either side are hit).")]
+    public float bladeWidth = 1.4f;
+    public GameObject bladeVfxPrefab;
+
+    [Header("Aftershock (Neutral)")]
+    public bool aftershock;
+    public float aftershockDelay = 0.5f;
+    [Tooltip("Size and damage of the follow-up blast, x the first.")]
+    public float aftershockScale = 0.6f;
+
+    [Header("Tailwind (Sustainable)")]
+    [Tooltip("Move speed bonus after each blast (0.1 = +10%; 0 = off).")]
+    public float tailwindBonus;
+    public float tailwindSeconds = 4f;
+
     private float cooldown;
+    private float aftershockTimer = -1f;
+
+    public float Radius => (baseRadius + (level - 1) * 1f) * PlayerStats.AreaOf(this);
+    public float Damage => baseDamage + (level - 1) * 5f;
 
     private void Update()
     {
         if (level <= 0) return;
+
+        if (aftershockTimer >= 0f)
+        {
+            aftershockTimer -= Time.deltaTime;
+            if (aftershockTimer < 0f) Blast(aftershockScale);
+        }
 
         cooldown -= Time.deltaTime;
         if (cooldown > 0f) return;
@@ -25,19 +61,50 @@ public class PlayerPulse : MonoBehaviour
 
     private void Emit()
     {
-        float radius = (baseRadius + (level - 1) * 1f) * PlayerStats.AreaOf(this);
-        float damage = baseDamage + (level - 1) * 5f;
+        if (blades) Blades();
+        else Blast(1f);
+
+        if (aftershock && !blades) aftershockTimer = aftershockDelay;
+        if (tailwindBonus > 0f)
+        {
+            var move = GetComponent<PlayerMove>();
+            if (move != null) move.SpeedBoost(tailwindBonus, tailwindSeconds);
+        }
+    }
+
+    /// The blast: every enemy within the radius is hit and knocked back.
+    private void Blast(float scale)
+    {
+        float radius = Radius * scale;
+        float damage = Damage * scale;
 
         ShockwaveEffect.Spawn(transform.position, radius, 0.4f, pulseMaterial);
-        VfxSpawner.Spawn(vfxPrefab, transform.position, Quaternion.identity);
+        var vfx = VfxSpawner.Spawn(vfxPrefab, transform.position, Quaternion.identity);
+        if (vfx != null && scale != 1f) vfx.transform.localScale *= scale;
 
-        var enemies = GameObject.FindGameObjectsWithTag("Enemy");
-        foreach (var e in enemies)
+        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
         {
-            if (Vector3.Distance(e.transform.position, transform.position) > radius) continue;
+            Vector3 d = e.transform.position - transform.position;
+            d.y = 0f;
+            if (d.magnitude > radius) continue;
 
             var chase = e.GetComponent<EnemyChase>();
             if (chase != null) chase.TakeDamage(damage); // knockback stays on - that's the point
+        }
+    }
+
+    /// Compressed Air Blades: evenly round the player from a random start,
+    /// each flying out as far as the blast would reach.
+    private void Blades()
+    {
+        int n = Mathf.Max(1, bladeCount);
+        float first = Random.Range(0f, 360f);
+        Vector3 from = transform.position;
+        from.y = PlayerMove.FeetY(transform) + 0.6f;
+        for (int i = 0; i < n; i++)
+        {
+            Vector3 dir = Quaternion.Euler(0f, first + 360f * i / n, 0f) * Vector3.forward;
+            AirBlade.Launch(from, dir, Radius, bladeSpeed, bladeWidth, Damage * bladeDamageMultiplier, bladeVfxPrefab);
         }
     }
 }

@@ -231,7 +231,7 @@ public class PauseMenu : MonoBehaviour
             if (health != null)
             {
                 Line("HP", Mathf.CeilToInt(health.Hp) + " / " + Mathf.CeilToInt(health.maxHp));
-                Line("HP Regen", N(health.regenPerSecond) + " /s");
+                Line("HP Regen", N(health.regenPerSecond + health.maxHp * health.regenPercentPerSecond) + " /s");
                 Line("Damage Taken", Percent(-health.damageReduction));
             }
             Line("Dodge", Percent(stats != null ? stats.Dodge : 0f, false));

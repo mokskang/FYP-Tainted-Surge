@@ -267,7 +267,7 @@ public class CodexUI : MonoBehaviour
                 getter = () => skillUpgradeUI.playerVines.level;
                 setter = v => skillUpgradeUI.playerVines.level = v;
                 return true;
-            case "Greening Pulse":
+            case "Air Pulse":
                 if (skillUpgradeUI.playerPulse == null) return false;
                 getter = () => skillUpgradeUI.playerPulse.level;
                 setter = v => skillUpgradeUI.playerPulse.level = v;

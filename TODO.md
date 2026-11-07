@@ -43,9 +43,9 @@
 - Text in English only?
 
 ## Other open items
-- Regenerative Coating, Resource Recovery and Greening Pulse have no Lv 5 (no branches or max bonus). Greening Pulse's Lv 5 could use the "debris" idea.
 - Stage2-Sewer needs:
   - Can Popper `Pack Size` set to 5;
+  - Player → PlayerPulse → `Blade Vfx Prefab` = AirBladeVFX;
   - the ItemSystem prefab dropped in;
   - a NavMesh bake.
 - Elite and enemy models (code is ready; models to come).
@@ -59,7 +59,6 @@
 - FR04–FR06, FR32: settings page (music and SFX volume, controls, graphics), saved, reachable from the menu and the pause screen.
 - FR07–FR08: stage selection (and the character select that sets `PlayerCharacter.chosen`).
 - FR18: a maximum player level, after which level-ups give automatic stat boosts instead of skill cards.
-- FR22: three skills still have no Lv 5 effect (Regenerative Coating, Resource Recovery, Greening Pulse).
 - FR33: confirm before abandoning a run from the pause screen.
 - FR35: after a run, return to the main menu as well as retry (R works today; the menu needs to exist first).
 - FR37–FR38: story (see above).

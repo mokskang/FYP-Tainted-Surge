@@ -398,13 +398,6 @@ public class SkillUpgradeUI : MonoBehaviour
                 }
             },
             new SkillOption {
-                skillName = "Regenerative Coating",
-                description = "Regen 0.8 HP/sec (stacks).",
-                category = Category.Sustainable,
-                pollution = new[] { Air(-3), Water(-3), Waste(-3), Soil(-3) },
-                apply = () => { if (playerHealth != null) playerHealth.regenPerSecond += 0.8f; }
-            },
-            new SkillOption {
                 skillName = "Scrap Scatter",
                 available = BlasterOn,
                 description = "Auto-shot fires at +1 more enemy per shot.",
@@ -453,13 +446,6 @@ public class SkillUpgradeUI : MonoBehaviour
                         apply = () => { if (playerMineDropper != null) playerMineDropper.stunSeconds = 2f; }
                     },
                 }
-            },
-            new SkillOption {
-                skillName = "Resource Recovery",
-                description = "XP gain +12% (stacks).",
-                category = Category.Sustainable,
-                pollution = new[] { Waste(-12) },
-                apply = () => { if (playerXP != null) playerXP.xpGainMultiplier *= 1.12f; }
             },
             new SkillOption {
                 skillName = "Corrosive Cloud",
@@ -524,11 +510,35 @@ public class SkillUpgradeUI : MonoBehaviour
                 }
             },
             new SkillOption {
-                skillName = "Greening Pulse",
-                description = "Unlocks (or upgrades) a slow, wide automatic pulse that damages and knocks back everything nearby.",
+                skillName = "Air Pulse",
+                description = "Every 8 s (-0.5 s per level) a blast of air bursts out around you, damaging and knocking back enemies within 6 m (+1 m per level). Damage 10 (+5 per level).",
                 category = Category.Sustainable,
-                pollution = new[] { Air(-2), Water(-2), Waste(-2), Soil(-2) },
-                apply = () => { if (playerPulse != null) playerPulse.level += 1; }
+                pollution = new[] { Air(-3) },
+                apply = () => { if (playerPulse != null) playerPulse.level += 1; },
+                branches = new[]
+                {
+                    new SkillBranch {
+                        branchName = "Compressed Air Blades",
+                        description = "The blast no longer knocks back: it becomes 8 air blades flying out every way, cutting through enemies. Damage +200%.",
+                        category = Category.Fast,
+                        pollution = new[] { Air(2), Soil(2) },
+                        apply = () => { if (playerPulse != null) playerPulse.blades = true; }
+                    },
+                    new SkillBranch {
+                        branchName = "Aftershock",
+                        description = "After each blast a smaller one follows, at 60% of its size and damage.",
+                        category = Category.Neutral,
+                        pollution = NoPollution,
+                        apply = () => { if (playerPulse != null) playerPulse.aftershock = true; }
+                    },
+                    new SkillBranch {
+                        branchName = "Tailwind",
+                        description = "Each blast gives you +10% move speed for 4 s.",
+                        category = Category.Sustainable,
+                        pollution = new[] { Air(-3), Soil(-2) },
+                        apply = () => { if (playerPulse != null) playerPulse.tailwindBonus = 0.1f; }
+                    },
+                }
             },
             new SkillOption {
                 skillName = "Mycelium Network",
