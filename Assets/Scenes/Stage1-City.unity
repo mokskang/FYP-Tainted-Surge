@@ -11866,12 +11866,14 @@ MonoBehaviour:
   pulseMaterial: {fileID: 0}
   vfxPrefab: {fileID: 9080140021571130472, guid: 82066d902ed0dd6488ddfd32eb994801,
     type: 3}
+  vfxRadius: 5
   blades: 0
   bladeCount: 8
   bladeDamageMultiplier: 3
   bladeSpeed: 20
   bladeWidth: 1.4
-  bladeVfxPrefab: {fileID: 8852380287587554198, guid: 0269ad9426b54ae1801ad6fa565d0b55, type: 3}
+  bladeVfxPrefab: {fileID: 8852380287587554198, guid: 0269ad9426b54ae1801ad6fa565d0b55,
+    type: 3}
   aftershock: 0
   aftershockDelay: 0.5
   aftershockScale: 0.6
@@ -12155,7 +12157,7 @@ MonoBehaviour:
     shown:
     - {fileID: 1990000020}
     weapon: {fileID: 379315909}
-  current: 1
+  current: 0
 --- !u!1 &381042828
 GameObject:
   m_ObjectHideFlags: 0
