@@ -12,8 +12,12 @@ public class PlayerPulse : MonoBehaviour
     public float baseInterval = 8f;
     public float baseRadius = 6f;
     public float baseDamage = 10f;
+    [Tooltip("A flat expanding ring drawn under the blast. Empty: none (the effect below shows the blast).")]
     public Material pulseMaterial;
+    [Tooltip("The blast's effect, played once and sized to the blast.")]
     public GameObject vfxPrefab;
+    [Tooltip("The blast radius the effect is built for (vfx_Shockwave_01: about 5 m).")]
+    public float vfxRadius = 5f;
 
     [Header("Compressed Air Blades (Fast)")]
     public bool blades;
@@ -78,9 +82,18 @@ public class PlayerPulse : MonoBehaviour
         float radius = Radius * scale;
         float damage = Damage * scale;
 
-        ShockwaveEffect.Spawn(transform.position, radius, 0.4f, pulseMaterial);
+        if (pulseMaterial != null) ShockwaveEffect.Spawn(transform.position, radius, 0.4f, pulseMaterial);
         var vfx = VfxSpawner.Spawn(vfxPrefab, transform.position, Quaternion.identity);
-        if (vfx != null && scale != 1f) vfx.transform.localScale *= scale;
+        if (vfx != null)
+        {
+            if (vfxRadius > 0f) vfx.transform.localScale = Vector3.one * (radius / vfxRadius);
+            foreach (var ps in vfx.GetComponentsInChildren<ParticleSystem>())
+            {
+                var main = ps.main;
+                main.loop = false;                                         // one ring per blast
+                main.scalingMode = ParticleSystemScalingMode.Hierarchy;   // follow the size above
+            }
+        }
 
         foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
         {
