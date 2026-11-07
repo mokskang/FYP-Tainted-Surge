@@ -1,0 +1,65 @@
+# Tainted Surge — To-do
+
+## Story (discussed 2026-11-06, not started)
+
+**Premise (the user's design)**
+- The world is polluted and humans are gone. Pollution gave birth to spirits.
+- JIJI, MOMO and GAGA are good spirits trying to restore the world. The monsters are bad spirits.
+- A **guide spirit** leads the player and tells them each level's objective at its start.
+- Every level has an **altar**. Once the objective is done, the player fills the altar and the level's pollution is purified.
+- The last level is the pollution source.
+- **Twist:** the guide is a human who turned into a spirit. In his anger he believes the spirits caused the pollution.
+  - He absorbs the altars' power and becomes a giant hand: a hidden final boss in a realistic art style, as a shock in the spirit of Omega Flowey (inspiration only, no copying).
+  - After the fight he realises his mistake and uses his own power to purify the world.
+
+**Suggestions agreed to keep in mind**
+- **Foreshadow the twist** with the guide's lines and the records. For example:
+  - he knows details of the human city;
+  - he never goes near the altars ("I'll keep the power safe for you");
+  - a human diary in the records shares his turn of phrase;
+  - he gets angry about bad spirits but avoids talking about humans.
+- **Give the redemption a trigger.** Either the good spirits spare or save him, which disproves "spirits cause pollution", or the altar power shows him humanity's own past.
+- **Make the purification cost him something** (e.g. he fades away).
+- **Tie the player's choices in:** the final boss throws the player's own Fast picks and pollution back at them. The line can change with the actual pollution reached.
+- **Report fit:**
+  - FR37: story about the Reclaimer and the world.
+  - FR38: reveal more across runs, via records unlocked and saved with PlayerPrefs.
+  - Increment 4: story plus player guidance.
+  - Questionnaire 3.3.3.4: 40% chose stories or character conversations.
+
+**Proposed beats**
+1. Intro: the guide explains the world.
+2. Level start: the guide states the objective and drops a hint.
+3. Level done: fill the altar, purify the level, unlock a record.
+4. Boss killed: unlock a record about that pollution's source.
+5. Last level: the guide absorbs the altars, becomes the hand and reveals he was human.
+6. Final fight: dialogue quotes the player's pollution choices.
+7. Ending: he purifies the world at his own cost.
+
+**Open questions**
+- The guide's name.
+- How many levels (City, Sewer, …, the pollution source)?
+- One ending, or endings by pollution level?
+- Text in English only?
+
+## Other open items
+- Regenerative Coating, Resource Recovery and Greening Pulse have no Lv 5 (no branches or max bonus). Greening Pulse's Lv 5 could use the "debris" idea.
+- Stage2-Sewer needs:
+  - Can Popper `Pack Size` set to 5;
+  - the ItemSystem prefab dropped in;
+  - a NavMesh bake.
+- Elite and enemy models (code is ready; models to come).
+- Experience curve tuning.
+- GAGA (magician) as a third character.
+- A second weapon found in-game.
+- Range attacks via collider triggers (deferred).
+
+## Report requirements not built yet (Table 3.4.1.1)
+- FR01–FR03: main menu (Start / Settings / Exit, confirm before quitting).
+- FR04–FR06, FR32: settings page (music and SFX volume, controls, graphics), saved, reachable from the menu and the pause screen.
+- FR07–FR08: stage selection (and the character select that sets `PlayerCharacter.chosen`).
+- FR18: a maximum player level, after which level-ups give automatic stat boosts instead of skill cards.
+- FR22: three skills still have no Lv 5 effect (Regenerative Coating, Resource Recovery, Greening Pulse).
+- FR33: confirm before abandoning a run from the pause screen.
+- FR35: after a run, return to the main menu as well as retry (R works today; the menu needs to exist first).
+- FR37–FR38: story (see above).
