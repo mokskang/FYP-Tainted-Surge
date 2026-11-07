@@ -11578,6 +11578,9 @@ MonoBehaviour:
   model: {fileID: 276561616}
   turnSpeed: 720
   turnWithView: 1
+  burstEvery: 0
+  burstBonus: 0.5
+  burstSeconds: 2
 --- !u!114 &379315893
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11647,6 +11650,14 @@ MonoBehaviour:
   regenPerSecond: 0
   damageReduction: 0
   maxDamageReduction: 0.6
+  regenPercentPerSecond: 0
+  lowHpRegenPercent: 0
+  lowHpThreshold: 0.2
+  lowHpRegenSeconds: 4
+  levelUpHeal: 0
+  thornsFraction: 0
+  thornsRadius: 3
+  thornsVfx: {fileID: 0}
 --- !u!114 &379315895
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11666,6 +11677,8 @@ MonoBehaviour:
   skillUpgradeUI: {fileID: 242504845}
   xpGainMultiplier: 1
   pickupRadius: 3
+  pickupRadiusMultiplier: 1
+  gemXpMultiplier: 1
 --- !u!114 &379315896
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11945,7 +11958,7 @@ MonoBehaviour:
   buildTimeCutPerLevel: 0.05
   maxStored: 4
   launchEvery: 2
-  baseDamage: 10
+  baseDamage: 12
   damagePerLevel: 4
   explosionRadius: 4
   droneSpeed: 10
@@ -12142,7 +12155,7 @@ MonoBehaviour:
     shown:
     - {fileID: 1990000020}
     weapon: {fileID: 379315909}
-  current: 0
+  current: 1
 --- !u!1 &381042828
 GameObject:
   m_ObjectHideFlags: 0
@@ -27739,6 +27752,24 @@ MonoBehaviour:
   m_SelectedFaces: 
   m_SelectedEdges: []
   m_SelectedVertices: 
+--- !u!1001 &938085127
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8852380287587554198, guid: f359e814146f4207ba6473a78227d57b,
+        type: 3}
+      propertyPath: m_Name
+      value: ItemSystem
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f359e814146f4207ba6473a78227d57b, type: 3}
 --- !u!4 &940358147 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7225514423387851207, guid: 756512d5cd0e70646ad5ccbf86b0c20d,
@@ -30401,6 +30432,8 @@ MonoBehaviour:
   deathVfxScale: 1
   flying: 0
   repathInterval: 0.3
+  family: 0
+  HasFamily: 0
 --- !u!135 &967878774
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -36798,6 +36831,7 @@ MonoBehaviour:
   highBonus: 0.2
   severeBonus: 0.3
   maxEnemies: 120
+  spawnRateMultiplier: 1
   bossHp: 800
   bossHpPerKill: 400
   bossAbsorbFraction: 0.6
@@ -36813,7 +36847,8 @@ MonoBehaviour:
     prefab: {fileID: 1234574704666873627, guid: 838932a500876dc4ba3da073d8a87f78,
       type: 3}
     splitInto: 0
-    deathVfx: {fileID: 4866099688398078422, guid: 04b641bd63ff493fbf795d94489cea7f, type: 3}
+    deathVfx: {fileID: 4866099688398078422, guid: 04b641bd63ff493fbf795d94489cea7f,
+      type: 3}
     flying: 0
     trailVfx: {fileID: 0}
     mudPatchVfx: {fileID: 0}
@@ -36830,7 +36865,8 @@ MonoBehaviour:
     deathVfx: {fileID: 5664025590340595064, guid: 6c49f56300027434da8ea39a7b73b19b,
       type: 3}
     flying: 0
-    trailVfx: {fileID: 8852380287587554198, guid: 451f3409f77a40c1bc91a1e9566b6d13, type: 3}
+    trailVfx: {fileID: 8852380287587554198, guid: 451f3409f77a40c1bc91a1e9566b6d13,
+      type: 3}
     mudPatchVfx: {fileID: 0}
   - name: Brute
     pollutionType: 1
@@ -36849,8 +36885,8 @@ MonoBehaviour:
     mudPatchVfx: {fileID: 0}
   - name: Crawler
     pollutionType: 3
-    hpMult: 2
-    speedMult: 0.6
+    hpMult: 1.3
+    speedMult: 0.8
     damageMult: 1.5
     scale: 1
     color: {r: 0.545, g: 0.396, b: 0.239, a: 1}
@@ -36861,7 +36897,8 @@ MonoBehaviour:
       type: 3}
     flying: 0
     trailVfx: {fileID: 0}
-    mudPatchVfx: {fileID: 1631784137235253402, guid: 46409f823f0342a7916f2fdffa4e93b6, type: 3}
+    mudPatchVfx: {fileID: 1631784137235253402, guid: 46409f823f0342a7916f2fdffa4e93b6,
+      type: 3}
   eliteTypes:
   - name: Boulder Rusher
     pollutionType: 3
@@ -36873,14 +36910,17 @@ MonoBehaviour:
     prefab: {fileID: 2083676808452202251, guid: 6179a867d61e443fb00a260269220777,
       type: 3}
     splitInto: 0
-    deathVfx: {fileID: 8065665786651714180, guid: ee0a5790dc3241029d7883061e5dbb2b, type: 3}
+    deathVfx: {fileID: 8065665786651714180, guid: ee0a5790dc3241029d7883061e5dbb2b,
+      type: 3}
     flying: 0
     trailVfx: {fileID: 0}
-    mudPatchVfx: {fileID: 1064942989025391608, guid: 7e102a277804468db291c5e418ac705c, type: 3}
+    mudPatchVfx: {fileID: 1064942989025391608, guid: 7e102a277804468db291c5e418ac705c,
+      type: 3}
     kind: 0
     packSize: 1
     packInterval: 25
     projectilePrefab: {fileID: 0}
+    projectileTrailVfx: {fileID: 0}
     attackVfx: {fileID: 0}
   - name: Can Popper
     pollutionType: 2
@@ -36892,14 +36932,17 @@ MonoBehaviour:
     prefab: {fileID: 7139276418091416186, guid: 83b4773f62a54ac9a5cb113091b3efbc,
       type: 3}
     splitInto: 0
-    deathVfx: {fileID: 2697712055505572309, guid: f9ac021b1e9e48848b7742012ed541f6, type: 3}
+    deathVfx: {fileID: 2697712055505572309, guid: f9ac021b1e9e48848b7742012ed541f6,
+      type: 3}
     flying: 0
-    trailVfx: {fileID: 3276188673287913532, guid: adc8a5c25d3f44c7aa8d2e4364cd1aba, type: 3}
+    trailVfx: {fileID: 3276188673287913532, guid: adc8a5c25d3f44c7aa8d2e4364cd1aba,
+      type: 3}
     mudPatchVfx: {fileID: 0}
     kind: 1
     packSize: 5
     packInterval: 3
     projectilePrefab: {fileID: 0}
+    projectileTrailVfx: {fileID: 0}
     attackVfx: {fileID: 0}
   - name: Sludge Spitter
     pollutionType: 1
@@ -36910,7 +36953,8 @@ MonoBehaviour:
     color: {r: 0.503, g: 0.747, b: 0.846, a: 1}
     prefab: {fileID: 757894547466727414, guid: 2567afffd1ce4768a63fa97a9bc29243, type: 3}
     splitInto: 0
-    deathVfx: {fileID: 4765020596436104119, guid: 3250c7fb40604945af483a03b539b43a, type: 3}
+    deathVfx: {fileID: 4765020596436104119, guid: 3250c7fb40604945af483a03b539b43a,
+      type: 3}
     flying: 0
     trailVfx: {fileID: 0}
     mudPatchVfx: {fileID: 0}
@@ -36918,7 +36962,8 @@ MonoBehaviour:
     packSize: 1
     packInterval: 25
     projectilePrefab: {fileID: 0}
-    projectileTrailVfx: {fileID: 662976687211467739, guid: b1fe42ef39474fbd80cbaea513ba9ae3, type: 3}
+    projectileTrailVfx: {fileID: 662976687211467739, guid: b1fe42ef39474fbd80cbaea513ba9ae3,
+      type: 3}
     attackVfx: {fileID: 8852380287587554198, guid: 5b1a226d912b4800b267e34463b25df6,
       type: 3}
   - name: Fume Spirit
@@ -36931,14 +36976,17 @@ MonoBehaviour:
     prefab: {fileID: 4768681487261891140, guid: ba994cf7a7f24c1fbb05b38e2677bce7,
       type: 3}
     splitInto: 0
-    deathVfx: {fileID: 1537281591914802511, guid: 41e2e97dadbb47e9a40c5617923eef2b, type: 3}
+    deathVfx: {fileID: 1537281591914802511, guid: 41e2e97dadbb47e9a40c5617923eef2b,
+      type: 3}
     flying: 1
-    trailVfx: {fileID: 320808613019509633, guid: 9f39a556652348b39c72daf7103d7141, type: 3}
+    trailVfx: {fileID: 320808613019509633, guid: 9f39a556652348b39c72daf7103d7141,
+      type: 3}
     mudPatchVfx: {fileID: 0}
     kind: 3
     packSize: 1
     packInterval: 25
     projectilePrefab: {fileID: 0}
+    projectileTrailVfx: {fileID: 0}
     attackVfx: {fileID: 8852380287587554198, guid: 25ff7af5b41748a998d5af69abce9b5f,
       type: 3}
   popperSpread: 8
@@ -72334,23 +72382,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5ed309235ecbf5f43888069ed8026c37, type: 3}
---- !u!1001 &938085127
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 8852380287587554198, guid: f359e814146f4207ba6473a78227d57b, type: 3}
-      propertyPath: m_Name
-      value: ItemSystem
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: f359e814146f4207ba6473a78227d57b, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
