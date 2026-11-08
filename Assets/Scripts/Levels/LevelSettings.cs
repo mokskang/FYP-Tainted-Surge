@@ -9,7 +9,8 @@ using UnityEngine;
 ///  - this level's pollution numbers (start values, how fast they rise,
 ///    when a boss appears and how far defeating it brings the meter down).
 ///
-/// If the scene also has a LevelExit (the manhole in Level 1) the level gets
+/// A scene with altars (Altar) is won by repairing them all instead of by
+/// surviving. If the scene also has a LevelExit (the manhole in Level 1) the level gets
 /// a second mission, "Reach the manhole", which unlocks when the survive time
 /// is up. A scene without a LevelSettings still works: it plays as a plain
 /// 5-minute survival with the default pollution numbers.
@@ -18,7 +19,7 @@ public class LevelSettings : MonoBehaviour
     [Header("Level")]
     public string levelName = "Level 1";
 
-    [Tooltip("Seconds to survive. When they are up the exit opens (if the scene has one), otherwise the level is won.")]
+    [Tooltip("Seconds to survive. When they are up the exit opens (if the scene has one), otherwise the level is won. Not used in a level with altars: there the mission is to repair them all.")]
     public float surviveSeconds = 300f;
 
     [Tooltip("Scene to load after this level is won (it must be added to Build Settings). Leave empty while there is no next level.")]
@@ -36,7 +37,11 @@ public class LevelSettings : MonoBehaviour
         float seconds = settings != null ? settings.surviveSeconds : 300f;
         string next = settings != null ? settings.nextSceneName : "";
 
-        var objectives = new List<LevelObjective> { new SurviveObjective(seconds) };
+        // A level with altars (Level 2) is won by repairing them all; any
+        // other by surviving.
+        var objectives = new List<LevelObjective>();
+        if (FindObjectsOfType<Altar>().Length > 0) objectives.Add(new RepairAltarsObjective());
+        else objectives.Add(new SurviveObjective(seconds));
         if (exit != null) objectives.Add(new ReachExitObjective(exit.label));
 
         return new LevelDefinition(name, next, objectives.ToArray());

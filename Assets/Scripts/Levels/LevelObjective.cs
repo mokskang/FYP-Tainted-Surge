@@ -84,6 +84,32 @@ public class SurviveObjective : LevelObjective
     }
 }
 
+/// "Repair the altars." Done once every altar in the scene (Altar) is
+/// repaired; the tracker counts them, e.g. "2/4".
+public class RepairAltarsObjective : LevelObjective
+{
+    public override string Describe()
+    {
+        return "Repair the altars";
+    }
+
+    public override float Progress(LevelStats stats)
+    {
+        int total = Altar.All.Count;
+        return total > 0 ? (float)Altar.RepairedCount / total : 0f;
+    }
+
+    public override string ProgressText(LevelStats stats)
+    {
+        return Altar.RepairedCount + "/" + Altar.All.Count;
+    }
+
+    public override bool IsComplete(LevelStats stats)
+    {
+        return Altar.All.Count > 0 && Altar.RepairedCount >= Altar.All.Count;
+    }
+}
+
 /// "Get to the exit." Stays locked until the objective before it is done;
 /// activating it starts the finale (see LevelManager.BeginFinale): enemy
 /// waves stop, the boss arena drops, the exit opens, and the player has to run
