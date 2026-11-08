@@ -14,12 +14,12 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 9
-  m_Fog: 0
-  m_FogColor: {r: 0.68546534, g: 0.7660377, b: 0.55935204, a: 1}
+  m_Fog: 1
+  m_FogColor: {r: 0.03, g: 0.045, b: 0.035, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
-  m_LinearFogStart: 45
-  m_LinearFogEnd: 80
+  m_LinearFogStart: 65
+  m_LinearFogEnd: 120
   m_AmbientSkyColor: {r: 0.93962264, g: 0.93962264, b: 0.93962264, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
@@ -56665,8 +56665,8 @@ Camera:
   m_GameObject: {fileID: 1456729501}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 1}
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.03, g: 0.045, b: 0.035, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -84547,13 +84547,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1982005628}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.0020425266, y: 0.70710385, z: 0.00049984123, w: 0.7071066}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: -178.9755, y: 7.5947, z: 560.9857}
   m_LocalScale: {x: 28.94146, y: 2, z: 31.06178}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0.125, y: 90, z: 0.206}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1 &1983006922
 GameObject:
   m_ObjectHideFlags: 0
