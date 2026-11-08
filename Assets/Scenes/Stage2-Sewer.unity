@@ -31848,6 +31848,74 @@ MonoBehaviour:
   m_SelectedFaces: 
   m_SelectedEdges: []
   m_SelectedVertices: 
+--- !u!1001 &1048206227
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: e390214778324e6489510217260ffcf9,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 69.15894
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e390214778324e6489510217260ffcf9,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 15.06
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e390214778324e6489510217260ffcf9,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 5.83
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e390214778324e6489510217260ffcf9,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e390214778324e6489510217260ffcf9,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e390214778324e6489510217260ffcf9,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e390214778324e6489510217260ffcf9,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e390214778324e6489510217260ffcf9,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e390214778324e6489510217260ffcf9,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e390214778324e6489510217260ffcf9,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e390214778324e6489510217260ffcf9,
+        type: 3}
+      propertyPath: m_Name
+      value: Meshy_AI_square_pedestal_intact_20261108_texture
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e390214778324e6489510217260ffcf9, type: 3}
 --- !u!1001 &1050359805
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -84528,17 +84596,9 @@ MonoBehaviour:
   m_Mesh: {fileID: 747975274}
   m_VersionIndex: 4258
   m_IsSelectable: 1
-  m_SelectedFaces: 04000000
-  m_SelectedEdges:
-  - a: 16
-    b: 17
-  - a: 18
-    b: 16
-  - a: 17
-    b: 19
-  - a: 19
-    b: 18
-  m_SelectedVertices: 10000000110000001200000013000000
+  m_SelectedFaces: 
+  m_SelectedEdges: []
+  m_SelectedVertices: 
 --- !u!4 &1982005633
 Transform:
   m_ObjectHideFlags: 0
@@ -90677,3 +90737,4 @@ SceneRoots:
   - {fileID: 1272807137}
   - {fileID: 1255943115}
   - {fileID: 1982005633}
+  - {fileID: 1048206227}
