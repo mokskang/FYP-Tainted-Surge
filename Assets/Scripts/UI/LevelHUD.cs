@@ -269,6 +269,7 @@ public class LevelHUD : MonoBehaviour
 
         string prompt = won ? "Press R to play again" : "Press R to retry";
         if (won && level.HasNextLevel) prompt += "          Press Enter for the next level";
+        if (MainMenu.Available) prompt += "          Press M for the main menu";
         resultPrompt.text = prompt;
 
         resultFade = 0f;

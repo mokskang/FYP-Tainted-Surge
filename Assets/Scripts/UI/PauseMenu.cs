@@ -12,8 +12,10 @@ using UnityEngine.UI;
 /// pages such as Skills and Items. Scroll Views inside the screen start at
 /// the top each time it opens. It only
 /// opens during normal play (not over the level-up cards, the result screen
-/// or after death). Buttons: Resume, Restart (this level again) and Quit
-/// (a menu scene if one is named, otherwise the game closes).
+/// or after death). Buttons: Resume, Restart (this level again), Settings
+/// (added under the others by itself when the screen has none) and Quit,
+/// which asks first and then goes back to the main menu - or closes the
+/// game when there is no menu scene.
 public class PauseMenu : MonoBehaviour
 {
     public KeyCode pauseKey = KeyCode.Escape;
@@ -66,8 +68,13 @@ public class PauseMenu : MonoBehaviour
     public Button resumeButton;
     public Button restartButton;
     public Button quitButton;
-    [Tooltip("Scene the Quit button loads (e.g. a main menu). Empty: Quit closes the game.")]
+    [Tooltip("Opens the settings page. Empty: a copy of the Quit button is added above it, labelled Settings.")]
+    public Button settingsButton;
+    [Tooltip("Scene the Quit button loads. Empty: the main menu if the game has one, otherwise Quit closes the game.")]
     public string quitToScene;
+
+    private Canvas overlay;      // settings page and the "are you sure?" box
+    private GameObject dialog;
 
     public bool IsPaused { get; private set; }
     public int OpenTab { get; private set; }
@@ -81,7 +88,13 @@ public class PauseMenu : MonoBehaviour
         if (panel != null) panel.SetActive(false);
         if (resumeButton != null) resumeButton.onClick.AddListener(Resume);
         if (restartButton != null) restartButton.onClick.AddListener(Restart);
-        if (quitButton != null) quitButton.onClick.AddListener(Quit);
+        AddSettingsButton();
+        if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
+        if (quitButton != null)
+        {
+            quitButton.onClick.AddListener(AskQuit);
+            if (QuitScene != null) SetButtonLabel(quitButton, "Main Menu");
+        }
         if (skillRowTemplate != null) skillRowTemplate.gameObject.SetActive(false);
         HideTooltip();
         if (tabs != null)
@@ -91,6 +104,60 @@ public class PauseMenu : MonoBehaviour
                 if (tabs[i] != null && tabs[i].button != null) tabs[i].button.onClick.AddListener(() => ShowTab(index));
             }
         ShowTab(0);
+    }
+
+    /// The scene Quit goes to: the one named, else the main menu if the
+    /// game has it, else null (Quit closes the game).
+    private string QuitScene
+    {
+        get
+        {
+            if (!string.IsNullOrEmpty(quitToScene)) return quitToScene;
+            return MainMenu.Available ? MainMenu.SceneName : null;
+        }
+    }
+
+    /// A screen without a Settings button gets one: a copy of Quit, placed
+    /// just above it (the buttons' layout group makes room).
+    private void AddSettingsButton()
+    {
+        if (settingsButton != null || quitButton == null) return;
+        settingsButton = Instantiate(quitButton.gameObject, quitButton.transform.parent).GetComponent<Button>();
+        settingsButton.gameObject.name = "Settings";
+        settingsButton.transform.SetSiblingIndex(quitButton.transform.GetSiblingIndex());
+        SetButtonLabel(settingsButton, "Settings");
+    }
+
+    private static void SetButtonLabel(Button button, string label)
+    {
+        var text = button.GetComponentInChildren<TMP_Text>(true);
+        if (text != null) text.text = label;
+    }
+
+    private Transform Overlay()
+    {
+        if (overlay == null) overlay = MenuBuilder.Canvas("PauseOverlay", 200);
+        return overlay.transform;
+    }
+
+    public void OpenSettings()
+    {
+        if (dialog != null) return;
+        dialog = SettingsPanel.Open(Overlay());
+    }
+
+    /// Quit asks first: the run is lost.
+    public void AskQuit()
+    {
+        if (dialog != null) return;
+        string message = QuitScene != null ? "Abandon this run and return to the main menu?" : "Abandon this run and quit the game?";
+        dialog = MenuBuilder.Confirm(Overlay(), message, "Yes", "Cancel", Quit);
+    }
+
+    private void CloseDialog()
+    {
+        if (dialog != null) Destroy(dialog);
+        dialog = null;
     }
 
     /// Opens tab i: shows its content, hides the others, marks its button.
@@ -112,6 +179,7 @@ public class PauseMenu : MonoBehaviour
     private void Update()
     {
         if (!Input.GetKeyDown(pauseKey)) return;
+        if (dialog != null) { CloseDialog(); return; }   // Esc closes the settings page / the question first
         if (IsPaused) Resume();
         else if (CanPause()) Pause();
     }
@@ -177,6 +245,7 @@ public class PauseMenu : MonoBehaviour
 
     public void Resume()
     {
+        CloseDialog();
         HideTooltip();
         IsPaused = false;
         Time.timeScale = 1f;
@@ -194,7 +263,8 @@ public class PauseMenu : MonoBehaviour
     {
         IsPaused = false;
         Time.timeScale = 1f;
-        if (!string.IsNullOrEmpty(quitToScene)) { SceneManager.LoadScene(quitToScene); return; }
+        string scene = QuitScene;
+        if (scene != null) { SceneManager.LoadScene(scene); return; }
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else

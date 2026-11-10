@@ -269,6 +269,13 @@ public class LevelManager : MonoBehaviour
 
     private void HandleResultInput()
     {
+        // Won or lost: M goes back to the main menu (when the game has one).
+        if (Input.GetKeyDown(KeyCode.M) && MainMenu.Available)
+        {
+            MainMenu.Load();
+            return;
+        }
+
         // After a loss PlayerHealth already listens for R, so only the win
         // screen needs handling here (otherwise it would reload twice).
         if (State != LevelState.Won) return;

@@ -60,10 +60,7 @@
 - Range attacks via collider triggers (deferred).
 
 ## Report requirements not built yet (Table 3.4.1.1)
-- FR01–FR03: main menu (Start / Settings / Exit, confirm before quitting).
-- FR04–FR06, FR32: settings page (music and SFX volume, controls, graphics), saved, reachable from the menu and the pause screen.
-- FR07–FR08: stage selection (and the character select that sets `PlayerCharacter.chosen`).
+- Sound: the game has no music or sound effects yet. The Music / Sound sliders are saved (GameSettings.MusicVolume / SfxVolume) but nothing reads them until audio is added.
+- Settings shows the controls but they cannot be rebound (FR04 says "control settings").
 - FR18: a maximum player level, after which level-ups give automatic stat boosts instead of skill cards.
-- FR33: confirm before abandoning a run from the pause screen.
-- FR35: after a run, return to the main menu as well as retry (R works today; the menu needs to exist first).
 - FR37–FR38: story (see above).
