@@ -42,6 +42,11 @@
 - One ending, or endings by pollution level?
 - Text in English only?
 
+## Final boss hand (model: Assets/Hand.fbx)
+- Done: four clips in Assets/Animation/Hand (Hand_Idle, Hand_Slam, Hand_Swipe, Hand_Grab) and the HandBoss controller (triggers Slam / Swipe / Grab, back to Idle by itself).
+- Timings for the boss script: Slam lands at 0.9 s; Swipe crosses the front from 0.8 to 1.25 s; Grab snaps shut at 1.05 s.
+- To do: the boss script (choosing attacks, damage areas at those times, health), a HandBoss prefab, the texture for the hand, licence / credit for the model.
+
 ## Other open items
 - Stage2-Sewer needs:
   - Can Popper `Pack Size` set to 5;
