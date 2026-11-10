@@ -3,63 +3,52 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// The main menu (its own scene, first in Build Settings). It builds its
-/// screen when the scene starts: the title on the left, and on the right a
-/// column of buttons - Start Game, Settings, Exit. Start Game opens the
-/// stage list (with the character to play); a stage loads its scene. Exit
-/// asks first.
+/// The main menu (its own scene, first in Build Settings). The screen is
+/// made of ordinary scene objects - move, restyle or animate them freely;
+/// this script only needs to be told which is which:
 ///
-/// Everything about its look is in the Inspector: the background picture,
-/// a logo instead of the title text, the buttons' sprite and colours, the
-/// font, and how far right the buttons sit.
+///  - Main Page: Start Game, Settings and Exit.
+///  - Stage Page (opened by Start Game): one button per stage, a button
+///    that switches the character to play, and Back.
+///
+/// A stage button loads its scene with the chosen character. A stage whose
+/// scene isn't in Build Settings is greyed out. Exit asks first. Settings
+/// opens the same page the pause screen uses (SettingsPanel).
 public class MainMenu : MonoBehaviour
 {
     public const string SceneName = "MainMenu";
 
     [System.Serializable]
-    public class Stage
+    public class StageButton
     {
-        public string displayName;
-        [Tooltip("The scene's name (it must be in Build Settings).")]
+        public Button button;
+        [Tooltip("The scene this button loads (it must be in Build Settings).")]
         public string sceneName;
     }
 
-    [Header("Content")]
-    public string title = "TAINTED SURGE";
-    public string subtitle = "Survive the surge. Control the pollution.";
-    public Stage[] stages =
-    {
-        new Stage { displayName = "Stage 1 - City", sceneName = "Stage1-City" },
-        new Stage { displayName = "Stage 2 - Sewer", sceneName = "Stage2-Sewer" },
-    };
+    [Header("Pages (one shown at a time)")]
+    public GameObject mainPage;
+    public GameObject stagePage;
+
+    [Header("Main page")]
+    public Button startButton;
+    public Button settingsButton;
+    public Button exitButton;
+
+    [Header("Stage page")]
+    public StageButton[] stages;
+    [Tooltip("Switches the character to play; its text shows the current one.")]
+    public Button characterButton;
+    [Tooltip("Where the character's name is written. Empty: the text on Character Button.")]
+    public TMP_Text characterLabel;
     [Tooltip("Playable characters, in the order of the Player's PlayerCharacter list.")]
     public string[] characters = { "Jiji", "MOMO" };
-
-    [Header("Look")]
-    [Tooltip("Fills the screen behind everything (empty: the plain colour below).")]
-    public Sprite background;
-    public Color backgroundColor = new Color(0.03f, 0.05f, 0.04f, 1f);
-    [Tooltip("Shown instead of the title text.")]
-    public Sprite logo;
-    [Tooltip("Where the column of buttons sits across the screen: 0 = left edge, 0.5 = middle, 1 = right edge.")]
-    [Range(0f, 1f)] public float buttonsX = 0.76f;
-    [Tooltip("Height of the middle of the column: 0 = bottom, 1 = top.")]
-    [Range(0f, 1f)] public float buttonsY = 0.42f;
-    public Vector2 buttonSize = new Vector2(220f, 46f);
-    public float buttonSpacing = 14f;
-    public Sprite buttonSprite;
-    public TMP_FontAsset font;
-    public Color buttonColor = new Color(0.10f, 0.14f, 0.12f, 0.88f);
-    public Color buttonHoverColor = new Color(0.22f, 0.42f, 0.30f, 0.95f);
-    public Color textColor = Color.white;
-    public Color accentColor = new Color(0.55f, 1f, 0.75f);
+    public Button backButton;
 
     public int Character { get; private set; }
 
-    private Canvas canvas;
-    private MenuBuilder.Style style;
-    private GameObject mainPage, stagePage;
-    private Button characterButton;
+    private Canvas overlay;   // settings page and the "are you sure?" box
+    private GameObject dialog;
 
     /// True when the game has a menu scene to go back to.
     public static bool Available { get { return Application.CanStreamedLevelBeLoaded(SceneName); } }
@@ -76,114 +65,53 @@ public class MainMenu : MonoBehaviour
         Time.timeScale = 1f;
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
+        MenuBuilder.EnsureEventSystem();
         Character = Mathf.Clamp(PlayerCharacter.chosen, 0, Mathf.Max(0, characters.Length - 1));
 
-        style = new MenuBuilder.Style
-        {
-            buttonSprite = buttonSprite, font = font, buttonColor = buttonColor, buttonHover = buttonHoverColor,
-            textColor = textColor, accent = accentColor,
-        };
-        canvas = MenuBuilder.Canvas("MainMenuCanvas", 0);
+        if (startButton != null) startButton.onClick.AddListener(ShowStages);
+        if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
+        if (exitButton != null) exitButton.onClick.AddListener(AskExit);
+        if (backButton != null) backButton.onClick.AddListener(ShowMain);
+        if (characterButton != null) characterButton.onClick.AddListener(NextCharacter);
 
-        Image back = HudBuilder.CreateFullscreenImage("Background", canvas.transform, background != null ? Color.white : backgroundColor, background);
-        back.preserveAspect = false;
+        if (stages != null)
+            foreach (StageButton s in stages)
+            {
+                if (s == null || s.button == null) continue;
+                StageButton stage = s;
+                bool ready = Application.CanStreamedLevelBeLoaded(stage.sceneName);
+                stage.button.interactable = ready;
+                if (!ready)
+                {
+                    var text = stage.button.GetComponentInChildren<TMP_Text>(true);
+                    if (text != null) text.text += "  (locked)";
+                }
+                stage.button.onClick.AddListener(() => StartStage(stage.sceneName));
+            }
 
-        BuildTitle();
-        mainPage = BuildMainPage();
-        stagePage = BuildStagePage();
+        RefreshCharacter();
         ShowMain();
     }
 
-    private void BuildTitle()
+    public void ShowMain() { Show(true); }
+    public void ShowStages() { Show(false); }
+
+    private void Show(bool main)
     {
-        if (logo != null)
-        {
-            Image img = HudBuilder.CreateImage("Logo", canvas.transform, Color.white);
-            img.sprite = logo;
-            img.preserveAspect = true;
-            HudBuilder.StretchFraction(img.rectTransform, 0.05f, 0.55f, 0.6f, 0.92f);
-            return;
-        }
-        TMP_Text t = MenuBuilder.Label(canvas.transform, title, 54f, TextAlignmentOptions.BottomLeft, style);
-        t.gameObject.name = "Title";
-        t.fontStyle = FontStyles.Bold;
-        HudBuilder.StretchFraction(t.rectTransform, 0.06f, 0.6f, 0.62f, 0.9f);
-        TMP_Text s = MenuBuilder.Label(canvas.transform, subtitle, 16f, TextAlignmentOptions.TopLeft, style);
-        s.gameObject.name = "Subtitle";
-        s.color = accentColor;
-        HudBuilder.StretchFraction(s.rectTransform, 0.065f, 0.5f, 0.62f, 0.59f);
+        if (mainPage != null) mainPage.SetActive(main);
+        if (stagePage != null) stagePage.SetActive(!main);
     }
 
-    /// Lays 'items' out as a column centred on (buttonsX, buttonsY).
-    private void Column(RectTransform page, params RectTransform[] items)
+    private Transform Overlay()
     {
-        float total = 0f;
-        foreach (var i in items) total += i.sizeDelta.y;
-        total += buttonSpacing * (items.Length - 1);
-        float y = total * 0.5f;
-        var anchor = new Vector2(buttonsX, buttonsY);
-        foreach (var i in items)
-        {
-            Vector2 size = i.sizeDelta;
-            HudBuilder.Pin(i, anchor, new Vector2(0.5f, 1f), new Vector2(0f, y), size);
-            y -= size.y + buttonSpacing;
-        }
+        if (overlay == null) overlay = MenuBuilder.Canvas("MenuOverlay", 100);
+        return overlay.transform;
     }
-
-    private RectTransform MakeButton(RectTransform page, string label, System.Action onClick)
-    {
-        Button b = MenuBuilder.Button(page, label, onClick, buttonSize, style);
-        return (RectTransform)b.transform;
-    }
-
-    private GameObject BuildMainPage()
-    {
-        RectTransform page = MenuBuilder.Group("MainPage", canvas.transform);
-        Column(page,
-            MakeButton(page, "Start Game", ShowStages),
-            MakeButton(page, "Settings", OpenSettings),
-            MakeButton(page, "Exit", AskExit));
-        return page.gameObject;
-    }
-
-    private GameObject BuildStagePage()
-    {
-        RectTransform page = MenuBuilder.Group("StagePage", canvas.transform);
-        var items = new System.Collections.Generic.List<RectTransform>();
-
-        TMP_Text head = MenuBuilder.Label(page, "SELECT STAGE", 20f, TextAlignmentOptions.Center, style);
-        head.color = accentColor;
-        head.rectTransform.sizeDelta = new Vector2(buttonSize.x, 30f);
-        items.Add(head.rectTransform);
-
-        foreach (Stage s in stages)
-        {
-            Stage stage = s;
-            bool ready = Application.CanStreamedLevelBeLoaded(stage.sceneName);
-            RectTransform b = MakeButton(page, ready ? stage.displayName : stage.displayName + "  (locked)", () => StartStage(stage));
-            b.GetComponent<Button>().interactable = ready;
-            items.Add(b);
-        }
-
-        if (characters.Length > 1)
-        {
-            RectTransform c = MakeButton(page, "", NextCharacter);
-            characterButton = c.GetComponent<Button>();
-            items.Add(c);
-            RefreshCharacter();
-        }
-
-        items.Add(MakeButton(page, "Back", ShowMain));
-        Column(page, items.ToArray());
-        return page.gameObject;
-    }
-
-    public void ShowMain() { mainPage.SetActive(true); stagePage.SetActive(false); }
-    public void ShowStages() { mainPage.SetActive(false); stagePage.SetActive(true); }
 
     public void OpenSettings()
     {
-        SettingsPanel.Open(canvas.transform, null, style);
+        if (dialog != null) return;
+        dialog = SettingsPanel.Open(Overlay());
     }
 
     public void NextCharacter()
@@ -194,19 +122,22 @@ public class MainMenu : MonoBehaviour
 
     private void RefreshCharacter()
     {
-        MenuBuilder.SetLabel(characterButton, "Character:  " + characters[Character]);
+        TMP_Text label = characterLabel;
+        if (label == null && characterButton != null) label = characterButton.GetComponentInChildren<TMP_Text>(true);
+        if (label != null && characters.Length > 0) label.text = "Character:  " + characters[Character];
     }
 
-    public void StartStage(Stage stage)
+    public void StartStage(string sceneName)
     {
         PlayerCharacter.chosen = Character;
         Time.timeScale = 1f;
-        SceneManager.LoadScene(stage.sceneName);
+        SceneManager.LoadScene(sceneName);
     }
 
     public void AskExit()
     {
-        MenuBuilder.Confirm(canvas.transform, "Quit the game?", "Quit", "Cancel", QuitGame, style);
+        if (dialog != null) return;
+        dialog = MenuBuilder.Confirm(Overlay(), "Quit the game?", "Quit", "Cancel", QuitGame);
     }
 
     public static void QuitGame()
