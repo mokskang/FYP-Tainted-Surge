@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// Air boss.
-///  1. Acid spiral: fog spreads out from the boss in spiral arms across the
+///  1. Acid spiral: fog spreads out from the middle of the arena in spiral arms across the
 ///     whole arena, leaving lanes between the arms. Touching fog hurts. It
 ///     all lasts 10 s; once the arms are out the boss chases again.
 ///  2. Toxic volleys: three volleys of three shots at the player, 1.5 s
@@ -38,7 +38,7 @@ public class AirBoss : BossBehaviour
     {
         if (act == 1)
         {
-            origin = OnGround(transform.position);
+            origin = OnGround(ArenaCenter);          // the arms start in the middle of the arena
             baseAngle = Random.Range(0f, 360f);
             placed = 0;
             plan.Clear();

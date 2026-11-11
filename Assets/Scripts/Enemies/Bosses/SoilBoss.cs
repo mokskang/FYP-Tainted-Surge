@@ -12,7 +12,7 @@ public class SoilBoss : BossBehaviour
     [Tooltip("Seconds under the ground before it comes up.")]
     public float underSeconds = 1.6f;
     [Tooltip("Seconds before coming up that the spot is fixed and marked.")]
-    public float warnSeconds = 0.7f;
+    public float warnSeconds = 1f;
     public float eruptRadius = 2.6f;
     public float eruptDamageMult = 1.5f;
     public float pitRadius = 3.2f;

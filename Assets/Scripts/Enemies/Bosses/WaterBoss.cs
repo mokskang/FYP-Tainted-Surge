@@ -26,7 +26,7 @@ public class WaterBoss : BossBehaviour
     public float jetSeconds = 5f;
     public float jetWidth = 1.4f;
     [Tooltip("Degrees a second it can swing after the player.")]
-    public float jetTurnSpeed = 55f;
+    public float jetTurnSpeed = 40f;
     [Tooltip("Damage per touch (four times a second), x its touch damage.")]
     public float jetDamageMult = 0.4f;
 
