@@ -45,7 +45,7 @@ public class PollutionManager : MonoBehaviour
     /// Radius of the walled arena that rises around the player for a boss
     /// fight. The camera shows roughly 14 units above/below the player and
     /// 17 to each side, so this keeps the whole box on screen.
-    public const float ArenaRadius = 14f;
+    public const float ArenaRadius = 18f;
     /// The boss appears this fraction of the way from the arena's centre
     /// to its wall.
     private const float BossSpawnFraction = 0.8f;
@@ -75,6 +75,8 @@ public class PollutionManager : MonoBehaviour
     private EnemyChase activeBoss;
     private PollutionType activeBossType;
     private BossArena arena;
+    /// Middle of the current (or last) boss arena, on the ground.
+    public Vector3 ArenaCenter { get; private set; }
     private float bossRetryTimer;
     private bool finale;
 
@@ -291,6 +293,7 @@ public class PollutionManager : MonoBehaviour
 
         foreach (var enemy in swallowed) AbsorbedEnemy.Begin(enemy, boss.transform);
 
+        ArenaCenter = center;
         arena = BossArena.Create(center, ArenaRadius, PollutionPalette.ColorOf(type), spawner.player);
 
         activeBoss = boss;

@@ -94,7 +94,7 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
-        if (isDead || invincibleTimer > 0f) return;
+        if (isDead || invincibleTimer > 0f || amount <= 0f) return;
 
         // A dodged hit misses completely (and gives no invincibility).
         var stats = GetComponent<PlayerStats>();

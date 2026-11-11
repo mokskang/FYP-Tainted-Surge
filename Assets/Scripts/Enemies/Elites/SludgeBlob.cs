@@ -13,6 +13,9 @@ public class SludgeBlob : MonoBehaviour
     [Tooltip("The splash radius the splash effect was built for (0: shown at its own size).")]
     public float splashVfxRadius;
 
+    /// Called where it lands, after the splash (e.g. to leave something there).
+    public System.Action<Vector3> onLand;
+
     private float t;
     private GameObject trail;
 
@@ -85,6 +88,7 @@ public class SludgeBlob : MonoBehaviour
                 if (health != null) health.TakeDamage(damage);
             }
         }
+        if (onLand != null) onLand(to);
         Destroy(gameObject);
     }
 }

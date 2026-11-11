@@ -121,8 +121,8 @@ public class EnemySpawner : MonoBehaviour
     private const float EliteDamageMult = 1.5f;
     private const float EliteXpMult = 3f;
 
-    private const float BossMinScale = 2.5f;
-    private const float BossScaleMult = 2.2f;
+    private const float BossMinScale = 2f;
+    private const float BossScaleMult = 1.7f;
     private const float BossXp = 40f;
 
     private float timer;
@@ -512,6 +512,15 @@ public class EnemySpawner : MonoBehaviour
             // stream of hits would pin it in place.
             chase.knockbackForce = 0f;
             chase.knockbackDuration = 0f;
+
+            // Its attacks, by pollution (see Enemies/Bosses).
+            switch (t.pollutionType)
+            {
+                case PollutionType.Air: enemy.AddComponent<AirBoss>(); break;
+                case PollutionType.Water: enemy.AddComponent<WaterBoss>(); break;
+                case PollutionType.Waste: enemy.AddComponent<WasteBoss>(); break;
+                case PollutionType.Soil: enemy.AddComponent<SoilBoss>(); break;
+            }
         }
 
         chase.deathVfx = t.deathVfx;
