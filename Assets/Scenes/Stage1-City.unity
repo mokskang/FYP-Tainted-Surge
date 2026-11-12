@@ -12319,7 +12319,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bcaba9a72a4ebf4db55391b9315e9cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 8
+  moveSpeed: 10
   gravity: 20
   model: {fileID: 276561616}
   turnSpeed: 720
@@ -49574,6 +49574,7 @@ MonoBehaviour:
   resumeButton: {fileID: 1947149037}
   restartButton: {fileID: 1026244355}
   quitButton: {fileID: 864012484}
+  settingsButton: {fileID: 0}
   quitToScene: 
 --- !u!4 &1554417070 stripped
 Transform:
