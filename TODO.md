@@ -64,3 +64,8 @@
 - Settings shows the controls but they cannot be rebound (FR04 says "control settings").
 - FR18: a maximum player level, after which level-ups give automatic stat boosts instead of skill cards.
 - FR37–FR38: story (see above).
+
+## Level 3 - Forest (greybox built 2026-11-12)
+- Scene Assets/Scenes/Stage3-Forest: flat ground 220 x 220, a river with an island and a spring branch, 5 plank bridges, invisible RiverBlockers, 5 PollutionSource objects (A-E). Mission "Purify the sources n/5".
+- To do: bake the NavMesh (surface set to Physics Colliders); trees (healthy + dead), bridge model, source model (polluted / purified), rocks, bushes, mushrooms; river and trees changing with pollution; a boss at Source E?
+- Note: scripts added after the session's machine restarted (PollutionSource, EnemySpawner.SpawnAt, PurifySourcesObjective) could not be compiled or simulated here - the test harness was lost.

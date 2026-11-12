@@ -48160,7 +48160,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   levelName: Level 1
   surviveSeconds: 300
-  nextSceneName: 
+  nextSceneName: Stage2-Sewer
   pollution:
     airStart: 25
     waterStart: 20

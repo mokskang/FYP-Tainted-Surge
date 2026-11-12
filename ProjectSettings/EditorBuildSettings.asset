@@ -14,4 +14,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Stage2-Sewer.unity
     guid: e026ef3eb64dce14a8243a94494f3478
+  - enabled: 1
+    path: Assets/Scenes/Stage3-Forest.unity
+    guid: 644a0fca586d4b1c9e8549fc276938a4
   m_configObjects: {}

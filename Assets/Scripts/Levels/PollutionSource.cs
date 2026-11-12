@@ -1,0 +1,143 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// A source of pollution the player has to destroy (Level 3 has several,
+/// one in each area). It stands still, can be hit by every weapon and
+/// skill like an enemy, and keeps sending out enemies of its pollution -
+/// faster while the player is near. Destroyed, it is purified: its
+/// polluted look gives way to the purified one, that pollution drops, and
+/// the level's "Purify the sources" mission counts it.
+///
+/// Set up: an empty object with this on it, standing on the ground, with
+/// its two looks as children (Polluted shown, Purified hidden).
+public class PollutionSource : EliteMover
+{
+    public PollutionType type = PollutionType.Soil;
+    public float hp = 600f;
+    [Tooltip("How big it is for hits (metres).")]
+    public float bodyRadius = 2.5f;
+    public float xp = 30f;
+
+    [Header("Looks (children)")]
+    public GameObject pollutedLook;
+    public GameObject purifiedLook;
+    [Tooltip("Played once when it is purified.")]
+    public GameObject purifiedVfx;
+
+    [Header("Enemies it sends out")]
+    [Tooltip("Seconds between groups while the player is far away.")]
+    public float spawnEvery = 7f;
+    [Tooltip("Seconds between groups while the player is within Near Distance.")]
+    public float nearSpawnEvery = 3.5f;
+    public float nearDistance = 28f;
+    public int spawnCount = 2;
+    [Tooltip("How far from the source they appear.")]
+    public float spawnRadius = 6f;
+
+    [Header("When purified")]
+    [Tooltip("How much its pollution meter drops.")]
+    public float pollutionDrop = 10f;
+
+    /// Every source still polluted in the scene.
+    public static readonly List<PollutionSource> All = new List<PollutionSource>();
+    /// How many sources the level started with, and how many are purified.
+    public static int Total { get; private set; }
+    public static int Purified { get; private set; }
+
+    private EnemyChase chase;
+    private EnemySpawner spawner;
+    private Vector3 home;
+    private float timer;
+
+    private void Awake()
+    {
+        // The first source of a freshly loaded level starts the count again.
+        if (All.Count == 0) { Total = 0; Purified = 0; }
+        All.Add(this);
+        Total++;
+    }
+
+    private void OnDestroy()
+    {
+        All.Remove(this);
+    }
+
+    private void Start()
+    {
+        home = transform.position;
+        timer = spawnEvery * 0.5f;
+        if (pollutedLook != null) pollutedLook.SetActive(true);
+        if (purifiedLook != null) purifiedLook.SetActive(false);
+
+        // An enemy that never moves or bites: this is what lets every
+        // weapon and skill find it and hurt it.
+        gameObject.tag = "Enemy";
+        chase = gameObject.AddComponent<EnemyChase>();
+        chase.maxHp = hp;
+        chase.moveSpeed = 0f;
+        chase.contactDamage = 0f;
+        chase.xpValue = xp;
+        chase.bodyRadius = bodyRadius;
+        chase.knockbackForce = 0f;
+        chase.knockbackDuration = 0f;
+        chase.family = type;
+        chase.HasFamily = true;
+        chase.onKilled += OnPurified;
+    }
+
+    /// Stands still (EnemyChase asks every frame) and sends out enemies.
+    public override bool Move(EnemyChase self, Vector3 toPlayer, float distance)
+    {
+        if (spawner == null) spawner = FindObjectOfType<EnemySpawner>();
+        var pollution = PollutionManager.Instance;
+        bool bossUp = pollution != null && pollution.BossActive;
+
+        timer -= Time.deltaTime;
+        if (timer <= 0f)
+        {
+            timer = distance <= nearDistance ? nearSpawnEvery : spawnEvery;
+            if (spawner != null && !bossUp)
+                for (int i = 0; i < spawnCount; i++)
+                {
+                    float angle = Random.Range(0f, Mathf.PI * 2f);
+                    Vector3 at = home + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * spawnRadius;
+                    spawner.SpawnAt(type, at);
+                }
+        }
+        return true;
+    }
+
+    // Nothing moves it: not a pull, not the crowd.
+    private void LateUpdate()
+    {
+        transform.position = home;
+    }
+
+    private void OnPurified()
+    {
+        Purified++;
+        All.Remove(this);
+
+        // The object is about to go (it died as an enemy): leave the purified look behind.
+        if (purifiedLook != null)
+        {
+            purifiedLook.transform.SetParent(null, true);
+            purifiedLook.SetActive(true);
+        }
+        if (purifiedVfx != null) VfxSpawner.Spawn(purifiedVfx, home, Quaternion.identity);
+
+        var pollution = PollutionManager.Instance;
+        if (pollution != null)
+        {
+            pollution.Add(type, -pollutionDrop);
+            pollution.Announce("SOURCE PURIFIED (" + Purified + "/" + Total + ") - " + type + " pollution -" + pollutionDrop,
+                               new Color(0.55f, 1f, 0.75f));
+        }
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = new Color(0.7f, 0.3f, 0.9f);
+        Gizmos.DrawWireSphere(transform.position, nearDistance);
+    }
+}

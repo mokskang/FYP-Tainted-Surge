@@ -41,6 +41,7 @@ public class LevelSettings : MonoBehaviour
         // other by surviving.
         var objectives = new List<LevelObjective>();
         if (FindObjectsOfType<Altar>().Length > 0) objectives.Add(new RepairAltarsObjective());
+        else if (FindObjectsOfType<PollutionSource>().Length > 0) objectives.Add(new PurifySourcesObjective());   // Level 3
         else objectives.Add(new SurviveObjective(seconds));
         if (exit != null) objectives.Add(new ReachExitObjective(exit.label));
 

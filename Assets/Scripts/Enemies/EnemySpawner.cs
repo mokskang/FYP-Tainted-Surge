@@ -196,6 +196,24 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
+    /// One regular enemy of 'family' at 'at' (a pollution source sends
+    /// these out). Null when the field is full or no enemy type has that family.
+    public EnemyChase SpawnAt(PollutionType family, Vector3 at)
+    {
+        if (player == null || enemyTypes == null) return null;
+        if (GameObject.FindGameObjectsWithTag("Enemy").Length >= Mathf.CeilToInt(maxEnemies * spawnRateMultiplier)) return null;
+        foreach (EnemyType t in enemyTypes)
+        {
+            if (t == null || t.pollutionType != family) continue;
+            EnemyChase c = Spawn(t, false, false, spawnDistance);
+            if (c == null) return null;
+            at.y = c.transform.position.y;
+            c.transform.position = at;
+            return c;
+        }
+        return null;
+    }
+
     /// 'packSize' Can Poppers, each darting in a straight line across the
     /// map its own way: from spawnDistance out, each from its own side (the
     /// circle round the player shared out between them, with a little

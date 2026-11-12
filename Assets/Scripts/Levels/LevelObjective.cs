@@ -110,6 +110,31 @@ public class RepairAltarsObjective : LevelObjective
     }
 }
 
+/// "Purify the sources." Done once every pollution source in the scene
+/// (PollutionSource) is destroyed; the tracker counts them, e.g. "2/5".
+public class PurifySourcesObjective : LevelObjective
+{
+    public override string Describe()
+    {
+        return "Purify the sources";
+    }
+
+    public override float Progress(LevelStats stats)
+    {
+        return PollutionSource.Total > 0 ? (float)PollutionSource.Purified / PollutionSource.Total : 0f;
+    }
+
+    public override string ProgressText(LevelStats stats)
+    {
+        return PollutionSource.Purified + "/" + PollutionSource.Total;
+    }
+
+    public override bool IsComplete(LevelStats stats)
+    {
+        return PollutionSource.Total > 0 && PollutionSource.Purified >= PollutionSource.Total;
+    }
+}
+
 /// "Get to the exit." Stays locked until the objective before it is done;
 /// activating it starts the finale (see LevelManager.BeginFinale): enemy
 /// waves stop, the boss arena drops, the exit opens, and the player has to run
