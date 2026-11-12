@@ -25,6 +25,22 @@ public class LevelSettings : MonoBehaviour
     [Tooltip("Scene to load after this level is won (it must be added to Build Settings). Leave empty while there is no next level.")]
     public string nextSceneName = "";
 
+    [Header("Waves (the final level; 0 = not a wave level)")]
+    [Tooltip("Survive this many waves. The altar in the scene stays sealed until they are over, then has to be repaired.")]
+    public int waves = 0;
+    [Tooltip("Seconds one wave lasts.")]
+    public float waveSeconds = 20f;
+    [Tooltip("A random pollution boss (no fence, never the same kind twice until all four have come) at every this-many-th wave.")]
+    public int bossEveryWaves = 5;
+    [Tooltip("After this wave elites come even with every meter below High.")]
+    public int elitesAfterWave = 10;
+    [Tooltip("Enemies that appear round the altar at once when the player comes to repair it.")]
+    public int ambushCount = 40;
+    [Tooltip("The ambush springs when the player is this close to the altar.")]
+    public float ambushTriggerDistance = 14f;
+    [Tooltip("The ambush appears between these distances from the altar.")]
+    public Vector2 ambushRing = new Vector2(6f, 13f);
+
     [Header("Pollution of this level")]
     public PollutionProfile pollution = new PollutionProfile();
 
@@ -40,7 +56,14 @@ public class LevelSettings : MonoBehaviour
         // A level with altars (Level 2) is won by repairing them all; any
         // other by surviving.
         var objectives = new List<LevelObjective>();
-        if (FindObjectsOfType<Altar>().Length > 0) objectives.Add(new RepairAltarsObjective());
+        if (settings != null && settings.waves > 0)
+        {
+            // The final level: the waves first, then the sealed altar.
+            WaveDirector director = WaveDirector.Create(settings);
+            objectives.Add(new SurviveWavesObjective(director));
+            if (FindObjectsOfType<Altar>().Length > 0) objectives.Add(new RepairSealedAltarObjective(director));
+        }
+        else if (FindObjectsOfType<Altar>().Length > 0) objectives.Add(new RepairAltarsObjective());
         else if (FindObjectsOfType<PollutionSource>().Length > 0) objectives.Add(new PurifySourcesObjective());   // Level 3
         else objectives.Add(new SurviveObjective(seconds));
         if (exit != null) objectives.Add(new ReachExitObjective(exit.label));

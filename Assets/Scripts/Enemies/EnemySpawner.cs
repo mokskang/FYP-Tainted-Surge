@@ -125,6 +125,11 @@ public class EnemySpawner : MonoBehaviour
     private const float BossScaleMult = 1.7f;
     private const float BossXp = 40f;
 
+    [Tooltip("Elites come even with every meter below High (the final level switches this on after wave 10).")]
+    public bool elitesAlways;
+    [Tooltip("With Elites Always: the least chance that a spawn is an elite.")]
+    public float minEliteChance = 0.15f;
+
     private float timer;
     private float runTime;
     private bool halted;
@@ -187,7 +192,7 @@ public class EnemySpawner : MonoBehaviour
         {
             EliteType e = eliteTypes[i];
             if (e == null || e.kind != EliteKind.CanPopper) continue;
-            bool high = pollution != null && pollutionDifficulty > 0f && pollution.Get(e.pollutionType) >= highFrom;
+            bool high = elitesAlways || (pollution != null && pollutionDifficulty > 0f && pollution.Get(e.pollutionType) >= highFrom);
             if (!high) { packTimers[i] = 3f; continue; } // the first one 3 s after the meter turns High
             packTimers[i] -= Time.deltaTime;
             if (packTimers[i] > 0f) continue;
@@ -310,7 +315,7 @@ public class EnemySpawner : MonoBehaviour
         // A pollution boss is the whole encounter: regular waves and elites
         // (Can Poppers included) hold off until it is dead.
         var pollution = PollutionManager.Instance;
-        bool bossUp = pollution != null && pollution.BossActive;
+        bool bossUp = pollution != null && pollution.BossHoldsWaves;
 
         if (!bossUp) UpdatePacks();
 
@@ -366,9 +371,10 @@ public class EnemySpawner : MonoBehaviour
     private float EliteChance(PollutionType type)
     {
         var pollution = PollutionManager.Instance;
-        if (pollution == null || pollutionDifficulty <= 0f) return 0f;
+        float least = elitesAlways ? minEliteChance : 0f;
+        if (pollution == null || pollutionDifficulty <= 0f) return least;
 
-        return MaxEliteChance * Mathf.InverseLerp(highFrom, 100f, pollution.Get(type));
+        return Mathf.Max(least, MaxEliteChance * Mathf.InverseLerp(highFrom, 100f, pollution.Get(type)));
     }
 
     /// Weighted pick: a family's weight is its boost, so with all meters low

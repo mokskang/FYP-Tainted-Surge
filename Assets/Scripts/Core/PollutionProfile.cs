@@ -29,6 +29,8 @@ public class PollutionProfile
     [Range(1f, 100f)] public float criticalLevel = 100f;
     [Tooltip("How far the meter falls when its boss is defeated (report: 50).")]
     [Range(0f, 100f)] public float bossPollutionDrop = 50f;
+    [Tooltip("Final level: a meter reaching the critical level summons no boss - the run is lost on the spot.")]
+    public bool criticalEndsLevel;
 
     public float StartOf(PollutionType type)
     {

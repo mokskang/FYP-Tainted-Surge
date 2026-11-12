@@ -17,4 +17,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Stage3-Forest.unity
     guid: 644a0fca586d4b1c9e8549fc276938a4
+  - enabled: 1
+    path: Assets/Scenes/Stage4-Source.unity
+    guid: 45f7f5b4b51b438c8cdb0727dd41afdb
   m_configObjects: {}

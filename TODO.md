@@ -69,3 +69,11 @@
 - Scene Assets/Scenes/Stage3-Forest: flat ground 220 x 220, a river with an island and a spring branch, 5 plank bridges, invisible RiverBlockers, 5 PollutionSource objects (A-E). Mission "Purify the sources n/5".
 - To do: bake the NavMesh (surface set to Physics Colliders); trees (healthy + dead), bridge model, source model (polluted / purified), rocks, bushes, mushrooms; river and trees changing with pollution; a boss at Source E?
 - Note: scripts added after the session's machine restarted (PollutionSource, EnemySpawner.SpawnAt, PurifySourcesObjective) could not be compiled or simulated here - the test harness was lost.
+
+## Level 4 - Pollution Source Land (greybox built 2026-11-12)
+Scene `Stage4-Source`, purple + yellow-green. Rules live in `WaveDirector` and the scene's LevelSettings ("Waves").
+- Not done: the ending after the altar is repaired (guide spirit absorbs the altar, becomes the hand, drags the player into the black endless scene = Level 5). Right now the level is simply won 2.5 s after the repair. Hook: `WaveDirector.OnAltarRepaired`.
+- Not done: an on-screen arrow to the cave (the cave is at the north edge; only the banner says so).
+- Not done: a roof / real cave model, real props (everything is cubes and cylinders), NavMesh bake.
+- To tune in play: wave length (20 s), pollution drift, ambush size (40), elite chance after wave 10 (15%).
+- Level 5 (black endless scene, hand boss) not started.

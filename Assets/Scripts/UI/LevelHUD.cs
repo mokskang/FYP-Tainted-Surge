@@ -246,6 +246,7 @@ public class LevelHUD : MonoBehaviour
             goal = failed.Describe() + "   (" + failed.ProgressText(stats) + ")";
         }
         resultSub.text = level.Level.name + "  -  " + goal;
+        if (!won && !string.IsNullOrEmpty(level.LossReason)) resultSub.text += "\n" + level.LossReason;
 
         string line = string.Format("Time survived {0}      Level reached {1}      Kills {2}      Bosses defeated {3}",
             FormatClock(stats.time), stats.playerLevel, stats.kills, stats.bossesDefeated);

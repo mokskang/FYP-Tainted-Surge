@@ -82,6 +82,10 @@ public class PollutionManager : MonoBehaviour
 
     public int BossKills { get; private set; }
     public bool BossActive { get { return bossActive; } }
+    /// True while a boss fight has the field to itself (a fenced fight):
+    /// regular enemies hold off. A boss without a fence (the final level's
+    /// wave bosses) fights alongside them.
+    public bool BossHoldsWaves { get { return bossActive && arena != null; } }
     public EnemyChase ActiveBoss { get { return activeBoss; } }
     public PollutionType ActiveBossType { get { return activeBossType; } }
 
@@ -235,6 +239,19 @@ public class PollutionManager : MonoBehaviour
 
     private void UpdateBoss(float dt)
     {
+        // The final level: a full meter is the end of the run, not a boss.
+        if (profile.criticalEndsLevel && !finale)
+        {
+            for (int i = 0; i < TypeCount; i++)
+            {
+                if (values[i] < CriticalLevel) continue;
+                string name = ((PollutionType)i).ToString();
+                Announce(name.ToUpper() + " POLLUTION CRITICAL - THE SOURCE HAS WON", PollutionPalette.ColorOf((PollutionType)i));
+                if (LevelManager.Instance != null) LevelManager.Instance.Fail(name + " pollution reached " + Mathf.RoundToInt(CriticalLevel));
+                return;
+            }
+        }
+
         if (bossActive)
         {
             // Boss vanished without being killed (destroyed some other way):
@@ -252,6 +269,8 @@ public class PollutionManager : MonoBehaviour
             return;
         }
 
+        if (profile.criticalEndsLevel) return;   // bosses there come by wave (WaveDirector)
+
         int worst = -1;
         float worstValue = CriticalLevel;
         for (int i = 0; i < TypeCount; i++)
@@ -266,7 +285,18 @@ public class PollutionManager : MonoBehaviour
         if (worst >= 0) TriggerBoss((PollutionType)worst);
     }
 
-    private void TriggerBoss(PollutionType type)
+    /// A boss of 'type' on request (the final level sends one every few
+    /// waves). Without the arena nothing is swallowed and no fence rises:
+    /// it simply joins the fight. False when one is already up or it
+    /// couldn't be made - ask again later.
+    public bool SummonBoss(PollutionType type, bool withArena)
+    {
+        if (bossActive || finale) return false;
+        TriggerBoss(type, withArena);
+        return bossActive;
+    }
+
+    private void TriggerBoss(PollutionType type, bool withArena = true)
     {
         if (spawner == null) spawner = FindObjectOfType<EnemySpawner>();
         if (spawner == null || spawner.player == null)
@@ -277,7 +307,7 @@ public class PollutionManager : MonoBehaviour
         }
 
         // Everything still alive on the field is about to be swallowed.
-        List<EnemyChase> swallowed = CollectLiveEnemies();
+        List<EnemyChase> swallowed = withArena ? CollectLiveEnemies() : new List<EnemyChase>();
         float swallowedHp = 0f;
         foreach (var enemy in swallowed) swallowedHp += enemy.CurrentHp;
 
@@ -294,7 +324,7 @@ public class PollutionManager : MonoBehaviour
         foreach (var enemy in swallowed) AbsorbedEnemy.Begin(enemy, boss.transform);
 
         ArenaCenter = center;
-        arena = BossArena.Create(center, ArenaRadius, PollutionPalette.ColorOf(type), spawner.player);
+        if (withArena) arena = BossArena.Create(center, ArenaRadius, PollutionPalette.ColorOf(type), spawner.player);
 
         activeBoss = boss;
         activeBossType = type;
@@ -304,7 +334,8 @@ public class PollutionManager : MonoBehaviour
         string what = swallowed.Count == 0
             ? "a boss has appeared!"
             : "boss absorbed " + swallowed.Count + (swallowed.Count == 1 ? " enemy!" : " enemies!");
-        Announce(type.ToString().ToUpper() + " POLLUTION CRITICAL - " + what, PollutionPalette.ColorOf(type));
+        Announce(withArena ? type.ToString().ToUpper() + " POLLUTION CRITICAL - " + what
+                           : type.ToString().ToUpper() + " BOSS HAS RISEN FROM THE SOURCE!", PollutionPalette.ColorOf(type));
     }
 
     private static List<EnemyChase> CollectLiveEnemies()

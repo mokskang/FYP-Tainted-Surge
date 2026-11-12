@@ -26,6 +26,8 @@ public class Altar : MonoBehaviour
     [Tooltip("How close (ground distance from its centre) the player must be.")]
     public float interactRadius = 8f;
     public KeyCode repairKey = KeyCode.Space;
+    [Tooltip("Sealed: can't be repaired and shows no prompt (the final level seals its altar until the waves are over).")]
+    public bool locked;
 
     [Header("Effects (optional)")]
     [Tooltip("Played when the look changes (Heavy -> Light, Light -> Repaired).")]
@@ -76,7 +78,7 @@ public class Altar : MonoBehaviour
         }
 
         PlayerNear = false;
-        if (player != null && !IsRepaired)
+        if (player != null && !IsRepaired && !locked)
         {
             Vector3 d = player.position - transform.position;
             d.y = 0f;

@@ -60,6 +60,10 @@ public class LevelManager : MonoBehaviour
     /// Pollution meters at the moment the level ended, in PollutionType order.
     public float[] FinalPollution { get { return finalPollution; } }
 
+    /// Why the level was lost when it wasn't the player's death (the final
+    /// level: a pollution meter filled up); empty otherwise.
+    public string LossReason { get; private set; } = "";
+
     /// Fired once when the level is won or lost.
     public event System.Action<LevelState> Ended;
 
@@ -249,6 +253,15 @@ public class LevelManager : MonoBehaviour
 
     // ---------- ending ----------
 
+    /// Loses the level on the spot for a reason other than the player's
+    /// death; the result screen shows 'reason'.
+    public void Fail(string reason)
+    {
+        if (State != LevelState.Playing) return;
+        LossReason = reason ?? "";
+        Finish(LevelState.Lost);
+    }
+
     private void Finish(LevelState result)
     {
         FinalStats = CurrentStats;
@@ -276,9 +289,18 @@ public class LevelManager : MonoBehaviour
             return;
         }
 
-        // After a loss PlayerHealth already listens for R, so only the win
-        // screen needs handling here (otherwise it would reload twice).
-        if (State != LevelState.Won) return;
+        // After a death PlayerHealth already listens for R, so that case
+        // isn't handled here (otherwise it would reload twice).
+        if (State != LevelState.Won)
+        {
+            bool dead = playerHealth != null && playerHealth.IsDead;
+            if (!dead && Input.GetKeyDown(KeyCode.R))
+            {
+                Time.timeScale = 1f;
+                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            }
+            return;
+        }
 
         if (Input.GetKeyDown(KeyCode.R))
         {

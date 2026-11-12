@@ -110,6 +110,80 @@ public class RepairAltarsObjective : LevelObjective
     }
 }
 
+/// "Survive N waves" (the final level). The waves, their bosses and the
+/// count all live in WaveDirector; this only reports them.
+public class SurviveWavesObjective : LevelObjective
+{
+    private readonly WaveDirector director;
+
+    public SurviveWavesObjective(WaveDirector director)
+    {
+        this.director = director;
+    }
+
+    public override string Describe()
+    {
+        return "Survive " + director.totalWaves + " waves";
+    }
+
+    public override float Progress(LevelStats stats)
+    {
+        return director.WaveProgress;
+    }
+
+    public override string ProgressText(LevelStats stats)
+    {
+        if (director.LastWaveOver) return "Defeat the boss";
+        return "Wave " + director.Wave + "/" + director.totalWaves;
+    }
+
+    public override bool IsComplete(LevelStats stats)
+    {
+        return director.WavesCleared;
+    }
+}
+
+/// "Repair the altar" after the waves (the final level): the altar is
+/// sealed until this mission starts, an ambush springs as the player comes
+/// near, and the repair drives every enemy off (see WaveDirector).
+public class RepairSealedAltarObjective : LevelObjective
+{
+    private readonly WaveDirector director;
+
+    public RepairSealedAltarObjective(WaveDirector director)
+    {
+        this.director = director;
+    }
+
+    public override string Describe()
+    {
+        return "Repair the altar in the cave";
+    }
+
+    public override float Progress(LevelStats stats)
+    {
+        float best = 0f;
+        foreach (var a in Altar.All) best = Mathf.Max(best, a.Progress);
+        return best;
+    }
+
+    public override string ProgressText(LevelStats stats)
+    {
+        if (!director.AltarOpen) return "Sealed";
+        return Altar.RepairedCount > 0 ? "Done" : "Go to the cave";
+    }
+
+    public override bool IsComplete(LevelStats stats)
+    {
+        return director.EndingDone;
+    }
+
+    public override void OnActivated(LevelManager level)
+    {
+        director.OpenAltar();
+    }
+}
+
 /// "Purify the sources." Done once every pollution source in the scene
 /// (PollutionSource) is destroyed; the tracker counts them, e.g. "2/5".
 public class PurifySourcesObjective : LevelObjective
