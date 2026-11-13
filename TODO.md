@@ -77,3 +77,6 @@ Scene `Stage4-Source`, purple + yellow-green. Rules live in `WaveDirector` and t
 - Not done: a roof / real cave model, real props (everything is cubes and cylinders), NavMesh bake.
 - To tune in play: wave length (20 s), pollution drift, ambush size (40), elite chance after wave 10 (15%).
 - Level 5 (black endless scene, hand boss) not started.
+
+## Level 5 - The Void (scene built 2026-11-13)
+Scene `Stage5-Void`: black endless ground that follows the player (`VoidScene`), white light streaks flashing past. No hand boss yet - it plays as a plain 5-minute survival with ordinary enemies and pollution bosses as a placeholder.

@@ -20,4 +20,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Stage4-Source.unity
     guid: 45f7f5b4b51b438c8cdb0727dd41afdb
+  - enabled: 1
+    path: Assets/Scenes/Stage5-Void.unity
+    guid: 0b230958066b4903a43eea778753cf03
   m_configObjects: {}
