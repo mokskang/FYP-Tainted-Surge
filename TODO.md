@@ -80,3 +80,9 @@ Scene `Stage4-Source`, purple + yellow-green. Rules live in `WaveDirector` and t
 
 ## Level 5 - The Void (scene built 2026-11-13)
 Scene `Stage5-Void`: black endless ground that follows the player (`VoidScene`), white light streaks flashing past. No hand boss yet - it plays as a plain 5-minute survival with ordinary enemies and pollution bosses as a placeholder.
+
+### JIM, the hand boss (script built 2026-11-14, untested)
+`HandBoss` on the hand in `Stage5-Void`; 4 attacks in order (Grab / Slam / Swipe / Orbs), a 3 s pant after each. New clip `Hand_Point` + trigger `Point`.
+- To tune in Unity: `reach`, `faceYaw` (if it faces away), radii, damage, hp (5000). Gizmos show the grab / slam areas when the hand is selected.
+- Attack visuals are placeholder discs and balls; no boss health bar (only the mission tracker's %); no ending after it dies.
+- Not done: the cutscene from Level 4 (hand drags the player in).

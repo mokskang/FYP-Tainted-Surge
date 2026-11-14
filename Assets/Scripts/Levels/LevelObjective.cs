@@ -184,6 +184,33 @@ public class RepairSealedAltarObjective : LevelObjective
     }
 }
 
+/// "Defeat JIM" (Level 5): the giant hand. The tracker bar fills as its
+/// health goes down.
+public class DefeatHandObjective : LevelObjective
+{
+    public override string Describe()
+    {
+        return "Defeat " + HandBoss.BossName;
+    }
+
+    public override float Progress(LevelStats stats)
+    {
+        if (HandBoss.Defeated) return 1f;
+        return HandBoss.Instance != null ? Mathf.Min(0.99f, 1f - HandBoss.Instance.HpRatio) : 0f;
+    }
+
+    public override string ProgressText(LevelStats stats)
+    {
+        if (HandBoss.Defeated) return "Done";
+        return HandBoss.Instance != null ? Mathf.CeilToInt(HandBoss.Instance.HpRatio * 100f) + "% HP" : "";
+    }
+
+    public override bool IsComplete(LevelStats stats)
+    {
+        return HandBoss.Defeated;
+    }
+}
+
 /// "Purify the sources." Done once every pollution source in the scene
 /// (PollutionSource) is destroyed; the tracker counts them, e.g. "2/5".
 public class PurifySourcesObjective : LevelObjective

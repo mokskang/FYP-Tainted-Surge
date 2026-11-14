@@ -63,6 +63,7 @@ public class LevelSettings : MonoBehaviour
             objectives.Add(new SurviveWavesObjective(director));
             if (FindObjectsOfType<Altar>().Length > 0) objectives.Add(new RepairSealedAltarObjective(director));
         }
+        else if (FindObjectOfType<HandBoss>() != null) objectives.Add(new DefeatHandObjective());   // Level 5
         else if (FindObjectsOfType<Altar>().Length > 0) objectives.Add(new RepairAltarsObjective());
         else if (FindObjectsOfType<PollutionSource>().Length > 0) objectives.Add(new PurifySourcesObjective());   // Level 3
         else objectives.Add(new SurviveObjective(seconds));

@@ -68,6 +68,22 @@ public class PlayerMove : MonoBehaviour
         slowTimer = Mathf.Max(slowTimer, seconds);
     }
 
+    /// Held in place by something (the hand boss's grab): no walking, no
+    /// falling - whoever holds the player moves them.
+    [System.NonSerialized] public bool held;
+
+    private Vector3 pushVelocity;
+    private float pushTimer;
+
+    /// Shoves the player along the ground at 'velocity' for 'seconds' (a
+    /// knockback); they can still steer a little against it.
+    public void Push(Vector3 velocity, float seconds)
+    {
+        velocity.y = 0f;
+        pushVelocity = velocity;
+        pushTimer = seconds;
+    }
+
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
@@ -93,6 +109,8 @@ public class PlayerMove : MonoBehaviour
             if (slowTimer <= 0f) slowMultiplier = 1f;
         }
 
+        if (held) { pushTimer = 0f; fallSpeed = 0f; return; }
+
         // "Up" and "right" on the screen, laid flat on the ground. They
         // follow the camera, which can be turned with Q / E (CameraFollow),
         // so W always walks toward the top of the screen.
@@ -104,6 +122,12 @@ public class PlayerMove : MonoBehaviour
 
         Vector3 move = (right * h + forward * v).normalized * moveSpeed * slowMultiplier * (Bursting ? 1f + burstBonus : 1f) * (Boosted ? 1f + boostBonus : 1f);
         FaceMoveDirection(move);
+
+        if (pushTimer > 0f)
+        {
+            pushTimer -= Time.deltaTime;
+            move += pushVelocity;
+        }
 
         if (controller == null || !controller.enabled)
         {
