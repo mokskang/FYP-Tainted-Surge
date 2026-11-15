@@ -114,6 +114,13 @@ public class SkillUpgradeUI : MonoBehaviour
         { Category.Neutral, new Color(0.55f, 0.55f, 0.55f, 0.9f) },
     };
 
+    // Skill test: drawn as tick boxes at the top of the Inspector (see
+    // Editor/SkillUpgradeUIEditor). Ticked skills are given at Lv 5 the
+    // moment Play starts. Editor and development builds only.
+    [HideInInspector] public bool testSkills;
+    [HideInInspector] public bool testPollution;
+    [HideInInspector] public List<string> testPicks = new List<string>();
+
     public GameObject panel;
     public Button[] cardButtons = new Button[3];
     public TMP_Text[] nameTexts = new TMP_Text[3];
@@ -245,6 +252,15 @@ public class SkillUpgradeUI : MonoBehaviour
         AddTint(topButtons);
         AddTint(bottomButtons);
 
+        BuildSkills();
+
+        if (panel != null) panel.SetActive(false);
+    }
+
+    /// Every skill in the game, with what it does. (Also read in the
+    /// Editor, outside Play, to list the skills in the Skill test box.)
+    private void BuildSkills()
+    {
         allSkills = new SkillOption[]
         {
             // ---- neutral: passive boosts, no pollution ----
@@ -738,8 +754,98 @@ public class SkillUpgradeUI : MonoBehaviour
 
         MakePair("Fire Rate", "Rapid Fire", "Efficient Loader");
         MakePair("Damage", "Piercing Rounds", "Recycled Rounds");
+    }
 
-        if (panel != null) panel.SetActive(false);
+    // ---------- skill test (Editor / development builds) ----------
+
+    /// The skill list for the Inspector's Skill test box - built on the
+    /// spot when the game isn't running.
+    public SkillOption[] SkillListForEditor()
+    {
+        if (allSkills == null) BuildSkills();
+        return allSkills;
+    }
+
+    /// The key a skill's max level is ticked under, and a branch's.
+    public static string TestKey(SkillOption skill) { return skill.skillName; }
+    public static string TestKey(SkillOption skill, SkillBranch branch) { return skill.skillName + "/" + branch.branchName; }
+
+    private readonly HashSet<string> testApplied = new HashSet<string>();
+
+    private void Start()
+    {
+        ApplyTestPicks();
+    }
+
+    /// Gives every ticked skill at once: the skill goes straight to Lv 5
+    /// (each level's effect, then its max bonus) and a ticked branch is
+    /// chosen. Runs at the start of Play and again whenever something new
+    /// is ticked while playing; what is already given stays (untick and
+    /// restart Play to lose it).
+    private void ApplyTestPicks()
+    {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (!testSkills || testPicks == null || allSkills == null) return;
+
+        foreach (SkillOption skill in allSkills)
+        {
+            SkillBranch branch = null;
+            if (skill.branches != null)
+                foreach (SkillBranch b in skill.branches)
+                    if (testPicks.Contains(TestKey(skill, b))) { branch = b; break; }
+
+            bool wanted = branch != null || testPicks.Contains(TestKey(skill));
+            if (!wanted) continue;
+
+            string key = branch != null ? TestKey(skill, branch) : TestKey(skill);
+            if (testApplied.Contains(key)) continue;
+            testApplied.Add(key);
+
+            if (skill.available != null && !skill.available())
+            {
+                Debug.LogWarning("Skill test: '" + skill.skillName + "' isn't available to this character - skipped.");
+                continue;
+            }
+            if (branch != null && skill.chosenBranch != null && skill.chosenBranch != branch)
+            {
+                Debug.LogWarning("Skill test: '" + skill.skillName + "' already has the branch '" + skill.chosenBranch.branchName
+                               + "' this run - restart Play to see '" + branch.branchName + "'.");
+                continue;
+            }
+
+            TestRaiseToMax(skill);
+            if (branch != null && skill.chosenBranch == null)
+            {
+                skill.chosenBranch = branch;
+                branch.apply?.Invoke();
+                if (testPollution && PollutionManager.Instance != null) PollutionManager.Instance.Apply(branch.pollution);
+            }
+            Debug.Log("Skill test: " + skill.skillName + " Lv " + MaxLevel + (branch != null ? " - " + branch.branchName : ""));
+        }
+#endif
+    }
+
+    /// The same as picking 'skill' until it is maxed, without the panel.
+    private void TestRaiseToMax(SkillOption skill)
+    {
+        while (!skill.IsMaxed)
+        {
+            if (skill.pair != null)
+            {
+                skill.pair.fast.level++;
+                skill.pair.sustainable.level++;
+            }
+            else skill.level++;
+
+            bool usual = !(skill.maxOnly && skill.IsMaxed);
+            if (usual) skill.apply?.Invoke();
+            if (usual && testPollution && PollutionManager.Instance != null) PollutionManager.Instance.Apply(skill.pollution);
+
+            if (!skill.IsMaxed) continue;
+            skill.applyMax?.Invoke();
+            if (testPollution && skill.maxPollution != null && PollutionManager.Instance != null)
+                PollutionManager.Instance.Apply(skill.maxPollution);
+        }
     }
 
     /// The player's PlayerDrones, added to the player the first time it is
@@ -1180,6 +1286,9 @@ public class SkillUpgradeUI : MonoBehaviour
     /// The level-up screen pauses the game, so the pulse runs on real time.
     private void Update()
     {
+#if UNITY_EDITOR
+        if (testSkills) ApplyTestPicks();   // something ticked while playing
+#endif
         if (panel != null && !panel.activeSelf) return;
         float grow = 1f + ballPulseSize * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * ballPulseSpeed));
         foreach (var ball in pulsingBalls.Values)
