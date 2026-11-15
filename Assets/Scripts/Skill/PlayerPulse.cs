@@ -9,8 +9,9 @@ using UnityEngine;
 public class PlayerPulse : MonoBehaviour
 {
     public int level;
-    public float baseInterval = 8f;
-    public float baseRadius = 6f;
+    [Tooltip("Seconds between blasts (the same at every level).")]
+    public float baseInterval = 3f;
+    public float baseRadius = 8f;
     public float baseDamage = 10f;
     [Tooltip("A flat expanding ring drawn under the blast. Empty: none (the effect below shows the blast).")]
     public Material pulseMaterial;
@@ -59,7 +60,7 @@ public class PlayerPulse : MonoBehaviour
         cooldown -= Time.deltaTime;
         if (cooldown > 0f) return;
 
-        cooldown = PlayerStats.NextCooldown(this, Mathf.Max(4f, baseInterval - (level - 1) * 0.5f) * PlayerStats.CooldownOf(this));
+        cooldown = PlayerStats.NextCooldown(this, Mathf.Max(0.5f, baseInterval) * PlayerStats.CooldownOf(this));
         Emit();
     }
 
