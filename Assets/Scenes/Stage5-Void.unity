@@ -4118,6 +4118,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91b972bd328c0d643b0aa7d8c709eb51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  testSkills: 0
+  testPollution: 0
+  testPicks: []
   panel: {fileID: 1329555198}
   cardButtons:
   - {fileID: 213112330}
@@ -19319,10 +19322,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ground: {fileID: 1910674818}
   groundStep: 50
-  dotSize: 0.35
+  dotSize: 0.8
   flickersPerSecond: 20
   darkest: 0
-  brightest: 0.55
+  brightest: 0.35
   darkShare: 0.5
   skyFlicker: 0.12
 --- !u!1 &1026244352
