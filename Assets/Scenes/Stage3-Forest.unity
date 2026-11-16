@@ -13089,7 +13089,7 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 12d666fc109b2d740ab9ec6d41c0c556,
         type: 3}
       propertyPath: m_Name
-      value: Meshy_AI_stylized_round_rock_20261116_texture
+      value: SmallRock
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -17329,7 +17329,7 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 6b6d9b7acdf5d1f4aada8a9d3e3749d8,
         type: 3}
       propertyPath: m_Name
-      value: Meshy_AI_wooden_arch_bridge_20261116_texture
+      value: Bridge
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -27512,7 +27512,7 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: d29715b458744304c9bb17263393128a,
         type: 3}
       propertyPath: m_Name
-      value: Meshy_AI_stylized_tall_rock_20261116_texture
+      value: BigRock
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
