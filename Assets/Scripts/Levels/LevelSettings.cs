@@ -43,6 +43,8 @@ public class LevelSettings : MonoBehaviour
 
     [Tooltip("TESTING (Editor and development builds only): skip the waves, the altar and the cutscene and start straight in the void against the hand. Tick skills in SkillUpgradeUI's Skill test box to arrive with them.")]
     public bool testStartInVoid;
+    [Tooltip("TESTING (Editor and development builds only): the waves count as survived and the player starts inside the cave, a few steps from the unsealed altar - walk up, repair it and the ending plays.")]
+    public bool testStartAtAltar;
 
     [Header("Pollution of this level")]
     public PollutionProfile pollution = new PollutionProfile();

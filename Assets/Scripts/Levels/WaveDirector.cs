@@ -53,6 +53,8 @@ public class WaveDirector : MonoBehaviour
     public bool EndingDone { get; private set; }
     /// Testing: this run skips everything and starts in the void (LevelSettings' Test Start In Void).
     public bool StartInVoid { get; private set; }
+    /// Testing: this run starts with the waves done, at the unsealed altar (LevelSettings' Test Start At Altar).
+    public bool StartAtAltar { get; private set; }
 
     /// 0-1 over all the waves (for the tracker bar).
     public float WaveProgress
@@ -87,6 +89,7 @@ public class WaveDirector : MonoBehaviour
         d.ambushRing = settings.ambushRing;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         d.StartInVoid = settings.testStartInVoid;
+        d.StartAtAltar = settings.testStartAtAltar && !settings.testStartInVoid;
 #endif
         return d;
     }
@@ -113,6 +116,26 @@ public class WaveDirector : MonoBehaviour
         foreach (var altar in FindObjectsOfType<Altar>()) altar.locked = true;
 
         if (StartInVoid) SkipToVoid();
+        else if (StartAtAltar) SkipToAltar();
+    }
+
+    /// Testing: the waves count as survived (the altar mission then opens
+    /// the altar as usual) and the player is put a few steps south of the
+    /// altar, inside the cave.
+    private void SkipToAltar()
+    {
+        Wave = totalWaves;
+        LastWaveOver = true;
+        WavesCleared = true;
+
+        Altar[] altars = FindObjectsOfType<Altar>();
+        if (altars.Length > 0 && player != null)
+        {
+            Vector3 at = altars[0].transform.position + Vector3.back * Mathf.Max(ambushTrigger + 4f, 18f);
+            at.y = player.position.y;
+            PlayerMove.Teleport(player, at);
+        }
+        Debug.Log("Test Start At Altar: waves skipped.");
     }
 
     /// Testing: the waves, the altar and the cutscene count as done and
