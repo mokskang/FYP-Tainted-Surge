@@ -13,8 +13,8 @@ using UnityEngine.SceneManagement;
 ///   altars (Level 2)            altar_first, altar_last
 ///   sources (Level 3)           source_first, source_last
 ///   waves (Level 4)             wave_half, altar_open, ambush
-///   Level 4's altar repaired    betrayal, hand - the ending that leads into Level 5
-///   the hand (Level 5)          hand_half, hand_dead - then the ending pages
+///   Level 4's altar repaired    betrayal, hand - the guide's turn, then into the void
+///   the hand (in the void)      void, hand_half, hand_dead - then the ending pages
 ///   the level is won            won
 ///
 /// SystemsBootstrap makes one in every scene with a Player.
@@ -22,14 +22,10 @@ public class StoryDirector : MonoBehaviour
 {
     public static StoryDirector Instance { get; private set; }
 
-    /// The scene after Level 4's ending.
-    public const string VoidScene = "Stage5-Void";
-
-    /// Level 5's ending has played out (the level may now be won).
+    /// The game's ending has played out (the level may now be won).
     public bool EndingDone { get; private set; }
 
     private static bool openingShown;      // once each time the game is started
-    private static bool arriveFromBlack;   // the scene before ended on a black screen
 
     private StoryScript.Level story;
     private StoryUI ui;
@@ -39,7 +35,7 @@ public class StoryDirector : MonoBehaviour
     private PlayerHealth playerHealth;
 
     private bool started;
-    private bool handLevel;   // this scene has the hand boss
+    private bool handSeen;    // the hand boss has appeared in this scene
     private bool saidBoss, saidExit, saidWon, saidHalf, saidAltarOpen, saidAmbush, saidHandHalf, endingBegun;
     private int altarsSeen, sourcesSeen;
 
@@ -73,12 +69,9 @@ public class StoryDirector : MonoBehaviour
             playerHealth = p.GetComponent<PlayerHealth>();
         }
 
-        handLevel = FindObjectOfType<HandBoss>() != null;
-
         if (story == null)
         {
             // A scene without a story (a test scene): nothing to play or wait for.
-            arriveFromBlack = false;
             EndingDone = true;
             return;
         }
@@ -90,12 +83,7 @@ public class StoryDirector : MonoBehaviour
 
     private IEnumerator Begin(string scene)
     {
-        if (arriveFromBlack)
-        {
-            arriveFromBlack = false;
-            yield return ui.Fade(Color.black, 1f, 0f, 1.2f);
-        }
-        else if (scene == "Stage1-City" && !openingShown)
+        if (scene == "Stage1-City" && !openingShown)
         {
             openingShown = true;
             Time.timeScale = 0f;
@@ -149,9 +137,14 @@ public class StoryDirector : MonoBehaviour
             if (!saidAmbush && waves.AmbushSprung) { saidAmbush = true; Say("ambush"); }
         }
 
-        // The hand (Level 5).
-        if (HandBoss.Instance != null && !saidHandHalf && HandBoss.Instance.HpRatio <= 0.5f) { saidHandHalf = true; Say("hand_half"); }
-        if (handLevel && HandBoss.Defeated)
+        // The hand. (Its 'Defeated' is only trusted once it has been seen
+        // here: the flag outlives the scene of an earlier run.)
+        if (HandBoss.Instance != null)
+        {
+            handSeen = true;
+            if (!saidHandHalf && HandBoss.Instance.HpRatio <= 0.5f) { saidHandHalf = true; Say("hand_half"); }
+        }
+        if (handSeen && HandBoss.Defeated)
         {
             endingBegun = true;
             StartCoroutine(FinalEnding());
@@ -164,22 +157,23 @@ public class StoryDirector : MonoBehaviour
     // ---------- Level 4: the guide's turn ----------
 
     /// Level 4's altar has just been repaired: the guide takes its power,
-    /// becomes the hand, grabs the player and the game goes on to Level 5.
+    /// becomes the hand, grabs the player and drags them into the void
+    /// (VoidScene, waiting switched off in this scene) where it is fought.
     /// False when this scene has no hand for it (the caller then ends the
-    /// level its usual way); otherwise 'fallback' is called only if Level 5
-    /// can't be loaded.
-    public bool PlaySourceEnding(Altar altar, System.Action fallback)
+    /// level its usual way); otherwise 'done' is called once the player is
+    /// in the void - or, with no void in the scene, when the grab is over.
+    public bool PlaySourceEnding(Altar altar, System.Action done)
     {
         if (story == null || endingBegun) return false;
         EndingHand hand = FindObjectOfType<EndingHand>(true);
         if (hand == null) return false;
 
         endingBegun = true;
-        StartCoroutine(SourceEnding(altar, hand, fallback));
+        StartCoroutine(SourceEnding(altar, hand, done));
         return true;
     }
 
-    private IEnumerator SourceEnding(Altar altar, EndingHand hand, System.Action fallback)
+    private IEnumerator SourceEnding(Altar altar, EndingHand hand, System.Action done)
     {
         // The player can only watch.
         if (playerMove != null) playerMove.held = true;
@@ -236,22 +230,31 @@ public class StoryDirector : MonoBehaviour
         yield return ui.Fade(Color.black, 0f, 1f, 0.35f);
         yield return new WaitForSecondsRealtime(0.8f);
 
-        if (Application.CanStreamedLevelBeLoaded(VoidScene))
+        hand.gameObject.SetActive(false);
+        if (playerMove != null) playerMove.held = false;
+        if (playerHealth != null) playerHealth.EndInvincibility();
+
+        VoidScene theVoid = FindObjectOfType<VoidScene>(true);
+        if (theVoid == null)
         {
-            arriveFromBlack = true;
-            Time.timeScale = 1f;
-            SceneManager.LoadScene(VoidScene);
+            // No void in this scene: the level simply ends here.
+            Debug.LogWarning("Story: the scene has no VoidScene to take the player to.");
+            ui.SetFade(Color.black, 0f);
+            if (done != null) done();
             yield break;
         }
 
-        // Level 5 isn't in the build: end this level its usual way.
-        Debug.LogWarning("Story: '" + VoidScene + "' can't be loaded - add it in File > Build Settings.");
-        if (playerMove != null) playerMove.held = false;
-        ui.SetFade(Color.black, 0f);
-        if (fallback != null) fallback();
+        // Same scene, same player (level and skills kept): only the place changes.
+        theVoid.Enter(player);
+        if (done != null) done();
+        yield return new WaitForSecondsRealtime(0.4f);
+        yield return ui.Fade(Color.black, 1f, 0f, 1.2f);
+        Say("void");
+
+        endingBegun = false;   // back to watching: the hand's lines and its fall
     }
 
-    // ---------- Level 5: the end ----------
+    // ---------- the end ----------
 
     private IEnumerator FinalEnding()
     {

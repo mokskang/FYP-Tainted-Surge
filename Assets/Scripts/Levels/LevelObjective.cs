@@ -184,7 +184,7 @@ public class RepairSealedAltarObjective : LevelObjective
     }
 }
 
-/// "Defeat JIM" (Level 5): the giant hand. The tracker bar fills as its
+/// "Defeat JIM" (the end of Level 4): the giant hand. The tracker bar fills as its
 /// health goes down.
 public class DefeatHandObjective : LevelObjective
 {

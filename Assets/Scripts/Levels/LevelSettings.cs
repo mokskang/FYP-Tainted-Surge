@@ -62,8 +62,10 @@ public class LevelSettings : MonoBehaviour
             WaveDirector director = WaveDirector.Create(settings);
             objectives.Add(new SurviveWavesObjective(director));
             if (FindObjectsOfType<Altar>().Length > 0) objectives.Add(new RepairSealedAltarObjective(director));
+            // ... and the hand waiting (switched off) in the void beyond it.
+            if (FindObjectOfType<HandBoss>(true) != null) objectives.Add(new DefeatHandObjective());
         }
-        else if (FindObjectOfType<HandBoss>() != null) objectives.Add(new DefeatHandObjective());   // Level 5
+        else if (FindObjectOfType<HandBoss>() != null) objectives.Add(new DefeatHandObjective());   // a scene with only the hand
         else if (FindObjectsOfType<Altar>().Length > 0) objectives.Add(new RepairAltarsObjective());
         else if (FindObjectsOfType<PollutionSource>().Length > 0) objectives.Add(new PurifySourcesObjective());   // Level 3
         else objectives.Add(new SurviveObjective(seconds));

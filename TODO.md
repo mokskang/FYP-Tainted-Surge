@@ -92,3 +92,7 @@ All lines are in `Assets/Scripts/Story/StoryScript.cs`. `StoryDirector` watches 
 - Level 4 ending: needs the switched-off `EndingHand` object in `Stage4-Source`; goes straight to `Stage5-Void`.
 - Level 5 ending: white fade, ending pages, back to the main menu.
 - Void floor is TV static (`VoidScene`); the light streaks are gone.
+
+## 2026-11-16: the void and JIM are the end of Level 4 (no Level 5)
+`Stage5-Void` is gone. In `Stage4-Source` the root `Void` (switched off, 1000 m east of the map) holds the static floor and JIM; after the altar and the hand's grab, `VoidScene.Enter` hides `SourceLand`, changes light and camera and moves the player there - same scene, so level and skills are kept. Level 4's missions: 20 waves, the altar, Defeat JIM.
+Levels are separate runs (each starts at Lv 1); the five are NOT merged into one scene.

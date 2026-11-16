@@ -99,17 +99,12 @@ public static class StoryScript
                         "DUDU: I am not a spirit. I am the last of them. And now I have everything you cleansed.",
                     } },
                 { "hand", new[] { "JIM: My name was JIM. Come - see what I will make of this world." } },
-            } } },
-
-        { "Stage5-Void", new Level {
-            guide = false,
-            intro = new[]
-            {
-                "JIM: Nothing here but you and me.",
-                "JIM: I will remake the world with my own hand. You were only ever the tool.",
-            },
-            events =
-            {
+                // In the void, where the hand is fought.
+                { "void", new[]
+                    {
+                        "JIM: Nothing here but you and me.",
+                        "JIM: I will remake the world with my own hand. You were only ever the tool.",
+                    } },
                 { "hand_half", new[] { "JIM: You were born from my waste. You cannot undo me!" } },
                 { "hand_dead", new[] { "JIM: ...It was... supposed to be... mine..." } },
             } } },

@@ -92,6 +92,12 @@ public class PlayerHealth : MonoBehaviour
         invincibleTimer = Mathf.Max(invincibleTimer, seconds);
     }
 
+    /// Ends any invincibility at once (a cutscene that granted it is over).
+    public void EndInvincibility()
+    {
+        invincibleTimer = 0f;
+    }
+
     public void TakeDamage(float amount)
     {
         if (isDead || invincibleTimer > 0f || amount <= 0f) return;

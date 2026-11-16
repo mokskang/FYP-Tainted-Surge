@@ -1,7 +1,12 @@
 using UnityEngine;
 
-/// The endless scene of Level 5: a floor of black-and-white static, like a
-/// television with no signal.
+/// The endless void at the end of Level 4, where the hand is fought: a
+/// floor of black-and-white static, like a television with no signal.
+/// It waits switched off in the level's scene, far from the map;
+/// Enter() (called by StoryDirector after the hand has grabbed the
+/// player) switches it on, hides the map, changes the light and the
+/// camera, and puts the player in it - with the level and skills they
+/// have, since nothing is reloaded.
 ///
 ///  - Endless: 'ground' (a big slab with a collider) is kept under the
 ///    player, moved in steps of 'groundStep', so there is never an edge
@@ -33,6 +38,15 @@ public class VoidScene : MonoBehaviour
     [Tooltip("The camera's background flickers between black and this grey.")]
     [Range(0f, 1f)] public float skyFlicker = 0.04f;
 
+    [Header("Entering (from the map of Level 4)")]
+    [Tooltip("Switched off when the void is entered: the level's map and anything else that belongs to it.")]
+    public GameObject[] hideOnEnter;
+    [Tooltip("The camera's offset from the player in here (further back than on the map).")]
+    public Vector3 cameraOffset = new Vector3(0f, 56f, -56f);
+    public Color ambientLight = new Color(0.55f, 0.55f, 0.6f);
+    public Color sunColor = Color.white;
+    public float sunIntensity = 0.9f;
+
     private const int Size = 256;
 
     private Transform player;
@@ -47,6 +61,44 @@ public class VoidScene : MonoBehaviour
         if (p != null) player = p.transform;
         cam = Camera.main;
         BuildStatic();
+    }
+
+    /// Takes the player out of the map and into the void.
+    public void Enter(Transform who)
+    {
+        if (hideOnEnter != null)
+            foreach (GameObject go in hideOnEnter)
+                if (go != null) go.SetActive(false);
+
+        gameObject.SetActive(true);
+
+        RenderSettings.fog = false;
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientLight = ambientLight;
+        foreach (Light l in FindObjectsOfType<Light>())
+        {
+            if (l.type != LightType.Directional) continue;
+            l.color = sunColor;
+            l.intensity = sunIntensity;
+        }
+
+        Camera view = Camera.main;
+        if (view != null)
+        {
+            view.clearFlags = CameraClearFlags.SolidColor;
+            view.backgroundColor = Color.black;
+            var follow = view.GetComponent<CameraFollow>();
+            if (follow != null) follow.offset = cameraOffset;
+        }
+
+        // Onto the middle of the slab, at the height they already stand at
+        // (the slab's top is level with the map's ground).
+        if (who != null && ground != null)
+        {
+            Vector3 at = ground.position;
+            at.y = who.position.y;
+            PlayerMove.Teleport(who, at);
+        }
     }
 
     private void OnDestroy()

@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-/// JIM, the final boss: the giant hand (Level 5). It takes hits like any
+/// JIM, the final boss: the giant hand, fought in the void at the end of Level 4. It takes hits like any
 /// enemy (it carries an EnemyChase that never walks or bites) and works
 /// through four attacks in order, round and round:
 ///
