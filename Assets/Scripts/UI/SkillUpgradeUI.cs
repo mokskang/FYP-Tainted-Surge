@@ -527,7 +527,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Air Pulse",
-                description = "Every 3 s a blast of air bursts out around you, damaging and knocking back enemies within 8 m (+1 m per level). Damage 10 (+5 per level).",
+                description = "Every 3 s a blast of air bursts out around you, damaging and knocking back enemies within 15 m (+1 m per level). Damage 10 (+5 per level).",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-3) },
                 apply = () => { if (playerPulse != null) playerPulse.level += 1; },

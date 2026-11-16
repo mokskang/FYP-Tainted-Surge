@@ -11,7 +11,7 @@ public class PlayerPulse : MonoBehaviour
     public int level;
     [Tooltip("Seconds between blasts (the same at every level).")]
     public float baseInterval = 3f;
-    public float baseRadius = 8f;
+    public float baseRadius = 15f;
     public float baseDamage = 10f;
     [Tooltip("A flat expanding ring drawn under the blast. Empty: none (the effect below shows the blast).")]
     public Material pulseMaterial;

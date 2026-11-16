@@ -11942,7 +11942,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   level: 0
   baseInterval: 3
-  baseRadius: 8
+  baseRadius: 15
   baseDamage: 10
   pulseMaterial: {fileID: 0}
   vfxPrefab: {fileID: 9080140021571130472, guid: 82066d902ed0dd6488ddfd32eb994801,
