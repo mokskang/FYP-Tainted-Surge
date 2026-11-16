@@ -1,0 +1,124 @@
+using System.Collections.Generic;
+
+/// Every line of the story, in one place - edit the text here.
+///
+/// A line is "SPEAKER: what they say"; without a speaker it is narration.
+/// The lines of a level are looked up by the scene's name.
+public static class StoryScript
+{
+    public const string Guide = "DUDU";
+    public const string Hand = "JIM";
+
+    /// Black screen before Level 1 (once each time the game is started).
+    public static readonly string[] Opening =
+    {
+        "The world choked on what people threw away.",
+        "The people are gone. Their pollution stayed.",
+        "From it, spirits were born - most of them twisted, a few of them kind.",
+        "You are one of the kind ones.",
+    };
+
+    /// Black screen after JIM falls.
+    public static readonly string[] Ending =
+    {
+        "The hand opens. Everything it took flows back into the world.",
+        "The air clears. The water runs. The soil breathes.",
+        "No one is left to thank you.",
+        "The world is clean anyway.",
+    };
+
+    public class Level
+    {
+        /// The guide floats beside the player in this level.
+        public bool guide = true;
+        /// Said a moment after the level starts.
+        public string[] intro;
+        /// Said when something happens; see StoryDirector for the keys.
+        public Dictionary<string, string[]> events = new Dictionary<string, string[]>();
+    }
+
+    private static readonly Dictionary<string, Level> Levels = new Dictionary<string, Level>
+    {
+        { "Stage1-City", new Level {
+            intro = new[]
+            {
+                "DUDU: You're awake. Good. I'm DUDU - I'll guide you.",
+                "DUDU: This city is drowning in pollution. Hold out until the way down opens.",
+                "DUDU: Careful what power you take. The fast kind feeds the meters.",
+            },
+            events =
+            {
+                { "boss", new[] { "DUDU: A meter is full - the pollution has taken a body. Bring it down!" } },
+                { "exit", new[] { "DUDU: The manhole is open. Run for it!" } },
+                { "won",  new[] { "DUDU: Well done. What you cleansed, I will keep safe." } },
+            } } },
+
+        { "Stage2-Sewer", new Level {
+            intro = new[]
+            {
+                "DUDU: The sewers. Four altars once kept this water clean.",
+                "DUDU: Repair them all. Stand close and hold on - they take time.",
+            },
+            events =
+            {
+                { "altar_first", new[] { "DUDU: It works. I can feel its power... let me hold on to it." } },
+                { "altar_last",  new[] { "DUDU: All four. So much power in one place." } },
+                { "won",         new[] { "DUDU: Don't worry about where it goes. Trust me." } },
+            } } },
+
+        { "Stage3-Forest", new Level {
+            intro = new[]
+            {
+                "DUDU: The forest is sick. The sources of it are scattered across the river.",
+                "DUDU: Destroy every source. I will gather what is purified.",
+            },
+            events =
+            {
+                { "source_first", new[] { "DUDU: Purified. Give it to me - it would only fade here." } },
+                { "source_last",  new[] { "DUDU: That was the last one. I have never held this much." } },
+                { "won",          new[] { "DUDU: One place left. The place it all came from." } },
+            } } },
+
+        { "Stage4-Source", new Level {
+            intro = new[]
+            {
+                "DUDU: This is where the pollution was born.",
+                "DUDU: Survive twenty waves. If any meter fills here, it is over.",
+                "DUDU: When it falls quiet, there is an altar in the cave to the north.",
+            },
+            events =
+            {
+                { "wave_half",  new[] { "DUDU: Halfway. The source is sending its strongest now." } },
+                { "altar_open", new[] { "DUDU: It is quiet. The cave, to the north - go. Quickly." } },
+                { "ambush",     new[] { "DUDU: They are guarding it. Repair it - it will only take a moment!" } },
+                // The turn: said over the repaired altar, just before the hand appears.
+                { "betrayal", new[]
+                    {
+                        "DUDU: Finally. The last one.",
+                        "DUDU: Did you never wonder why a spirit knew so much about people?",
+                        "DUDU: I am not a spirit. I am the last of them. And now I have everything you cleansed.",
+                    } },
+                { "hand", new[] { "JIM: My name was JIM. Come - see what I will make of this world." } },
+            } } },
+
+        { "Stage5-Void", new Level {
+            guide = false,
+            intro = new[]
+            {
+                "JIM: Nothing here but you and me.",
+                "JIM: I will remake the world with my own hand. You were only ever the tool.",
+            },
+            events =
+            {
+                { "hand_half", new[] { "JIM: You were born from my waste. You cannot undo me!" } },
+                { "hand_dead", new[] { "JIM: ...It was... supposed to be... mine..." } },
+            } } },
+    };
+
+    /// The lines of the level in scene 'sceneName', or null when it has none.
+    public static Level For(string sceneName)
+    {
+        Level level;
+        return Levels.TryGetValue(sceneName, out level) ? level : null;
+    }
+}

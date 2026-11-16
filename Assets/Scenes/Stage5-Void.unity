@@ -19319,17 +19319,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ground: {fileID: 1910674818}
   groundStep: 50
-  streakMaterial: {fileID: 2100000, guid: 13a6f6ef78d74f52bae298cd03e1d98e, type: 2}
-  travelDirection: {x: -1, y: 0, z: -0.35}
-  burstEvery: {x: 3, y: 7}
-  streaksPerBurst: {x: 3, y: 7}
-  burstSpread: 0.6
-  speed: 160
-  length: {x: 14, y: 40}
-  thickness: {x: 0.06, y: 0.22}
-  sideRange: 32
-  reach: 75
-  height: {x: 0.05, y: 3}
+  dotSize: 0.35
+  flickersPerSecond: 20
+  darkest: 0
+  brightest: 0.55
+  darkShare: 0.5
+  skyFlicker: 0.12
 --- !u!1 &1026244352
 GameObject:
   m_ObjectHideFlags: 0

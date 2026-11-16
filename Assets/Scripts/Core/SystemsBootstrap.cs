@@ -32,6 +32,7 @@ public static class SystemsBootstrap
         LevelManager.EnsureExists();
         ItemSystem.EnsureExists();
         PollutionAmbience.EnsureExists();
+        StoryDirector.EnsureExists();
     }
 
     /// The HUD canvas (health bar, XP bar, timer and the skill cards) is often

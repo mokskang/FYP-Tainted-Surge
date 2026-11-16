@@ -86,3 +86,9 @@ Scene `Stage5-Void`: black endless ground that follows the player (`VoidScene`),
 - To tune in Unity: `reach`, `faceYaw` (if it faces away), radii, damage, hp (5000). Gizmos show the grab / slam areas when the hand is selected.
 - Attack visuals are placeholder discs and balls; no boss health bar (only the mission tracker's %); no ending after it dies.
 - Not done: the cutscene from Level 4 (hand drags the player in).
+
+## Story (built 2026-11-16, untested)
+All lines are in `Assets/Scripts/Story/StoryScript.cs`. `StoryDirector` watches the level and plays them through `StoryUI` (subtitle bar, black pages, fades). DUDU = `GuideSpirit` (glowing ball, Levels 1-4).
+- Level 4 ending: needs the switched-off `EndingHand` object in `Stage4-Source`; goes straight to `Stage5-Void`.
+- Level 5 ending: white fade, ending pages, back to the main menu.
+- Void floor is TV static (`VoidScene`); the light streaks are gone.

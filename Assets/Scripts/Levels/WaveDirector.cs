@@ -263,6 +263,15 @@ public class WaveDirector : MonoBehaviour
         var pollution = PollutionManager.Instance;
         if (pollution != null) pollution.Announce("THE ALTAR'S LIGHT SCATTERS THE SWARM", AltarColor);
 
+        // The story takes it from here (the guide's turn, then Level 5) when
+        // the scene is set up for it; otherwise the level is simply won.
+        var story = StoryDirector.Instance;
+        if (story != null && story.PlaySourceEnding(altar, () => EndingDone = true))
+        {
+            endingTimer = float.MaxValue;   // never runs out: the story decides
+            return;
+        }
+
         endingTimer = Mathf.Max(0f, endingSeconds);
     }
 }

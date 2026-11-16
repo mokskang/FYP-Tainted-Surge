@@ -1,0 +1,152 @@
+using UnityEngine;
+
+/// DUDU, the guide: a small glowing ball that floats beside the player,
+/// bobbing, with a trail of light sparks behind it when it moves. Built in
+/// code (a sphere, a light, a particle trail); its two materials are
+/// Resources/GuideOrb and Resources/GuideSpark.
+public class GuideSpirit : MonoBehaviour
+{
+    [Tooltip("Where it floats, from the player: x to their right (of the screen), y up.")]
+    public Vector2 offset = new Vector2(1.6f, 2.3f);
+    [Tooltip("How fast it catches up with the player (higher = tighter).")]
+    public float follow = 4f;
+    public float bobHeight = 0.25f;
+    public float bobSpeed = 2.2f;
+    public float size = 0.45f;
+    public Color glow = new Color(0.55f, 0.95f, 1f);
+
+    private Transform player;
+    private Transform ball;
+    private Light lamp;
+    private bool free;          // flying to a point of its own instead of following
+    private Vector3 freeTarget;
+    private float freeSpeed;
+    private float swell = 1f;
+
+    public static GuideSpirit Create(Transform player)
+    {
+        var go = new GameObject("DUDU");
+        var g = go.AddComponent<GuideSpirit>();
+        g.player = player;
+        go.transform.position = g.Home();
+        g.Build();
+        return g;
+    }
+
+    private void Build()
+    {
+        GameObject sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        sphere.name = "Orb";
+        var col = sphere.GetComponent<Collider>();
+        if (col != null) Destroy(col);
+        ball = sphere.transform;
+        ball.SetParent(transform, false);
+        ball.localScale = Vector3.one * size;
+        var rend = sphere.GetComponent<Renderer>();
+        Material orb = Resources.Load<Material>("GuideOrb");
+        if (orb != null) rend.sharedMaterial = orb;
+        else rend.material.color = glow;
+        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        lamp = gameObject.AddComponent<Light>();
+        lamp.type = LightType.Point;
+        lamp.color = glow;
+        lamp.range = 7f;
+        lamp.intensity = 2.5f;
+        lamp.shadows = LightShadows.None;
+
+        // Sparks left behind as it moves (and a few while it hovers).
+        var sparks = new GameObject("Sparks");
+        sparks.transform.SetParent(transform, false);
+        var ps = sparks.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        var main = ps.main;
+        main.loop = true;
+        main.duration = 1f;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 1f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0f, 0.3f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.2f);
+        main.startColor = new ParticleSystem.MinMaxGradient(glow, Color.white);
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.gravityModifier = -0.03f;
+        main.maxParticles = 200;
+        main.useUnscaledTime = false;
+
+        var emission = ps.emission;
+        emission.rateOverTime = 4f;
+        emission.rateOverDistance = 9f;
+
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = size * 0.4f;
+
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var gradient = new Gradient();
+        gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                         new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+        fade.color = gradient;
+
+        var shrink = ps.sizeOverLifetime;
+        shrink.enabled = true;
+        shrink.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.2f));
+
+        var psRend = sparks.GetComponent<ParticleSystemRenderer>();
+        Material spark = Resources.Load<Material>("GuideSpark");
+        if (spark != null) psRend.sharedMaterial = spark;
+        psRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        ps.Play();
+    }
+
+    /// Its place beside the player (to the right of the screen).
+    private Vector3 Home()
+    {
+        if (player == null) return transform.position;
+        Camera cam = Camera.main;
+        Vector3 right = cam != null ? cam.transform.right : Vector3.right;
+        right.y = 0f;
+        if (right.sqrMagnitude < 0.0001f) right = Vector3.right;
+        return player.position + right.normalized * offset.x + Vector3.up * offset.y;
+    }
+
+    private void Update()
+    {
+        // The story also plays while the game is frozen.
+        float dt = Time.unscaledDeltaTime;
+
+        if (free) transform.position = Vector3.MoveTowards(transform.position, freeTarget, freeSpeed * dt);
+        else if (player != null) transform.position = Vector3.Lerp(transform.position, Home(), 1f - Mathf.Exp(-follow * dt));
+
+        if (ball != null)
+        {
+            ball.localPosition = Vector3.up * (Mathf.Sin(Time.unscaledTime * bobSpeed) * bobHeight);
+            ball.localScale = Vector3.one * size * swell;
+        }
+    }
+
+    /// Leaves the player and flies to 'point'.
+    public void FlyTo(Vector3 point, float speed)
+    {
+        free = true;
+        freeTarget = point;
+        freeSpeed = speed;
+    }
+
+    /// Grows (1 = its usual size) and shines brighter with it.
+    public void Swell(float scale)
+    {
+        swell = scale;
+        if (lamp != null)
+        {
+            lamp.intensity = 2.5f * scale;
+            lamp.range = 7f + scale * 2f;
+        }
+    }
+
+    public void Vanish()
+    {
+        Destroy(gameObject);
+    }
+}

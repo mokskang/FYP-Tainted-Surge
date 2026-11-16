@@ -207,7 +207,9 @@ public class DefeatHandObjective : LevelObjective
 
     public override bool IsComplete(LevelStats stats)
     {
-        return HandBoss.Defeated;
+        // Won once the ending has played (it goes to the main menu itself
+        // when the game has one).
+        return HandBoss.Defeated && (StoryDirector.Instance == null || StoryDirector.Instance.EndingDone);
     }
 }
 
