@@ -25680,7 +25680,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 379315888}
-  offset: {x: 0, y: 40, z: -40}
+  offset: {x: 0, y: 56, z: -56}
   turnLeftKey: 113
   turnRightKey: 101
   turnSpeed: 90

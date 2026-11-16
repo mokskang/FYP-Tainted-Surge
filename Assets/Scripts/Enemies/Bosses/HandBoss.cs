@@ -16,6 +16,8 @@ using UnityEngine;
 ///               between straight volleys and patches marked on the
 ///               ground round the player.
 ///
+/// It is the only enemy of its level: regular spawning is stopped.
+///
 /// Before each attack it slides up to the player ('approach'); after each
 /// it pants for 'restTime' without moving or turning - the opening for
 /// the player (GAGA above all) to hit back.
@@ -199,7 +201,10 @@ public class HandBoss : EliteMover
         chase.knockbackDuration = 0f;
         chase.onKilled += OnKilled;
 
-        // This fight is the level: no pollution boss may cut in.
+        // This fight is the level: no other enemy appears, and no
+        // pollution boss may cut in.
+        var spawner = FindObjectOfType<EnemySpawner>();
+        if (spawner != null) spawner.HaltSpawning();
         var pollution = PollutionManager.Instance;
         if (pollution != null)
         {
