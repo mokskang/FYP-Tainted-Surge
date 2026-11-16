@@ -19322,12 +19322,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ground: {fileID: 1910674818}
   groundStep: 50
-  dotSize: 0.8
-  flickersPerSecond: 8
+  dotSize: 0.1
+  flickersPerSecond: 12
   darkest: 0
   brightest: 0.22
   darkShare: 0.65
-  skyFlicker: 0.04
+  skyFlicker: 0.1
 --- !u!1 &1026244352
 GameObject:
   m_ObjectHideFlags: 0
