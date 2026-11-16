@@ -51,6 +51,8 @@ public class WaveDirector : MonoBehaviour
     public bool AmbushSprung { get; private set; }
     /// The altar is repaired and the ending has played out.
     public bool EndingDone { get; private set; }
+    /// Testing: this run skips everything and starts in the void (LevelSettings' Test Start In Void).
+    public bool StartInVoid { get; private set; }
 
     /// 0-1 over all the waves (for the tracker bar).
     public float WaveProgress
@@ -83,6 +85,9 @@ public class WaveDirector : MonoBehaviour
         d.ambushCount = settings.ambushCount;
         d.ambushTrigger = settings.ambushTriggerDistance;
         d.ambushRing = settings.ambushRing;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        d.StartInVoid = settings.testStartInVoid;
+#endif
         return d;
     }
 
@@ -106,6 +111,29 @@ public class WaveDirector : MonoBehaviour
 
         // Sealed until the waves are over.
         foreach (var altar in FindObjectsOfType<Altar>()) altar.locked = true;
+
+        if (StartInVoid) SkipToVoid();
+    }
+
+    /// Testing: the waves, the altar and the cutscene count as done and
+    /// the player is put in the void at once.
+    private void SkipToVoid()
+    {
+        VoidScene theVoid = FindObjectOfType<VoidScene>(true);
+        if (theVoid == null)
+        {
+            Debug.LogWarning("Test Start In Void: this scene has no VoidScene - starting the level as usual.");
+            StartInVoid = false;
+            return;
+        }
+
+        Wave = totalWaves;
+        LastWaveOver = true;
+        WavesCleared = true;
+        AmbushSprung = true;
+        theVoid.Enter(player);
+        EndingDone = true;
+        Debug.Log("Test Start In Void: skipped to the hand.");
     }
 
     private void Update()
@@ -202,7 +230,7 @@ public class WaveDirector : MonoBehaviour
         if (pollution != null)
         {
             pollution.BeginFinale();   // no more bosses, and a full meter no longer ends the run
-            pollution.Announce("THE SOURCE FALLS QUIET - REPAIR THE ALTAR IN THE CAVE", AltarColor);
+            if (!StartInVoid) pollution.Announce("THE SOURCE FALLS QUIET - REPAIR THE ALTAR IN THE CAVE", AltarColor);
         }
 
         foreach (var altar in Altar.All) altar.locked = false;

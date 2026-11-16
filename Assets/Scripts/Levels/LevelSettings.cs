@@ -41,6 +41,9 @@ public class LevelSettings : MonoBehaviour
     [Tooltip("The ambush appears between these distances from the altar.")]
     public Vector2 ambushRing = new Vector2(6f, 13f);
 
+    [Tooltip("TESTING (Editor and development builds only): skip the waves, the altar and the cutscene and start straight in the void against the hand. Tick skills in SkillUpgradeUI's Skill test box to arrive with them.")]
+    public bool testStartInVoid;
+
     [Header("Pollution of this level")]
     public PollutionProfile pollution = new PollutionProfile();
 

@@ -35,6 +35,7 @@ public class StoryDirector : MonoBehaviour
     private PlayerHealth playerHealth;
 
     private bool started;
+    private bool skipToVoid;
     private bool handSeen;    // the hand boss has appeared in this scene
     private bool saidBoss, saidExit, saidWon, saidHalf, saidAltarOpen, saidAmbush, saidHandHalf, endingBegun;
     private int altarsSeen, sourcesSeen;
@@ -77,7 +78,13 @@ public class StoryDirector : MonoBehaviour
         }
 
         ui = StoryUI.Instance;
-        if (story.guide && player != null) guide = GuideSpirit.Create(player);
+
+        // Testing (LevelSettings' Test Start In Void): straight to the hand - no guide, no lines on the way.
+        var waves = WaveDirector.Instance;
+        skipToVoid = waves != null && waves.StartInVoid;
+        if (skipToVoid) saidHalf = saidAltarOpen = saidAmbush = true;
+
+        if (story.guide && player != null && !skipToVoid) guide = GuideSpirit.Create(player);
         StartCoroutine(Begin(scene));
     }
 
@@ -92,7 +99,8 @@ public class StoryDirector : MonoBehaviour
         }
 
         yield return new WaitForSecondsRealtime(1.5f);
-        ui.Say(story.intro);
+        if (skipToVoid) Say("void");
+        else ui.Say(story.intro);
         started = true;
     }
 
