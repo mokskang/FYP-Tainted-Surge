@@ -24,14 +24,14 @@ public class VoidScene : MonoBehaviour
     [Tooltip("Metres one dot of the static covers on the ground.")]
     public float dotSize = 0.35f;
     [Tooltip("How many times a second the static changes.")]
-    public float flickersPerSecond = 20f;
+    public float flickersPerSecond = 8f;
     [Tooltip("The darkest and the brightest a dot can be (0 = black, 1 = white). A lower top keeps enemies and shots easy to see.")]
     [Range(0f, 1f)] public float darkest = 0f;
-    [Range(0f, 1f)] public float brightest = 0.55f;
+    [Range(0f, 1f)] public float brightest = 0.22f;
     [Tooltip("Share of the dots that are dark (the rest are spread between dark and bright).")]
-    [Range(0f, 1f)] public float darkShare = 0.5f;
+    [Range(0f, 1f)] public float darkShare = 0.65f;
     [Tooltip("The camera's background flickers between black and this grey.")]
-    [Range(0f, 1f)] public float skyFlicker = 0.12f;
+    [Range(0f, 1f)] public float skyFlicker = 0.04f;
 
     private const int Size = 256;
 
