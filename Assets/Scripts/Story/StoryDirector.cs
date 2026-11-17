@@ -217,10 +217,18 @@ public class StoryDirector : MonoBehaviour
         if (from.sqrMagnitude < 0.01f) from = Vector3.forward;
         from.Normalize();
 
-        Vector3 stand = ground + from * hand.distance;          // between the player and the altar
         h.rotation = Quaternion.LookRotation(-from, Vector3.up) * Quaternion.Euler(0f, hand.faceYaw, 0f);
-        h.position = stand + Vector3.down * hand.depth;
+        h.position = ground + from * hand.distance + Vector3.down * hand.depth;
         hand.gameObject.SetActive(true);
+
+        // Stand exactly as far off as the grab reaches, so the fingers close on the player.
+        var animator = hand.GetComponentInChildren<Animator>();
+        Transform wrist = HandRig.Find(h, HandRig.WristBone);
+        Transform knuckle = HandRig.Find(h, HandRig.KnuckleBone);
+        float reach = HandRig.ReachAt(animator, h, wrist, knuckle, "Hand_Grab", hand.grabCloseAt, -from, hand.distance);
+        Vector3 stand = ground + from * reach;                   // between the player and the altar
+        h.position = stand + Vector3.down * hand.depth;
+        CameraFollow.Shake(hand.riseShake, hand.riseSeconds);
 
         StartCoroutine(ui.Fade(Color.white, 1f, 0f, 0.8f));
         for (float t = 0f; t < hand.riseSeconds; t += Time.unscaledDeltaTime)
@@ -235,11 +243,33 @@ public class StoryDirector : MonoBehaviour
         while (ui.Talking) yield return null;
 
         // It closes on the player, and everything goes dark.
-        var animator = hand.GetComponentInChildren<Animator>();
         if (animator != null) animator.SetTrigger("Grab");
-        yield return new WaitForSecondsRealtime(Mathf.Max(0.2f, hand.grabCloseAt - 0.25f));
-        yield return ui.Fade(Color.black, 0f, 1f, 0.35f);
-        yield return new WaitForSecondsRealtime(0.8f);
+        yield return new WaitForSecondsRealtime(Mathf.Max(0.2f, hand.grabCloseAt));
+
+        // Caught: the screen jolts, the player goes with the palm, and the dark closes in.
+        CameraFollow.Shake(hand.grabShake, hand.grabShakeSeconds);
+        float restY = player != null ? player.position.y : 0f;
+        const float held = 1.1f, darkFrom = 0.45f;
+        for (float t = 0f; t < held; t += Time.unscaledDeltaTime)
+        {
+            Vector3 palm;
+            if (player != null && HandRig.Palm(wrist, knuckle, out palm))
+            {
+                palm.y = Mathf.Max(restY, palm.y - 0.5f);
+                PlayerMove.Teleport(player, palm);
+            }
+            if (t >= darkFrom) ui.SetFade(Color.black, Mathf.Clamp01((t - darkFrom) / (held - darkFrom)));
+            yield return null;
+        }
+        ui.SetFade(Color.black, 1f);
+        if (player != null)
+        {
+            // Back to standing height before going anywhere (the void puts them down at the height they are at).
+            Vector3 down = player.position;
+            down.y = restY;
+            PlayerMove.Teleport(player, down);
+        }
+        yield return new WaitForSecondsRealtime(0.6f);
 
         hand.gameObject.SetActive(false);
         if (playerMove != null) playerMove.held = false;

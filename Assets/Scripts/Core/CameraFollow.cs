@@ -26,6 +26,20 @@ public class CameraFollow : MonoBehaviour
     [Tooltip("How quickly the view catches up with the key: higher is snappier, 0 turns instantly.")]
     public float turnSmoothing = 10f;
 
+    // A shake on top of everything (see Shake).
+    private static float shakeStrength, shakeSeconds, shakeLeft;
+
+    /// Shakes the view: up to 'strength' metres off, dying away over
+    /// 'seconds'. A stronger shake replaces a weaker one. Runs on unscaled
+    /// time, so it also shakes while the game is frozen.
+    public static void Shake(float strength, float seconds)
+    {
+        float now = shakeSeconds > 0f ? shakeStrength * (shakeLeft / shakeSeconds) : 0f;
+        if (strength < now) return;
+        shakeStrength = strength;
+        shakeSeconds = shakeLeft = Mathf.Max(0.01f, seconds);
+    }
+
     private float yaw;                // how far the view is turned right now (degrees)
     private float targetYaw;          // how far the keys have asked it to turn
 
@@ -42,6 +56,14 @@ public class CameraFollow : MonoBehaviour
         Quaternion turn = Quaternion.AngleAxis(yaw, Vector3.up);
         transform.position = target.position + turn * offset;
         transform.rotation = Quaternion.LookRotation(target.position - transform.position, Vector3.up);
+
+        if (shakeLeft > 0f)
+        {
+            shakeLeft -= Time.unscaledDeltaTime;
+            float amount = shakeStrength * Mathf.Clamp01(shakeLeft / shakeSeconds);
+            // Sideways and up-down on the screen; the aim stays, so the whole picture jolts.
+            transform.position += transform.right * Random.Range(-amount, amount) + transform.up * Random.Range(-amount, amount);
+        }
     }
 
     private void UpdateTurn()

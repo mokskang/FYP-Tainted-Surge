@@ -7,8 +7,13 @@ public class EndingHand : MonoBehaviour
 {
     [Tooltip("The palm side of the model faces local -Z: 180 turns it to the player.")]
     public float faceYaw = 180f;
-    [Tooltip("How far from the player it comes up (the reach of its grab).")]
+    [Tooltip("How far from the player it comes up. Only used when the grab's reach can't be measured from the model (bones 'Wrist' and 'Middle_1', clip Hand_Grab).")]
     public float distance = 6f;
+    [Tooltip("Screen shake when it closes on the player: how hard (metres) and for how long.")]
+    public float grabShake = 0.9f;
+    public float grabShakeSeconds = 0.9f;
+    [Tooltip("A lighter shake while it comes up out of the ground.")]
+    public float riseShake = 0.25f;
     [Tooltip("How far under the ground it starts.")]
     public float depth = 14f;
     public float riseSeconds = 1.3f;

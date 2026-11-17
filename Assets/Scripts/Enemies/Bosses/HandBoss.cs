@@ -39,7 +39,7 @@ public class HandBoss : EliteMover
     public float xp = 200f;
     [Tooltip("The model's palm side faces local -Z: 180 turns that side to the player. Change it if the hand faces the wrong way.")]
     public float faceYaw = 180f;
-    [Tooltip("How far in front of the hand's root its palm comes down / closes (metres). Tune to the model's size.")]
+    [Tooltip("How far in front of the hand's root its palm comes down / closes (metres). Only used when it can't be measured from the model's own animations (the bones 'Wrist' and 'Middle_1' and the clips Hand_Grab / Hand_Slam).")]
     public float reach = 6f;
 
     [Header("Rhythm")]
@@ -132,6 +132,9 @@ public class HandBoss : EliteMover
     private PlayerMove playerMove;
     private PlayerHealth playerHealth;
     private Transform fingertip;
+    private Transform wrist, knuckle;       // the palm lies between them
+    private float grabReach, slamReach;     // measured from the clips (or 'reach')
+    private float aimReach;                 // the one the attack coming up uses
     private Vector3 pos;
 
     // grab
@@ -156,8 +159,21 @@ public class HandBoss : EliteMover
     /// The way the palm faces, along the ground.
     private Vector3 Forward { get { return Quaternion.Euler(0f, transform.eulerAngles.y - faceYaw, 0f) * Vector3.forward; } }
     private float GroundY { get { return holding ? heldGroundY : player != null ? PlayerMove.FeetY(player) : transform.position.y; } }
-    /// Where the palm comes down: 'reach' in front of the root, on the ground.
-    private Vector3 PalmPoint { get { Vector3 p = pos + Forward * reach; p.y = GroundY; return p; } }
+    /// Where the palm comes down in the attack coming up: its reach in front of the root, on the ground.
+    private Vector3 PalmPoint { get { Vector3 p = pos + Forward * aimReach; p.y = GroundY; return p; } }
+
+    /// Where the palm is right now, on the ground (the model's own bones;
+    /// the point above when they can't be found).
+    private Vector3 PalmNow
+    {
+        get
+        {
+            Vector3 palm;
+            if (!HandRig.Palm(wrist, knuckle, out palm)) return PalmPoint;
+            palm.y = GroundY;
+            return palm;
+        }
+    }
 
     private void Awake()
     {
@@ -179,6 +195,13 @@ public class HandBoss : EliteMover
         pos = transform.position;
         animator = GetComponentInChildren<Animator>();
         fingertip = FindDeep(transform, fingertipBone);
+        wrist = HandRig.Find(transform, HandRig.WristBone);
+        knuckle = HandRig.Find(transform, HandRig.KnuckleBone);
+
+        // Where the palm really ends up in each clip, so the hand lines itself up right.
+        grabReach = HandRig.ReachAt(animator, transform, wrist, knuckle, "Hand_Grab", grabCloseAt, Forward, reach);
+        slamReach = HandRig.ReachAt(animator, transform, wrist, knuckle, "Hand_Slam", slamLandsAt, Forward, reach);
+        aimReach = grabReach;
 
         var p = GameObject.FindGameObjectWithTag("Player");
         if (p != null)
@@ -239,7 +262,8 @@ public class HandBoss : EliteMover
 
             case Phase.Approach:
                 Face(dt);
-                Vector3 want = player.position - Forward * reach;
+                aimReach = attack == 1 ? grabReach : attack == 2 ? slamReach : reach;
+                Vector3 want = player.position - Forward * aimReach;
                 want.y = pos.y;
                 pos = Vector3.MoveTowards(pos, want, moveSpeed * dt);
                 if (t >= approachTime || Flat(want - pos).magnitude < 0.5f) BeginAttack();
@@ -266,8 +290,10 @@ public class HandBoss : EliteMover
         transform.position = pos;
         if (holding && player != null)
         {
-            Vector3 at = PalmPoint;
-            at.y = heldPlayerY + holdLift;
+            // In the palm itself, wherever the animation carries it.
+            Vector3 at = PalmNow;
+            Vector3 palm;
+            at.y = HandRig.Palm(wrist, knuckle, out palm) ? Mathf.Max(heldPlayerY, palm.y - 0.5f) : heldPlayerY + holdLift;
             PlayerMove.Teleport(player, at);
         }
     }
@@ -345,7 +371,7 @@ public class HandBoss : EliteMover
             if (t < grabTrackUntil) Face(dt * 2f);
             if (t < grabTrackUntil)
             {
-                Vector3 want = player.position - Forward * reach;
+                Vector3 want = player.position - Forward * aimReach;
                 want.y = pos.y;
                 pos = Vector3.MoveTowards(pos, want, dashSpeed * dt);
             }
@@ -355,7 +381,7 @@ public class HandBoss : EliteMover
         if (!didHit)
         {
             didHit = true;
-            if (Flat(player.position - PalmPoint).magnitude <= grabRadius) Catch();
+            if (Flat(player.position - PalmNow).magnitude <= grabRadius) Catch();   // where the fingers really closed
         }
         return !holding && t >= grabClipSeconds;
     }
@@ -568,7 +594,7 @@ public class HandBoss : EliteMover
     private void OnDrawGizmosSelected()
     {
         Vector3 fwd = Quaternion.Euler(0f, transform.eulerAngles.y - faceYaw, 0f) * Vector3.forward;
-        Vector3 palm = transform.position + fwd * reach;
+        Vector3 palm = transform.position + fwd * (Application.isPlaying ? aimReach : reach);
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(palm, slamInnerRadius);
         Gizmos.color = new Color(1f, 0.5f, 0.2f);
