@@ -28355,7 +28355,7 @@ GameObject:
   - component: {fileID: 1303331955}
   - component: {fileID: 1303331954}
   m_Layer: 0
-  m_Name: Spline
+  m_Name: River
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
