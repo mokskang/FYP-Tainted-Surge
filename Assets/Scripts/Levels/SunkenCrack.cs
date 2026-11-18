@@ -47,6 +47,12 @@ public class SunkenCrack : MonoBehaviour
     [Range(0f, 0.8f)] public float pulse = 0.2f;
     public float pulseSeconds = 3.5f;
 
+    [Header("Finding faults")]
+    [Tooltip("Writes what was built to the Console when Play starts (how many outline edges, how big the glow is).")]
+    public bool report = true;
+    [Tooltip("Shows the glow as solid bright bands that nothing can hide (drawn over everything), to see where it really is.")]
+    public bool showGlowOnTop;
+
     // Before the usual opaque objects (2000) and before the mask (1990).
     private const int InsideQueue = 1980;
 
@@ -111,14 +117,32 @@ public class SunkenCrack : MonoBehaviour
                 glow = new Material(glowMaterial);
                 made.Add(glow);
                 glow.SetColor("_Color", glowColor * glowStrength);
-                Child("CrackGlow", model, glowMesh, glow);
+                if (showGlowOnTop)
+                {
+                    glow.SetInt("_ZTest", (int)UnityEngine.Rendering.CompareFunction.Always);
+                    glow.SetColor("_Color", Color.white * 2f);
+                }
+                GameObject glowObject = Child("CrackGlow", model, glowMesh, glow);
+                if (report)
+                {
+                    Bounds b = glowObject.GetComponent<MeshRenderer>().bounds;
+                    Debug.Log("SunkenCrack '" + name + "': glow " + glowMesh.vertexCount + " corners, from " + b.min + " to " + b.max
+                            + ", shader " + glow.shader.name + (glow.shader.isSupported ? "" : " (NOT SUPPORTED)"), this);
+                }
             }
+            else if (report) Debug.LogWarning("SunkenCrack '" + name + "': no glow could be built.", this);
         }
+        else if (report) Debug.LogWarning("SunkenCrack '" + name + "': no glow material or strength 0.", this);
+
+        if (report)
+            Debug.Log("SunkenCrack '" + name + "': mesh '" + mesh.name + "' " + mesh.vertexCount + " corners, " + (mesh.triangles.Length / 3)
+                    + " triangles; outline " + outline.Count + " edges; walls " + (wallMesh != null ? wallMesh.vertexCount : 0)
+                    + " corners; model at " + model.position + " scale " + model.lossyScale, this);
     }
 
     private void Update()
     {
-        if (glow == null || pulse <= 0f) return;
+        if (glow == null || pulse <= 0f || showGlowOnTop) return;
         float breath = 1f + pulse * Mathf.Sin(Time.time / Mathf.Max(0.2f, pulseSeconds) * Mathf.PI * 2f);
         glow.SetColor("_Color", glowColor * (glowStrength * breath));
     }

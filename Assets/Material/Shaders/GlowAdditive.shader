@@ -6,6 +6,7 @@ Shader "TaintedSurge/GlowAdditive"
     Properties
     {
         [HDR] _Color ("Colour", Color) = (1, 1, 1, 1)
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("Depth test", Float) = 4
     }
 
     SubShader
@@ -19,7 +20,7 @@ Shader "TaintedSurge/GlowAdditive"
 
             Blend One One
             ZWrite Off
-            ZTest LEqual
+            ZTest [_ZTest]
             Cull Off
 
             HLSLPROGRAM
@@ -29,6 +30,7 @@ Shader "TaintedSurge/GlowAdditive"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
+                float _ZTest;
             CBUFFER_END
 
             struct Attributes
