@@ -45771,6 +45771,9 @@ MonoBehaviour:
   ambushCount: 40
   ambushTriggerDistance: 14
   ambushRing: {x: 6, y: 13}
+  testStartInVoid: 0
+  testStartAtAltar: 0
+  testPlayEnding: 1
   pollution:
     airStart: 25
     waterStart: 20

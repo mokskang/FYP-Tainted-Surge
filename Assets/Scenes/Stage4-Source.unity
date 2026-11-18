@@ -12790,6 +12790,94 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 662063250}
   m_CullTransparentMesh: 1
+--- !u!1001 &663481809
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e,
+        type: 3}
+      propertyPath: m_LocalScale.x
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 160.7
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 19.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 122.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e,
+        type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e,
+        type: 3}
+      propertyPath: m_Name
+      value: Meshy_AI_Ruined_Stone_Pillar_Tall_20261118_texture
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2cbd4f1e0f193ef4ba4487b9e2e7655e, type: 3}
 --- !u!1001 &665928000
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21386,6 +21474,94 @@ Transform:
   - {fileID: 1074099039}
   m_Father: {fileID: 1576624851}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1147018305
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: e4bc3a0eeefb34048bdbed866e83e0f3,
+        type: 3}
+      propertyPath: m_LocalScale.x
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e4bc3a0eeefb34048bdbed866e83e0f3,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e4bc3a0eeefb34048bdbed866e83e0f3,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e4bc3a0eeefb34048bdbed866e83e0f3,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 107.58804
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e4bc3a0eeefb34048bdbed866e83e0f3,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 17.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e4bc3a0eeefb34048bdbed866e83e0f3,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 40.69406
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e4bc3a0eeefb34048bdbed866e83e0f3,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e4bc3a0eeefb34048bdbed866e83e0f3,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e4bc3a0eeefb34048bdbed866e83e0f3,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e4bc3a0eeefb34048bdbed866e83e0f3,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e4bc3a0eeefb34048bdbed866e83e0f3,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e4bc3a0eeefb34048bdbed866e83e0f3,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e4bc3a0eeefb34048bdbed866e83e0f3,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e4bc3a0eeefb34048bdbed866e83e0f3,
+        type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e4bc3a0eeefb34048bdbed866e83e0f3,
+        type: 3}
+      propertyPath: m_Name
+      value: Meshy_AI_Ruined_Stone_Pillar_Short_20261118_texture
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e4bc3a0eeefb34048bdbed866e83e0f3, type: 3}
 --- !u!1 &1148089993
 GameObject:
   m_ObjectHideFlags: 0
@@ -28025,6 +28201,7 @@ MonoBehaviour:
   ambushRing: {x: 6, y: 13}
   testStartInVoid: 0
   testStartAtAltar: 1
+  testPlayEnding: 0
   pollution:
     airStart: 20
     waterStart: 20
@@ -48107,3 +48284,5 @@ SceneRoots:
   - {fileID: 1778000001}
   - {fileID: 1779000002}
   - {fileID: 4858710016777220078}
+  - {fileID: 663481809}
+  - {fileID: 1147018305}
