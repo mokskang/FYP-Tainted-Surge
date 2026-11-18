@@ -15,8 +15,14 @@ using UnityEngine;
 ///     PoolLight                   goes out
 ///     the fissure (SunkenCrack)   closes (is switched off)
 ///     SourceCore                  is gone
+///     the ground                  LevelSettings' Purified Ground material spreads
+///                                 out under the wave, over the old ground
 ///   and the level's mood follows the wave: the purple fog thins, the
 ///   light turns to plain daylight.
+///
+/// Nothing just pops: where something changes, a burst of green sparkles
+/// goes up (PurifySparkle), sized to the thing; colours change over a
+/// moment; what appears swells into place.
 ///
 /// A level with none of these is simply flown over.
 public class LevelPurify
@@ -32,6 +38,11 @@ public class LevelPurify
 
     private readonly List<Target> waiting = new List<Target>();
 
+    // the clean ground that spreads under the wave
+    private Material groundMaterial;
+    private Renderer oldGround;
+    private PurifiedGround ground;
+
     // the mood, as it was and as it ends
     private bool moodChanges;
     private Color fogFrom, ambientFrom, skyFrom, sunFrom;
@@ -40,7 +51,7 @@ public class LevelPurify
     private Camera view;
 
     /// True when this level has anything the wave changes.
-    public bool Any { get { return waiting.Count > 0 || moodChanges; } }
+    public bool Any { get { return waiting.Count > 0 || moodChanges || groundMaterial != null; } }
 
     public static LevelPurify Collect()
     {
@@ -76,7 +87,15 @@ public class LevelPurify
 
         p.AddPools();
 
-        if (p.waiting.Count > 0) p.RememberMood();
+        LevelSettings settings = Object.FindObjectOfType<LevelSettings>();
+        GameObject floor = GameObject.Find("Ground");
+        if (settings != null && settings.purifiedGround != null && floor != null)
+        {
+            p.oldGround = floor.GetComponent<Renderer>();
+            if (p.oldGround != null) p.groundMaterial = settings.purifiedGround;
+        }
+
+        if (p.waiting.Count > 0 || p.groundMaterial != null) p.RememberMood();
         return p;
     }
 
@@ -90,7 +109,15 @@ public class LevelPurify
 
     private void AddTint(Transform t, Color to)
     {
-        waiting.Add(new Target { at = t.position, purify = dir => PurifyTint.Begin(t.gameObject, to, 1.6f) });
+        waiting.Add(new Target
+        {
+            at = t.position,
+            purify = dir =>
+            {
+                PurifySparkle.Over(t.gameObject);
+                PurifyTint.Begin(t.gameObject, to, 1.6f);
+            }
+        });
     }
 
     private void AddPillar(Transform t, Color to)
@@ -100,6 +127,7 @@ public class LevelPurify
             at = t.position,
             purify = dir =>
             {
+                PurifySparkle.Over(t.gameObject);
                 PurifyTint.Begin(t.gameObject, to, 1.2f);
                 foreach (ParticleSystem gas in t.GetComponentsInChildren<ParticleSystem>()) BlowAway(gas, dir);
             }
@@ -108,7 +136,16 @@ public class LevelPurify
 
     private void AddHide(GameObject go)
     {
-        waiting.Add(new Target { at = go.transform.position, purify = dir => { if (go != null) go.SetActive(false); } });
+        waiting.Add(new Target
+        {
+            at = go.transform.position,
+            purify = dir =>
+            {
+                if (go == null) return;
+                PurifySparkle.Over(go);
+                go.SetActive(false);
+            }
+        });
     }
 
     /// Each child of ToxicPools called ToxicPool is paired, in order, with a
@@ -146,7 +183,9 @@ public class LevelPurify
                         spot.z = bad.position.z;
                         good.position = spot;
                         good.gameObject.SetActive(true);
+                        PurifyPop.Begin(good);
                     }
+                    PurifySparkle.Over(bad.gameObject);
                     bad.gameObject.SetActive(false);
                 }
             });
@@ -176,6 +215,13 @@ public class LevelPurify
     /// The wave's front is 'radius' out from 'origin': everything it has reached is purified.
     public void Sweep(Vector3 origin, float radius)
     {
+        // The clean ground reaches as far as the front (a touch short, under its glow).
+        if (groundMaterial != null)
+        {
+            if (ground == null) ground = PurifiedGround.Create(groundMaterial, oldGround, origin);
+            ground.radius = Mathf.Min(radius - 1f, 3000f);
+        }
+
         for (int i = waiting.Count - 1; i >= 0; i--)
         {
             Vector3 d = waiting[i].at - origin;
@@ -276,5 +322,196 @@ public class PurifyTint : MonoBehaviour
             renderers[i].SetPropertyBlock(block);
         }
         if (k >= 1f) enabled = false;
+    }
+}
+
+/// A burst of green sparkles over something as it is purified, so the
+/// change doesn't just pop: little lights that appear all through its
+/// shape, drift up, twinkle and fade. Bigger things get more and bigger
+/// ones. The material is Resources/PurifySparkle.
+public static class PurifySparkle
+{
+    /// Over everything drawn under 'go' (its size and middle are measured from its renderers).
+    public static void Over(GameObject go)
+    {
+        if (go == null) return;
+        bool any = false;
+        Bounds b = new Bounds(go.transform.position, Vector3.zero);
+        foreach (Renderer r in go.GetComponentsInChildren<Renderer>())
+        {
+            if (r is ParticleSystemRenderer) continue;
+            if (!any) { b = r.bounds; any = true; }
+            else b.Encapsulate(r.bounds);
+        }
+        float radius = any ? Mathf.Max(b.extents.x, b.extents.z) : 2f;
+        float height = any ? b.size.y : 2f;
+        Burst(b.center, Mathf.Clamp(radius, 1.5f, 60f), Mathf.Clamp(height, 1f, 60f));
+    }
+
+    public static void Burst(Vector3 at, float radius, float height)
+    {
+        var go = new GameObject("PurifySparkle");
+        go.transform.position = at;
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        // Scaled to the thing: a pool gets a few dozen small ones, a mountain a cloud of big ones.
+        float big = Mathf.InverseLerp(2f, 50f, radius);
+        int count = Mathf.RoundToInt(Mathf.Lerp(36f, 170f, big));
+
+        var main = ps.main;
+        main.loop = false;
+        main.playOnAwake = false;
+        main.duration = 2f;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.8f, 1.9f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, Mathf.Lerp(1.5f, 6f, big));
+        main.startSize = new ParticleSystem.MinMaxCurve(Mathf.Lerp(0.45f, 3f, big), Mathf.Lerp(1.3f, 7f, big));
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.45f, 1f, 0.5f), new Color(0.9f, 1f, 0.75f));
+        main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.gravityModifier = -0.06f;
+        main.maxParticles = count + 10;
+        main.stopAction = ParticleSystemStopAction.Destroy;
+
+        var emission = ps.emission;
+        emission.enabled = false;   // only the burst below
+
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = 1f;
+        shape.scale = new Vector3(radius * 0.8f, Mathf.Max(1f, height * 0.5f), radius * 0.8f);
+
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var gradient = new Gradient();
+        gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                         new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(1f, 0.6f), new GradientAlphaKey(0f, 1f) });
+        fade.color = gradient;
+
+        // Twinkle: each one swells, dips and swells again as it goes.
+        var size = ps.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+            new Keyframe(0f, 0.1f), new Keyframe(0.18f, 1f), new Keyframe(0.42f, 0.45f), new Keyframe(0.66f, 0.95f), new Keyframe(1f, 0f)));
+
+        var rend = go.GetComponent<ParticleSystemRenderer>();
+        rend.sharedMaterial = Resources.Load<Material>("PurifySparkle");
+        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        ps.Emit(count);
+        ps.Play();
+        Object.Destroy(go, 4f);
+    }
+}
+
+/// Something that has just appeared swells into place (a little too big, then settles).
+public class PurifyPop : MonoBehaviour
+{
+    private Vector3 full;
+    private float t;
+    private const float Seconds = 0.5f;
+
+    public static void Begin(Transform what)
+    {
+        if (what == null || what.GetComponent<PurifyPop>() != null) return;
+        var pop = what.gameObject.AddComponent<PurifyPop>();
+        pop.full = what.localScale;
+        what.localScale = pop.full * 0.6f;
+    }
+
+    private void Update()
+    {
+        t += Time.unscaledDeltaTime;
+        float k = Mathf.Clamp01(t / Seconds);
+        // 0.6 -> 1.08 -> 1
+        float s = k < 0.7f ? Mathf.Lerp(0.6f, 1.08f, Mathf.SmoothStep(0f, 1f, k / 0.7f)) : Mathf.Lerp(1.08f, 1f, (k - 0.7f) / 0.3f);
+        transform.localScale = full * s;
+        if (k >= 1f) Destroy(this);
+    }
+}
+
+/// The purified ground: a disc of the clean ground's material lying just
+/// over the old ground, as wide as the wave has come ('radius' out from
+/// where the wave started). It is drawn with the old ground's own texture
+/// layout, so the pattern is the size it would be on the ground itself.
+[RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
+public class PurifiedGround : MonoBehaviour
+{
+    public float radius;
+
+    private const int Segments = 120;
+    private const float Lift = 0.05f;
+
+    private Mesh mesh;
+    private Bounds old;
+    private float built = -1f;
+    private readonly List<Vector3> vertices = new List<Vector3>();
+    private readonly List<Vector2> uvs = new List<Vector2>();
+    private readonly List<Vector3> normals = new List<Vector3>();
+    private readonly List<Vector4> tangents = new List<Vector4>();
+    private readonly List<int> triangles = new List<int>();
+
+    public static PurifiedGround Create(Material material, Renderer oldGround, Vector3 origin)
+    {
+        var go = new GameObject("PurifiedGround");
+        Bounds b = oldGround.bounds;
+        go.transform.position = new Vector3(origin.x, b.max.y + Lift, origin.z);
+        var ground = go.AddComponent<PurifiedGround>();
+        ground.old = b;
+        var rend = go.GetComponent<MeshRenderer>();
+        rend.sharedMaterial = material;
+        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return ground;
+    }
+
+    private void Awake()
+    {
+        mesh = new Mesh();
+        mesh.name = "PurifiedGround";
+        mesh.MarkDynamic();
+        GetComponent<MeshFilter>().sharedMesh = mesh;
+    }
+
+    private void OnDestroy()
+    {
+        if (mesh != null) Destroy(mesh);
+    }
+
+    private void LateUpdate()
+    {
+        float r = Mathf.Max(0f, radius);
+        if (Mathf.Approximately(r, built)) return;
+        built = r;
+
+        vertices.Clear(); uvs.Clear(); normals.Clear(); tangents.Clear(); triangles.Clear();
+        Add(Vector3.zero);
+        for (int i = 0; i <= Segments; i++)
+        {
+            float a = i * Mathf.PI * 2f / Segments;
+            Add(new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r));
+        }
+        for (int i = 1; i <= Segments; i++)
+        {
+            triangles.Add(0); triangles.Add(i + 1); triangles.Add(i);
+        }
+
+        mesh.Clear();
+        mesh.SetVertices(vertices);
+        mesh.SetUVs(0, uvs);
+        mesh.SetNormals(normals);
+        mesh.SetTangents(tangents);
+        mesh.SetTriangles(triangles, 0);
+        mesh.bounds = new Bounds(Vector3.zero, new Vector3(r * 2f + 2f, 1f, r * 2f + 2f));
+    }
+
+    private void Add(Vector3 local)
+    {
+        vertices.Add(local);
+        Vector3 world = transform.position + local;
+        // Where this spot is across the old ground, 0-1 each way: the material's own tiling does the rest.
+        uvs.Add(new Vector2(old.size.x > 0f ? (world.x - old.min.x) / old.size.x : 0f,
+                            old.size.z > 0f ? (world.z - old.min.z) / old.size.z : 0f));
+        normals.Add(Vector3.up);
+        tangents.Add(new Vector4(1f, 0f, 0f, -1f));
     }
 }

@@ -50,6 +50,10 @@ public class LevelSettings : MonoBehaviour
     [Tooltip("With Test Play Ending: the ending flies over this level only, not all four (to look at this level's part without waiting).")]
     public bool testEndingThisLevelOnly;
 
+    [Header("Ending")]
+    [Tooltip("The clean ground of this level: in the ending this material spreads out under the wave of energy, over the object called Ground. Empty: the ground stays as it is.")]
+    public Material purifiedGround;
+
     [Header("Pollution of this level")]
     public PollutionProfile pollution = new PollutionProfile();
 

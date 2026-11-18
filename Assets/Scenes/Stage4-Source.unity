@@ -27369,6 +27369,7 @@ MonoBehaviour:
   testStartInVoid: 0
   testStartAtAltar: 1
   testPlayEnding: 0
+  purifiedGround: {fileID: 2100000, guid: abe2b842f1707be49861abafa7e3d432, type: 2}
   pollution:
     airStart: 20
     waterStart: 20
