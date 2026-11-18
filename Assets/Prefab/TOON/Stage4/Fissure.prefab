@@ -4936,5 +4936,6 @@ MonoBehaviour:
   groundGlowWidth: 1.6
   shaftHeight: 2.4
   shaftLean: 0.5
+  glowLift: 0.06
   pulse: 0.2
   pulseSeconds: 3.5

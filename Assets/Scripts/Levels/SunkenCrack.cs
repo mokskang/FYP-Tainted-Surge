@@ -41,6 +41,8 @@ public class SunkenCrack : MonoBehaviour
     [Tooltip("How high the curtain of light rises, in metres (0 = none), and how far it leans outward.")]
     public float shaftHeight = 2.4f;
     public float shaftLean = 0.5f;
+    [Tooltip("Height of the glow's foot above the model's origin, in metres. The model's own edge can lie under the ground (it is a slab with a rim), so the glow is laid at this height instead: raise it if the ground still hides it.")]
+    public float glowLift = 0.06f;
     [Tooltip("The glow breathes: by this much (0.2 = 20% brighter and dimmer), this many seconds a breath.")]
     [Range(0f, 0.8f)] public float pulse = 0.2f;
     public float pulseSeconds = 3.5f;
@@ -239,17 +241,21 @@ public class SunkenCrack : MonoBehaviour
             toInside.y = 0f;
             if (Vector3.Dot(outward, toInside) > 0f) outward = -outward;
 
+            // The foot of the glow: where the edge is, but at one height just
+            // above the ground - the edge itself is often the slab's lower
+            // rim, under the ground, where nothing laid on it would show.
+            a.y = b.y = model.position.y + glowLift;
+            Vector3 footA = model.InverseTransformPoint(a), footB = model.InverseTransformPoint(b);
+
             if (groundGlowWidth > 0f)
             {
-                // A touch above the edge so it doesn't flicker against the ground.
-                Vector3 lift = model.InverseTransformVector(Vector3.up * 0.03f);
                 Vector3 spread = model.InverseTransformVector(outward * groundGlowWidth);
-                Band(edge.a + lift, edge.b + lift, spread, bright, gone, vertices, colors, triangles);
+                Band(footA, footB, spread, bright, gone, vertices, colors, triangles);
             }
             if (shaftHeight > 0f)
             {
                 Vector3 rise = model.InverseTransformVector(Vector3.up * shaftHeight + outward * shaftLean);
-                Band(edge.a, edge.b, rise, new Color(1f, 1f, 1f, 0.6f), gone, vertices, colors, triangles);
+                Band(footA, footB, rise, new Color(1f, 1f, 1f, 0.6f), gone, vertices, colors, triangles);
             }
         }
         if (vertices.Count == 0) return null;
