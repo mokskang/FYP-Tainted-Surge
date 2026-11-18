@@ -454,6 +454,13 @@ public class EnemySpawner : MonoBehaviour
         float angle = Random.Range(0f, Mathf.PI * 2f);
         Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
         Vector3 spawnPos = player.position + offset;
+
+        // A scene with spawn gates: regular enemies and elites come out of
+        // one of those. (A boss rises by the player; split copies - distance
+        // 0 - appear where their parent died.)
+        Vector3 gateSpot;
+        if (!boss && distance > 0f && SpawnGate.TryPick(player.position, out gateSpot)) spawnPos = gateSpot;
+
         spawnPos.y = GroundY; // stands on the player's ground
         if (!t.flying) spawnPos = OnWalkableGround(spawnPos);
 
