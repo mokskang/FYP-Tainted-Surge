@@ -127,6 +127,17 @@ public class EndingSequence : MonoBehaviour
         }
         else Debug.Log("Ending: no audio clip 'EndingMusic' in a Resources folder - it plays without music.");
 
+        // The levels to fly over. Each is loaded in the background while the
+        // one before is on screen, and switched in behind the white - so the
+        // music and the credits don't stall on a load.
+        var scenes = new System.Collections.Generic.List<string>();
+        foreach (string scene in StoryScript.EndingScenes)
+        {
+            if (Application.CanStreamedLevelBeLoaded(scene)) scenes.Add(scene);
+            else Debug.LogWarning("Ending: scene '" + scene + "' isn't in Build Settings - skipped.");
+        }
+        AsyncOperation next = scenes.Count > 0 ? Preload(scenes[0]) : null;
+
         // 1. The burst, where the hand died.
         HideOtherCanvases();
         EnergyWave burst = EnergyWave.Create(burstAt);
@@ -143,21 +154,21 @@ public class EndingSequence : MonoBehaviour
         SetFade(Color.white, 1f);
 
         // 2. Level by level. The credits roll through all of it.
-        string[] scenes = StoryScript.EndingScenes;
-        float total = scenes.Length * shotSeconds + endHoldSeconds;
+        float total = scenes.Count * shotSeconds + endHoldSeconds;
         credits.gameObject.SetActive(true);
         StartCoroutine(RollCredits(total));
 
-        for (int i = 0; i < scenes.Length; i++)
+        for (int i = 0; i < scenes.Count; i++)
         {
-            if (!Application.CanStreamedLevelBeLoaded(scenes[i]))
+            // Switch the waiting level in (the screen is white).
+            if (next != null)
             {
-                Debug.LogWarning("Ending: scene '" + scenes[i] + "' isn't in Build Settings - skipped.");
-                continue;
+                next.allowSceneActivation = true;
+                while (!next.isDone) yield return null;
             }
-            SceneManager.LoadScene(scenes[i]);
-            yield return null;   // the scene is in...
-            yield return null;   // ...and its objects have started
+            yield return null;   // its objects have started
+            next = i + 1 < scenes.Count ? Preload(scenes[i + 1]) : null;
+
             string line = i < StoryScript.Ending.Length ? StoryScript.Ending[i] : "";
             yield return Shot(line);
         }
@@ -195,6 +206,14 @@ public class EndingSequence : MonoBehaviour
         if (MainMenu.Available) MainMenu.Load();
         else SceneManager.LoadScene(0);
         Destroy(gameObject);
+    }
+
+    /// Starts loading a level without showing it yet.
+    private static AsyncOperation Preload(string scene)
+    {
+        AsyncOperation load = SceneManager.LoadSceneAsync(scene);
+        if (load != null) load.allowSceneActivation = false;
+        return load;
     }
 
     private IEnumerator RollCredits(float seconds)
