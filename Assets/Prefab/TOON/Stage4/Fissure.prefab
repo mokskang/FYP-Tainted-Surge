@@ -70,7 +70,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5b05b2b28f0dcd941bebc3b2a7ff2052, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6200000000000000012}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5b05b2b28f0dcd941bebc3b2a7ff2052, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6200000000000000021}
   m_SourcePrefab: {fileID: 100100000, guid: 5b05b2b28f0dcd941bebc3b2a7ff2052, type: 3}
 --- !u!4 &5872810856820074474 stripped
 Transform:
@@ -4907,3 +4910,23 @@ ParticleSystemRenderer:
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
   m_MaskInteraction: 0
+--- !u!1 &6542528454835912016 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 5b05b2b28f0dcd941bebc3b2a7ff2052, type: 3}
+  m_PrefabInstance: {fileID: 6200000000000000001}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6200000000000000021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6542528454835912016}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 911e7ca16587471a91aaa440b0df7228, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maskMaterial: {fileID: 2100000, guid: 1ba8664014ef4bb8855449444f88b21a, type: 2}
+  wallMaterial: {fileID: 2100000, guid: 2500581be54542a1b5741f03244c4b45, type: 2}
+  depth: 1.6
