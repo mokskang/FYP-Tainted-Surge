@@ -4930,3 +4930,11 @@ MonoBehaviour:
   maskMaterial: {fileID: 2100000, guid: 1ba8664014ef4bb8855449444f88b21a, type: 2}
   wallMaterial: {fileID: 2100000, guid: 2500581be54542a1b5741f03244c4b45, type: 2}
   depth: 1.6
+  glowMaterial: {fileID: 2100000, guid: 466aa2e84b2742e38e2eb0ab99e666bf, type: 2}
+  glowColor: {r: 0.7, g: 1, b: 0.2, a: 1}
+  glowStrength: 0.55
+  groundGlowWidth: 1.6
+  shaftHeight: 2.4
+  shaftLean: 0.5
+  pulse: 0.2
+  pulseSeconds: 3.5
