@@ -101,3 +101,6 @@ Levels are separate runs (each starts at Lv 1); the five are NOT merged into one
 `EndingSequence` (survives scene loads): burst where JIM died -> flies over Stage1..4 with an `EnergyWave` running ahead of the camera, one caption per level, credits rolling, music -> "The end" -> main menu. Texts in `StoryScript` (Ending, Credits, EndingScenes). Music: a clip named `EndingMusic` in `Assets/Resources`.
 Test: LevelSettings > Test Play Ending (any level).
 Next: make the wave purify things as it passes (trees, tumours, altars, pools, crystals, fissure, fog/light).
+
+### Ending purification (Level 4 done 2026-11-19, untested)
+`LevelPurify.Collect()` finds things by name and the wave changes them as it passes: mountains / rocks / cave -> earth brown, pillars -> pale stone with their gas blown away, toxic pools -> purified twins, fissure and SourceCore off, pool lights off, fog and light to daylight. Levels 1-3: nothing yet. Ground of Level 4 not changed yet. Test: LevelSettings > Test Play Ending + Test Ending This Level Only.

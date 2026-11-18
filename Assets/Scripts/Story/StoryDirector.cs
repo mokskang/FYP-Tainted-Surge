@@ -93,7 +93,7 @@ public class StoryDirector : MonoBehaviour
         if (settings != null && settings.testPlayEnding)
         {
             endingBegun = true;
-            EndingSequence.Begin(player != null ? player.position : Vector3.zero);
+            EndingSequence.Begin(player != null ? player.position : Vector3.zero, settings.testEndingThisLevelOnly ? scene : "");
             return;
         }
 #endif

@@ -54,6 +54,16 @@ public class EndingSequence : MonoBehaviour
     private AudioSource music;
 
     /// Starts the ending. 'burstAt' is where the energy comes from (where the hand died).
+    /// Testing: only this scene is flown over (empty = all of StoryScript.EndingScenes).
+    private static string onlyScene = "";
+
+    /// Starts the ending. With 'only', that one scene is the whole flight (for testing a level's part).
+    public static void Begin(Vector3 burstAt, string only)
+    {
+        onlyScene = only ?? "";
+        Begin(burstAt);
+    }
+
     public static void Begin(Vector3 burstAt)
     {
         if (Active) return;
@@ -94,6 +104,7 @@ public class EndingSequence : MonoBehaviour
     private void OnDestroy()
     {
         Active = false;
+        onlyScene = "";
     }
 
     private void SetFade(Color color, float alpha)
@@ -133,6 +144,7 @@ public class EndingSequence : MonoBehaviour
         var scenes = new System.Collections.Generic.List<string>();
         foreach (string scene in StoryScript.EndingScenes)
         {
+            if (onlyScene.Length > 0 && scene != onlyScene) continue;
             if (Application.CanStreamedLevelBeLoaded(scene)) scenes.Add(scene);
             else Debug.LogWarning("Ending: scene '" + scene + "' isn't in Build Settings - skipped.");
         }
@@ -274,6 +286,9 @@ public class EndingSequence : MonoBehaviour
         Vector3 origin = start - dir * 60f + Vector3.up * 0.2f;
         EnergyWave wave = EnergyWave.Create(origin);
 
+        // What the wave changes in this level as it passes.
+        LevelPurify purify = LevelPurify.Collect();
+
         caption.text = line;
         float clock = 0f;
         while (clock < shotSeconds)
@@ -290,7 +305,13 @@ public class EndingSequence : MonoBehaviour
                 cam.transform.position = look + behind * cameraBack + Vector3.up * cameraHeight;
                 cam.transform.rotation = Quaternion.LookRotation(look + Vector3.up * 2f - cam.transform.position, Vector3.up);
             }
-            if (wave != null) wave.radius = Vector3.Distance(origin, look) + waveLead;
+            float reach = Vector3.Distance(origin, look) + waveLead;
+            if (wave != null) wave.radius = reach;
+
+            // Everything the front has passed is purified; near the end, whatever is left as well.
+            purify.Sweep(origin, reach);
+            if (clock > shotSeconds - fadeSeconds - 1.5f) purify.Finish(origin);
+            purify.Mood(Mathf.InverseLerp(0.15f, 0.85f, k));
 
             // White at both ends, the line of text in between.
             float white = Mathf.Max(1f - clock / fadeSeconds, (clock - (shotSeconds - fadeSeconds)) / fadeSeconds);

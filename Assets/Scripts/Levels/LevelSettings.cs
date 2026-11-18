@@ -47,6 +47,8 @@ public class LevelSettings : MonoBehaviour
     public bool testStartAtAltar;
     [Tooltip("TESTING (Editor and development builds only): play the game's ending (the flight over every level, credits) as soon as this level starts. Works in any level.")]
     public bool testPlayEnding;
+    [Tooltip("With Test Play Ending: the ending flies over this level only, not all four (to look at this level's part without waiting).")]
+    public bool testEndingThisLevelOnly;
 
     [Header("Pollution of this level")]
     public PollutionProfile pollution = new PollutionProfile();
