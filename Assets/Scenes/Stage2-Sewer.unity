@@ -4186,6 +4186,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91b972bd328c0d643b0aa7d8c709eb51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  testSkills: 0
+  testPollution: 0
+  testPicks: []
   panel: {fileID: 1329555198}
   cardButtons:
   - {fileID: 213112330}
@@ -7387,7 +7390,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bcaba9a72a4ebf4db55391b9315e9cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 10
+  moveSpeed: 20
   gravity: 20
   model: {fileID: 276561616}
   turnSpeed: 720
@@ -36537,6 +36540,8 @@ MonoBehaviour:
     projectileTrailVfx: {fileID: 0}
     attackVfx: {fileID: 8852380287587554198, guid: 25ff7af5b41748a998d5af69abce9b5f,
       type: 3}
+  elitesAlways: 0
+  minEliteChance: 0.15
   popperSpread: 8
 --- !u!4 &1208519689
 Transform:
@@ -56954,6 +56959,16 @@ MonoBehaviour:
   levelName: Level 1
   surviveSeconds: 300
   nextSceneName: Stage3-Forest
+  waves: 0
+  waveSeconds: 20
+  bossEveryWaves: 5
+  elitesAfterWave: 10
+  ambushCount: 40
+  ambushTriggerDistance: 14
+  ambushRing: {x: 6, y: 13}
+  testStartInVoid: 0
+  testStartAtAltar: 0
+  testPlayEnding: 1
   pollution:
     airStart: 25
     waterStart: 20
@@ -56966,6 +56981,7 @@ MonoBehaviour:
     warningLevel: 70
     criticalLevel: 100
     bossPollutionDrop: 50
+    criticalEndsLevel: 0
 --- !u!4 &1500085531
 Transform:
   m_ObjectHideFlags: 0

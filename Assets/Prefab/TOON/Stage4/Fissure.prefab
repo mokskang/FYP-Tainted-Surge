@@ -4952,10 +4952,10 @@ MonoBehaviour:
   glowMaterial: {fileID: 2100000, guid: 466aa2e84b2742e38e2eb0ab99e666bf, type: 2}
   glowColor: {r: 0.7, g: 1, b: 0.2, a: 1}
   glowStrength: 0.2
-  groundGlowWidth: 1.6
-  shaftHeight: 2.4
+  groundGlowWidth: 0.8
+  shaftHeight: 1.5
   shaftLean: 0.5
-  glowLift: 1
+  glowLift: 0.06
   pulse: 0.2
   pulseSeconds: 3.5
   report: 1
