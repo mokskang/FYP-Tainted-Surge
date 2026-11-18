@@ -117,9 +117,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   color: {r: 0.62, g: 0.3, b: 1, a: 1}
-  glow: 0.5
-  flickerColor: {r: 0.75, g: 1, b: 0.25, a: 1}
-  flickerShift: 0.6
-  flickerGlow: 2.2
-  flickerEvery: {x: 4, y: 12}
-  flickerSeconds: 0.8
+  glow: 0.35
+  hueSwing: 0.05
+  cycleSeconds: {x: 3, y: 6}
