@@ -71,6 +71,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 5596332258300001279}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e607106998fbffd4eb930c0fbdabdb4f,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5200000000000000001}
   m_SourcePrefab: {fileID: 100100000, guid: e607106998fbffd4eb930c0fbdabdb4f, type: 3}
 --- !u!1 &457377251620732539 stripped
 GameObject:
@@ -100,3 +104,22 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 5461320835613783329, guid: e607106998fbffd4eb930c0fbdabdb4f, type: 3}
+--- !u!114 &5200000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 457377251620732539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 913377f857de4de9a6f762bd1ce202f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  color: {r: 0.62, g: 0.3, b: 1, a: 1}
+  glow: 0.5
+  flickerColor: {r: 0.75, g: 1, b: 0.25, a: 1}
+  flickerShift: 0.6
+  flickerGlow: 2.2
+  flickerEvery: {x: 4, y: 12}
+  flickerSeconds: 0.8
