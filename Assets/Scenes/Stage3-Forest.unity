@@ -44956,7 +44956,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 70.9, y: 6.2, z: 126.8}
-  m_LocalScale: {x: 260, y: 10, z: 260}
+  m_LocalScale: {x: 760, y: 10, z: 760}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1823918087}
@@ -46846,7 +46846,6 @@ Transform:
   - {fileID: 1999937112}
   - {fileID: 1371261509}
   - {fileID: 1746792937}
-  - {fileID: 1783000002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &1825136125
@@ -55944,109 +55943,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2567afffd1ce4768a63fa97a9bc29243, type: 3}
---- !u!1 &1783000001
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1783000002}
-  - component: {fileID: 1783000003}
-  - component: {fileID: 1783000004}
-  - component: {fileID: 1783000005}
-  m_Layer: 0
-  m_Name: Mountains
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1783000002
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1783000001}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -39.1, y: 11.22, z: 16.8}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1823918087}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &1783000003
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1783000001}
-  m_Mesh: {fileID: 0}
---- !u!23 &1783000004
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1783000001}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 05b90f95ca47f4942a2badf8173f791f, type: 2}
-  - {fileID: 2100000, guid: 8e0be22e12874fcdbfb40c62d240c3fc, type: 2}
-  - {fileID: 2100000, guid: 5baf938cf4ec4c609a15331e02988811, type: 2}
---- !u!114 &1783000005
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1783000001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5b34fef8ed1247c6b72e8a06bc614b5a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  mapSize: 220
-  width: 130
-  peakHeight: 70
-  rampWidth: 110
-  maxSlope: 0.6
-  cell: 6
-  ridgeSize: 70
-  ridgeDepth: 0.55
-  bumpSize: 18
-  bumpStrength: 0.14
-  seed: 7
-  valleys:
-  - from: {x: 0, y: 110}
-    to: {x: -140, y: 139.7}
-    halfWidth: 14
-  - from: {x: 220, y: 88}
-    to: {x: 360, y: 74}
-    halfWidth: 14
-  - from: {x: 176, y: 220}
-    to: {x: 181, y: 360}
-    halfWidth: 11
-  valleyBlend: 30
-  lowUpTo: 0.22
-  peaksFrom: 0.72
-  rockSteepness: 0.86
-  textureSize: 12
 --- !u!1 &1783000006
 GameObject:
   m_ObjectHideFlags: 0
