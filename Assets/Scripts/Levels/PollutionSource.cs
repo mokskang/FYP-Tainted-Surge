@@ -88,6 +88,7 @@ public class PollutionSource : EliteMover
     /// Stands still (EnemyChase asks every frame) and sends out enemies.
     public override bool Move(EnemyChase self, Vector3 toPlayer, float distance)
     {
+        if (EndingSequence.Active) return true;   // the ending is flying over: nothing comes out
         if (spawner == null) spawner = FindObjectOfType<EnemySpawner>();
         var pollution = PollutionManager.Instance;
         bool bossUp = pollution != null && pollution.BossActive;

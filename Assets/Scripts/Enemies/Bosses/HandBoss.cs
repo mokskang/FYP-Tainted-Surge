@@ -31,6 +31,8 @@ public class HandBoss : EliteMover
     public static HandBoss Instance { get; private set; }
     /// True once the hand of this scene has been killed.
     public static bool Defeated { get; private set; }
+    /// Where the hand was when it fell (the ending's burst of energy starts there).
+    public static Vector3 LastPosition { get; private set; }
 
     [Header("Body")]
     public float hp = 5000f;
@@ -559,6 +561,7 @@ public class HandBoss : EliteMover
     private void OnKilled()
     {
         Defeated = true;
+        LastPosition = transform.position;
         Release();
         var pollution = PollutionManager.Instance;
         if (pollution != null) pollution.Announce(BossName + " HAS FALLEN", new Color(0.55f, 1f, 0.75f));

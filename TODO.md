@@ -96,3 +96,8 @@ All lines are in `Assets/Scripts/Story/StoryScript.cs`. `StoryDirector` watches 
 ## 2026-11-16: the void and JIM are the end of Level 4 (no Level 5)
 `Stage5-Void` is gone. In `Stage4-Source` the root `Void` (switched off, 1000 m east of the map) holds the static floor and JIM; after the altar and the hand's grab, `VoidScene.Enter` hides `SourceLand`, changes light and camera and moves the player there - same scene, so level and skills are kept. Level 4's missions: 20 waves, the altar, Defeat JIM.
 Levels are separate runs (each starts at Lv 1); the five are NOT merged into one scene.
+
+## Ending (flow built 2026-11-18, untested; purification not in yet)
+`EndingSequence` (survives scene loads): burst where JIM died -> flies over Stage1..4 with an `EnergyWave` running ahead of the camera, one caption per level, credits rolling, music -> "The end" -> main menu. Texts in `StoryScript` (Ending, Credits, EndingScenes). Music: a clip named `EndingMusic` in `Assets/Resources`.
+Test: LevelSettings > Test Play Ending (any level).
+Next: make the wave purify things as it passes (trees, tumours, altars, pools, crystals, fissure, fog/light).

@@ -60,6 +60,13 @@ public class StoryDirector : MonoBehaviour
 
     private void Start()
     {
+        // The ending is flying over this level: nothing to tell here.
+        if (EndingSequence.Active)
+        {
+            EndingDone = true;
+            return;
+        }
+
         string scene = SceneManager.GetActiveScene().name;
         story = StoryScript.For(scene);
 
@@ -79,6 +86,17 @@ public class StoryDirector : MonoBehaviour
         }
 
         ui = StoryUI.Instance;
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // Testing (LevelSettings' Test Play Ending): straight to the ending.
+        var settings = FindObjectOfType<LevelSettings>();
+        if (settings != null && settings.testPlayEnding)
+        {
+            endingBegun = true;
+            EndingSequence.Begin(player != null ? player.position : Vector3.zero);
+            return;
+        }
+#endif
 
         // Testing (LevelSettings' Test Start In Void): straight to the hand - no guide, no lines on the way.
         var waves = WaveDirector.Instance;
@@ -311,18 +329,9 @@ public class StoryDirector : MonoBehaviour
         yield return new WaitForSecondsRealtime(0.5f);
         while (ui.Talking) yield return null;
 
-        yield return ui.Fade(Color.white, 0f, 1f, 2f);
-        yield return new WaitForSecondsRealtime(0.6f);
-        yield return ui.Pages(StoryScript.Ending, MainMenu.Available);
-
-        if (MainMenu.Available)
-        {
-            MainMenu.Load();
-            yield break;
-        }
-
-        // No menu in the build: show the usual result screen instead.
-        ui.SetFade(Color.white, 0f);
-        EndingDone = true;
+        // The hand lets go of everything it took: the ending (EndingSequence)
+        // takes over from here - the burst, the flight over every level, the
+        // credits - and leaves for the main menu by itself.
+        EndingSequence.Begin(HandBoss.LastPosition);
     }
 }

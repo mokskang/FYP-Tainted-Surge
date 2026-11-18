@@ -1,0 +1,316 @@
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+/// The game's ending, after the hand falls: it lets go of the energy it
+/// took, and that energy sweeps over every level in turn while the music
+/// plays and the credits run.
+///
+///   1. Where the hand died: a burst of light spreads out, the screen
+///      goes white.
+///   2. For each level in StoryScript.EndingScenes: the level is loaded
+///      with nobody in it (no player to see, no enemies, no HUD), the
+///      camera flies across it, and a wave of energy runs ahead of the
+///      camera over the ground. One line of StoryScript.Ending is shown
+///      per level; white between levels.
+///   3. "The end", then back to the main menu.
+///
+/// This object survives the scene loads (it carries the screen fade, the
+/// captions, the credits and the music). While it runs, 'Active' is true:
+/// the story, the guide and the enemy sources of the levels stay quiet.
+///
+/// Music: an audio clip called EndingMusic in a Resources folder (none:
+/// it plays silent). Credits: StoryScript.Credits.
+///
+/// (What the wave does to the level - purifying it - is not in yet: this
+/// is the flight and the timing.)
+public class EndingSequence : MonoBehaviour
+{
+    /// The ending is playing (set before the first level loads, cleared when it is over).
+    public static bool Active { get; private set; }
+
+    [Header("Timing (seconds)")]
+    public float burstSeconds = 2.6f;
+    public float shotSeconds = 13f;
+    public float fadeSeconds = 1f;
+    public float endHoldSeconds = 7f;
+
+    [Header("Camera")]
+    [Tooltip("How high above the ground the camera flies, and how far behind the point it looks at.")]
+    public float cameraHeight = 52f;
+    public float cameraBack = 50f;
+    [Tooltip("The camera swings this many degrees round the point it looks at over one level (half to each side).")]
+    public float cameraSwing = 50f;
+    [Tooltip("How far across a level the camera flies, at least and at most (metres).")]
+    public Vector2 travel = new Vector2(90f, 200f);
+    [Tooltip("The wave's front runs this far ahead of the point the camera looks at.")]
+    public float waveLead = 22f;
+
+    private Canvas canvas;
+    private Image fade;
+    private TMP_Text caption, credits, theEnd;
+    private AudioSource music;
+
+    /// Starts the ending. 'burstAt' is where the energy comes from (where the hand died).
+    public static void Begin(Vector3 burstAt)
+    {
+        if (Active) return;
+        Active = true;
+        var go = new GameObject("EndingSequence");
+        DontDestroyOnLoad(go);
+        go.AddComponent<EndingSequence>().StartCoroutine("Run", burstAt);
+    }
+
+    private void Awake()
+    {
+        canvas = HudBuilder.CreateCanvas(transform, "EndingCanvas", 200);
+
+        credits = HudBuilder.CreateText("Credits", canvas.transform, 13f, TextAlignmentOptions.Top, Color.white);
+        HudBuilder.Pin(credits.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-24f, 0f), new Vector2(250f, 900f));
+        credits.text = string.Join("\n", StoryScript.Credits);
+        credits.gameObject.SetActive(false);
+
+        caption = HudBuilder.CreateText("Caption", canvas.transform, 18f, TextAlignmentOptions.Center, new Color(1f, 1f, 1f, 0f));
+        HudBuilder.StretchFraction(caption.rectTransform, 0.12f, 0.07f, 0.88f, 0.17f);
+        caption.fontStyle = FontStyles.Italic;
+
+        fade = HudBuilder.CreateImage("Fade", canvas.transform, Color.clear);
+        HudBuilder.Stretch(fade.rectTransform, 0f, 0f, 0f, 0f);
+        fade.raycastTarget = false;
+
+        theEnd = HudBuilder.CreateText("TheEnd", canvas.transform, 30f, TextAlignmentOptions.Center, new Color(1f, 1f, 1f, 0f));
+        HudBuilder.StretchFraction(theEnd.rectTransform, 0.1f, 0.35f, 0.9f, 0.65f);
+        theEnd.text = StoryScript.EndingTitle;
+
+        music = gameObject.AddComponent<AudioSource>();
+        music.loop = true;
+        music.playOnAwake = false;
+        music.spatialBlend = 0f;
+        music.ignoreListenerPause = true;
+    }
+
+    private void OnDestroy()
+    {
+        Active = false;
+    }
+
+    private void SetFade(Color color, float alpha)
+    {
+        color.a = Mathf.Clamp01(alpha);
+        fade.color = color;
+    }
+
+    private IEnumerator FadeTo(Color color, float from, float to, float seconds)
+    {
+        for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+        {
+            SetFade(color, Mathf.Lerp(from, to, t / seconds));
+            yield return null;
+        }
+        SetFade(color, to);
+    }
+
+    // ---------- the whole of it ----------
+
+    private IEnumerator Run(Vector3 burstAt)
+    {
+        Time.timeScale = 1f;
+
+        AudioClip clip = Resources.Load<AudioClip>("EndingMusic");
+        if (clip != null)
+        {
+            music.clip = clip;
+            music.volume = GameSettings.MusicVolume;
+            music.Play();
+        }
+        else Debug.Log("Ending: no audio clip 'EndingMusic' in a Resources folder - it plays without music.");
+
+        // 1. The burst, where the hand died.
+        HideOtherCanvases();
+        EnergyWave burst = EnergyWave.Create(burstAt);
+        burst.trail = 40f;
+        for (float t = 0f; t < burstSeconds; t += Time.unscaledDeltaTime)
+        {
+            float k = t / burstSeconds;
+            burst.radius = Mathf.Lerp(0f, 90f, k * k);
+            CameraFollow.Shake(Mathf.Lerp(0.5f, 0f, k), 0.2f);
+            SetFade(Color.white, Mathf.InverseLerp(0.45f, 1f, k));
+            HideOtherCanvases();
+            yield return null;
+        }
+        SetFade(Color.white, 1f);
+
+        // 2. Level by level. The credits roll through all of it.
+        string[] scenes = StoryScript.EndingScenes;
+        float total = scenes.Length * shotSeconds + endHoldSeconds;
+        credits.gameObject.SetActive(true);
+        StartCoroutine(RollCredits(total));
+
+        for (int i = 0; i < scenes.Length; i++)
+        {
+            if (!Application.CanStreamedLevelBeLoaded(scenes[i]))
+            {
+                Debug.LogWarning("Ending: scene '" + scenes[i] + "' isn't in Build Settings - skipped.");
+                continue;
+            }
+            SceneManager.LoadScene(scenes[i]);
+            yield return null;   // the scene is in...
+            yield return null;   // ...and its objects have started
+            string line = i < StoryScript.Ending.Length ? StoryScript.Ending[i] : "";
+            yield return Shot(line);
+        }
+
+        // 3. The end.
+        for (float t = 0f; t < 1.5f; t += Time.unscaledDeltaTime)
+        {
+            fade.color = Color.Lerp(Color.white, Color.black, t / 1.5f);
+            yield return null;
+        }
+        fade.color = Color.black;
+        for (float t = 0f; t < 1.5f; t += Time.unscaledDeltaTime)
+        {
+            theEnd.color = new Color(1f, 1f, 1f, t / 1.5f);
+            yield return null;
+        }
+        theEnd.color = Color.white;
+
+        float held = 0f;
+        while (held < endHoldSeconds && !(held > 1.5f && Input.anyKeyDown))
+        {
+            held += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        float volume = music.volume;
+        for (float t = 0f; t < 1.5f; t += Time.unscaledDeltaTime)
+        {
+            music.volume = Mathf.Lerp(volume, 0f, t / 1.5f);
+            yield return null;
+        }
+
+        Active = false;
+        Time.timeScale = 1f;
+        if (MainMenu.Available) MainMenu.Load();
+        else SceneManager.LoadScene(0);
+        Destroy(gameObject);
+    }
+
+    private IEnumerator RollCredits(float seconds)
+    {
+        // From below the screen to above it (the canvas is 600 high; the block hangs down from its top edge).
+        RectTransform rt = credits.rectTransform;
+        credits.ForceMeshUpdate();
+        float from = -40f, to = 600f + credits.preferredHeight + 40f;
+        for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+        {
+            rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, Mathf.Lerp(from, to, t / seconds));
+            yield return null;
+        }
+    }
+
+    // ---------- one level ----------
+
+    private IEnumerator Shot(string line)
+    {
+        Time.timeScale = 1f;
+
+        // Nobody home: the player unseen and out of harm, nothing spawning, no HUD.
+        Transform player = null;
+        var p = GameObject.FindGameObjectWithTag("Player");
+        if (p != null)
+        {
+            player = p.transform;
+            foreach (Renderer r in p.GetComponentsInChildren<Renderer>()) r.enabled = false;
+            var move = p.GetComponent<PlayerMove>();
+            if (move != null) move.held = true;
+            var health = p.GetComponent<PlayerHealth>();
+            if (health != null) health.GrantInvincibility(600f);
+        }
+        var spawner = FindObjectOfType<EnemySpawner>();
+        if (spawner != null) spawner.HaltSpawning();
+        if (PollutionManager.Instance != null) PollutionManager.Instance.SetPaused(true);
+        HideOtherCanvases();
+
+        Camera cam = Camera.main;
+        if (cam != null)
+        {
+            var follow = cam.GetComponent<CameraFollow>();
+            if (follow != null) follow.enabled = false;
+            var fader = cam.GetComponent<OccluderFader>();
+            if (fader != null) fader.enabled = false;
+        }
+
+        // The flight: from where the level starts, across its middle and on.
+        Vector3 start = player != null ? player.position : Vector3.zero;
+        if (player != null) start.y = PlayerMove.FeetY(player);
+        Vector3 way = MiddleOfLevel(start) - start;
+        way.y = 0f;
+        float length = Mathf.Clamp(way.magnitude * 2f, travel.x, travel.y);
+        Vector3 dir = way.magnitude > 15f ? way.normalized : Vector3.forward;
+        Vector3 end = start + dir * length;
+
+        // The wave comes in from behind the start, so its front is already a line when it is first seen.
+        Vector3 origin = start - dir * 60f + Vector3.up * 0.2f;
+        EnergyWave wave = EnergyWave.Create(origin);
+
+        caption.text = line;
+        float clock = 0f;
+        while (clock < shotSeconds)
+        {
+            clock += Time.unscaledDeltaTime;
+            Time.timeScale = 1f;
+            float k = Mathf.Clamp01(clock / shotSeconds);
+            float eased = Mathf.SmoothStep(0f, 1f, k);
+
+            Vector3 look = Vector3.Lerp(start, end, eased);
+            if (cam != null)
+            {
+                Vector3 behind = Quaternion.Euler(0f, Mathf.Lerp(-cameraSwing * 0.5f, cameraSwing * 0.5f, k), 0f) * -dir;
+                cam.transform.position = look + behind * cameraBack + Vector3.up * cameraHeight;
+                cam.transform.rotation = Quaternion.LookRotation(look + Vector3.up * 2f - cam.transform.position, Vector3.up);
+            }
+            if (wave != null) wave.radius = Vector3.Distance(origin, look) + waveLead;
+
+            // White at both ends, the line of text in between.
+            float white = Mathf.Max(1f - clock / fadeSeconds, (clock - (shotSeconds - fadeSeconds)) / fadeSeconds);
+            SetFade(Color.white, white);
+            float show = Mathf.Min(Mathf.InverseLerp(1.2f, 2.4f, clock), Mathf.InverseLerp(shotSeconds - 1.2f, shotSeconds - 2.4f, clock));
+            caption.color = new Color(1f, 1f, 1f, Mathf.Clamp01(show));
+
+            if (clock < 3f || Time.frameCount % 30 == 0) HideOtherCanvases();
+            yield return null;
+        }
+        SetFade(Color.white, 1f);
+        caption.color = new Color(1f, 1f, 1f, 0f);
+    }
+
+    /// The middle of what stands in the level round 'from' (the ground and
+    /// anything else bigger than 200 m left out), on the ground.
+    private static Vector3 MiddleOfLevel(Vector3 from)
+    {
+        bool any = false;
+        Bounds b = new Bounds(from, Vector3.zero);
+        foreach (MeshRenderer r in FindObjectsOfType<MeshRenderer>())
+        {
+            Bounds rb = r.bounds;
+            if (rb.size.x > 200f || rb.size.z > 200f) continue;
+            Vector3 d = rb.center - from;
+            d.y = 0f;
+            if (d.magnitude > 320f) continue;
+            if (!any) { b = rb; any = true; }
+            else b.Encapsulate(rb);
+        }
+        Vector3 middle = any ? b.center : from + Vector3.forward * 60f;
+        middle.y = from.y;
+        return middle;
+    }
+
+    /// Every canvas but the ending's own goes dark (HUDs are built as their levels start).
+    private void HideOtherCanvases()
+    {
+        foreach (Canvas c in FindObjectsOfType<Canvas>())
+            if (c != canvas && c.enabled) c.enabled = false;
+    }
+}

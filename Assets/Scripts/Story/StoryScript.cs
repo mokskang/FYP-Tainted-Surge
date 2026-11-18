@@ -27,6 +27,42 @@ public static class StoryScript
         "The world is clean anyway.",
     };
 
+    /// The levels the ending flies over, in order (scene names). One line of
+    /// 'Ending' above is shown over each.
+    public static readonly string[] EndingScenes = { "Stage1-City", "Stage2-Sewer", "Stage3-Forest", "Stage4-Source" };
+
+    /// Shown at the very end.
+    public const string EndingTitle = "TAINTED SURGE\n\n<size=60%>Thank you for playing</size>";
+
+    /// The credits that roll up the right of the screen during the ending. An empty line leaves a gap.
+    public static readonly string[] Credits =
+    {
+        "<b>TAINTED SURGE</b>",
+        "",
+        "",
+        "<size=80%>GAME DESIGN  -  PROGRAMMING  -  LEVELS</size>",
+        "(your name)",
+        "",
+        "<size=80%>SUPERVISOR</size>",
+        "(supervisor's name)",
+        "",
+        "<size=80%>3D MODELS</size>",
+        "Generated with Meshy AI",
+        "",
+        "<size=80%>VISUAL EFFECTS</size>",
+        "Gabriel Aguiar Productions",
+        "Kenney Particle Pack",
+        "",
+        "<size=80%>MUSIC</size>",
+        "(track - artist)",
+        "",
+        "<size=80%>MADE WITH</size>",
+        "Unity",
+        "",
+        "",
+        "A Final Year Project",
+    };
+
     public class Level
     {
         /// The guide floats beside the player in this level.
