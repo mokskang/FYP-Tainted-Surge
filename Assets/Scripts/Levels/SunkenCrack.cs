@@ -194,8 +194,13 @@ public class SunkenCrack : MonoBehaviour
         for (int i = 0; i + 2 < t.Length; i += 3)
         {
             Vector3 normal = Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]);
-            if (normal.sqrMagnitude <= 0f) continue;
-            if (Vector3.Dot(model.TransformDirection(normal).normalized, Vector3.up) < 0.5f) continue;
+            float size = normal.magnitude;
+            if (size <= 0f) continue;
+            // Scaled to length 1 by hand: the model's own units are tiny (it
+            // is shown 1000x), and Unity's 'normalized' gives up on anything
+            // shorter than 0.00001 - which is nearly every triangle here.
+            normal /= size;
+            if (Vector3.Dot(model.TransformDirection(normal), Vector3.up) < 0.5f) continue;
 
             for (int e = 0; e < 3; e++)
             {
