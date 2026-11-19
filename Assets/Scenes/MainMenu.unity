@@ -5949,12 +5949,14 @@ MonoBehaviour:
     body: {fileID: 1950000061}
     weapon: {fileID: 1950000065}
     intro: 0
+    glow: {fileID: 8645590371625438932, guid: 1753f6a90e581944889054ea15c7f81c, type: 3}
   - name: GAGA
     description: 'Flamethrower: burns everything close in front of it.'
     root: {fileID: 1950000068}
     body: {fileID: 1950000071}
     weapon: {fileID: 1950000080}
     intro: 1
+    glow: {fileID: 8645590371625438932, guid: 449dd0047ea9468d8327a970401a292d, type: 3}
   index: 0
   display: {fileID: 1950000052}
   nameLabel: {fileID: 1950000014}

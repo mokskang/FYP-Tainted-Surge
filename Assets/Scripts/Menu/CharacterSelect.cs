@@ -13,7 +13,8 @@ using UnityEngine.UI;
 ///    control and spitting fire; the character hops in after it, wrestles
 ///    it still and the fire goes out.
 ///
-/// Once arrived a character breathes and its weapon floats a little.
+/// Once arrived a character breathes and its weapon floats a little and
+/// glows. Dragging the mouse across the picture turns the character round.
 ///
 /// Everything is moved by this script (no animation clips), so the poses
 /// set in the scene are simply where each part comes to rest - move the
@@ -35,6 +36,8 @@ public class CharacterSelect : MonoBehaviour
         [Tooltip("The weapon, moved on its own.")]
         public Transform weapon;
         public Intro intro;
+        [Tooltip("The glow coming off the weapon (the game's own aura effect). Empty: none.")]
+        public GameObject glow;
     }
 
     [Tooltip("In the order of the Player's PlayerCharacter list.")]
@@ -101,6 +104,12 @@ public class CharacterSelect : MonoBehaviour
     public Vector3 flameOffset = new Vector3(0.08f, 0.18f, 0.84f);
     public float flameSize = 0.3f;
 
+    [Header("Turning with the mouse")]
+    [Tooltip("Degrees turned by a drag right across the picture (0 = can't be turned).")]
+    public float turnPerDrag = 360f;
+    [Tooltip("The weapon goes round with the character. Off: only the body turns.")]
+    public bool weaponTurnsToo = true;
+
     [Header("Standing")]
     [Tooltip("How much the body swells and sinks as it breathes (0 = none).")]
     public float breathe = 0.025f;
@@ -120,6 +129,10 @@ public class CharacterSelect : MonoBehaviour
     private bool wired;
     private ParticleSystem[] flames;
     private bool burning;
+    private GameObject[] glows;
+    private float turned;
+    private bool dragging;
+    private Vector3 lastMouse;
 
     private void OnEnable()
     {
@@ -166,6 +179,8 @@ public class CharacterSelect : MonoBehaviour
         if (nameLabel != null) nameLabel.text = e.name;
         if (infoLabel != null) infoLabel.text = e.description;
         clock = 0f;
+        turned = 0f;
+        dragging = false;
         if (flames != null)
         {
             foreach (ParticleSystem p in flames) if (p != null) p.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -179,8 +194,28 @@ public class CharacterSelect : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Next();
         else if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Previous();
 
+        Drag();
         clock += Time.unscaledDeltaTime;
         Animate();
+    }
+
+    /// Holding the mouse down on the picture and dragging turns the character.
+    private void Drag()
+    {
+        if (turnPerDrag == 0f || display == null) return;
+        if (Input.GetMouseButtonDown(0) && RectTransformUtility.RectangleContainsScreenPoint(display, Input.mousePosition, null))
+        {
+            dragging = true;
+            lastMouse = Input.mousePosition;
+        }
+        if (!Input.GetMouseButton(0)) dragging = false;
+        if (!dragging) return;
+
+        var corners = new Vector3[4];
+        display.GetWorldCorners(corners);
+        float width = Mathf.Max(1f, corners[2].x - corners[0].x);
+        turned -= (Input.mousePosition.x - lastMouse.x) / width * turnPerDrag;
+        lastMouse = Input.mousePosition;
     }
 
     // ---- the entrances -------------------------------------------------
@@ -191,6 +226,47 @@ public class CharacterSelect : MonoBehaviour
         Entry e = characters[index];
         if (e.intro == Intro.DropBounce) DropBounce(e, clock);
         else WeaponFirst(e, clock);
+
+        // Turned by the mouse: round the spot the body stands on.
+        if (turned != 0f)
+        {
+            Quaternion round = Quaternion.AngleAxis(turned, Vector3.up);
+            Vector3 spot = bodyRest[index].position;
+            Turn(e.body, spot, round);
+            if (weaponTurnsToo) Turn(e.weapon, spot, round);
+        }
+        Glow(e);
+    }
+
+    private static void Turn(Transform part, Vector3 spot, Quaternion round)
+    {
+        if (part == null) return;
+        part.position = spot + round * (part.position - spot);
+        part.rotation = round * part.rotation;
+    }
+
+    /// The weapon's glow: made the first time, shown whenever the weapon is.
+    private void Glow(Entry e)
+    {
+        if (e.glow == null || e.weapon == null) return;
+        if (glows == null) glows = new GameObject[characters.Length];
+        bool shown = e.weapon.localScale != Vector3.zero;
+        if (glows[index] == null)
+        {
+            if (!shown) return;
+            var model = e.weapon.GetComponentInChildren<MeshRenderer>(true);
+            glows[index] = Instantiate(e.glow, model != null ? model.transform.parent : e.weapon);
+            foreach (ParticleSystem p in glows[index].GetComponentsInChildren<ParticleSystem>(true))
+            {
+                // It glows off the weapon's own shape.
+                ParticleSystem.ShapeModule shape = p.shape;
+                if (model != null && shape.shapeType == ParticleSystemShapeType.MeshRenderer && shape.meshRenderer == null)
+                    shape.meshRenderer = model;
+                ParticleSystem.MainModule main = p.main;
+                main.useUnscaledTime = true;
+            }
+        }
+        if (glows[index].activeSelf != shown) glows[index].SetActive(shown);
     }
 
     /// Falls face down, bounces where it lies, stays down a moment, gets
