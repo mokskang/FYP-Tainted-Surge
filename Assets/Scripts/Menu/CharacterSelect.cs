@@ -469,8 +469,8 @@ public class CharacterSelect : MonoBehaviour
                 float lain = bonk - onGround - weaponLieTime;           // since it began to shiver
                 float shake = lain > 0f && lain < weaponShakeTime + weaponRiseTime * 0.4f
                     ? Mathf.Sin(lain * 42f) * weaponShake * Mathf.Clamp01(lain / 0.15f) : 0f;
-                float up = Mathf.Clamp01((lain - weaponShakeTime) / Mathf.Max(0.01f, weaponRiseTime));
-                float eased = EaseOutBack(up);
+                float lift = Mathf.Clamp01((lain - weaponShakeTime) / Mathf.Max(0.01f, weaponRiseTime));
+                float eased = EaseOutBack(lift);
                 e.weapon.position = Vector3.LerpUnclamped(ground, gun.position, eased) + Vector3.up * Float(settled);
                 e.weapon.rotation = Quaternion.SlerpUnclamped(flat, gun.rotation, eased) * Quaternion.Euler(0f, 0f, shake);
             }
