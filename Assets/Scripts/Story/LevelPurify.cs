@@ -13,6 +13,9 @@ using UnityEngine;
 ///     PillarLong, PillarShort     turn grey-white; their black gas is blown away
 ///     ToxicPools / PurifiedPools  each toxic pool gives way to its purified twin
 ///     PoolLight                   goes out
+///     CrystalCluster              gives way to a bush: a copy of one of the objects
+///                                 kept (switched off) under PurifyTemplates, turn
+///                                 and turn about, sized to the crystal
 ///     the fissure (SunkenCrack)   closes (is switched off)
 ///     SourceCore                  is gone
 ///     the ground                  LevelSettings' Purified Ground material spreads
@@ -58,11 +61,28 @@ public class LevelPurify
         var p = new LevelPurify();
         var rnd = new System.Random(7);
 
+        // What crystals turn into: the (switched-off) children of PurifyTemplates.
+        var templates = new List<GameObject>();
+        GameObject templateRoot = GameObject.Find("PurifyTemplates");
+        if (templateRoot != null)
+            foreach (Transform child in templateRoot.transform) templates.Add(child.gameObject);
+        GameObject floorObject = GameObject.Find("Ground");
+        Renderer floorRenderer = floorObject != null ? floorObject.GetComponent<Renderer>() : null;
+        int crystals = 0;
+
         foreach (Transform t in Object.FindObjectsOfType<Transform>())
         {
             string n = t.name;
             switch (n)
             {
+                case "CrystalCluster":
+                    if (templates.Count > 0)
+                    {
+                        float groundY = floorRenderer != null ? floorRenderer.bounds.max.y : t.position.y;
+                        p.AddReplace(t, templates[crystals % templates.Count], groundY, (float)rnd.NextDouble() * 360f);
+                        crystals++;
+                    }
+                    break;
                 case "Mountain":
                 case "Rock1":
                 case "Rock2":
@@ -130,6 +150,33 @@ public class LevelPurify
                 PurifySparkle.Over(t.gameObject);
                 PurifyTint.Begin(t.gameObject, to, 1.2f);
                 foreach (ParticleSystem gas in t.GetComponentsInChildren<ParticleSystem>()) BlowAway(gas, dir);
+            }
+        });
+    }
+
+    /// 't' goes and a copy of 'template' stands in its place, turned 'yaw'
+    /// and sized to it (the crystals come in several sizes; 80 is the usual).
+    private void AddReplace(Transform t, GameObject template, float groundY, float yaw)
+    {
+        waiting.Add(new Target
+        {
+            at = t.position,
+            purify = dir =>
+            {
+                if (t == null || template == null) return;
+                float size = Mathf.Clamp(t.lossyScale.x / 80f, 0.5f, 1.15f);
+                Transform from = template.transform;
+                // The template stands on the ground where it was put: the copy keeps that footing, scaled.
+                float lift = (from.position.y - groundY) * size;
+                Vector3 spot = new Vector3(t.position.x, groundY + lift, t.position.z);
+                GameObject copy = Object.Instantiate(template, spot, Quaternion.Euler(0f, yaw, 0f) * from.rotation, from.parent);
+                copy.name = template.name;
+                copy.transform.localScale = from.localScale * size;
+                copy.SetActive(true);
+                PurifyPop.Begin(copy.transform);
+
+                PurifySparkle.Over(t.gameObject);
+                t.gameObject.SetActive(false);
             }
         });
     }
