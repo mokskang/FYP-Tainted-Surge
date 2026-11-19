@@ -7,8 +7,8 @@ using UnityEngine.UI;
 /// object); a camera of their own films them into the page's Display
 /// rectangle. Each time a character is shown it makes an entrance:
 ///
-///  - Drop Bounce (JIJI): falls out of the sky, lands flat and bounces a
-///    few times; its weapon drops in after it.
+///  - Drop Bounce (JIJI): falls out of the sky face down, bounces, lies
+///    there a moment, gets up - and its weapon lands on its head.
 ///  - Weapon First (GAGA): the weapon flies in on its own, then the
 ///    character hops in after it.
 ///
@@ -60,10 +60,22 @@ public class CharacterSelect : MonoBehaviour
     [Header("Entrance: Drop Bounce")]
     public float dropHeight = 9f;
     [Tooltip("How high each bounce goes after the landing.")]
-    public float[] bounces = { 1.5f, 0.6f, 0.2f };
+    public float[] bounces = { 0.7f, 0.25f };
     public float gravity = 45f;
     [Tooltip("How flat a landing squashes the body (0 = not at all).")]
     public float squash = 0.4f;
+
+    [Tooltip("How long it lies face down before getting up.")]
+    public float lieTime = 0.9f;
+    public float riseTime = 0.45f;
+    [Tooltip("The wait between standing up and the weapon landing on its head.")]
+    public float weaponDelay = 0.3f;
+    [Tooltip("The weapon's hop from the head to where it belongs.")]
+    public float weaponBounceTime = 0.55f;
+    public float weaponBounceHeight = 1.3f;
+    [Tooltip("The body's size, for lying flat and for finding the top of the head.")]
+    public float bodyHeight = 1.9f;
+    public float bodyDepth = 1.45f;
 
     [Header("Entrance: Weapon First")]
     [Tooltip("How far to the side the weapon and the character come in from.")]
@@ -76,8 +88,8 @@ public class CharacterSelect : MonoBehaviour
     public float hopTime = 0.9f;
 
     [Header("Standing")]
-    public float weaponBob = 0.06f;
-    public float breathe = 0.02f;
+    [Tooltip("Off: the models stand still once they have arrived (their own idle animation is not played).")]
+    public bool playIdleAnimation = false;
 
     private struct Pose { public Vector3 position; public Quaternion rotation; public Vector3 scale; }
 
@@ -98,7 +110,11 @@ public class CharacterSelect : MonoBehaviour
             if (nextButton != null) nextButton.onClick.AddListener(Next);
             if (previousButton != null) previousButton.onClick.AddListener(Previous);
         }
-        if (stage != null) stage.SetActive(true);
+        if (stage != null)
+        {
+            stage.SetActive(true);
+            foreach (Animator a in stage.GetComponentsInChildren<Animator>(true)) a.enabled = playIdleAnimation;
+        }
         Film();
         Play(index);
     }
@@ -152,23 +168,24 @@ public class CharacterSelect : MonoBehaviour
         else WeaponFirst(e, clock);
     }
 
+    /// Falls face down, bounces where it lies, stays down a moment, gets
+    /// up - and then the weapon lands on its head.
     private void DropBounce(Entry e, float t)
     {
-        // The body: one fall, then the bounces, each a little arc.
+        Pose rest = bodyRest[index];
         float fall = Mathf.Sqrt(2f * dropHeight / gravity);
-        float height, sinceHit = -1f, hit = 1f, spin = 0f;
-        if (t < fall)
-        {
-            height = dropHeight - 0.5f * gravity * t * t;
-            spin = 360f * (1f - t / fall);          // tumbling on the way down
-        }
+
+        // Height above the ground, and how long since the last landing.
+        float height = 0f, sinceHit = -1f, hit = 1f, landed = fall;
+        if (t < fall) height = dropHeight - 0.5f * gravity * t * t;
         else
         {
             float left = t - fall;
-            height = 0f; sinceHit = left;
+            sinceHit = left;
             for (int i = 0; bounces != null && i < bounces.Length; i++)
             {
                 float air = 2f * Mathf.Sqrt(2f * bounces[i] / gravity);
+                landed += air;
                 if (left < air)
                 {
                     height = Mathf.Sqrt(2f * gravity * bounces[i]) * left - 0.5f * gravity * left * left;
@@ -177,23 +194,55 @@ public class CharacterSelect : MonoBehaviour
                 left -= air; sinceHit = left; hit *= 0.6f;
             }
         }
-        Place(e.body, bodyRest[index], Vector3.up * height, Quaternion.Euler(0f, 0f, spin), Squash(sinceHit, hit), t);
 
-        // The weapon: drops in once the body has landed, one small bounce.
-        float w = t - fall - 0.2f;
-        if (w < 0f) { Hide(e.weapon); return; }
-        float wFall = Mathf.Sqrt(2f * dropHeight * 0.7f / gravity), wHeight = 0f, wSpin = 0f;
-        if (w < wFall)
+        // Face down until it has lain there long enough, then up it gets
+        // (leaning back a little too far, with a small hop).
+        float up = Mathf.Clamp01((t - landed - lieTime) / Mathf.Max(0.01f, riseTime));
+        float tilt = 90f * (1f - EaseOutBack(up));
+        if (up > 0f && up < 1f) height += Mathf.Sin(up * Mathf.PI) * 0.35f;
+        if (t < fall) tilt += Mathf.Sin(t * 30f) * 6f;                 // flailing on the way down
+
+        // The weapon: once the body is up, it drops onto the head, then
+        // bounces off to where it belongs.
+        float standing = landed + lieTime + riseTime;
+        float w = t - standing - weaponDelay;
+        float wFall = Mathf.Sqrt(2f * dropHeight / gravity);
+        float bonk = w - wFall;                                         // time since it hit the head
+        Vector3 head = rest.position + Vector3.up * (bodyHeight + 0.15f);
+        if (bonk >= 0f) { sinceHit = bonk; hit = 1.2f; }
+
+        // Lying: turned about the middle of the body, which rests half
+        // its depth above the ground instead of half its height.
+        float lying = Mathf.Clamp01(Mathf.Sin(tilt * Mathf.Deg2Rad));
+        Vector3 squashed = Squash(tilt > 45f ? sinceHit : -1f, hit);    // flat against the ground
+        Vector3 pressed = Squash(tilt > 45f ? -1f : sinceHit, hit);     // pushed down from above
+        Quaternion turn = rest.rotation * Quaternion.Euler(tilt, 0f, 0f);
+        Vector3 scale = new Vector3(squashed.x * pressed.x, squashed.x * pressed.y, squashed.y * pressed.z);
+        float middle = Mathf.Lerp(bodyHeight * 0.5f * pressed.y, bodyDepth * 0.5f * squashed.y, lying);
+        if (e.body != null)
         {
-            wHeight = dropHeight * 0.7f - 0.5f * gravity * w * w;
-            wSpin = -540f * (1f - w / wFall);
+            e.body.rotation = turn;
+            e.body.localScale = Vector3.Scale(rest.scale, scale);
+            // The Body's origin is at the feet; put the middle where it should be.
+            e.body.position = rest.position + Vector3.up * (height + middle) - turn * Vector3.up * (bodyHeight * 0.5f * scale.y);
+        }
+
+        if (e.weapon == null) return;
+        Pose gun = weaponRest[index];
+        if (w < 0f) { Hide(e.weapon); return; }
+        e.weapon.localScale = gun.scale;
+        if (bonk < 0f)
+        {
+            e.weapon.position = head + Vector3.up * (dropHeight - 0.5f * gravity * w * w);
+            e.weapon.rotation = Quaternion.Euler(-400f * (wFall - w), 0f, 0f) * gun.rotation;
         }
         else
         {
-            float left = w - wFall, air = 2f * Mathf.Sqrt(2f * 0.5f / gravity);
-            if (left < air) wHeight = Mathf.Sqrt(2f * gravity * 0.5f) * left - 0.5f * gravity * left * left;
+            // One arc from the head to its place, spinning as it goes.
+            float u = Mathf.Clamp01(bonk / Mathf.Max(0.01f, weaponBounceTime));
+            e.weapon.position = Vector3.Lerp(head, gun.position, u) + Vector3.up * Mathf.Sin(u * Mathf.PI) * weaponBounceHeight;
+            e.weapon.rotation = Quaternion.Euler(360f * (1f - u) * (1f - u), 0f, 0f) * gun.rotation;
         }
-        Place(e.weapon, weaponRest[index], Vector3.up * (wHeight + Bob(w - wFall)), Quaternion.Euler(wSpin, 0f, 0f), Vector3.one, -1f);
     }
 
     private void WeaponFirst(Entry e, float t)
@@ -203,8 +252,8 @@ public class CharacterSelect : MonoBehaviour
         // The weapon: flies in spinning, overshoots a little, settles.
         float u = Mathf.Clamp01(t / Mathf.Max(0.01f, weaponFlyTime));
         float eased = EaseOutBack(u);
-        Vector3 wOffset = side * sideDistance * (1f - eased) + Vector3.up * (Mathf.Sin(u * Mathf.PI) * 0.8f + Bob(t - weaponFlyTime));
-        Place(e.weapon, weaponRest[index], wOffset, Quaternion.Euler(0f, 720f * (1f - u) * (1f - u), 0f), Vector3.one, -1f);
+        Vector3 wOffset = side * sideDistance * (1f - eased) + Vector3.up * (Mathf.Sin(u * Mathf.PI) * 0.8f);
+        Place(e.weapon, weaponRest[index], wOffset, Quaternion.Euler(0f, 720f * (1f - u) * (1f - u), 0f), Vector3.one);
 
         // The character: hops in after it.
         float b = t - weaponFlyTime - followDelay;
@@ -215,7 +264,7 @@ public class CharacterSelect : MonoBehaviour
         // A squash at each landing; the last one is the biggest.
         float perHop = hopTime / Mathf.Max(1, hops);
         float sinceHit = b < perHop ? -1f : (b >= hopTime ? b - hopTime : b % perHop);
-        Place(e.body, bodyRest[index], offset, Quaternion.identity, Squash(sinceHit, b >= hopTime ? 0.8f : 0.4f), b - hopTime);
+        Place(e.body, bodyRest[index], offset, Quaternion.identity, Squash(sinceHit, b >= hopTime ? 0.8f : 0.4f));
     }
 
     /// Wide and flat just after a landing, back to normal a moment later.
@@ -226,11 +275,6 @@ public class CharacterSelect : MonoBehaviour
         return new Vector3(1f + s * 0.7f, 1f - s, 1f + s * 0.7f);
     }
 
-    private float Bob(float standing)
-    {
-        return standing > 0f ? Mathf.Sin(standing * 2.2f) * weaponBob * Mathf.Clamp01(standing) : 0f;
-    }
-
     private static float EaseOutBack(float u)
     {
         const float c = 1.70158f;
@@ -238,10 +282,9 @@ public class CharacterSelect : MonoBehaviour
         return 1f + (c + 1f) * k * k * k + c * k * k;
     }
 
-    private void Place(Transform part, Pose rest, Vector3 offset, Quaternion turn, Vector3 stretch, float standing)
+    private void Place(Transform part, Pose rest, Vector3 offset, Quaternion turn, Vector3 stretch)
     {
         if (part == null) return;
-        if (standing > 0f) stretch.y *= 1f + Mathf.Sin(standing * 2.6f) * breathe * Mathf.Clamp01(standing);
         part.position = rest.position + offset;
         part.rotation = turn * rest.rotation;
         part.localScale = Vector3.Scale(rest.scale, stretch);
