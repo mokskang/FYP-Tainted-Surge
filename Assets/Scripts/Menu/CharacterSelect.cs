@@ -14,7 +14,7 @@ using UnityEngine.UI;
 ///    it still and the fire goes out.
 ///
 /// Once arrived a character breathes and its weapon floats a little and
-/// glows. Dragging the mouse across the picture turns the character round.
+/// has a coloured line round it (and a faint glow). Dragging the mouse across the picture turns the character round.
 ///
 /// Everything is moved by this script (no animation clips), so the poses
 /// set in the scene are simply where each part comes to rest - move the
@@ -40,6 +40,8 @@ public class CharacterSelect : MonoBehaviour
         public GameObject glow;
         [Tooltip("The spotlight's colour while this character is on.")]
         public Color light = Color.white;
+        [Tooltip("The coloured line drawn round the weapon.")]
+        public Color outline = Color.white;
     }
 
     [Tooltip("In the order of the Player's PlayerCharacter list.")]
@@ -124,6 +126,14 @@ public class CharacterSelect : MonoBehaviour
     [Tooltip("The weapon goes round with the character. Off: only the body turns.")]
     public bool weaponTurnsToo = true;
 
+    [Header("Weapon glow and outline")]
+    [Tooltip("How much of the game's glow effect the weapon gives off here (1 = as in the game, 0 = none).")]
+    [Range(0f, 1f)] public float glowStrength = 0.25f;
+    [Tooltip("Thickness of the coloured line round the weapon, as a share of the picture's height (0 = no line).")]
+    public float outlineWidth = 0.004f;
+    [Tooltip("How bright the line is (above 1 it blooms).")]
+    public float outlineBrightness = 1.4f;
+
     [Header("Standing")]
     [Tooltip("How much the body swells and sinks as it breathes (0 = none).")]
     public float breathe = 0.025f;
@@ -144,6 +154,7 @@ public class CharacterSelect : MonoBehaviour
     private ParticleSystem[] flames;
     private bool burning;
     private GameObject[] glows;
+    private GameObject[][] outlines;
     private Material beamMaterial;
     private float turned;
     private bool dragging;
@@ -265,31 +276,92 @@ public class CharacterSelect : MonoBehaviour
         part.rotation = round * part.rotation;
     }
 
-    /// The weapon's glow: made the first time, shown whenever the weapon is.
+    /// The weapon's glow and outline: made the first time, shown whenever
+    /// the weapon is.
     private void Glow(Entry e)
     {
-        if (e.glow == null || e.weapon == null) return;
-        if (glows == null) glows = new GameObject[characters.Length];
+        if (e.weapon == null) return;
+        if (glows == null) { glows = new GameObject[characters.Length]; outlines = new GameObject[characters.Length][]; }
         bool shown = e.weapon.localScale != Vector3.zero;
-        if (glows[index] == null)
+        if (!shown && outlines[index] == null) return;
+
+        if (outlines[index] == null)
         {
-            if (!shown) return;
-            var model = e.weapon.GetComponentInChildren<MeshRenderer>(true);
-            // Beside the model under an unscaled parent, as in the game: the
-            // effect ignores its parents' scale, so inside the (much
-            // enlarged) model it would shrink away to nothing.
-            glows[index] = Instantiate(e.glow, e.weapon);
-            foreach (ParticleSystem p in glows[index].GetComponentsInChildren<ParticleSystem>(true))
+            outlines[index] = MakeOutline(e);
+            if (e.glow != null && glowStrength > 0f) glows[index] = MakeGlow(e);
+        }
+        if (glows[index] != null && glows[index].activeSelf != shown) glows[index].SetActive(shown);
+    }
+
+    private GameObject MakeGlow(Entry e)
+    {
+        var model = e.weapon.GetComponentInChildren<MeshRenderer>(true);
+        // Beside the model under an unscaled parent, as in the game: the
+        // effect ignores its parents' scale, so inside the (much
+        // enlarged) model it would shrink away to nothing.
+        GameObject glow = Instantiate(e.glow, e.weapon);
+        foreach (ParticleSystem p in glow.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            // It glows off the weapon's own shape.
+            ParticleSystem.ShapeModule shape = p.shape;
+            if (model != null && shape.shapeType == ParticleSystemShapeType.MeshRenderer && shape.meshRenderer == null)
+                shape.meshRenderer = model;
+            ParticleSystem.MainModule main = p.main;
+            main.useUnscaledTime = true;
+
+            // Weaker than in the game: fewer puffs, and each one fainter.
+            ParticleSystem.EmissionModule emission = p.emission;
+            emission.rateOverTimeMultiplier *= Mathf.Lerp(0.4f, 1f, glowStrength);
+            ParticleSystem.MinMaxGradient tint = main.startColor;
+            if (tint.mode == ParticleSystemGradientMode.Color)
             {
-                // It glows off the weapon's own shape.
-                ParticleSystem.ShapeModule shape = p.shape;
-                if (model != null && shape.shapeType == ParticleSystemShapeType.MeshRenderer && shape.meshRenderer == null)
-                    shape.meshRenderer = model;
-                ParticleSystem.MainModule main = p.main;
-                main.useUnscaledTime = true;
+                Color c = tint.color; c.a *= glowStrength;
+                main.startColor = c;
+            }
+            else if (tint.mode == ParticleSystemGradientMode.TwoColors)
+            {
+                Color c1 = tint.colorMin, c2 = tint.colorMax; c1.a *= glowStrength; c2.a *= glowStrength;
+                main.startColor = new ParticleSystem.MinMaxGradient(c1, c2);
+            }
+            else
+            {
+                var r = p.GetComponent<ParticleSystemRenderer>();
+                if (r != null && r.sharedMaterial != null && r.sharedMaterial.HasProperty("_TintColor"))
+                {
+                    r.material.SetColor("_TintColor", r.sharedMaterial.GetColor("_TintColor") * new Color(1f, 1f, 1f, glowStrength));
+                }
+                else main.startSizeMultiplier *= Mathf.Lerp(0.6f, 1f, glowStrength);
             }
         }
-        if (glows[index].activeSelf != shown) glows[index].SetActive(shown);
+        return glow;
+    }
+
+    /// The line round the weapon: each of its meshes drawn once more, a
+    /// little fatter and inside out, in the character's outline colour.
+    private GameObject[] MakeOutline(Entry e)
+    {
+        Material look = outlineWidth > 0f ? Resources.Load<Material>("StageOutline") : null;
+        if (look == null) return new GameObject[0];
+        var material = new Material(look);
+        material.SetColor("_Color", e.outline * outlineBrightness);
+        material.SetFloat("_Width", outlineWidth);
+
+        var made = new System.Collections.Generic.List<GameObject>();
+        foreach (MeshFilter filter in e.weapon.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (filter.sharedMesh == null || filter.GetComponent<MeshRenderer>() == null) continue;
+            var go = new GameObject("Outline");
+            go.transform.SetParent(filter.transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            var all = new Material[filter.sharedMesh.subMeshCount];
+            for (int i = 0; i < all.Length; i++) all[i] = material;
+            r.sharedMaterials = all;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            made.Add(go);
+        }
+        return made.ToArray();
     }
 
     /// Falls face down, bounces where it lies, stays down a moment, gets
