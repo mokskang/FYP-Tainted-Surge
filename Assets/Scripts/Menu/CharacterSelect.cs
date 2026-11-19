@@ -60,7 +60,11 @@ public class CharacterSelect : MonoBehaviour
     [Tooltip("Where the stage camera stands and looks from.")]
     public Transform cameraPoint;
     public float fieldOfView = 30f;
-    [Tooltip("Behind the characters. Leave the alpha at 0 to see the menu's own background.")]
+    [Tooltip("The scene's own sky behind the stage. Off: the Backdrop colour instead.")]
+    public bool sky = true;
+    [Tooltip("Objects of the stage with these names are switched off (the pillars' black gas).")]
+    public string[] hidden = { "Gas" };
+    [Tooltip("Behind the characters when Sky is off. Leave the alpha at 0 to see the menu's own background.")]
     public Color backdrop = new Color(0f, 0f, 0f, 0f);
     [Tooltip("A light from the camera's side, so faces aren't in shadow (0 = none).")]
     public float frontLight = 0.9f;
@@ -158,6 +162,9 @@ public class CharacterSelect : MonoBehaviour
         {
             stage.SetActive(true);
             foreach (Animator a in stage.GetComponentsInChildren<Animator>(true)) a.enabled = playIdleAnimation;
+            if (hidden != null)
+                foreach (Transform t in stage.GetComponentsInChildren<Transform>(true))
+                    if (t.gameObject.activeSelf && System.Array.IndexOf(hidden, t.name) >= 0) t.gameObject.SetActive(false);
         }
         Film();
         Play(index);
@@ -569,7 +576,7 @@ public class CharacterSelect : MonoBehaviour
             image.raycastTarget = false;
             // Laid over the menu so that fire shows as well as the models.
             var over = Resources.Load<Material>("StageImage");
-            if (over != null && backdrop.a < 1f) image.material = over;
+            if (over != null && !sky && backdrop.a < 1f) image.material = over;
         }
 
         // As many pixels as the rectangle covers on this screen.
@@ -593,10 +600,10 @@ public class CharacterSelect : MonoBehaviour
             var go = new GameObject("StageCamera");
             go.transform.SetParent(cameraPoint, false);
             cam = go.AddComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.clearFlags = sky ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
             cam.allowHDR = false;
             cam.nearClipPlane = 0.1f;
-            cam.farClipPlane = 200f;
+            cam.farClipPlane = 800f;
             cam.depth = -10f;
 
             if (frontLight > 0f)
