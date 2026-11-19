@@ -117,7 +117,7 @@ public class CharacterSelect : MonoBehaviour
     public float followDelay = 0.7f;
     public int hops = 3;
     public float hopHeight = 1.1f;
-    public float hopTime = 0.9f;
+    public float hopTime = 1.35f;
     [Tooltip("How long the character takes to wrestle the weapon still once it is there.")]
     public float struggleTime = 0.8f;
     [Tooltip("How far the wild weapon swings about (sideways, up and down).")]
