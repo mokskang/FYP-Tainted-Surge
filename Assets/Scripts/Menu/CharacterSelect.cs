@@ -7,8 +7,9 @@ using UnityEngine.UI;
 /// object); a camera of their own films them into the page's Display
 /// rectangle. Each time a character is shown it makes an entrance:
 ///
-///  - Drop Bounce (JIJI): falls out of the sky face down, bounces, lies
-///    there a moment, gets up - and its weapon lands on its head, bounces to the ground, shivers and floats up.
+///  - Drop Bounce (JIJI): falls out of the sky face down and bounces;
+///    while it is still down its weapon lands on its head and bounces
+///    off onto the ground. It shivers, gets up, and the weapon floats up.
 ///  - Weapon First (GAGA): the flamethrower bursts in on its own, out of
 ///    control and spitting fire; the character hops in after it, wrestles
 ///    it still and the fire goes out.
@@ -87,11 +88,14 @@ public class CharacterSelect : MonoBehaviour
     [Tooltip("How flat a landing squashes the body (0 = not at all).")]
     public float squash = 0.4f;
 
-    [Tooltip("How long it lies face down before getting up.")]
-    public float lieTime = 0.9f;
+    [Tooltip("How long it lies face down before the weapon lands on it.")]
+    public float lieTime = 0.6f;
+    [Tooltip("How long it lies stunned after that, before it starts to shiver.")]
+    public float stunTime = 0.5f;
+    [Tooltip("How long it shivers before getting up, and by how many degrees.")]
+    public float shakeTime = 0.6f;
+    public float shake = 7f;
     public float riseTime = 0.45f;
-    [Tooltip("The wait between standing up and the weapon landing on its head.")]
-    public float weaponDelay = 0.3f;
     [Tooltip("The weapon's hop from the head down to the ground.")]
     public float weaponBounceTime = 0.55f;
     public float weaponBounceHeight = 1.3f;
@@ -99,11 +103,8 @@ public class CharacterSelect : MonoBehaviour
     public float weaponHopTime = 0.25f;
     [Tooltip("How high above the floor the weapon lies (so it rests on the ground, not in it).")]
     public float weaponGroundHeight = 0.2f;
-    [Tooltip("How long it lies still before it starts to shiver.")]
-    public float weaponLieTime = 0.45f;
-    [Tooltip("How long it shivers before it floats up, and by how many degrees.")]
-    public float weaponShakeTime = 0.6f;
-    public float weaponShake = 9f;
+    [Tooltip("The wait between standing up and the weapon floating up to its side.")]
+    public float weaponDelay = 0.2f;
     public float weaponRiseTime = 0.5f;
     [Tooltip("The body's size, for lying flat and for finding the top of the head.")]
     public float bodyHeight = 1.9f;
@@ -374,11 +375,13 @@ public class CharacterSelect : MonoBehaviour
         return made.ToArray();
     }
 
-    /// Falls face down, bounces where it lies, stays down a moment, gets
-    /// up - and then the weapon lands on its head.
+    /// Falls face down and bounces where it lies; while it is still
+    /// down the weapon lands on it and bounces off onto the ground. It
+    /// shivers, gets up, and the weapon floats up to its side.
     private void DropBounce(Entry e, float t)
     {
         Pose rest = bodyRest[index];
+        Pose gun = weaponRest[index];
         float fall = Mathf.Sqrt(2f * dropHeight / gravity);
 
         // Height above the ground, and how long since the last landing.
@@ -401,31 +404,37 @@ public class CharacterSelect : MonoBehaviour
             }
         }
 
-        // Face down until it has lain there long enough, then up it gets
-        // (leaning back a little too far, with a small hop).
-        float up = Mathf.Clamp01((t - landed - lieTime) / Mathf.Max(0.01f, riseTime));
-        float tilt = 90f * (1f - EaseOutBack(up));
-        if (up > 0f && up < 1f) height += Mathf.Sin(up * Mathf.PI) * 0.35f;
-        if (t < fall) tilt += Mathf.Sin(t * 30f) * 6f;                 // flailing on the way down
+        // When things happen, counted from the start.
+        float bonkAt = landed + lieTime;                    // the weapon lands on it
+        float shiverAt = bonkAt + stunTime;                 // it starts to shiver
+        float riseAt = shiverAt + shakeTime;                // it starts to get up
+        float upAt = riseAt + riseTime;                     // it is standing
+        float floatAt = upAt + weaponDelay;                 // the weapon starts to float up
+        float settled = t - floatAt - weaponRiseTime;       // everything is in place
 
-        // The weapon: once the body is up, it drops onto the head, then
-        // bounces off to where it belongs.
-        float standing = landed + lieTime + riseTime;
-        float w = t - standing - weaponDelay;
-        float wFall = Mathf.Sqrt(2f * dropHeight / gravity);
-        float bonk = w - wFall;                                         // time since it hit the head
-        Vector3 head = rest.position + Vector3.up * (bodyHeight + 0.15f);
-        if (bonk >= 0f) { sinceHit = bonk; hit = 1.2f; }
+        // Face down until then; getting up it leans back a little too far,
+        // with a small hop.
+        float rising = Mathf.Clamp01((t - riseAt) / Mathf.Max(0.01f, riseTime));
+        float tilt = 90f * (1f - EaseOutBack(rising));
+        if (rising > 0f && rising < 1f) height += Mathf.Sin(rising * Mathf.PI) * 0.35f;
+        if (t < fall) tilt += Mathf.Sin(t * 30f) * 6f;      // flailing on the way down
+
+        // Shivering where it lies, a little into getting up as well.
+        float shivering = t - shiverAt;
+        float shiver = shivering > 0f && t < riseAt + riseTime * 0.3f
+            ? Mathf.Sin(shivering * 40f) * shake * Mathf.Clamp01(shivering / 0.15f) : 0f;
+
+        // Flattened again when the weapon lands on it.
+        float bonk = t - bonkAt;
+        if (bonk >= 0f && bonk < sinceHit) { sinceHit = bonk; hit = 1.2f; }
 
         // Lying: turned about the middle of the body, which rests half
         // its depth above the ground instead of half its height.
-        float onGround = weaponBounceTime + weaponHopTime;              // from the bonk to lying still
-        float settled = bonk - onGround - weaponLieTime - weaponShakeTime - weaponRiseTime;
         float lying = Mathf.Clamp01(Mathf.Sin(tilt * Mathf.Deg2Rad));
         Vector3 squashed = Squash(tilt > 45f ? sinceHit : -1f, hit);    // flat against the ground
         Vector3 pressed = Squash(tilt > 45f ? -1f : sinceHit, hit);     // pushed down from above
-        Quaternion turn = rest.rotation * Quaternion.Euler(tilt, 0f, 0f);
         pressed.y *= Breath(settled);
+        Quaternion turn = Quaternion.AngleAxis(shiver, Vector3.up) * rest.rotation * Quaternion.Euler(tilt, 0f, 0f);
         Vector3 scale = new Vector3(squashed.x * pressed.x, squashed.x * pressed.y, squashed.y * pressed.z);
         float middle = Mathf.Lerp(bodyHeight * 0.5f * pressed.y, bodyDepth * 0.5f * squashed.y, lying);
         if (e.body != null)
@@ -437,43 +446,41 @@ public class CharacterSelect : MonoBehaviour
         }
 
         if (e.weapon == null) return;
-        Pose gun = weaponRest[index];
+        float wFall = Mathf.Sqrt(2f * dropHeight / gravity);
+        float w = t - (bonkAt - wFall);                     // since the weapon came into sight
         if (w < 0f) { Hide(e.weapon); return; }
         e.weapon.localScale = gun.scale;
+
+        // It lands on the back of the head: the body lies along the way
+        // it faces, its back uppermost.
+        Vector3 target = rest.position + Vector3.up * (bodyDepth + 0.1f) + rest.rotation * Vector3.forward * (bodyHeight * 0.25f);
+        Vector3 ground = new Vector3(gun.position.x, rest.position.y + weaponGroundHeight, gun.position.z);
+        Quaternion flat = gun.rotation * Quaternion.Euler(0f, 0f, 80f);
         if (bonk < 0f)
         {
-            e.weapon.position = head + Vector3.up * (dropHeight - 0.5f * gravity * w * w);
+            e.weapon.position = target + Vector3.up * (dropHeight - 0.5f * gravity * w * w);
             e.weapon.rotation = Quaternion.Euler(-400f * (wFall - w), 0f, 0f) * gun.rotation;
+        }
+        else if (bonk < weaponBounceTime)
+        {
+            // Off the head and down onto the ground beside the body.
+            float u = bonk / Mathf.Max(0.01f, weaponBounceTime);
+            e.weapon.position = Vector3.Lerp(target, ground, u) + Vector3.up * Mathf.Sin(u * Mathf.PI) * weaponBounceHeight;
+            e.weapon.rotation = Quaternion.Euler(540f * (1f - u), 0f, 0f) * Quaternion.Slerp(gun.rotation, flat, u);
+        }
+        else if (bonk < weaponBounceTime + weaponHopTime)
+        {
+            // One more little hop where it fell.
+            float u = (bonk - weaponBounceTime) / Mathf.Max(0.01f, weaponHopTime);
+            e.weapon.position = ground + Vector3.up * Mathf.Sin(u * Mathf.PI) * weaponBounceHeight * 0.2f;
+            e.weapon.rotation = flat;
         }
         else
         {
-            // Off the head and down onto the ground beside the body, one
-            // more little hop, then it lies there; it shivers, and floats
-            // up to where it belongs.
-            Vector3 ground = new Vector3(gun.position.x, rest.position.y + weaponGroundHeight, gun.position.z);
-            Quaternion flat = gun.rotation * Quaternion.Euler(0f, 0f, 80f);
-            if (bonk < weaponBounceTime)
-            {
-                float u = bonk / Mathf.Max(0.01f, weaponBounceTime);
-                e.weapon.position = Vector3.Lerp(head, ground, u) + Vector3.up * Mathf.Sin(u * Mathf.PI) * weaponBounceHeight;
-                e.weapon.rotation = Quaternion.Euler(540f * (1f - u), 0f, 0f) * Quaternion.Slerp(gun.rotation, flat, u);
-            }
-            else if (bonk < onGround)
-            {
-                float u = (bonk - weaponBounceTime) / Mathf.Max(0.01f, weaponHopTime);
-                e.weapon.position = ground + Vector3.up * Mathf.Sin(u * Mathf.PI) * weaponBounceHeight * 0.2f;
-                e.weapon.rotation = flat;
-            }
-            else
-            {
-                float lain = bonk - onGround - weaponLieTime;           // since it began to shiver
-                float shake = lain > 0f && lain < weaponShakeTime + weaponRiseTime * 0.4f
-                    ? Mathf.Sin(lain * 42f) * weaponShake * Mathf.Clamp01(lain / 0.15f) : 0f;
-                float lift = Mathf.Clamp01((lain - weaponShakeTime) / Mathf.Max(0.01f, weaponRiseTime));
-                float eased = EaseOutBack(lift);
-                e.weapon.position = Vector3.LerpUnclamped(ground, gun.position, eased) + Vector3.up * Float(settled);
-                e.weapon.rotation = Quaternion.SlerpUnclamped(flat, gun.rotation, eased) * Quaternion.Euler(0f, 0f, shake);
-            }
+            // It lies there until the body is up, then floats to its side.
+            float lift = EaseOutBack(Mathf.Clamp01((t - floatAt) / Mathf.Max(0.01f, weaponRiseTime)));
+            e.weapon.position = Vector3.LerpUnclamped(ground, gun.position, lift) + Vector3.up * Float(settled);
+            e.weapon.rotation = Quaternion.SlerpUnclamped(flat, gun.rotation, lift);
         }
     }
 
