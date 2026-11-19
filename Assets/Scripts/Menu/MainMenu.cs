@@ -8,8 +8,9 @@ using UnityEngine.UI;
 /// this script only needs to be told which is which:
 ///
 ///  - Main Page: Start Game, Settings and Exit.
-///  - Stage Page (opened by Start Game): one button per stage, a button
-///    that switches the character to play, and Back.
+///  - Character Page (opened by Start Game): the characters make their
+///    entrance one at a time (CharacterSelect); Next, Confirm and Back.
+///  - Stage Page (opened by Confirm): one button per stage, and Back.
 ///
 /// A stage button loads its scene with the chosen character. A stage whose
 /// scene isn't in Build Settings is greyed out. Exit asks first. Settings
@@ -28,12 +29,19 @@ public class MainMenu : MonoBehaviour
 
     [Header("Pages (one shown at a time)")]
     public GameObject mainPage;
+    [Tooltip("Shown between the main page and the stages. Empty: Start Game goes straight to the stages.")]
+    public GameObject characterPage;
     public GameObject stagePage;
 
     [Header("Main page")]
     public Button startButton;
     public Button settingsButton;
     public Button exitButton;
+
+    [Header("Character page")]
+    public CharacterSelect characterSelect;
+    public Button confirmButton;
+    public Button characterBackButton;
 
     [Header("Stage page")]
     public StageButton[] stages;
@@ -45,7 +53,12 @@ public class MainMenu : MonoBehaviour
     public string[] characters = { "Jiji", "MOMO" };
     public Button backButton;
 
-    public int Character { get; private set; }
+    public int Character
+    {
+        get { return characterSelect != null ? characterSelect.index : character; }
+        private set { character = value; if (characterSelect != null) characterSelect.index = value; }
+    }
+    private int character;
 
     private Canvas overlay;   // settings page and the "are you sure?" box
     private GameObject dialog;
@@ -66,12 +79,15 @@ public class MainMenu : MonoBehaviour
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
         MenuBuilder.EnsureEventSystem();
-        Character = Mathf.Clamp(PlayerCharacter.chosen, 0, Mathf.Max(0, characters.Length - 1));
+        int count = characterSelect != null && characterSelect.characters != null ? characterSelect.characters.Length : characters.Length;
+        Character = Mathf.Clamp(PlayerCharacter.chosen, 0, Mathf.Max(0, count - 1));
 
-        if (startButton != null) startButton.onClick.AddListener(ShowStages);
+        if (startButton != null) startButton.onClick.AddListener(() => { if (characterPage != null) ShowCharacters(); else ShowStages(); });
+        if (confirmButton != null) confirmButton.onClick.AddListener(ShowStages);
+        if (characterBackButton != null) characterBackButton.onClick.AddListener(ShowMain);
         if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
         if (exitButton != null) exitButton.onClick.AddListener(AskExit);
-        if (backButton != null) backButton.onClick.AddListener(ShowMain);
+        if (backButton != null) backButton.onClick.AddListener(() => { if (characterPage != null) ShowCharacters(); else ShowMain(); });
         if (characterButton != null) characterButton.onClick.AddListener(NextCharacter);
 
         if (stages != null)
@@ -93,13 +109,15 @@ public class MainMenu : MonoBehaviour
         ShowMain();
     }
 
-    public void ShowMain() { Show(true); }
-    public void ShowStages() { Show(false); }
+    public void ShowMain() { Show(mainPage); }
+    public void ShowCharacters() { Show(characterPage); }
+    public void ShowStages() { Show(stagePage); }
 
-    private void Show(bool main)
+    private void Show(GameObject page)
     {
-        if (mainPage != null) mainPage.SetActive(main);
-        if (stagePage != null) stagePage.SetActive(!main);
+        if (mainPage != null) mainPage.SetActive(page == mainPage);
+        if (characterPage != null) characterPage.SetActive(page == characterPage);
+        if (stagePage != null) stagePage.SetActive(page == stagePage);
     }
 
     private Transform Overlay()
