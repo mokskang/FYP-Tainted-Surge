@@ -9,8 +9,11 @@ using UnityEngine.UI;
 ///
 ///  - Drop Bounce (JIJI): falls out of the sky face down, bounces, lies
 ///    there a moment, gets up - and its weapon lands on its head.
-///  - Weapon First (GAGA): the weapon flies in on its own, then the
-///    character hops in after it.
+///  - Weapon First (GAGA): the flamethrower bursts in on its own, out of
+///    control and spitting fire; the character hops in after it, wrestles
+///    it still and the fire goes out.
+///
+/// Once arrived a character breathes and its weapon floats a little.
 ///
 /// Everything is moved by this script (no animation clips), so the poses
 /// set in the scene are simply where each part comes to rest - move the
@@ -80,14 +83,29 @@ public class CharacterSelect : MonoBehaviour
     [Header("Entrance: Weapon First")]
     [Tooltip("How far to the side the weapon and the character come in from.")]
     public float sideDistance = 9f;
-    public float weaponFlyTime = 0.7f;
-    [Tooltip("The wait between the weapon arriving and the character following.")]
-    public float followDelay = 0.35f;
+    public float weaponFlyTime = 0.45f;
+    [Tooltip("How long the weapon runs wild on its own before the character follows.")]
+    public float followDelay = 0.7f;
     public int hops = 3;
     public float hopHeight = 1.1f;
     public float hopTime = 0.9f;
+    [Tooltip("How long the character takes to wrestle the weapon still once it is there.")]
+    public float struggleTime = 0.8f;
+    [Tooltip("How far the wild weapon swings about (sideways, up and down).")]
+    public Vector2 wildRange = new Vector2(1.9f, 0.9f);
+    [Tooltip("How fast it whirls, degrees a second.")]
+    public float wildSpin = 520f;
+    [Tooltip("The fire it spits while out of control (the game's own flame effect).")]
+    public GameObject flamePrefab;
+    [Tooltip("Where the fire comes out, measured from the Weapon object.")]
+    public Vector3 flameOffset = new Vector3(0.08f, 0.18f, 0.84f);
+    public float flameSize = 0.3f;
 
     [Header("Standing")]
+    [Tooltip("How much the body swells and sinks as it breathes (0 = none).")]
+    public float breathe = 0.025f;
+    [Tooltip("How far the weapon floats up and down (0 = none).")]
+    public float weaponFloat = 0.07f;
     [Tooltip("Off: the models stand still once they have arrived (their own idle animation is not played).")]
     public bool playIdleAnimation = false;
 
@@ -100,6 +118,8 @@ public class CharacterSelect : MonoBehaviour
     private RawImage image;
     private float clock;
     private bool wired;
+    private ParticleSystem[] flames;
+    private bool burning;
 
     private void OnEnable()
     {
@@ -146,6 +166,11 @@ public class CharacterSelect : MonoBehaviour
         if (nameLabel != null) nameLabel.text = e.name;
         if (infoLabel != null) infoLabel.text = e.description;
         clock = 0f;
+        if (flames != null)
+        {
+            foreach (ParticleSystem p in flames) if (p != null) p.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            burning = false;
+        }
         Animate();
     }
 
@@ -213,10 +238,12 @@ public class CharacterSelect : MonoBehaviour
 
         // Lying: turned about the middle of the body, which rests half
         // its depth above the ground instead of half its height.
+        float settled = bonk - weaponBounceTime;
         float lying = Mathf.Clamp01(Mathf.Sin(tilt * Mathf.Deg2Rad));
         Vector3 squashed = Squash(tilt > 45f ? sinceHit : -1f, hit);    // flat against the ground
         Vector3 pressed = Squash(tilt > 45f ? -1f : sinceHit, hit);     // pushed down from above
         Quaternion turn = rest.rotation * Quaternion.Euler(tilt, 0f, 0f);
+        pressed.y *= Breath(settled);
         Vector3 scale = new Vector3(squashed.x * pressed.x, squashed.x * pressed.y, squashed.y * pressed.z);
         float middle = Mathf.Lerp(bodyHeight * 0.5f * pressed.y, bodyDepth * 0.5f * squashed.y, lying);
         if (e.body != null)
@@ -240,31 +267,96 @@ public class CharacterSelect : MonoBehaviour
         {
             // One arc from the head to its place, spinning as it goes.
             float u = Mathf.Clamp01(bonk / Mathf.Max(0.01f, weaponBounceTime));
-            e.weapon.position = Vector3.Lerp(head, gun.position, u) + Vector3.up * Mathf.Sin(u * Mathf.PI) * weaponBounceHeight;
+            e.weapon.position = Vector3.Lerp(head, gun.position, u) + Vector3.up * (Mathf.Sin(u * Mathf.PI) * weaponBounceHeight + Float(settled));
             e.weapon.rotation = Quaternion.Euler(360f * (1f - u) * (1f - u), 0f, 0f) * gun.rotation;
         }
     }
 
+    /// The flamethrower bursts in whirling and spitting fire; the
+    /// character hops in after it and wrestles it still.
     private void WeaponFirst(Entry e, float t)
     {
         Vector3 side = cameraPoint != null ? cameraPoint.right : Vector3.right;
+        Vector3 into = cameraPoint != null ? cameraPoint.forward : Vector3.forward;
+        Pose rest = bodyRest[index], gun = weaponRest[index];
 
-        // The weapon: flies in spinning, overshoots a little, settles.
-        float u = Mathf.Clamp01(t / Mathf.Max(0.01f, weaponFlyTime));
-        float eased = EaseOutBack(u);
-        Vector3 wOffset = side * sideDistance * (1f - eased) + Vector3.up * (Mathf.Sin(u * Mathf.PI) * 0.8f);
-        Place(e.weapon, weaponRest[index], wOffset, Quaternion.Euler(0f, 720f * (1f - u) * (1f - u), 0f), Vector3.one);
+        float arrive = followDelay + hopTime;                       // the character is there
+        float held = Mathf.Clamp01((t - arrive) / Mathf.Max(0.01f, struggleTime));
+        float wild = 1f - held * held * (3f - 2f * held);           // 1 = out of control, 0 = held still
+        float calm = t - arrive - struggleTime;                     // time since it was brought under control
 
-        // The character: hops in after it.
-        float b = t - weaponFlyTime - followDelay;
+        // The weapon: in from the side, then whirling about over the
+        // spot where the character will stand, until it is caught.
+        if (e.weapon != null)
+        {
+            float u = Mathf.Clamp01(t / Mathf.Max(0.01f, weaponFlyTime));
+            float entered = 1f - (1f - u) * (1f - u) * (1f - u);
+            Vector3 middle = rest.position + Vector3.up * (bodyHeight * 0.5f + 0.9f);
+            middle += into * Vector3.Dot(gun.position - middle, into);  // as near the camera as it ends up
+            Vector3 loose = middle
+                + side * (Mathf.PerlinNoise(t * 1.9f, 3.1f) - 0.5f) * 2f * wildRange.x
+                + Vector3.up * (Mathf.PerlinNoise(7.7f, t * 2.3f) - 0.5f) * 2f * wildRange.y;
+            float whirl = (t * wildSpin + Mathf.Sin(t * 9f) * 70f) * wild;
+            e.weapon.position = Vector3.Lerp(gun.position, loose, wild) + side * sideDistance * (1f - entered) + Vector3.up * Float(calm);
+            e.weapon.rotation = Quaternion.AngleAxis(whirl, into) * gun.rotation;
+            e.weapon.localScale = gun.scale;
+        }
+        // The fire dies a little before the weapon is quite still.
+        Burn(e, t < arrive + struggleTime * 0.65f);
+
+        // The character: hops in, then shakes with the effort of holding it.
+        float b = t - followDelay;
         if (b < 0f) { Hide(e.body); return; }
         float v = Mathf.Clamp01(b / Mathf.Max(0.01f, hopTime));
         float hop = Mathf.Abs(Mathf.Sin(v * Mathf.PI * Mathf.Max(1, hops))) * hopHeight * (1f - 0.5f * v);
         Vector3 offset = side * sideDistance * (1f - v) + Vector3.up * hop;
+        if (t > arrive) offset += side * Mathf.Sin(t * 48f) * 0.07f * wild;
         // A squash at each landing; the last one is the biggest.
         float perHop = hopTime / Mathf.Max(1, hops);
         float sinceHit = b < perHop ? -1f : (b >= hopTime ? b - hopTime : b % perHop);
-        Place(e.body, bodyRest[index], offset, Quaternion.identity, Squash(sinceHit, b >= hopTime ? 0.8f : 0.4f));
+        Vector3 stretch = Squash(sinceHit, b >= hopTime ? 0.8f : 0.4f);
+        stretch.y *= Breath(calm);
+        Place(e.body, rest, offset, Quaternion.identity, stretch);
+    }
+
+    /// Switches the weapon's fire on or off (made the first time it is needed).
+    private void Burn(Entry e, bool on)
+    {
+        if (flames == null)
+        {
+            if (!on || flamePrefab == null || e.weapon == null) return;
+            GameObject fx = Instantiate(flamePrefab, e.weapon);
+            fx.transform.localPosition = flameOffset;
+            fx.transform.localRotation = Quaternion.identity;
+            fx.transform.localScale = Vector3.one * flameSize;
+            flames = fx.GetComponentsInChildren<ParticleSystem>(true);
+            foreach (ParticleSystem p in flames)
+            {
+                // Left behind as the weapon whirls, and not slowed by a paused game.
+                ParticleSystem.MainModule main = p.main;
+                main.simulationSpace = ParticleSystemSimulationSpace.World;
+                main.useUnscaledTime = true;
+            }
+            burning = !on;
+        }
+        if (burning == on) return;
+        burning = on;
+        foreach (ParticleSystem p in flames)
+        {
+            if (p == null) continue;
+            if (on) p.Play(false); else p.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+        }
+    }
+
+    /// 1 with a slow swell, starting gently once the character has arrived.
+    private float Breath(float standing)
+    {
+        return standing > 0f ? 1f + Mathf.Sin(standing * 2.4f) * breathe * Mathf.Clamp01(standing) : 1f;
+    }
+
+    private float Float(float standing)
+    {
+        return standing > 0f ? Mathf.Sin(standing * 1.8f) * weaponFloat * Mathf.Clamp01(standing) : 0f;
     }
 
     /// Wide and flat just after a landing, back to normal a moment later.
@@ -331,6 +423,9 @@ public class CharacterSelect : MonoBehaviour
             rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
             image = go.AddComponent<RawImage>();
             image.raycastTarget = false;
+            // Laid over the menu so that fire shows as well as the models.
+            var over = Resources.Load<Material>("StageImage");
+            if (over != null && backdrop.a < 1f) image.material = over;
         }
 
         // As many pixels as the rectangle covers on this screen.

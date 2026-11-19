@@ -5963,3 +5963,4 @@ MonoBehaviour:
   previousButton: {fileID: 0}
   stage: {fileID: 1950000054}
   cameraPoint: {fileID: 1950000057}
+  flamePrefab: {fileID: 8852380287587554198, guid: 0eefa8e92c90433a9f08d9038925dfd3, type: 3}
