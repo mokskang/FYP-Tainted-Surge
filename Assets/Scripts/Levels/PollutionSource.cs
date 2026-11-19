@@ -114,6 +114,14 @@ public class PollutionSource : EliteMover
         transform.position = home;
     }
 
+    /// Only the look: the polluted model gives way to the purified one
+    /// (the ending; in play a source is purified by destroying it).
+    public void ShowPurified()
+    {
+        if (pollutedLook != null) pollutedLook.SetActive(false);
+        if (purifiedLook != null) purifiedLook.SetActive(true);
+    }
+
     private void OnPurified()
     {
         Purified++;

@@ -36,7 +36,7 @@ public class ForestTree : MonoBehaviour
 
     private void Update()
     {
-        if (alwaysDead) return;
+        if (alwaysDead || forced) return;
         timer -= Time.deltaTime;
         if (timer > 0f) return;
         timer = 0.5f;
@@ -47,6 +47,17 @@ public class ForestTree : MonoBehaviour
 
         if (!Withered && worst >= myLevel) Show(true);
         else if (Withered && worst < myLevel - recoverMargin) Show(false);
+    }
+
+    private bool forced;
+
+    /// Takes the tree out of the pollution's hands and shows it dead or
+    /// healthy from now on (the ending: every tree withered, then healed
+    /// as the wave passes - the ones marked Always Dead too).
+    public void Force(bool dead)
+    {
+        forced = true;
+        Show(dead);
     }
 
     private void Show(bool dead)

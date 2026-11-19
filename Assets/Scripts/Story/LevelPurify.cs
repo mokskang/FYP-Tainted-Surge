@@ -25,6 +25,13 @@ using UnityEngine;
 ///   and the level's mood follows the wave: the purple fog thins, the
 ///   light turns to plain daylight.
 ///
+///   Level 3 (the forest)
+///     every tree (ForestTree)     starts the flight withered and comes back to
+///                                 life as the wave reaches it
+///     the tumours (PollutionSource)  give way to their destroyed look
+///   and the forest starts under a sickly, dim light that clears to the
+///   level's own daylight.
+///
 /// Nothing just pops: where something changes, a burst of green sparkles
 /// goes up (PurifySparkle), sized to the thing; colours change over a
 /// moment; what appears swells into place.
@@ -51,7 +58,10 @@ public class LevelPurify
     // the mood, as it was and as it ends
     private bool moodChanges;
     private Color fogFrom, ambientFrom, skyFrom, sunFrom;
+    private Color fogTo, ambientTo, skyTo, sunTo;
     private float fogStartFrom, fogEndFrom, sunIntensityFrom;
+    private float fogStartTo, fogEndTo, sunIntensityTo;
+    private float skyLightFrom = 1f, skyLightTo = 1f;   // strength of the light from the sky (levels lit by their skybox)
     private Light sun;
     private Camera view;
 
@@ -106,6 +116,39 @@ public class LevelPurify
         }
 
         foreach (SunkenCrack crack in Object.FindObjectsOfType<SunkenCrack>()) p.AddHide(crack.gameObject);
+
+        // The forest: withered to begin with, healed tree by tree.
+        foreach (ForestTree tree in Object.FindObjectsOfType<ForestTree>())
+        {
+            ForestTree one = tree;
+            one.Force(true);
+            p.waiting.Add(new Target
+            {
+                at = one.transform.position,
+                purify = dir =>
+                {
+                    if (one == null) return;
+                    PurifySparkle.Over(one.gameObject);
+                    one.Force(false);
+                    if (one.healthyLook != null) PurifyPop.Begin(one.healthyLook.transform);
+                }
+            });
+        }
+        foreach (PollutionSource source in Object.FindObjectsOfType<PollutionSource>())
+        {
+            PollutionSource one = source;
+            p.waiting.Add(new Target
+            {
+                at = one.transform.position,
+                purify = dir =>
+                {
+                    if (one == null) return;
+                    PurifySparkle.Over(one.gameObject);
+                    one.ShowPurified();
+                    if (one.purifiedLook != null) PurifyPop.Begin(one.purifiedLook.transform);
+                }
+            });
+        }
 
         p.AddPools();
 
@@ -368,38 +411,67 @@ public class LevelPurify
     private void RememberMood()
     {
         moodChanges = true;
-        fogFrom = RenderSettings.fogColor;
-        fogStartFrom = RenderSettings.fogStartDistance;
-        fogEndFrom = RenderSettings.fogEndDistance;
-        ambientFrom = RenderSettings.ambientLight;
         view = Camera.main;
-        if (view != null) skyFrom = view.backgroundColor;
         foreach (Light l in Object.FindObjectsOfType<Light>())
         {
             if (l.type != LightType.Directional) continue;
             sun = l;
-            sunFrom = l.color;
-            sunIntensityFrom = l.intensity;
             break;
         }
+
+        Color haze = new Color(0.74f, 0.80f, 0.86f);
+        Color daylight = new Color(1f, 0.96f, 0.88f);
+        skyLightFrom = skyLightTo = RenderSettings.ambientIntensity;
+
+        if (RenderSettings.fog)
+        {
+            // A level that looks polluted as it stands (Level 4): from how it is, to clear daylight.
+            fogFrom = RenderSettings.fogColor; fogTo = haze;
+            fogStartFrom = RenderSettings.fogStartDistance; fogStartTo = fogStartFrom + 120f;
+            fogEndFrom = RenderSettings.fogEndDistance; fogEndTo = fogEndFrom + 400f;
+            ambientFrom = RenderSettings.ambientLight; ambientTo = new Color(0.60f, 0.60f, 0.58f);
+            if (view != null) { skyFrom = view.backgroundColor; skyTo = haze; }
+            if (sun != null)
+            {
+                sunFrom = sun.color; sunTo = daylight;
+                sunIntensityFrom = sun.intensity; sunIntensityTo = 1.05f;
+            }
+        }
+        else
+        {
+            // A level in plain daylight (the forest): it starts the flight dim and sickly, and clears to how it is.
+            fogFrom = fogTo = RenderSettings.fogColor;
+            fogStartFrom = fogStartTo = RenderSettings.fogStartDistance;
+            fogEndFrom = fogEndTo = RenderSettings.fogEndDistance;
+            ambientTo = RenderSettings.ambientLight;
+            ambientFrom = new Color(ambientTo.r * 0.50f, ambientTo.g * 0.52f, ambientTo.b * 0.40f);
+            skyLightFrom = skyLightTo * 0.45f;
+            if (view != null) skyFrom = skyTo = view.backgroundColor;
+            if (sun != null)
+            {
+                sunTo = sun.color; sunFrom = new Color(sunTo.r * 0.80f, sunTo.g * 0.84f, sunTo.b * 0.55f);
+                sunIntensityTo = sun.intensity; sunIntensityFrom = sunIntensityTo * 0.65f;
+            }
+        }
+        Mood(0f);
     }
 
-    /// 'k' from 0 (as the level was) to 1 (clean): fog thins and pales, the light turns to daylight.
+    /// 'k' from 0 (polluted) to 1 (clean).
     public void Mood(float k)
     {
         if (!moodChanges) return;
         k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(k));
-        Color haze = new Color(0.74f, 0.80f, 0.86f);
 
-        RenderSettings.fogColor = Color.Lerp(fogFrom, haze, k);
-        RenderSettings.fogStartDistance = Mathf.Lerp(fogStartFrom, fogStartFrom + 120f, k);
-        RenderSettings.fogEndDistance = Mathf.Lerp(fogEndFrom, fogEndFrom + 400f, k);
-        RenderSettings.ambientLight = Color.Lerp(ambientFrom, new Color(0.60f, 0.60f, 0.58f), k);
-        if (view != null) view.backgroundColor = Color.Lerp(skyFrom, haze, k);
+        RenderSettings.fogColor = Color.Lerp(fogFrom, fogTo, k);
+        RenderSettings.fogStartDistance = Mathf.Lerp(fogStartFrom, fogStartTo, k);
+        RenderSettings.fogEndDistance = Mathf.Lerp(fogEndFrom, fogEndTo, k);
+        RenderSettings.ambientLight = Color.Lerp(ambientFrom, ambientTo, k);
+        RenderSettings.ambientIntensity = Mathf.Lerp(skyLightFrom, skyLightTo, k);
+        if (view != null) view.backgroundColor = Color.Lerp(skyFrom, skyTo, k);
         if (sun != null)
         {
-            sun.color = Color.Lerp(sunFrom, new Color(1f, 0.96f, 0.88f), k);
-            sun.intensity = Mathf.Lerp(sunIntensityFrom, 1.05f, k);
+            sun.color = Color.Lerp(sunFrom, sunTo, k);
+            sun.intensity = Mathf.Lerp(sunIntensityFrom, sunIntensityTo, k);
         }
     }
 }
