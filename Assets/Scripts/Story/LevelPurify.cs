@@ -16,6 +16,8 @@ using UnityEngine;
 ///     CrystalCluster              gives way to a bush: a copy of one of the objects
 ///                                 kept (switched off) under PurifyTemplates, turn
 ///                                 and turn about, sized to the crystal
+///     open ground                 more bushes of every size sprout where nothing
+///                                 stands (LevelSettings: Extra Plants)
 ///     the fissure (SunkenCrack)   closes (is switched off)
 ///     SourceCore                  is gone
 ///     the ground                  LevelSettings' Purified Ground material spreads
@@ -108,6 +110,9 @@ public class LevelPurify
         p.AddPools();
 
         LevelSettings settings = Object.FindObjectOfType<LevelSettings>();
+        if (templates.Count > 0 && settings != null && settings.extraPlants > 0)
+            p.AddSprouts(templates, settings, floorRenderer, rnd);
+
         GameObject floor = GameObject.Find("Ground");
         if (settings != null && settings.purifiedGround != null && floor != null)
         {
@@ -164,21 +169,93 @@ public class LevelPurify
             purify = dir =>
             {
                 if (t == null || template == null) return;
-                float size = Mathf.Clamp(t.lossyScale.x / 80f, 0.5f, 1.15f);
-                Transform from = template.transform;
-                // The template stands on the ground where it was put: the copy keeps that footing, scaled.
-                float lift = (from.position.y - groundY) * size;
-                Vector3 spot = new Vector3(t.position.x, groundY + lift, t.position.z);
-                GameObject copy = Object.Instantiate(template, spot, Quaternion.Euler(0f, yaw, 0f) * from.rotation, from.parent);
-                copy.name = template.name;
-                copy.transform.localScale = from.localScale * size;
-                copy.SetActive(true);
-                PurifyPop.Begin(copy.transform);
+                Plant(template, t.position.x, t.position.z, groundY, yaw, Mathf.Clamp(t.lossyScale.x / 80f, 0.5f, 1.15f));
 
                 PurifySparkle.Over(t.gameObject);
                 t.gameObject.SetActive(false);
             }
         });
+    }
+
+    /// A copy of 'template' at (x, z), turned 'yaw' and 'size' times as big,
+    /// swelling into place.
+    private static GameObject Plant(GameObject template, float x, float z, float groundY, float yaw, float size)
+    {
+        Transform from = template.transform;
+        // The template stands on the ground where it was put: the copy keeps that footing, scaled.
+        float lift = (from.position.y - groundY) * size;
+        GameObject copy = Object.Instantiate(template, new Vector3(x, groundY + lift, z), Quaternion.Euler(0f, yaw, 0f) * from.rotation, from.parent);
+        copy.name = template.name;
+        copy.transform.localScale = from.localScale * size;
+        copy.SetActive(true);
+        PurifyPop.Begin(copy.transform);
+        return copy;
+    }
+
+    /// More plants on open ground: spots picked across the part of the map
+    /// where things stand, clear of everything already there and of each
+    /// other, each a bush of its own size that sprouts when the wave reaches it.
+    private void AddSprouts(List<GameObject> templates, LevelSettings settings, Renderer floor, System.Random rnd)
+    {
+        // Where things are: the pools, pillars, crystals... (not the mountains round the edge).
+        var taken = new List<Vector3>();
+        bool any = false;
+        float minX = 0f, maxX = 0f, minZ = 0f, maxZ = 0f;
+        foreach (Target target in waiting)
+        {
+            taken.Add(target.at);
+        }
+        foreach (string groupName in new[] { "ToxicPools", "Rocks", "Crystals" })
+        {
+            GameObject group = GameObject.Find(groupName);
+            if (group == null) continue;
+            foreach (Transform child in group.transform)
+            {
+                Vector3 at = child.position;
+                if (!any) { minX = maxX = at.x; minZ = maxZ = at.z; any = true; }
+                minX = Mathf.Min(minX, at.x); maxX = Mathf.Max(maxX, at.x);
+                minZ = Mathf.Min(minZ, at.z); maxZ = Mathf.Max(maxZ, at.z);
+            }
+        }
+        if (!any) return;
+
+        float groundY = floor != null ? floor.bounds.max.y : 0f;
+        float small = Mathf.Min(settings.extraPlantSize.x, settings.extraPlantSize.y);
+        float large = Mathf.Max(settings.extraPlantSize.x, settings.extraPlantSize.y);
+        var planted = new List<Vector3>();
+
+        for (int tries = 0; tries < settings.extraPlants * 40 && planted.Count < settings.extraPlants; tries++)
+        {
+            float x = Mathf.Lerp(minX, maxX, (float)rnd.NextDouble());
+            float z = Mathf.Lerp(minZ, maxZ, (float)rnd.NextDouble());
+            // Most of them small, a few big.
+            float roll = (float)rnd.NextDouble();
+            float size = Mathf.Lerp(small, large, roll * roll);
+            float room = 4f + 5f * size;
+
+            bool clear = true;
+            foreach (Vector3 other in taken)
+                if ((other.x - x) * (other.x - x) + (other.z - z) * (other.z - z) < (room + 4f) * (room + 4f)) { clear = false; break; }
+            if (clear)
+                foreach (Vector3 other in planted)
+                    if ((other.x - x) * (other.x - x) + (other.z - z) * (other.z - z) < (room + other.y) * (room + other.y)) { clear = false; break; }
+            if (!clear) continue;
+
+            planted.Add(new Vector3(x, room, z));   // y carries the room it takes
+            GameObject template = templates[rnd.Next(templates.Count)];
+            float yaw = (float)rnd.NextDouble() * 360f;
+            Vector3 spot = new Vector3(x, groundY, z);
+            waiting.Add(new Target
+            {
+                at = spot,
+                purify = dir =>
+                {
+                    if (template == null) return;
+                    Plant(template, spot.x, spot.z, groundY, yaw, size);
+                    PurifySparkle.Burst(spot + Vector3.up * (1.5f * size), 3f * size + 1f, 3f * size + 1f);
+                }
+            });
+        }
     }
 
     private void AddHide(GameObject go)

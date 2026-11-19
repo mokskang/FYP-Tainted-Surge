@@ -53,6 +53,10 @@ public class LevelSettings : MonoBehaviour
     [Header("Ending")]
     [Tooltip("The clean ground of this level: in the ending this material spreads out under the wave of energy, over the object called Ground. Empty: the ground stays as it is.")]
     public Material purifiedGround;
+    [Tooltip("In the ending, this many extra plants sprout on open ground as the wave passes (copies of the objects under PurifyTemplates; 0 = none). Only in a level that has PurifyTemplates.")]
+    public int extraPlants = 45;
+    [Tooltip("How big the extra plants are, x the template's size (smallest, biggest). Most come out small, a few big.")]
+    public Vector2 extraPlantSize = new Vector2(0.3f, 1.25f);
 
     [Header("Pollution of this level")]
     public PollutionProfile pollution = new PollutionProfile();
