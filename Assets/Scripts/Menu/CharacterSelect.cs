@@ -38,6 +38,8 @@ public class CharacterSelect : MonoBehaviour
         public Intro intro;
         [Tooltip("The glow coming off the weapon (the game's own aura effect). Empty: none.")]
         public GameObject glow;
+        [Tooltip("The spotlight's colour while this character is on.")]
+        public Color light = Color.white;
     }
 
     [Tooltip("In the order of the Player's PlayerCharacter list.")]
@@ -62,6 +64,14 @@ public class CharacterSelect : MonoBehaviour
     public Color backdrop = new Color(0f, 0f, 0f, 0f);
     [Tooltip("A light from the camera's side, so faces aren't in shadow (0 = none).")]
     public float frontLight = 0.9f;
+
+    [Header("Spotlight")]
+    [Tooltip("The lamp over the stage; it takes each character's Light colour.")]
+    public Light spotlight;
+    [Tooltip("How bright the beam of light hanging in the air is (0 = no beam).")]
+    public float beam = 0.16f;
+    [Tooltip("How fast the lamp changes colour between characters.")]
+    public float lightChange = 4f;
 
     [Header("Entrance: Drop Bounce")]
     public float dropHeight = 9f;
@@ -130,6 +140,7 @@ public class CharacterSelect : MonoBehaviour
     private ParticleSystem[] flames;
     private bool burning;
     private GameObject[] glows;
+    private Material beamMaterial;
     private float turned;
     private bool dragging;
     private Vector3 lastMouse;
@@ -150,6 +161,7 @@ public class CharacterSelect : MonoBehaviour
         }
         Film();
         Play(index);
+        Spot(1f);
     }
 
     private void OnDisable()
@@ -195,6 +207,7 @@ public class CharacterSelect : MonoBehaviour
         else if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Previous();
 
         Drag();
+        Spot(Time.unscaledDeltaTime * lightChange);
         clock += Time.unscaledDeltaTime;
         Animate();
     }
@@ -255,7 +268,10 @@ public class CharacterSelect : MonoBehaviour
         {
             if (!shown) return;
             var model = e.weapon.GetComponentInChildren<MeshRenderer>(true);
-            glows[index] = Instantiate(e.glow, model != null ? model.transform.parent : e.weapon);
+            // Beside the model under an unscaled parent, as in the game: the
+            // effect ignores its parents' scale, so inside the (much
+            // enlarged) model it would shrink away to nothing.
+            glows[index] = Instantiate(e.glow, e.weapon);
             foreach (ParticleSystem p in glows[index].GetComponentsInChildren<ParticleSystem>(true))
             {
                 // It glows off the weapon's own shape.
@@ -461,6 +477,58 @@ public class CharacterSelect : MonoBehaviour
     private static void Hide(Transform part)
     {
         if (part != null) part.localScale = Vector3.zero;
+    }
+
+    /// Eases the lamp (and its beam) to the current character's colour.
+    private void Spot(float step)
+    {
+        if (spotlight == null || characters == null || index >= characters.Length) return;
+        spotlight.color = Color.Lerp(spotlight.color, characters[index].light, Mathf.Clamp01(step));
+        if (beam > 0f && beamMaterial == null) MakeBeam();
+        if (beamMaterial != null) beamMaterial.SetColor("_Color", spotlight.color * beam);
+    }
+
+    /// The light hanging in the air under the lamp: a cone from the lamp
+    /// to the floor, bright at the top and fading out on the way down.
+    private void MakeBeam()
+    {
+        Material look = Resources.Load<Material>("StageBeam");
+        if (look == null) { beam = 0f; return; }
+        beamMaterial = new Material(look);
+
+        Transform lamp = spotlight.transform;
+        float floor = stage != null ? stage.transform.position.y : lamp.position.y - 8f;
+        float length = (lamp.position.y - floor) / Mathf.Max(0.2f, Vector3.Dot(lamp.forward, Vector3.down));
+        float wide = Mathf.Tan(spotlight.spotAngle * 0.5f * Mathf.Deg2Rad) * length;
+
+        const int sides = 40;
+        var points = new Vector3[sides * 2 + 2];
+        var colors = new Color[points.Length];
+        var triangles = new int[sides * 6];
+        for (int i = 0; i <= sides; i++)
+        {
+            float a = i * Mathf.PI * 2f / sides;
+            var round = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
+            points[i * 2] = round * 0.15f;
+            points[i * 2 + 1] = round * wide + Vector3.forward * length;
+            colors[i * 2] = Color.white;
+            colors[i * 2 + 1] = new Color(1f, 1f, 1f, 0f);
+            if (i == sides) break;
+            int t = i * 6, p = i * 2;
+            triangles[t] = p; triangles[t + 1] = p + 1; triangles[t + 2] = p + 2;
+            triangles[t + 3] = p + 2; triangles[t + 4] = p + 1; triangles[t + 5] = p + 3;
+        }
+        var mesh = new Mesh { name = "Beam" };
+        mesh.vertices = points; mesh.colors = colors; mesh.triangles = triangles;
+        mesh.RecalculateBounds();
+
+        var go = new GameObject("Beam");
+        go.transform.SetParent(lamp, false);
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var r = go.AddComponent<MeshRenderer>();
+        r.sharedMaterial = beamMaterial;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.receiveShadows = false;
     }
 
     // ---- setting up ----------------------------------------------------
