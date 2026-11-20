@@ -42,6 +42,20 @@ public class PlayerMineDropper : MonoBehaviour
     public GameObject purifyMineModelPrefab;
     public float purifyMineScale = 100f;
 
+    [Header("Lv 5 marker: a line of light and ripples in the branch's colour")]
+    [ColorUsage(false, true)] public Color nuclearColor = new Color(1.9f, 0.22f, 0.16f);
+    [ColorUsage(false, true)] public Color modifiedColor = new Color(1.8f, 1.4f, 0.22f);
+    [ColorUsage(false, true)] public Color purifyColor = new Color(0.3f, 1.8f, 0.55f);
+    [Tooltip("Height and width of the line standing on the mine, in metres (0 = no line).")]
+    public float beaconHeight = 3.2f;
+    public float beaconWidth = 0.14f;
+    [Tooltip("How far out the ripples spread from the mine, in metres (a bigger mine's spread further).")]
+    public float rippleReach = 2.2f;
+    [Tooltip("How many ripples are on their way at once, and how long each takes to spread out.")]
+    public int ripples = 3;
+    public float rippleSeconds = 2.4f;
+    public float rippleWidth = 0.09f;
+
     [Header("Lv 5 branch (set by the skill)")]
     public int mineCapChange;               // Nuclear Blast: -2
     public float dropEveryMultiplier = 1f;  // Nuclear Blast: 2 (half as often)
@@ -134,5 +148,23 @@ public class PlayerMineDropper : MonoBehaviour
         mine.radiationSeconds = radiationSeconds;
         mine.radiationDamagePerTick = BlastDamage * RadiationShare;
         mines.Add(go);
+
+        // A branch's mines are marked in its colour.
+        Color marker = BranchColor;
+        if (marker.maxColorComponent > 0.001f)
+            MineBeacon.Create(go, pos, marker, beaconHeight * Mathf.Sqrt(mineSizeMultiplier), beaconWidth * mineSizeMultiplier,
+                              rippleReach * mineSizeMultiplier, ripples, rippleSeconds, rippleWidth * mineSizeMultiplier);
+    }
+
+    /// The colour of the branch taken, or black while there is none.
+    private Color BranchColor
+    {
+        get
+        {
+            if (radiationSeconds > 0f) return nuclearColor;
+            if (stunSeconds > 0f) return purifyColor;
+            if (blastRadiusMultiplier > 1f) return modifiedColor;
+            return Color.black;
+        }
     }
 }
