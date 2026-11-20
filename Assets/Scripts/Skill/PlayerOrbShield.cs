@@ -8,7 +8,9 @@ using UnityEngine;
 /// opposite ways.
 ///
 /// Every shard draws a streak behind it (ShardTrail): white at first,
-/// wider, brighter, coloured and throwing sparks once a branch is taken.
+/// wider, brighter, coloured and throwing sparks once a branch is taken,
+/// with a faint afterimage further back. Each shard also has a line round
+/// it in the colour of the character carrying it.
 /// Shards and streaks are placed after everything has moved for the frame,
 /// so they stay on a true circle round the player however it moves.
 [DefaultExecutionOrder(-50)]
@@ -35,23 +37,36 @@ public class PlayerOrbShield : MonoBehaviour
 
     [Header("Streak behind each shard")]
     [Tooltip("How long a streak is: the way a shard covers in this many seconds.")]
-    public float trailSeconds = 0.28f;
+    public float trailSeconds = 0.17f;
     [Tooltip("Width of the streak at the shard, in metres.")]
     public float trailWidth = 0.5f;
     [Tooltip("Colour and brightness of the plain streak (above 1 it blooms).")]
-    [ColorUsage(false, true)] public Color trailColor = new Color(1.3f, 1.3f, 1.3f);
+    [ColorUsage(false, true)] public Color trailColor = new Color(0.85f, 0.85f, 0.85f);
 
     [Header("Streak once a Lv 5 branch is taken")]
     [Tooltip("The streak gets this much longer.")]
-    public float branchTrailLength = 1.7f;
+    public float branchTrailLength = 1.35f;
     [Tooltip("The coloured glow round the white streak is this many times its width.")]
-    public float branchGlowWidth = 2.6f;
+    public float branchGlowWidth = 2f;
     [Tooltip("Sparks thrown off each shard, a second.")]
-    public float branchSparks = 70f;
-    public float sparkSize = 0.22f;
-    [ColorUsage(false, true)] public Color taintedColor = new Color(1.9f, 0.5f, 2.6f);
-    [ColorUsage(false, true)] public Color collectorColor = new Color(2.6f, 1.7f, 0.5f);
-    [ColorUsage(false, true)] public Color pureColor = new Color(0.6f, 2.6f, 1.2f);
+    public float branchSparks = 40f;
+    public float sparkSize = 0.18f;
+    [ColorUsage(false, true)] public Color taintedColor = new Color(1.1f, 0.3f, 1.5f);
+    [ColorUsage(false, true)] public Color collectorColor = new Color(1.5f, 1f, 0.3f);
+    [ColorUsage(false, true)] public Color pureColor = new Color(0.35f, 1.5f, 0.7f);
+
+    [Header("Afterimage (a faint streak left where the shard has been)")]
+    [Tooltip("How many times the streak's length the afterimage reaches back (1 or less = none).")]
+    public float afterimageLength = 3.5f;
+    [Tooltip("How visible it is next to the streak itself (keep it low).")]
+    [Range(0f, 1f)] public float afterimageStrength = 0.14f;
+
+    [Header("Line round each shard, in the character's colour")]
+    [Tooltip("One colour per character, in the order of the PlayerCharacter list.")]
+    [ColorUsage(false, true)] public Color[] outlineColors = { new Color(0.3f, 0.65f, 1f), new Color(0.72f, 0.38f, 1f) };
+    [Tooltip("Thickness of the line, as a share of the screen's height (0 = no line).")]
+    public float outlineWidth = 0.003f;
+    public float outlineBrightness = 1.3f;
 
     [Header("Lv 5 looks (optional)")]
     [Tooltip("No longer used: the streaks above took the trail prefabs' place.")]
@@ -170,9 +185,11 @@ public class PlayerOrbShield : MonoBehaviour
             float turn = rotSpeed * speedMultiplier * (onOuter ? -1f : 1f);
             float arc = Mathf.Clamp(turn * trailSeconds * (branch ? branchTrailLength : 1f), -5.5f, 5.5f);
             float width = trailWidth * SizeFactor;
+            Color lingering = (branch ? branchColor : trailColor) * afterimageStrength;
             trails[i].Draw(transform.position, distance, a, arc, width, trailColor,
                            branchColor, branch ? width * branchGlowWidth : 0f,
-                           branch ? branchSparks * (merged ? 2f : 1f) : 0f, sparkSize * SizeFactor);
+                           branch ? branchSparks * (merged ? 2f : 1f) : 0f, sparkSize * SizeFactor,
+                           Mathf.Clamp(arc * afterimageLength, -6f, 6f), lingering);
         }
     }
 
@@ -203,6 +220,14 @@ public class PlayerOrbShield : MonoBehaviour
 
         // Lv 5 looks follow the shard as their own objects, so they fade
         // out instead of being cut off when it is rebuilt.
+        // A line round the shard in the colour of whoever carries it.
+        if (outlineColors != null && outlineColors.Length > 0)
+        {
+            var who = GetComponent<PlayerCharacter>();
+            int c = Mathf.Clamp(who != null ? who.current : 0, 0, outlineColors.Length - 1);
+            OutlineHull.Add(orb, outlineColors[c] * outlineBrightness, outlineWidth);
+        }
+
         if (merged) TrailFollow.Attach(taintedAuraPrefab, orb.transform);
 
         orbs.Add(orb);

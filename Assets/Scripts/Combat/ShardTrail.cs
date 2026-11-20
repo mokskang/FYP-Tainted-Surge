@@ -5,11 +5,13 @@ using UnityEngine;
 /// the shard's own circle round the player, so it stays a clean arc
 /// however the player moves. A plain shard has one white streak; a Lv 5
 /// branch adds a wider coloured glow round it and sparks flying off.
+/// Behind the streak a much longer, very faint one lingers - the
+/// afterimage of where the shard has been.
 public class ShardTrail : MonoBehaviour
 {
     private const int Points = 30;
 
-    private LineRenderer core, glow;
+    private LineRenderer core, glow, ghost;
     private ParticleSystem sparks;
     private readonly Vector3[] arcPoints = new Vector3[Points];
 
@@ -24,13 +26,23 @@ public class ShardTrail : MonoBehaviour
     /// 'arc' how far back the streak reaches (radians; its sign is the
     /// way the shard has come from). 'glowColor' black = no glow.
     public void Draw(Vector3 centre, float radius, float headAngle, float arc, float width,
-                     Color coreColor, Color glowColor, float glowWidth, float sparkRate, float sparkSize)
+                     Color coreColor, Color glowColor, float glowWidth, float sparkRate, float sparkSize,
+                     float ghostArc, Color ghostColor)
     {
-        for (int i = 0; i < Points; i++)
+        // The afterimage first (it uses the same list of points).
+        bool lingering = ghostColor.maxColorComponent > 0.001f && Mathf.Abs(ghostArc) > Mathf.Abs(arc);
+        if (lingering && ghost == null) ghost = MakeLine("Afterimage", -1);
+        if (ghost != null)
         {
-            float a = headAngle - arc * i / (Points - 1);
-            arcPoints[i] = centre + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * radius;
+            ghost.enabled = lingering;
+            if (lingering)
+            {
+                Arc(centre, radius, headAngle, ghostArc);
+                Show(ghost, width * 1.15f, ghostColor);
+            }
         }
+
+        Arc(centre, radius, headAngle, arc);
 
         if (core == null) core = MakeLine("Core", 1);
         Show(core, width, coreColor);
@@ -54,6 +66,15 @@ public class ShardTrail : MonoBehaviour
             ParticleSystem.ShapeModule shape = sparks.shape;
             shape.radius = sparkSize * 2.5f;
             sparks.transform.position = arcPoints[0];
+        }
+    }
+
+    private void Arc(Vector3 centre, float radius, float headAngle, float arc)
+    {
+        for (int i = 0; i < Points; i++)
+        {
+            float a = headAngle - arc * i / (Points - 1);
+            arcPoints[i] = centre + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * radius;
         }
     }
 
@@ -142,5 +163,6 @@ public class ShardTrail : MonoBehaviour
         // Each line has its own copy of the material (for its colour).
         if (core != null && core.material != null) Destroy(core.material);
         if (glow != null && glow.material != null) Destroy(glow.material);
+        if (ghost != null && ghost.material != null) Destroy(ghost.material);
     }
 }
