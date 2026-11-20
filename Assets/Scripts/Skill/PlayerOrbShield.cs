@@ -43,6 +43,9 @@ public class PlayerOrbShield : MonoBehaviour
     [Tooltip("Colour and brightness of the plain streak (above 1 it blooms).")]
     [ColorUsage(false, true)] public Color trailColor = new Color(0.85f, 0.85f, 0.85f);
 
+    [Tooltip("With many shards, a streak is never longer than this share of the gap to the next shard (so they stay separate streaks, not a ring).")]
+    [Range(0.1f, 1f)] public float trailGapShare = 0.4f;
+
     [Header("Streak once a Lv 5 branch is taken")]
     [Tooltip("The streak gets this much longer.")]
     public float branchTrailLength = 1.35f;
@@ -67,6 +70,12 @@ public class PlayerOrbShield : MonoBehaviour
     [Tooltip("Thickness of the line, as a share of the screen's height (0 = no line).")]
     public float outlineWidth = 0.003f;
     public float outlineBrightness = 1.3f;
+
+    [Tooltip("With many shards, the afterimage never reaches further back than this share of the gap to the next shard.")]
+    [Range(0.1f, 1f)] public float afterimageGapShare = 0.7f;
+    [Tooltip("Pure Shards: its streak is this many times as long as the other branches', and its afterimage this strong next to theirs.")]
+    public float pureTrailLength = 0.6f;
+    [Range(0f, 1f)] public float pureAfterimage = 0.45f;
 
     [Header("Lv 5 looks (optional)")]
     [Tooltip("No longer used: the streaks above took the trail prefabs' place.")]
@@ -183,13 +192,18 @@ public class PlayerOrbShield : MonoBehaviour
 
             // The streak: a piece of this same circle, behind the shard.
             float turn = rotSpeed * speedMultiplier * (onOuter ? -1f : 1f);
-            float arc = Mathf.Clamp(turn * trailSeconds * (branch ? branchTrailLength : 1f), -5.5f, 5.5f);
+            // Never so long that the streaks of neighbouring shards join up
+            // into a ring: each keeps to a share of the gap to the next shard.
+            float gap = Mathf.PI * 2f / Mathf.Max(1, count);
+            float length = Mathf.Abs(turn) * trailSeconds * (branch ? branchTrailLength : 1f) * (twoRings ? pureTrailLength : 1f);
+            float arc = Mathf.Min(length, gap * trailGapShare) * Mathf.Sign(turn);
+            float after = Mathf.Min(Mathf.Abs(arc) * afterimageLength, gap * afterimageGapShare) * Mathf.Sign(turn);
             float width = trailWidth * SizeFactor;
-            Color lingering = (branch ? branchColor : trailColor) * afterimageStrength;
+            Color lingering = (branch ? branchColor : trailColor) * afterimageStrength * (twoRings ? pureAfterimage : 1f);
             trails[i].Draw(transform.position, distance, a, arc, width, trailColor,
                            branchColor, branch ? width * branchGlowWidth : 0f,
                            branch ? branchSparks * (merged ? 2f : 1f) : 0f, sparkSize * SizeFactor,
-                           Mathf.Clamp(arc * afterimageLength, -6f, 6f), lingering);
+                           after, lingering);
         }
     }
 
