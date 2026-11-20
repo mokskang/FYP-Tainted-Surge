@@ -11784,6 +11784,27 @@ MonoBehaviour:
   spinSpeed: 180
   vfxPrefab: {fileID: 2367068729151538741, guid: 7e717ceb63f17e443b924f8152d1984a,
     type: 3}
+  trailSeconds: 0.17
+  trailWidth: 0.5
+  trailColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+  trailGapShare: 0.4
+  branchTrailLength: 1.35
+  branchGlowWidth: 2
+  branchSparks: 40
+  sparkSize: 0.18
+  taintedColor: {r: 1.1, g: 0.3, b: 1.5, a: 1}
+  collectorColor: {r: 1.5, g: 1, b: 0.3, a: 1}
+  pureColor: {r: 0.35, g: 1.5, b: 0.7, a: 1}
+  afterimageLength: 3.5
+  afterimageStrength: 0.14
+  outlineColors:
+  - {r: 0.3, g: 0.65, b: 1, a: 1}
+  - {r: 0.72, g: 0.38, b: 1, a: 1}
+  outlineWidth: 0.003
+  outlineBrightness: 1.3
+  afterimageGapShare: 0.7
+  pureTrailLength: 0.6
+  pureAfterimage: 0.45
   pureTrailPrefab: {fileID: 8852380287587554198, guid: b43b8245815d41ca896de1ea3fd4bdea,
     type: 3}
   taintedTrailPrefab: {fileID: 4427340362085229835, guid: 4b819bc00fda479db4438cd2de4ff5e7,
@@ -11810,6 +11831,8 @@ MonoBehaviour:
   level: 0
   dropEvery: 2
   maxMines: 3
+  replaceOldest: 1
+  replaceDistance: 2
   baseDamage: 18
   damagePerLevel: 6
   baseRadius: 6
@@ -11836,6 +11859,15 @@ MonoBehaviour:
   purifyMineModelPrefab: {fileID: 2370848261851619746, guid: 2be04d808058f2644be4e2e5d197293a,
     type: 3}
   purifyMineScale: 100
+  nuclearColor: {r: 1.9, g: 0.22, b: 0.16, a: 1}
+  modifiedColor: {r: 1.8, g: 1.4, b: 0.22, a: 1}
+  purifyColor: {r: 0.3, g: 1.8, b: 0.55, a: 1}
+  beaconHeight: 3.2
+  beaconWidth: 0.14
+  rippleReach: 2.2
+  ripples: 3
+  rippleSeconds: 2.4
+  rippleWidth: 0.09
   mineCapChange: 0
   dropEveryMultiplier: 1
   mineSizeMultiplier: 1
@@ -45773,7 +45805,11 @@ MonoBehaviour:
   ambushRing: {x: 6, y: 13}
   testStartInVoid: 0
   testStartAtAltar: 0
-  testPlayEnding: 1
+  testPlayEnding: 0
+  testEndingThisLevelOnly: 0
+  purifiedGround: {fileID: 0}
+  extraPlants: 45
+  extraPlantSize: {x: 0.3, y: 1.25}
   pollution:
     airStart: 25
     waterStart: 20
