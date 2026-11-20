@@ -6,6 +6,12 @@ using UnityEngine;
 /// The Lv 5 branches (set by SkillUpgradeUI) merge them into one big shard,
 /// add more and spin them faster, or split them into two rings turning
 /// opposite ways.
+///
+/// Every shard draws a streak behind it (ShardTrail): white at first,
+/// wider, brighter, coloured and throwing sparks once a branch is taken.
+/// Shards and streaks are placed after everything has moved for the frame,
+/// so they stay on a true circle round the player however it moves.
+[DefaultExecutionOrder(-50)]
 public class PlayerOrbShield : MonoBehaviour
 {
     public int level;
@@ -27,10 +33,30 @@ public class PlayerOrbShield : MonoBehaviour
     public float spinSpeed = 180f;
     public GameObject vfxPrefab; // attached as a child of each orb, not a one-shot burst
 
+    [Header("Streak behind each shard")]
+    [Tooltip("How long a streak is: the way a shard covers in this many seconds.")]
+    public float trailSeconds = 0.28f;
+    [Tooltip("Width of the streak at the shard, in metres.")]
+    public float trailWidth = 0.5f;
+    [Tooltip("Colour and brightness of the plain streak (above 1 it blooms).")]
+    [ColorUsage(false, true)] public Color trailColor = new Color(1.3f, 1.3f, 1.3f);
+
+    [Header("Streak once a Lv 5 branch is taken")]
+    [Tooltip("The streak gets this much longer.")]
+    public float branchTrailLength = 1.7f;
+    [Tooltip("The coloured glow round the white streak is this many times its width.")]
+    public float branchGlowWidth = 2.6f;
+    [Tooltip("Sparks thrown off each shard, a second.")]
+    public float branchSparks = 70f;
+    public float sparkSize = 0.22f;
+    [ColorUsage(false, true)] public Color taintedColor = new Color(1.9f, 0.5f, 2.6f);
+    [ColorUsage(false, true)] public Color collectorColor = new Color(2.6f, 1.7f, 0.5f);
+    [ColorUsage(false, true)] public Color pureColor = new Color(0.6f, 2.6f, 1.2f);
+
     [Header("Lv 5 looks (optional)")]
-    [Tooltip("Pure Shards: trail behind each shard (e.g. green).")]
+    [Tooltip("No longer used: the streaks above took the trail prefabs' place.")]
     public GameObject pureTrailPrefab;
-    [Tooltip("Tainted Core: trail behind the big shard (e.g. a strong dark grey one).")]
+    [Tooltip("No longer used: the streaks above took the trail prefabs' place.")]
     public GameObject taintedTrailPrefab;
     [Tooltip("Tainted Core: halo kept round the big shard.")]
     public GameObject taintedAuraPrefab;
@@ -50,6 +76,7 @@ public class PlayerOrbShield : MonoBehaviour
     private const float OuterRing = 1.6f;
 
     private readonly List<GameObject> orbs = new List<GameObject>();
+    private readonly List<ShardTrail> trails = new List<ShardTrail>();
     private readonly Dictionary<GameObject, float> lastHitAt = new Dictionary<GameObject, float>();
     private float angle;
     private float spin;
@@ -75,6 +102,7 @@ public class PlayerOrbShield : MonoBehaviour
         {
             foreach (var orb in orbs) if (orb != null) Destroy(orb);
             orbs.Clear();
+            trails.Clear();
             builtMerged = merged;
             builtTwoRings = twoRings;
         }
@@ -90,6 +118,7 @@ public class PlayerOrbShield : MonoBehaviour
             int last = orbs.Count - 1;
             if (orbs[last] != null) Destroy(orbs[last]);
             orbs.RemoveAt(last);
+            trails.RemoveAt(last);
         }
 
         if (orbs.Count == 0) return;
@@ -100,10 +129,31 @@ public class PlayerOrbShield : MonoBehaviour
         CheckHits();
     }
 
+    /// Once more after the player (and anything pushing it) has moved this
+    /// frame, so the shards are never a step behind.
+    private void LateUpdate()
+    {
+        if (orbs.Count > 0) PlaceOrbs();
+    }
+
+    /// The colour of the branch taken, or black while there is none.
+    private Color BranchColor
+    {
+        get
+        {
+            if (merged) return taintedColor;
+            if (twoRings) return pureColor;
+            if (extraShards > 0) return collectorColor;
+            return Color.black;
+        }
+    }
+
     private void PlaceOrbs()
     {
         int inner = twoRings ? (orbs.Count + 1) / 2 : orbs.Count;
         int outer = orbs.Count - inner;
+        Color branchColor = BranchColor;
+        bool branch = branchColor.maxColorComponent > 0.001f;
 
         for (int i = 0; i < orbs.Count; i++)
         {
@@ -115,6 +165,14 @@ public class PlayerOrbShield : MonoBehaviour
             float distance = orbitDistance * (onOuter ? OuterRing : 1f) * PlayerStats.AreaOf(this);
             orbs[i].transform.position = transform.position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * distance;
             orbs[i].transform.rotation = Quaternion.Euler(0f, spin, 0f);
+
+            // The streak: a piece of this same circle, behind the shard.
+            float turn = rotSpeed * speedMultiplier * (onOuter ? -1f : 1f);
+            float arc = Mathf.Clamp(turn * trailSeconds * (branch ? branchTrailLength : 1f), -5.5f, 5.5f);
+            float width = trailWidth * SizeFactor;
+            trails[i].Draw(transform.position, distance, a, arc, width, trailColor,
+                           branchColor, branch ? width * branchGlowWidth : 0f,
+                           branch ? branchSparks * (merged ? 2f : 1f) : 0f, sparkSize * SizeFactor);
         }
     }
 
@@ -145,17 +203,10 @@ public class PlayerOrbShield : MonoBehaviour
 
         // Lv 5 looks follow the shard as their own objects, so they fade
         // out instead of being cut off when it is rebuilt.
-        if (merged)
-        {
-            TrailFollow.Attach(taintedTrailPrefab, orb.transform);
-            TrailFollow.Attach(taintedAuraPrefab, orb.transform);
-        }
-        else if (twoRings)
-        {
-            TrailFollow.Attach(pureTrailPrefab, orb.transform);
-        }
+        if (merged) TrailFollow.Attach(taintedAuraPrefab, orb.transform);
 
         orbs.Add(orb);
+        trails.Add(ShardTrail.Create(orb.transform));
     }
 
     /// Distances are along the ground, to the edge of each enemy's body,
