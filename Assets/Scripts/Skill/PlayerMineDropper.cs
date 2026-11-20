@@ -3,13 +3,18 @@ using UnityEngine;
 
 /// Land Mine: every dropEvery seconds a mine is laid at the player's feet,
 /// up to maxMines waiting at once. Mines stay until an enemy sets them
-/// off. Damage and blast radius grow with the level; the Lv 5 branches
+/// off, or - once all are laid and the player moves on - until the oldest
+/// is taken away to make room for a new one. Damage and blast radius grow with the level; the Lv 5 branches
 /// (set by SkillUpgradeUI) change the mines.
 public class PlayerMineDropper : MonoBehaviour
 {
     public int level;
     public float dropEvery = 2f;
     public int maxMines = 3;
+    [Tooltip("With every mine laid, the next one takes the oldest one's place (it is removed without going off). Off: nothing more is laid until one goes off.")]
+    public bool replaceOldest = true;
+    [Tooltip("A mine is only replaced once the player is this far from the newest one, in metres.")]
+    public float replaceDistance = 2f;
 
     public float baseDamage = 18f;
     public float damagePerLevel = 6f;
@@ -84,7 +89,23 @@ public class PlayerMineDropper : MonoBehaviour
         timer = PlayerStats.NextCooldown(this, dropEvery * dropEveryMultiplier * PlayerStats.CooldownOf(this));
 
         mines.RemoveAll(m => m == null); // set off since
-        if (mines.Count < MaxMines) DropMine();
+
+        // Full: as long as the player keeps moving, the oldest mine makes
+        // way for a new one. Standing still (still by the newest mine)
+        // lays nothing, so mines don't pile up on one spot.
+        if (mines.Count >= MaxMines)
+        {
+            if (!replaceOldest) return;
+            Vector3 away = transform.position - mines[mines.Count - 1].transform.position;
+            away.y = 0f;
+            if (away.magnitude < replaceDistance) return;
+            while (mines.Count >= MaxMines)
+            {
+                Destroy(mines[0]);
+                mines.RemoveAt(0);
+            }
+        }
+        DropMine();
     }
 
     /// Lifts 'go' so the lowest point of its model is at 'groundY' (a model

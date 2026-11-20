@@ -425,7 +425,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Land Mine",
-                description = "Every 2 s a mine is laid at your feet (up to 3 waiting) that blows up when enemies touch it. More damage and blast area per level.",
+                description = "Every 2 s a mine is laid at your feet that blows up when enemies touch it. Up to 3 wait at once; as you move on, a new one replaces the oldest. More damage and blast area per level.",
                 category = Category.Fast,
                 pollution = new[] { Soil(3), Waste(1) },
                 apply = () => { if (playerMineDropper != null) playerMineDropper.level += 1; },
