@@ -26,6 +26,7 @@ public class CorrosiveCloud : MonoBehaviour
 
     private Material areaMaterial;
     private Color areaColor;
+    private bool areaGlows;
     private float age;
     private float fadeTimer;
     private float linger;
@@ -36,8 +37,8 @@ public class CorrosiveCloud : MonoBehaviour
     public bool IsGone => gone;
 
     /// A damage zone on the ground at 'position': an object holding the
-    /// zone and a flat disc showing its area (in 'material', or a plain
-    /// 'fallback' colour). Used for toxic clouds and for Land Mine's
+    /// zone and what shows its area: a flat disc in 'material', or with
+    /// no material a circle of light in the 'fallback' colour. Used for toxic clouds and for Land Mine's
     /// radiation.
     public static CorrosiveCloud Create(Vector3 position, float radius, float damagePerTick, float tickInterval,
                                         float duration, Material material, Color fallback, string name = "CorrosiveCloud")
@@ -45,30 +46,91 @@ public class CorrosiveCloud : MonoBehaviour
         var go = new GameObject(name);
         go.transform.position = position;
 
-        GameObject disc = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        disc.name = "Area";
-        Destroy(disc.GetComponent<Collider>());
-        disc.transform.SetParent(go.transform, false);
-        disc.transform.localPosition = Vector3.up * 0.04f;
-        disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-        disc.transform.localScale = Vector3.one * (radius * 2f);
-
-        var rend = disc.GetComponent<Renderer>();
-        if (material != null) rend.material = material;
-        else if (rend != null) rend.material.color = fallback;
-
         var zone = go.AddComponent<CorrosiveCloud>();
-        if (rend != null)
+
+        // Without a material of its own the area is marked by a circle of
+        // light in the fallback colour: a bright rim, faintly filled in.
+        Material glow = material == null ? Resources.Load<Material>("ShardTrail") : null;
+        if (glow != null)
         {
-            zone.areaMaterial = rend.material;
-            zone.areaColor = zone.areaMaterial.HasProperty(BaseColor) ? zone.areaMaterial.GetColor(BaseColor) : zone.areaMaterial.color;
+            var ring = new GameObject("Area");
+            ring.transform.SetParent(go.transform, false);
+            ring.transform.localPosition = Vector3.up * 0.06f;
+            ring.AddComponent<MeshFilter>().sharedMesh = CircleMesh(radius);
+            var ringRenderer = ring.AddComponent<MeshRenderer>();
+            ringRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            ringRenderer.receiveShadows = false;
+            zone.areaMaterial = new Material(glow);
+            ringRenderer.sharedMaterial = zone.areaMaterial;
+            zone.areaColor = fallback;
+            zone.areaGlows = true;
             zone.SetAreaAlpha(0f);
+        }
+        else
+        {
+            GameObject disc = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            disc.name = "Area";
+            Destroy(disc.GetComponent<Collider>());
+            disc.transform.SetParent(go.transform, false);
+            disc.transform.localPosition = Vector3.up * 0.04f;
+            disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            disc.transform.localScale = Vector3.one * (radius * 2f);
+
+            var rend = disc.GetComponent<Renderer>();
+            if (material != null) rend.material = material;
+            else if (rend != null) rend.material.color = fallback;
+            if (rend != null)
+            {
+                zone.areaMaterial = rend.material;
+                zone.areaColor = zone.areaMaterial.HasProperty(BaseColor) ? zone.areaMaterial.GetColor(BaseColor) : zone.areaMaterial.color;
+                zone.SetAreaAlpha(0f);
+            }
         }
         zone.radius = radius;
         zone.damagePerTick = damagePerTick;
         zone.tickInterval = tickInterval;
         zone.duration = duration;
         return zone;
+    }
+
+    /// A flat circle of 'radius' lying on the ground: faint in the middle,
+    /// a bright line just inside the edge, nothing beyond it. (The glow
+    /// shader reads how bright each part is from the points' alpha.)
+    private static Mesh CircleMesh(float radius)
+    {
+        const int sides = 72;
+        float[] rings = { 0.86f, 0.955f, 1f };
+        float[] strength = { 0.42f, 1f, 0f };
+        var points = new Vector3[1 + rings.Length * sides];
+        var colors = new Color[points.Length];
+        var triangles = new int[sides * 3 + (rings.Length - 1) * sides * 6];
+        points[0] = Vector3.zero;
+        colors[0] = new Color(1f, 1f, 1f, 0.3f);
+        int t = 0;
+        for (int r = 0; r < rings.Length; r++)
+        {
+            for (int i = 0; i < sides; i++)
+            {
+                float a = i * Mathf.PI * 2f / sides;
+                int p = 1 + r * sides + i, next = 1 + r * sides + (i + 1) % sides;
+                points[p] = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (radius * rings[r]);
+                colors[p] = new Color(1f, 1f, 1f, strength[r]);
+                if (r == 0)
+                {
+                    triangles[t++] = 0; triangles[t++] = next; triangles[t++] = p;
+                }
+                else
+                {
+                    int below = p - sides, belowNext = next - sides;
+                    triangles[t++] = below; triangles[t++] = belowNext; triangles[t++] = p;
+                    triangles[t++] = p; triangles[t++] = belowNext; triangles[t++] = next;
+                }
+            }
+        }
+        var mesh = new Mesh { name = "AreaCircle" };
+        mesh.vertices = points; mesh.colors = colors; mesh.triangles = triangles;
+        mesh.RecalculateBounds();
+        return mesh;
     }
 
     /// Height of the ground for a zone of 'radius' at 'center': the highest
@@ -171,6 +233,13 @@ public class CorrosiveCloud : MonoBehaviour
         if (areaMaterial == null) return;
 
         Color c = areaColor;
+        if (areaGlows)
+        {
+            // Light added to the ground: dimmed, not made see-through.
+            float strength = c.a * k;
+            areaMaterial.SetColor("_Color", new Color(c.r * strength, c.g * strength, c.b * strength, 1f));
+            return;
+        }
         c.a *= k;
         if (areaMaterial.HasProperty(BaseColor)) areaMaterial.SetColor(BaseColor, c);
         else areaMaterial.color = c;
