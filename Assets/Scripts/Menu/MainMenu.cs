@@ -10,7 +10,8 @@ using UnityEngine.UI;
 ///  - Main Page: Start Game, Settings and Exit.
 ///  - Character Page (opened by Start Game): the characters make their
 ///    entrance one at a time (CharacterSelect); Next, Confirm and Back.
-///  - Stage Page (opened by Confirm): one button per stage, and Back.
+///  - Stage Page (opened by Confirm): a screen of its own with a cover
+///    card per stage (StageSelect), and Back.
 ///
 /// A stage button loads its scene with the chosen character. A stage whose
 /// scene isn't in Build Settings is greyed out. Exit asks first. Settings
@@ -108,6 +109,9 @@ public class MainMenu : MonoBehaviour
         RefreshCharacter();
         ShowMain();
     }
+
+    /// Back from the stage page: to the characters, when there is such a page.
+    public void BackFromStages() { if (characterPage != null) ShowCharacters(); else ShowMain(); }
 
     public void ShowMain() { Show(mainPage); }
     public void ShowCharacters() { Show(characterPage); }

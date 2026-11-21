@@ -1830,6 +1830,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1900000054}
+  - component: {fileID: 1980000001}
   m_Layer: 5
   m_Name: StagePage
   m_TagString: Untagged
@@ -9491,3 +9492,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   color: {r: 0.4, g: 0.56, b: 0.37, a: 1}
+--- !u!114 &1980000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000053}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3077f9096d784faca407f05a42b42996, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  stages:
+  - title: City
+    sceneName: Stage1-City
+    blurb: 'Abandoned streets, where the surge first breaks out.'
+    cover: {fileID: 0}
+    tint: {r: 0.35, g: 0.5, b: 0.7, a: 1}
+  - title: Sewer
+    sceneName: Stage2-Sewer
+    blurb: 'Dark tunnels under the city, thick with waste.'
+    cover: {fileID: 0}
+    tint: {r: 0.3, g: 0.62, b: 0.55, a: 1}
+  - title: Forest
+    sceneName: Stage3-Forest
+    blurb: 'Purify the sources that are poisoning the woods.'
+    cover: {fileID: 0}
+    tint: {r: 0.4, g: 0.68, b: 0.32, a: 1}
+  - title: Source Land
+    sceneName: Stage4-Source
+    blurb: 'Twenty waves at the heart of the pollution.'
+    cover: {fileID: 0}
+    tint: {r: 0.62, g: 0.35, b: 0.75, a: 1}
