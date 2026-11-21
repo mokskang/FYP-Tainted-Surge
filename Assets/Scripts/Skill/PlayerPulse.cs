@@ -42,7 +42,13 @@ public class PlayerPulse : MonoBehaviour
     public float bladeSpeed = 20f;
     [Tooltip("How wide a blade cuts (enemies whose body is within half of this either side are hit).")]
     public float bladeWidth = 1.4f;
+    [Tooltip("The old look, used while Energy Wave is off.")]
     public GameObject bladeVfxPrefab;
+    [Tooltip("The new blade: a crescent of light running along the ground.")]
+    [ColorUsage(false, true)] public Color bladeColor = new Color(0.75f, 1.25f, 1.5f);
+    [Tooltip("Its height in metres, and its width as so many times the width it cuts.")]
+    public float bladeHeight = 1.9f;
+    public float bladeLookWidth = 1.7f;
 
     [Header("Aftershock (Neutral)")]
     public bool aftershock;
@@ -80,7 +86,14 @@ public class PlayerPulse : MonoBehaviour
 
     private void Emit()
     {
-        if (blades) Blades();
+        if (blades)
+        {
+            Blades();
+            // The flash they burst out of.
+            if (energyWave)
+                AirPulseWave.Spawn(new Vector3(transform.position.x, PlayerMove.FeetY(transform), transform.position.z),
+                                   Radius * 0.22f, bladeColor, 0.3f, 0f, 0, 0.9f);
+        }
         else Blast(1f);
 
         if (aftershock && !blades) aftershockTimer = aftershockDelay;
@@ -135,11 +148,12 @@ public class PlayerPulse : MonoBehaviour
         int n = Mathf.Max(1, bladeCount);
         float first = Random.Range(0f, 360f);
         Vector3 from = transform.position;
-        from.y = PlayerMove.FeetY(transform) + 0.6f;
+        from.y = PlayerMove.FeetY(transform) + (energyWave ? 0f : 0.6f);    // the new blades run along the ground
         for (int i = 0; i < n; i++)
         {
             Vector3 dir = Quaternion.Euler(0f, first + 360f * i / n, 0f) * Vector3.forward;
-            AirBlade.Launch(from, dir, Radius, bladeSpeed, bladeWidth, Damage * bladeDamageMultiplier, bladeVfxPrefab);
+            AirBlade.Launch(from, dir, Radius, bladeSpeed, bladeWidth, Damage * bladeDamageMultiplier,
+                            energyWave ? null : bladeVfxPrefab, bladeColor, bladeHeight, bladeLookWidth);
         }
     }
 }
