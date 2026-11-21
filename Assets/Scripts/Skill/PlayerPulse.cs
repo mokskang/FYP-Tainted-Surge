@@ -13,6 +13,20 @@ public class PlayerPulse : MonoBehaviour
     public float baseInterval = 3f;
     public float baseRadius = 15f;
     public float baseDamage = 10f;
+    [Header("The blast's look (AirPulseWave: drawn in code)")]
+    [Tooltip("Off: the old ring material and effect prefab below are used instead.")]
+    public bool energyWave = true;
+    [ColorUsage(false, true)] public Color waveColor = new Color(0.75f, 1.25f, 1.5f);
+    [Tooltip("The follow-up blast (Aftershock) in its own colour.")]
+    [ColorUsage(false, true)] public Color aftershockColor = new Color(1.4f, 1.05f, 0.6f);
+    [Tooltip("How long the wave takes to reach the edge of the blast.")]
+    public float waveSeconds = 0.5f;
+    [Tooltip("Height of the wall of light on the wave's front, in metres (0 = flat).")]
+    public float waveHeight = 1.4f;
+    [Tooltip("Streaks of air thrown out with the wave.")]
+    public int waveStreaks = 60;
+
+    [Header("The old look (used while Energy Wave is off)")]
     [Tooltip("A flat expanding ring drawn under the blast. Empty: none (the effect below shows the blast).")]
     public Material pulseMaterial;
     [Tooltip("The blast's effect, played once and sized to the blast.")]
@@ -83,8 +97,15 @@ public class PlayerPulse : MonoBehaviour
         float radius = Radius * scale;
         float damage = Damage * scale;
 
-        if (pulseMaterial != null) ShockwaveEffect.Spawn(transform.position, radius, 0.4f, pulseMaterial);
-        var vfx = VfxSpawner.Spawn(vfxPrefab, transform.position, Quaternion.identity);
+        if (energyWave)
+        {
+            Vector3 ground = new Vector3(transform.position.x, PlayerMove.FeetY(transform), transform.position.z);
+            bool follow = scale < 1f;
+            AirPulseWave.Spawn(ground, radius, follow ? aftershockColor : waveColor, waveSeconds * Mathf.Lerp(0.7f, 1f, scale),
+                               waveHeight * scale, Mathf.RoundToInt(waveStreaks * scale), follow ? 0.8f : 1f);
+        }
+        else if (pulseMaterial != null) ShockwaveEffect.Spawn(transform.position, radius, 0.4f, pulseMaterial);
+        var vfx = energyWave ? null : VfxSpawner.Spawn(vfxPrefab, transform.position, Quaternion.identity);
         if (vfx != null)
         {
             if (vfxRadius > 0f) vfx.transform.localScale = Vector3.one * (radius / vfxRadius);
