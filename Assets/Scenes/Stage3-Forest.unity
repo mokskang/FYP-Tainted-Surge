@@ -7219,6 +7219,27 @@ MonoBehaviour:
   spinSpeed: 180
   vfxPrefab: {fileID: 2367068729151538741, guid: 7e717ceb63f17e443b924f8152d1984a,
     type: 3}
+  trailSeconds: 0.17
+  trailWidth: 0.5
+  trailColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+  trailGapShare: 0.4
+  branchTrailLength: 1.35
+  branchGlowWidth: 2
+  branchSparks: 40
+  sparkSize: 0.18
+  taintedColor: {r: 1.1, g: 0.3, b: 1.5, a: 1}
+  collectorColor: {r: 1.5, g: 1, b: 0.3, a: 1}
+  pureColor: {r: 0.35, g: 1.5, b: 0.7, a: 1}
+  afterimageLength: 3.5
+  afterimageStrength: 0.14
+  outlineColors:
+  - {r: 0.3, g: 0.65, b: 1, a: 1}
+  - {r: 0.72, g: 0.38, b: 1, a: 1}
+  outlineWidth: 0.003
+  outlineBrightness: 1.3
+  afterimageGapShare: 0.7
+  pureTrailLength: 0.6
+  pureAfterimage: 0.45
   pureTrailPrefab: {fileID: 8852380287587554198, guid: b43b8245815d41ca896de1ea3fd4bdea,
     type: 3}
   taintedTrailPrefab: {fileID: 4427340362085229835, guid: 4b819bc00fda479db4438cd2de4ff5e7,
@@ -7245,6 +7266,8 @@ MonoBehaviour:
   level: 0
   dropEvery: 2
   maxMines: 3
+  replaceOldest: 1
+  replaceDistance: 2
   baseDamage: 18
   damagePerLevel: 6
   baseRadius: 6
@@ -7271,6 +7294,15 @@ MonoBehaviour:
   purifyMineModelPrefab: {fileID: 2370848261851619746, guid: 2be04d808058f2644be4e2e5d197293a,
     type: 3}
   purifyMineScale: 100
+  nuclearColor: {r: 1.9, g: 0.22, b: 0.16, a: 1}
+  modifiedColor: {r: 1.8, g: 1.4, b: 0.22, a: 1}
+  purifyColor: {r: 0.3, g: 1.8, b: 0.55, a: 1}
+  beaconHeight: 3.2
+  beaconWidth: 0.14
+  rippleReach: 2.2
+  ripples: 3
+  rippleSeconds: 2.4
+  rippleWidth: 0.09
   mineCapChange: 0
   dropEveryMultiplier: 1
   mineSizeMultiplier: 1
@@ -7379,6 +7411,12 @@ MonoBehaviour:
   baseInterval: 3
   baseRadius: 15
   baseDamage: 10
+  energyWave: 1
+  waveColor: {r: 0.75, g: 1.25, b: 1.5, a: 1}
+  aftershockColor: {r: 1.4, g: 1.05, b: 0.6, a: 1}
+  waveSeconds: 0.5
+  waveHeight: 1.4
+  waveStreaks: 60
   pulseMaterial: {fileID: 0}
   vfxPrefab: {fileID: 9080140021571130472, guid: 82066d902ed0dd6488ddfd32eb994801,
     type: 3}
@@ -7389,6 +7427,9 @@ MonoBehaviour:
   bladeSpeed: 20
   bladeWidth: 1.4
   bladeVfxPrefab: {fileID: 0}
+  bladeColor: {r: 0.75, g: 1.25, b: 1.5, a: 1}
+  bladeHeight: 1.9
+  bladeLookWidth: 1.7
   aftershock: 0
   aftershockDelay: 0.5
   aftershockScale: 0.6
@@ -28539,107 +28580,107 @@ MonoBehaviour:
       TangentIn:
         x: -0
         y: -0
-        z: -9.511787
+        z: -10.324081
       TangentOut:
         x: 0
         y: 0
-        z: 7.9975753
+        z: 10.4374075
       Rotation:
         value:
-          x: 0.000000014754944
-          y: 0.93864733
-          z: -0.000000005421277
-          w: -0.3448788
+          x: 0.000000014791934
+          y: 0.94535106
+          z: -0.000000005101782
+          w: -0.32605436
     - Position:
-        x: -88.976074
+        x: -90.376076
         y: 0
-        z: -92.94757
+        z: -103.44757
       TangentIn:
         x: -0
         y: -0
-        z: -7.4443736
+        z: -8.524998
       TangentOut:
         x: 0
         y: 0
-        z: 6.8979797
+        z: 5.281108
       Rotation:
         value:
-          x: 0.000000007768094
-          y: 0.97774744
-          z: -0.0000000016667202
-          w: -0.20978524
+          x: 0.000000007703621
+          y: 0.9795471
+          z: -0.0000000015824495
+          w: -0.20121495
     - Position:
-        x: -97.77608
+        x: -96.57607
         y: 0
-        z: -110.847565
+        z: -114.74757
       TangentIn:
         x: -0
         y: -0
-        z: -6.75006
+        z: -4.843759
       TangentOut:
         x: 0
         y: 0
-        z: 7.972772
+        z: 7.2433505
       Rotation:
         value:
-          x: 0.018990688
-          y: 0.9183928
-          z: -0.0039975555
-          w: -0.3951937
+          x: 0.018361226
+          y: 0.9112664
+          z: -0.004241602
+          w: -0.411386
     - Position:
         x: -123.376076
         y: 0.39999962
-        z: -121.74757
+        z: -125.347565
       TangentIn:
         x: -0
         y: -0
-        z: -9.232478
+        z: -9.884861
       TangentOut:
         x: 0
         y: 0
-        z: 9.680339
+        z: 11.346438
       Rotation:
         value:
-          x: 0.007943719
-          y: 0.7635454
-          z: 0.010231756
-          w: -0.64562434
+          x: 0.0064314203
+          y: 0.74230725
+          z: 0.009185154
+          w: -0.66996574
     - Position:
-        x: -153.87607
+        x: -160.77608
         y: 1.5
-        z: -119.64757
+        z: -118.847565
       TangentIn:
         x: -0
         y: -0
-        z: -11.613738
+        z: -14.398955
       TangentOut:
         x: 0
         y: 0
-        z: 15.573035
+        z: 19.06562
       Rotation:
         value:
-          x: -0.0014139279
-          y: -0.6435509
-          z: -0.0017131018
-          w: 0.76540005
+          x: -0.0009177289
+          y: -0.6231389
+          z: -0.0014349819
+          w: 0.7821093
     - Position:
-        x: -206.77608
+        x: -224.77608
         y: 0
-        z: -104.64757
+        z: -100.54756
       TangentIn:
         x: -0
         y: -0
-        z: -5.500601
+        z: -6.658183
       TangentOut:
         x: 0
         y: 0
-        z: 5.500601
+        z: 6.658183
       Rotation:
         value:
-          x: 0.010568486
-          y: -0.60294247
-          z: 0.008632222
-          w: 0.79766804
+          x: 0.008710305
+          y: -0.6020791
+          z: 0.0071591963
+          w: 0.79835683
     m_MetaData:
     - Mode: 0
       Tension: 0.5
@@ -28791,71 +28832,71 @@ MonoBehaviour:
       TangentIn:
         x: -0
         y: -0
-        z: -3.389324
+        z: -3.417836
       TangentOut:
         x: 0
         y: 0
-        z: 3.389324
+        z: 3.417836
       Rotation:
         value:
-          x: 0.000000024792246
-          y: 0.8363731
-          z: 0.000000051035915
-          w: -0.5481607
+          x: -0.000000006131646
+          y: 0.8869786
+          z: 0.000000003192475
+          w: -0.4618103
     - Position:
-        x: -43.25392
-        y: 0.0000038146973
-        z: -113.57231
+        x: -40.17607
+        y: 0
+        z: -119.64757
       TangentIn:
         x: -0
         y: -0
-        z: -8.923427
+        z: -8.944154
       TangentOut:
         x: 0
         y: 0
-        z: 5.993005
+        z: 6.5919123
       Rotation:
         value:
-          x: -0.009853287
-          y: 0.78225285
-          z: 0.016056446
-          w: -0.6226761
+          x: -0.010168804
+          y: 0.78085816
+          z: 0.015588011
+          w: -0.6244311
     - Position:
-        x: -58.52353
-        y: 0.38618088
-        z: -114.20501
+        x: -58.476074
+        y: 0.39999962
+        z: -116.54756
       TangentIn:
         x: -0
         y: -0
-        z: -5.881752
+        z: -7.0940404
       TangentOut:
         x: 0
         y: 0
-        z: 9.167663
+        z: 9.668877
       Rotation:
         value:
-          x: -0.0031929046
-          y: -0.599894
-          z: -0.0022797193
-          w: 0.80007
+          x: -0.0021698307
+          y: -0.6020164
+          z: -0.0012790622
+          w: 0.79847986
     - Position:
-        x: -88.976074
+        x: -90.376076
         y: 0
-        z: -92.94757
+        z: -103.44757
       TangentIn:
         x: -0
         y: -0
-        z: -3.7140076
+        z: -3.4487388
       TangentOut:
         x: 0
         y: 0
-        z: 3.7140076
+        z: 3.4487388
       Rotation:
         value:
-          x: 0.0047171577
-          y: -0.46238354
-          z: 0.002198264
-          w: 0.8866648
+          x: 0.005483105
+          y: -0.5568173
+          z: 0.0022356932
+          w: 0.83061385
     m_MetaData:
     - Mode: 0
       Tension: 0.5
