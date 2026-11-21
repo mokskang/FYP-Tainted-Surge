@@ -1439,6 +1439,7 @@ public class SkillUpgradeUI : MonoBehaviour
 
     private void PickSkill(SkillOption skill)
     {
+        AudioManager.Play("SkillPick");
         // A pair shares its level; only the picked half's effects apply,
         // including the max bonus when this pick reaches MaxLevel.
         if (skill.pair != null)
@@ -1503,6 +1504,7 @@ public class SkillUpgradeUI : MonoBehaviour
 
     private void PickBranch(SkillOption skill, SkillBranch branch)
     {
+        AudioManager.Play("BranchPick");
         skill.chosenBranch = branch;
         branch.apply?.Invoke();
         if (PollutionManager.Instance != null)

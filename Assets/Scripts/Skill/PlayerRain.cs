@@ -121,6 +121,7 @@ public class PlayerRain : MonoBehaviour
 
     private void StartWave()
     {
+        AudioManager.Play("RainStart", 0.7f);
         waveTimer = rainDuration;
         waveArea = PlayerStats.AreaOf(this); // fixed for the wave, so the clouds don't resize mid-rain
         tickTimer = 0f; // the first drops hit straight away

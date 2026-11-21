@@ -66,6 +66,7 @@ public class VoidScene : MonoBehaviour
     /// Takes the player out of the map and into the void.
     public void Enter(Transform who)
     {
+        AudioManager.PlayMusic("FinalBoss");
         if (hideOnEnter != null)
             foreach (GameObject go in hideOnEnter)
                 if (go != null) go.SetActive(false);

@@ -275,6 +275,8 @@ public class LevelManager : MonoBehaviour
         }
 
         State = result;
+        AudioManager.Play(result == LevelState.Won ? "Win" : "Lose", 1f, 0f);
+        AudioManager.StopLoop("FlameLoop");
         Time.timeScale = 0f;
 
         if (Ended != null) Ended(result);

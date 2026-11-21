@@ -48,6 +48,7 @@ public class PlayerXP : MonoBehaviour
         {
             xp -= XpToNextLevel;
             level++;
+            AudioManager.Play("LevelUp");
             OnLevelUp();
         }
     }

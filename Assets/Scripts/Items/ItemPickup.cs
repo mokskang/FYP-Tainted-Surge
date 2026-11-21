@@ -61,6 +61,7 @@ public class ItemPickup : MonoBehaviour
 
         var items = ItemSystem.Instance;
         if (items != null) items.Grant(items.RandomUnowned());
+        AudioManager.Play("ItemPickup");
         Destroy(gameObject);
     }
 }

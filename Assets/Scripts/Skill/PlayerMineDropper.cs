@@ -120,6 +120,7 @@ public class PlayerMineDropper : MonoBehaviour
 
     private void DropMine()
     {
+        AudioManager.Play("MineDrop", 0.5f);
         // On the ground at the player's feet, not at their middle.
         Vector3 pos = new Vector3(transform.position.x, PlayerMove.FeetY(transform), transform.position.z);
 

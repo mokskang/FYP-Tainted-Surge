@@ -372,6 +372,7 @@ public class EnemyChase : MonoBehaviour
 
         hp -= amount * playerDamageMultiplier * (playerStats != null ? playerStats.DamageMultiplierAgainst(this) : 1f);
         flashTimer = flashDuration;
+        AudioManager.Play("EnemyHit", 0.5f, 0.12f);
 
         if (applyKnockback && target != null)
         {
@@ -387,6 +388,7 @@ public class EnemyChase : MonoBehaviour
         if (hp <= 0f)
         {
             dead = true;
+            AudioManager.Play("EnemyDie", 0.7f, 0.12f);
             if (target != null)
             {
                 var xp = target.GetComponent<PlayerXP>();

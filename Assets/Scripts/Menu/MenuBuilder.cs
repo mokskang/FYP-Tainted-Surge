@@ -87,6 +87,7 @@ public static class MenuBuilder
         colors.disabledColor = style.buttonDisabled;
         colors.fadeDuration = 0.08f;
         button.colors = colors;
+        button.onClick.AddListener(AudioManager.Click);
         if (onClick != null) button.onClick.AddListener(() => onClick());
 
         TMP_Text text = Label(img.transform, label, Mathf.Min(18f, size.y * 0.42f), TextAlignmentOptions.Center, style);

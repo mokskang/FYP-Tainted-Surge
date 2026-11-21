@@ -162,6 +162,7 @@ public class PlayerFlamethrower : MonoBehaviour
     {
         sprayLeft = 0f;
         ShowFlames(false);
+        AudioManager.StopLoop("FlameLoop");
     }
 
     private void OnDestroy()
@@ -231,6 +232,7 @@ public class PlayerFlamethrower : MonoBehaviour
     private void StartSpray()
     {
         sprayLeft = Duration;
+        AudioManager.PlayLoop("FlameLoop", 0.7f);
         sprayTime = 0f;
         ShowFlames(true);
     }
@@ -240,6 +242,7 @@ public class PlayerFlamethrower : MonoBehaviour
         sprayLeft = 0f;
         cooldown = PlayerStats.NextCooldown(this, Cooldown);
         ShowFlames(false);
+        AudioManager.StopLoop("FlameLoop");
     }
 
     /// One tick: every enemy in the main flame or a side flame is hit once.

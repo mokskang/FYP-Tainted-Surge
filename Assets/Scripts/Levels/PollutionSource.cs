@@ -124,6 +124,7 @@ public class PollutionSource : EliteMover
 
     private void OnPurified()
     {
+        AudioManager.Play("SourcePurified", 1f, 0f);
         Purified++;
         All.Remove(this);
 

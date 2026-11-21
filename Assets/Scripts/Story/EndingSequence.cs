@@ -129,14 +129,17 @@ public class EndingSequence : MonoBehaviour
     {
         Time.timeScale = 1f;
 
-        AudioClip clip = Resources.Load<AudioClip>("EndingMusic");
+        // The level's music gives way to the ending's own.
+        AudioManager.StopMusic();
+        AudioClip clip = Resources.Load<AudioClip>(AudioManager.MusicFolder + "/Ending");
+        if (clip == null) clip = Resources.Load<AudioClip>("EndingMusic");
         if (clip != null)
         {
             music.clip = clip;
-            music.volume = GameSettings.MusicVolume;
+            music.volume = GameSettings.MusicVolume * 0.6f;
             music.Play();
         }
-        else Debug.Log("Ending: no audio clip 'EndingMusic' in a Resources folder - it plays without music.");
+        else Debug.Log("Ending: no music 'Ending' in Assets/Resources/Audio/Music - it plays without music.");
 
         // The levels to fly over. Each is loaded in the background while the
         // one before is on screen, and switched in behind the white - so the
@@ -153,6 +156,7 @@ public class EndingSequence : MonoBehaviour
         // 1. The burst, where the hand died.
         HideOtherCanvases();
         EnergyWave burst = EnergyWave.Create(burstAt);
+        AudioManager.Play("EnergyBurst", 1f, 0f);
         burst.trail = 40f;
         for (float t = 0f; t < burstSeconds; t += Time.unscaledDeltaTime)
         {
@@ -285,6 +289,7 @@ public class EndingSequence : MonoBehaviour
         // The wave comes in from behind the start, so its front is already a line when it is first seen.
         Vector3 origin = start - dir * 60f + Vector3.up * 0.2f;
         EnergyWave wave = EnergyWave.Create(origin);
+        AudioManager.Play("EnergyWave", 0.9f, 0.03f);
 
         // What the wave changes in this level as it passes.
         LevelPurify purify = LevelPurify.Collect();

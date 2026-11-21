@@ -325,6 +325,7 @@ public class HandBoss : EliteMover
         {
             case 1:
                 Play("Grab");
+                AudioManager.Play("HandGrab");
                 break;
             case 2:
                 Play("Slam");
@@ -334,6 +335,7 @@ public class HandBoss : EliteMover
                 break;
             case 3:
                 Play("Swipe");
+                AudioManager.Play("HandSwipe");
                 break;
             case 4:
                 Play("Point");
@@ -446,6 +448,7 @@ public class HandBoss : EliteMover
         {
             didHit = true;
             ClearMarks();
+            AudioManager.Play("HandSlam");
 
             float d = Flat(player.position - slamAt).magnitude;
             if (d <= slamOuterRadius)
@@ -519,6 +522,7 @@ public class HandBoss : EliteMover
 
     private void FireVolley(Vector3 tip)
     {
+        AudioManager.Play("HandOrb", 0.8f);
         Vector3 from = tip;
         from.y = GroundY + 0.8f;
         Vector3 aim = Flat(player.position - from);
@@ -561,6 +565,8 @@ public class HandBoss : EliteMover
     private void OnKilled()
     {
         Defeated = true;
+        AudioManager.Play("HandDie", 1f, 0f);
+        AudioManager.StopMusic();
         LastPosition = transform.position;
         Release();
         var pollution = PollutionManager.Instance;

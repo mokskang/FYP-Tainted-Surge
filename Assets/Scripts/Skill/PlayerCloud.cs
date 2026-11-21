@@ -96,6 +96,7 @@ public class PlayerCloud : MonoBehaviour
         pos.y = CorrosiveCloud.GroundY(pos, r, PlayerMove.FeetY(transform));
 
         var cloud = CorrosiveCloud.Create(pos, r, Damage, tickInterval, cloudDuration, zoneMaterial, new Color(0.6f, 0.2f, 0.7f));
+        AudioManager.Play("CloudCast", 0.7f);
         cloud.pullSpeed = pullSpeed;
 
         // The effect sits upright beside the area disc, sized to this

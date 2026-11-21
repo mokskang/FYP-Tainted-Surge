@@ -113,6 +113,7 @@ public class Altar : MonoBehaviour
 
     private void Finish()
     {
+        AudioManager.Play("AltarRepaired", 1f, 0f);
         Repairing = false;
         if (repairedVfx != null) VfxSpawner.Spawn(repairedVfx, transform.position, Quaternion.identity);
         var pm = PollutionManager.Instance;

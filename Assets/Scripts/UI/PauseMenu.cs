@@ -230,6 +230,7 @@ public class PauseMenu : MonoBehaviour
 
     public void Pause()
     {
+        AudioManager.Play("Pause", 0.7f, 0f);
         IsPaused = true;
         Time.timeScale = 0f;
         Refresh();

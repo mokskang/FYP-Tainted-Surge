@@ -115,6 +115,7 @@ public class PlayerHealth : MonoBehaviour
 
         hp -= damage;
         HitBack(damage);
+        AudioManager.Play("PlayerHurt");
         Debug.Log("Player HP: " + hp);
         if (hp <= 0f) Die();
     }
@@ -138,6 +139,7 @@ public class PlayerHealth : MonoBehaviour
     {
         isDead = true;
         Debug.Log("Player died. Press R to restart.");
+        AudioManager.Play("PlayerDie");
 
         var move = GetComponent<PlayerMove>();
         if (move != null) move.enabled = false;

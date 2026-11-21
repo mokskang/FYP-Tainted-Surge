@@ -128,6 +128,7 @@ public class ExpGem : MonoBehaviour
         if (distance <= Mathf.Max(step, CollectDistance))
         {
             player.AddXp(xpValue * player.gemXpMultiplier);
+            AudioManager.Play("GemPickup", 0.45f, 0.15f);
             Destroy(gameObject);
             return true;
         }

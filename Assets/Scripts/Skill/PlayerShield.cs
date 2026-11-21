@@ -169,6 +169,7 @@ public class PlayerShield : MonoBehaviour
 
     private void Burst(Color color)
     {
+        AudioManager.Play("ShieldBlock");
         GameObject burstFx = VfxSpawner.Spawn(burstVfxPrefab, Feet, Quaternion.identity);
         Tint(burstFx, color);
         if (burstFx != null) burstFx.transform.localScale *= PlayerStats.AreaOf(this);

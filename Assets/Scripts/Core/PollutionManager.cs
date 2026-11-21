@@ -329,6 +329,8 @@ public class PollutionManager : MonoBehaviour
         activeBoss = boss;
         activeBossType = type;
         bossActive = true;
+        AudioManager.Play("BossAppear", 1f, 0f);
+        AudioManager.PlayMusic("Boss");
         boss.onKilled = OnBossKilled;
 
         string what = swallowed.Count == 0
@@ -364,6 +366,8 @@ public class PollutionManager : MonoBehaviour
 
     private void OnBossKilled()
     {
+        AudioManager.Play("BossDie", 1f, 0f);
+        AudioManager.SceneMusic();
         PollutionType type = activeBossType;
         if (activeBoss != null && ItemSystem.Instance != null) ItemSystem.Instance.DropAt(activeBoss.transform.position, true);
         EndBossFight();

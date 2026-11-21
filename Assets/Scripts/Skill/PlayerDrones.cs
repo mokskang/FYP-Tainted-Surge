@@ -185,6 +185,7 @@ public class PlayerDrones : MonoBehaviour
 
     private void Launch(Vector3 direction, Transform target, float flightTime)
     {
+        AudioManager.Play("DroneLaunch", 0.5f, 0.1f);
         // The root flies and faces its way; the model inside is only
         // turned so its nose points forward.
         GameObject go;
@@ -223,6 +224,7 @@ public class PlayerDrones : MonoBehaviour
 
     private void OnDroneExploded(Vector3 at)
     {
+        AudioManager.Play("DroneExplode", 0.7f, 0.1f);
         if (noScrap) return;
 
         if (autoRecover)

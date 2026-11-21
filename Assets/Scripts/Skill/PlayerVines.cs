@@ -152,6 +152,7 @@ public class PlayerVines : MonoBehaviour
 
     private void Fire(GameObject pod, GameObject target)
     {
+        AudioManager.Play("VineShot", 0.5f, 0.1f);
         // From above the head, down at the target's middle, so the spike
         // meets its body whatever its size.
         Vector3 from = pod.transform.position;

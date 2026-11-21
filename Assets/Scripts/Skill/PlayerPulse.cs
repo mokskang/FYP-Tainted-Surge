@@ -107,6 +107,7 @@ public class PlayerPulse : MonoBehaviour
     /// The blast: every enemy within the radius is hit and knocked back.
     private void Blast(float scale)
     {
+        AudioManager.Play("PulseBlast", Mathf.Lerp(0.6f, 1f, scale));
         float radius = Radius * scale;
         float damage = Damage * scale;
 
@@ -145,6 +146,7 @@ public class PlayerPulse : MonoBehaviour
     /// each flying out as far as the blast would reach.
     private void Blades()
     {
+        AudioManager.Play("AirBlades");
         int n = Mathf.Max(1, bladeCount);
         float first = Random.Range(0f, 360f);
         Vector3 from = transform.position;

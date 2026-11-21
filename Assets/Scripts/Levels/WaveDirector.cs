@@ -215,6 +215,7 @@ public class WaveDirector : MonoBehaviour
 
     private void BeginWave(int wave)
     {
+        AudioManager.Play("WaveStart", 0.8f, 0f);
         Wave = wave;
         waveTimer = waveSeconds;
 

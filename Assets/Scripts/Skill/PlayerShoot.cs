@@ -229,6 +229,7 @@ public class PlayerShoot : MonoBehaviour
 
     private void Shoot(Vector3 targetPos)
     {
+        AudioManager.Play("Shoot", 0.6f, 0.08f);
         // From the muzzle (or the player) across the ground, but at the
         // target's height, so bullets line up with enemies however high
         // off the ground they are.
