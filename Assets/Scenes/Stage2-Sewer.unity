@@ -7844,9 +7844,9 @@ MonoBehaviour:
   baseDps: 5
   dpsPerLevel: 3
   tickInterval: 0.5
-  rainRadius: 2.5
-  cloudDistance: 4.5
-  cloudHeight: 8
+  rainRadius: 3.5
+  cloudDistance: 5.4
+  cloudHeight: 11.2
   rainVfxDesignHeight: 5
   rainVfxRadius: 1.5
   alwaysSeeThrough: 1
@@ -7857,7 +7857,7 @@ MonoBehaviour:
   cloudFadeColor: {r: 0.45, g: 0.5, b: 0.56, a: 1}
   cloudModelPrefab: {fileID: 5228935844267856491, guid: d31767b3680d22545aa46f42ca7d8151,
     type: 3}
-  cloudScale: 1.6
+  cloudScale: 2.24
   rainVfxPrefab: {fileID: 5168743600247776409, guid: 3913ad9aa1bb02441988595491c05de8,
     type: 3}
   burnVfxPrefab: {fileID: 0}

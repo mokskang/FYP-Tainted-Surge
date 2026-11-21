@@ -17,11 +17,11 @@ public class PlayerRain : MonoBehaviour
     public float dpsPerLevel = 3f;
     public float tickInterval = 0.5f;
     [Tooltip("Rain falls on a circle this wide under each cloud.")]
-    public float rainRadius = 1.5f;
+    public float rainRadius = 2.25f;
     [Tooltip("Clouds sit evenly round the player this far out.")]
-    public float cloudDistance = 3.5f;
+    public float cloudDistance = 4.2f;
     [Tooltip("How high above the player's feet the clouds float. The rain effects reach down to the ground from any height.")]
-    public float cloudHeight = 8f;
+    public float cloudHeight = 11f;
     [Tooltip("The cloud height the rain effects were made for: their splashes and ground haze sit this far below the cloud, and their drops fall this far.")]
     public float rainVfxDesignHeight = 5f;
     [Tooltip("The rain radius the rain effects were made for; they are widened (with more drops) to the real one.")]
@@ -43,7 +43,7 @@ public class PlayerRain : MonoBehaviour
     [Tooltip("Optional cloud model; a flat grey sphere is used when empty. It keeps its own prefab scale.")]
     public GameObject cloudModelPrefab;
     [Tooltip("Multiplies the cloud model's size (not the rain effect's).")]
-    public float cloudScale = 1f;
+    public float cloudScale = 1.4f;
     [Tooltip("Looping rain effect at each cloud (its origin is the cloud's middle; the ground is cloudHeight below). It stops when the wave ends and its last drops still land.")]
     public GameObject rainVfxPrefab;
     [Tooltip("Looping fire effect kept on a burning enemy (Sulfur Rain).")]
