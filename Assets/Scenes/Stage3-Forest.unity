@@ -13391,8 +13391,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e924156922d522a418caaa93c92b08d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  cursorTexture: {fileID: 2800000, guid: 5e6cdb4af7dbdb647a6e6338af99dd9f, type: 3}
-  hotspot: {x: 0, y: 0}
+  cursorTexture: {fileID: 2800000, guid: 208d5d661b02a19499d4499c1faf35b2, type: 3}
+  hotspot: {x: 10, y: 8}
   mode: 0
 --- !u!4 &696304611
 Transform:
