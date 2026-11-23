@@ -188,6 +188,20 @@ public class SkillUpgradeUI : MonoBehaviour
     public Image[] topArtImages = new Image[3];
     public Image[] bottomArtImages = new Image[3];
 
+    [Header("Flat cards (drawn in code)")]
+    [Tooltip("Every card is the same dark rounded panel, told apart only by its category's colour (the line round it, the level dots, the line under the name). Off: the painted card art below.")]
+    public bool flatCards = true;
+    public Color flatPanelColor = new Color(0.07f, 0.085f, 0.095f, 0.97f);
+    [Tooltip("How much of the category's colour is mixed into the panel.")]
+    [Range(0f, 0.5f)] public float flatPanelTint = 0.1f;
+    public Color flatFastColor = new Color(1f, 0f, 0.235f);
+    public Color flatNeutralColor = new Color(0.52f, 0.52f, 0.55f);
+    public Color flatSustainableColor = new Color(0.585f, 0.97f, 0.17f);
+    public Color flatNameColor = Color.white;
+    public Color flatTextColor = new Color(0.8f, 0.83f, 0.82f);
+    [Tooltip("The description's letters are never bigger than this, so a short one doesn't fill the card.")]
+    public float flatTextMaxSize = 15f;
+
     [Header("Card art per category (optional)")]
     [Tooltip("Card background for each category. A category with one shows it in its own colours; one without is tinted its category colour as before.")]
     public Sprite fastCardBase;
@@ -1107,7 +1121,22 @@ public class SkillUpgradeUI : MonoBehaviour
                    : skill.category == Category.Sustainable ? (sustainablePairBase != null ? sustainablePairBase : sustainableCardBase)
                    : (neutralPairBase != null ? neutralPairBase : neutralCardBase);
         var image = button.GetComponent<Image>();
-        if (artImage != null)
+        if (flatCards)
+        {
+            // The half is its own small flat card in its category's colour.
+            Image face = artImage != null ? artImage : image;
+            if (artImage != null)
+            {
+                artImage.raycastTarget = false;
+                HangPast(artImage.rectTransform, null, Vector4.zero);
+                if (image != null) image.color = Color.clear;   // invisible, still clickable
+            }
+            if (face != null) FlatPanel(face, button.transform, skill.category, artImage != null ? artImage.transform.GetSiblingIndex() + 1 : 0);
+            FlatText(nameText, flatNameColor, 0f);
+            FlatText(descText, flatTextColor, flatTextMaxSize);
+            if (icon != null && icon.enabled) icon.color = Color.white;
+        }
+        else if (artImage != null)
         {
             SetArt(artImage, art);
             artImage.color = art != null ? Color.white : CategoryColor[skill.category];
@@ -1176,6 +1205,18 @@ public class SkillUpgradeUI : MonoBehaviour
                 var img = cardButtons[k] != null ? cardButtons[k].GetComponent<Image>() : null;
                 plainCardSprites[k] = img != null ? img.sprite : null;
             }
+        }
+
+        if (flatCards)
+        {
+            FlatPanel(image, cardButtons[i].transform, category, 0);
+            FlatText(At(nameTexts, i), flatNameColor, 0f);
+            FlatText(At(descTexts, i), flatTextColor, flatTextMaxSize);
+            FlatText(At(pairHeaders, i), flatNameColor, 0f);
+            FlatText(At(categoryTexts, i), FlatColor(category), 0f);
+            FlatText(At(levelTexts, i), flatTextColor, 0f);
+            FlatText(At(pollutionTexts, i), flatTextColor, 0f);
+            return;
         }
 
         Sprite art = category == Category.Fast ? fastCardBase : category == Category.Sustainable ? sustainableCardBase : neutralCardBase;
@@ -1263,10 +1304,11 @@ public class SkillUpgradeUI : MonoBehaviour
         foreach (var ball in row.GetComponentsInChildren<Image>())
         {
             if (ball.transform.parent != row) continue; // only the row's own balls
-            SetArt(ball, ballSprite != null ? ballSprite : EmblemFor(category));
-            Color lit = category == Category.Fast ? fastBallColor : category == Category.Sustainable ? sustainableBallColor : neutralBallColor;
+            SetArt(ball, flatCards ? FlatCardArt.Disc : ballSprite != null ? ballSprite : EmblemFor(category));
+            Color lit = flatCards ? FlatColor(category)
+                      : category == Category.Fast ? fastBallColor : category == Category.Sustainable ? sustainableBallColor : neutralBallColor;
             bool on = k < owned || k == next;
-            ball.color = on ? lit : ballEmptyColor;
+            ball.color = on ? lit : flatCards ? new Color(1f, 1f, 1f, 0.16f) : ballEmptyColor;
 
             // Its glow: only round lit balls, in their colour.
             Color glowColor = lit;
@@ -1274,7 +1316,7 @@ public class SkillUpgradeUI : MonoBehaviour
             foreach (var glow in ball.GetComponentsInChildren<Image>())
             {
                 if (glow == ball) continue;
-                glow.enabled = on;
+                glow.enabled = on && !flatCards;
                 glow.color = glowColor;
             }
             ball.transform.localScale = Vector3.one;
@@ -1297,6 +1339,78 @@ public class SkillUpgradeUI : MonoBehaviour
 
     /// Card i's icon; with none for this skill its whole slot (hole art
     /// and all) is hidden.
+    /// The colour that stands for a category on the flat cards.
+    private Color FlatColor(Category category)
+    {
+        return category == Category.Fast ? flatFastColor : category == Category.Sustainable ? flatSustainableColor : flatNeutralColor;
+    }
+
+    /// Makes 'image' a flat card panel of 'category': the dark rounded
+    /// panel, faintly in the category's colour, with a line of that colour
+    /// round it (an Image of its own, made once, kept behind the card's
+    /// contents - 'behind' is how many things stay behind it).
+    private void FlatPanel(Image image, Transform card, Category category, int behind)
+    {
+        Color accent = FlatColor(category);
+        image.sprite = FlatCardArt.Panel;
+        image.type = Image.Type.Sliced;
+        Color fill = Color.Lerp(flatPanelColor, accent, flatPanelTint);
+        fill.a = flatPanelColor.a;
+        image.color = fill;
+
+        Transform found = card.Find("FlatBorder");
+        Image border = found != null ? found.GetComponent<Image>() : null;
+        if (border == null)
+        {
+            border = HudBuilder.CreateImage("FlatBorder", card, Color.white);
+            HudBuilder.Stretch(border.rectTransform, 0f, 0f, 0f, 0f);
+            border.sprite = FlatCardArt.Outline;
+            border.type = Image.Type.Sliced;
+            border.raycastTarget = false;
+            // Not laid out with the card's other children, if it has a layout.
+            border.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        }
+        border.transform.SetSiblingIndex(Mathf.Min(behind, card.childCount - 1));
+        border.color = accent;
+    }
+
+    /// A text of a flat card: its colour, and (above 0) the biggest its letters may get.
+    private static void FlatText(TMP_Text text, Color color, float maxSize)
+    {
+        if (text == null) return;
+        text.color = color;
+        if (maxSize <= 0f) return;
+        text.enableAutoSizing = true;
+        text.fontSizeMax = maxSize;
+        text.fontSizeMin = Mathf.Min(text.fontSizeMin, maxSize * 0.5f);
+    }
+
+    /// A skill without an icon gets a plain disc in its category's colour
+    /// with its first letter on it, so the card is never left with a hole.
+    private void FlatIcon(Image icon, string skillName, Category category)
+    {
+        Transform found = icon.transform.Find("Initial");
+        TMP_Text initial = found != null ? found.GetComponent<TMP_Text>() : null;
+        bool missing = icon.sprite == null;
+        if (missing)
+        {
+            icon.sprite = FlatCardArt.Disc;
+            icon.color = Color.Lerp(flatPanelColor, FlatColor(category), 0.35f);
+            if (initial == null)
+            {
+                initial = HudBuilder.CreateText("Initial", icon.transform, 40f, TextAlignmentOptions.Center, Color.white);
+                HudBuilder.StretchFraction(initial.rectTransform, 0.2f, 0.2f, 0.8f, 0.8f);
+                initial.enableAutoSizing = true;
+                initial.fontSizeMin = 8f; initial.fontSizeMax = 200f;
+                initial.fontStyle = FontStyles.Bold;
+            }
+            initial.text = string.IsNullOrEmpty(skillName) ? "?" : skillName.Substring(0, 1).ToUpper();
+            initial.color = FlatColor(category);
+        }
+        else icon.color = Color.white;
+        if (initial != null) initial.gameObject.SetActive(missing);
+    }
+
     private void SetCardIcon(int i, string skillName, Category category)
     {
         Image icon = At(iconImages, i);
@@ -1305,7 +1419,16 @@ public class SkillUpgradeUI : MonoBehaviour
         icon.sprite = sprite;
         icon.enabled = true;
         Component slot = IconSlot(i);
-        SetShown(slot, sprite != null);
+        SetShown(slot, sprite != null || flatCards);
+        if (flatCards)
+        {
+            // The icons carry their own ring: nothing else is drawn round them.
+            FlatIcon(icon, skillName, category);
+            if (slot != null && slot != icon)
+                foreach (var extra in slot.GetComponentsInChildren<Image>())
+                    if (extra != icon && extra.transform.parent == slot.transform) extra.enabled = false;
+            return;
+        }
 
         // The slot's other art (the hole) in this category's style.
         if (slot == null || slot == icon) return;
