@@ -560,6 +560,7 @@ GameObject:
   - component: {fileID: 1900000007}
   - component: {fileID: 1900000008}
   - component: {fileID: 1900000009}
+  - component: {fileID: 1996000001}
   m_Layer: 5
   m_Name: Background
   m_TagString: Untagged
@@ -607,14 +608,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.03, g: 0.05, b: 0.04, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: f85b3a3694b447b0bea70952ffa3e373, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -9567,7 +9568,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1900000018}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cc03c1b2bc864a2596e14f56ada0023e, type: 3}
   m_Name: 
@@ -12704,3 +12705,123 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb, type: 3}
   m_PrefabInstance: {fileID: 1995000193}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1996000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff6e78636e4e46b99b35df043c7963f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  pictureSize: {x: 1672, y: 941}
+  strength: 1
+  parts:
+  - name: JIJI
+    centre: {x: 345, y: 612}
+    halfSize: {x: 105, y: 105}
+    breathe: 0.022
+    drift: 0
+    seconds: 3.2
+    start: 0.0
+  - name: MOMO
+    centre: {x: 415, y: 478}
+    halfSize: {x: 92, y: 100}
+    breathe: 0.02
+    drift: 3
+    seconds: 3.6
+    start: 0.35
+  - name: GAGA
+    centre: {x: 528, y: 606}
+    halfSize: {x: 100, y: 108}
+    breathe: 0.022
+    drift: 0
+    seconds: 3.0
+    start: 0.6
+  - name: JIJI gun
+    centre: {x: 190, y: 602}
+    halfSize: {x: 88, y: 74}
+    breathe: 0
+    drift: 5
+    seconds: 2.6
+    start: 0.15
+  - name: GAGA flamethrower
+    centre: {x: 692, y: 590}
+    halfSize: {x: 100, y: 80}
+    breathe: 0
+    drift: 5
+    seconds: 2.8
+    start: 0.7
+  - name: Rock monster
+    centre: {x: 655, y: 405}
+    halfSize: {x: 140, y: 115}
+    breathe: 0.016
+    drift: 0
+    seconds: 4.2
+    start: 0.2
+  - name: Rock monster 2
+    centre: {x: 945, y: 345}
+    halfSize: {x: 105, y: 95}
+    breathe: 0.014
+    drift: 0
+    seconds: 4.6
+    start: 0.8
+  - name: Slime
+    centre: {x: 1100, y: 470}
+    halfSize: {x: 120, y: 105}
+    breathe: 0.03
+    drift: 0
+    seconds: 2.4
+    start: 0.45
+  - name: Slime 2
+    centre: {x: 1470, y: 415}
+    halfSize: {x: 145, y: 115}
+    breathe: 0.028
+    drift: 0
+    seconds: 2.7
+    start: 0.1
+  - name: Smog
+    centre: {x: 1225, y: 412}
+    halfSize: {x: 95, y: 85}
+    breathe: 0.02
+    drift: 3
+    seconds: 3.4
+    start: 0.55
+  - name: Smog behind
+    centre: {x: 460, y: 345}
+    halfSize: {x: 60, y: 55}
+    breathe: 0.02
+    drift: 2
+    seconds: 3.8
+    start: 0.9
+  - name: Smog back
+    centre: {x: 795, y: 340}
+    halfSize: {x: 60, y: 60}
+    breathe: 0.018
+    drift: 2
+    seconds: 3.5
+    start: 0.3
+  - name: Front: rock
+    centre: {x: 720, y: 830}
+    halfSize: {x: 340, y: 210}
+    breathe: 0.012
+    drift: 0
+    seconds: 5.0
+    start: 0.25
+  - name: Front: rubbish
+    centre: {x: 1110, y: 745}
+    halfSize: {x: 250, y: 215}
+    breathe: 0.012
+    drift: 0
+    seconds: 4.4
+    start: 0.65
+  - name: Front: smog
+    centre: {x: 1500, y: 765}
+    halfSize: {x: 235, y: 270}
+    breathe: 0.014
+    drift: 4
+    seconds: 3.9
+    start: 0.05
