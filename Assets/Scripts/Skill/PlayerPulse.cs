@@ -13,6 +13,10 @@ public class PlayerPulse : MonoBehaviour
     public float baseInterval = 3f;
     public float baseRadius = 15f;
     public float baseDamage = 10f;
+    [Tooltip("How hard the blast throws enemies back, as so many times an ordinary hit's push (1 = no more than any hit).")]
+    public float knockback = 3.5f;
+    [Tooltip("How long they are thrown back for. With the usual enemy that is about 6 m at 3.5.")]
+    public float knockbackSeconds = 0.3f;
     [Header("The blast's look (AirPulseWave: drawn in code)")]
     [Tooltip("Off: the old ring material and effect prefab below are used instead.")]
     public bool energyWave = true;
@@ -138,7 +142,11 @@ public class PlayerPulse : MonoBehaviour
             if (d.magnitude > radius) continue;
 
             var chase = e.GetComponent<EnemyChase>();
-            if (chase != null) chase.TakeDamage(damage); // knockback stays on - that's the point
+            if (chase == null) continue;
+            chase.TakeDamage(damage);
+            // Thrown well back, harder the nearer the middle it stood.
+            float near = 1f - Mathf.Clamp01(d.magnitude / Mathf.Max(0.01f, radius));
+            chase.Knockback(transform.position, knockback * scale * Mathf.Lerp(0.7f, 1.2f, near), knockbackSeconds);
         }
     }
 

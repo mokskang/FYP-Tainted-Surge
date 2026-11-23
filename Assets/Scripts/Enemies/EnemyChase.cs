@@ -363,6 +363,19 @@ public class EnemyChase : MonoBehaviour
     // applyKnockback defaults on for one-off hits (bullets, melee, mines...)
     // but rapid-tick sources like the beam should pass false - constant
     // punch-back on every tick reads as the enemy spasming in place.
+    /// Throws the enemy back from 'from', 'strength' times as hard as an
+    /// ordinary hit does and for 'seconds' (Air Pulse). An enemy that
+    /// ordinary hits don't move (knockbackForce 0) stays put.
+    public void Knockback(Vector3 from, float strength, float seconds)
+    {
+        if (dead || knockbackForce <= 0f) return;
+        Vector3 dir = transform.position - from;
+        dir.y = 0f;
+        if (dir.sqrMagnitude < 0.0001f) return;
+        knockback = dir.normalized * (knockbackForce * strength);
+        knockbackTimer = seconds;
+    }
+
     public void TakeDamage(float amount, bool applyKnockback = true)
     {
         // Destroy() only takes effect at the end of the frame, so several
