@@ -204,7 +204,12 @@ public class CharacterSelect : MonoBehaviour
     /// while this page is closed: every character at once, standing in a
     /// row 'spacing' apart across the middle of the stage, breathing, its
     /// weapon floating beside it.
-    public void Lineup(float spacing, float time)
+    public void Lineup(float spacing, float time) { Lineup(spacing, time, Vector3.zero, false); }
+
+    /// The same, with the row's middle moved by 'centre' (metres on the
+    /// stage). 'flank': the first character's weapon is put on its other
+    /// side, so the weapons stand outside the group instead of between.
+    public void Lineup(float spacing, float time, Vector3 centre, bool flank)
     {
         if (characters == null || stage == null || isActiveAndEnabled) return;
         Remember();
@@ -225,10 +230,12 @@ public class CharacterSelect : MonoBehaviour
         for (int i = 0; i < characters.Length; i++)
         {
             Entry e = characters[i];
-            Vector3 offset = Vector3.right * ((i - (characters.Length - 1) * 0.5f) * spacing);
+            Vector3 offset = centre + Vector3.right * ((i - (characters.Length - 1) * 0.5f) * spacing);
             float standing = time + i * 1.3f;     // not breathing in step
             Place(e.body, bodyRest[i], offset, Quaternion.identity, new Vector3(1f, Breath(standing + 1f), 1f));
-            Place(e.weapon, weaponRest[i], offset + Vector3.up * Float(standing + 1f), Quaternion.identity, Vector3.one);
+            Vector3 beside = offset + Vector3.up * Float(standing + 1f);
+            if (flank && i == 0) beside += Vector3.left * (2f * (weaponRest[i].position.x - bodyRest[i].position.x));
+            Place(e.weapon, weaponRest[i], beside, Quaternion.identity, Vector3.one);
             index = i; Glow(e);                    // its outline and glow, as on the character page
         }
         index = keep;
