@@ -25,6 +25,21 @@ public class PlayerVines : MonoBehaviour
     public float spikeSpeed = 10f;
     public float spikeSize = 0.2f;
 
+    [Header("Glowing look (drawn in code)")]
+    [Tooltip("The spirit is a glowing ball throwing off sparks, and its spikes glowing rods, all in Glow Color. Off: the models below.")]
+    public bool glowLook = true;
+    [ColorUsage(false, true)] public Color glowColor = new Color(0.7f, 2.6f, 1f);
+    [Tooltip("The ball's width in metres.")]
+    public float orbSize = 0.6f;
+    [Tooltip("Sparks the ball throws off, a second.")]
+    public float orbSparks = 16f;
+    [Tooltip("The light the ball sheds on what is round it (0 = none).")]
+    public float orbLight = 1.4f;
+    [Tooltip("A spike's length and thickness in metres.")]
+    public float spikeLength = 0.9f;
+    public float spikeThickness = 0.1f;
+
+    [Header("The old look (used while Glow Look is off)")]
     [Tooltip("Optional pod model; a plain sphere is used when empty. The model keeps its own prefab scale.")]
     public GameObject podModelPrefab;
     [Tooltip("Multiplies the pod's size (on top of the model's own scale). Can be changed while playing.")]
@@ -129,7 +144,11 @@ public class PlayerVines : MonoBehaviour
         pod.transform.localScale = Vector3.one * podScale;
 
         GameObject model;
-        if (podModelPrefab != null)
+        if (glowLook)
+        {
+            model = GlowOrb(pod.transform);
+        }
+        else if (podModelPrefab != null)
         {
             model = Instantiate(podModelPrefab, pod.transform);
         }
@@ -144,7 +163,7 @@ public class PlayerVines : MonoBehaviour
         }
         model.transform.localPosition = Vector3.zero;
 
-        if (vfxPrefab != null)
+        if (vfxPrefab != null && !glowLook)
             Instantiate(vfxPrefab, pod.transform.position, Quaternion.identity, pod.transform);
 
         pods.Add(pod);
@@ -167,13 +186,139 @@ public class PlayerVines : MonoBehaviour
         Bullet spike = Bullet.Spawn(from, dir * spikeSpeed, Damage, Range * 1.5f / spikeSpeed, spikeSize);
         spike.gameObject.name = "VineSpike";
         spike.impactVfxPrefab = hitVfxPrefab;
-        if (spikeModelPrefab != null) DressSpike(spike, dir);
+        if (glowLook) GlowSpike(spike, dir);
+        else if (spikeModelPrefab != null) DressSpike(spike, dir);
         if (splashFraction > 0f)
         {
             spike.explosionFraction = splashFraction;
             spike.explosionRadius = splashRadius * PlayerStats.AreaOf(this);
         }
         if (healingBloom) spike.killed = DropBloom;
+    }
+
+    private Material glowMaterial, streakMaterial;
+
+    /// The glowing material in Glow Color (one copy for the ball and every spike).
+    private Material GlowMaterial()
+    {
+        if (glowMaterial != null) return glowMaterial;
+        Material look = Resources.Load<Material>("VineOrb");
+        if (look == null) return null;
+        glowMaterial = new Material(look);
+        float brightest = Mathf.Max(1f, glowColor.maxColorComponent);
+        Color flat = new Color(glowColor.r / brightest, glowColor.g / brightest, glowColor.b / brightest, 1f);
+        glowMaterial.SetColor("_BaseColor", flat);
+        glowMaterial.SetColor("_EmissionColor", glowColor);
+        return glowMaterial;
+    }
+
+    /// The spirit as a glowing ball: the ball itself, sparks flying out of
+    /// it every way, and a little light of its colour.
+    private GameObject GlowOrb(Transform pod)
+    {
+        GameObject ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        ball.name = "Orb";
+        Destroy(ball.GetComponent<Collider>());
+        ball.transform.SetParent(pod, false);
+        // The pod is sized by Pod Scale; the ball is Orb Size whatever that is.
+        ball.transform.localScale = Vector3.one * (orbSize / Mathf.Max(0.0001f, podScale));
+        var rend = ball.GetComponent<Renderer>();
+        Material look = GlowMaterial();
+        if (look != null) rend.sharedMaterial = look;
+        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        Color tint = glowMaterial != null ? glowMaterial.GetColor("_BaseColor") : Color.green;
+        if (orbSparks > 0f)
+        {
+            var go = new GameObject("Sparks");
+            go.transform.SetParent(pod, false);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            ParticleSystem.MainModule main = ps.main;
+            main.loop = true;
+            main.playOnAwake = false;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.8f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 1.8f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.13f);
+            main.startColor = new ParticleSystem.MinMaxGradient(Color.white, tint);
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.scalingMode = ParticleSystemScalingMode.Shape;
+            main.maxParticles = 80;
+            ParticleSystem.EmissionModule emission = ps.emission;
+            emission.rateOverTime = orbSparks;
+            ParticleSystem.ShapeModule shape = ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = orbSize * 0.5f / Mathf.Max(0.0001f, podScale);
+            shape.radiusThickness = 0f;         // from its surface, straight outwards
+            ParticleSystem.SizeOverLifetimeModule size = ps.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f)));
+            ParticleSystem.ColorOverLifetimeModule fade = ps.colorOverLifetime;
+            fade.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                             new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+            fade.color = gradient;
+            var pr = go.GetComponent<ParticleSystemRenderer>();
+            pr.sharedMaterial = Resources.Load<Material>("PurifySparkle");
+            pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            ps.Play();
+        }
+
+        if (orbLight > 0f)
+        {
+            var lamp = new GameObject("Glow").AddComponent<Light>();
+            lamp.transform.SetParent(pod, false);
+            lamp.type = LightType.Point;
+            lamp.color = tint;
+            lamp.intensity = orbLight;
+            lamp.range = 4f;
+            lamp.shadows = LightShadows.None;
+        }
+        return ball;
+    }
+
+    /// A spike as a glowing rod along its flight, with a short streak behind.
+    private void GlowSpike(Bullet spike, Vector3 dir)
+    {
+        var sphere = spike.GetComponent<Renderer>();
+        if (sphere != null) sphere.enabled = false;
+        spike.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
+
+        // A capsule stands upright and is 2 high: laid along the flight and sized in metres.
+        float unit = 1f / Mathf.Max(0.0001f, spikeSize);
+        GameObject rod = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        rod.name = "Rod";
+        Destroy(rod.GetComponent<Collider>());
+        rod.transform.SetParent(spike.transform, false);
+        rod.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        rod.transform.localScale = new Vector3(spikeThickness, spikeLength * 0.5f, spikeThickness) * unit;
+        var rend = rod.GetComponent<Renderer>();
+        Material look = GlowMaterial();
+        if (look != null) rend.sharedMaterial = look;
+        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        Material streak = Resources.Load<Material>("ShardTrail");
+        if (streak == null) return;
+        var trail = new GameObject("Streak").AddComponent<TrailRenderer>();
+        trail.transform.SetParent(spike.transform, false);
+        trail.time = 0.14f;
+        trail.minVertexDistance = 0.05f;
+        trail.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f));
+        trail.widthMultiplier = spikeThickness * 1.6f;
+        var fade = new Gradient();
+        fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                     new[] { new GradientAlphaKey(0.9f, 0f), new GradientAlphaKey(0f, 1f) });
+        trail.colorGradient = fade;
+        if (streakMaterial == null)
+        {
+            streakMaterial = new Material(streak);
+            streakMaterial.SetColor("_Color", glowColor * 0.6f);
+        }
+        trail.sharedMaterial = streakMaterial;
+        trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        trail.receiveShadows = false;
     }
 
     /// The sphere stays as the spike's (now invisible) hit area; the thorn
