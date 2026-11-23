@@ -4286,6 +4286,22 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 14021c5d61beb9945866bbf1af6ff3fd, type: 3}
   - name: Tailwind
     icon: {fileID: 21300000, guid: 49c9c871918c6fd499d016d7631ff87e, type: 3}
+  - name: Light Step
+    icon: {fileID: 21300000, guid: 33c1679fb14e7084d8533a5778c787c7, type: 3}
+  - name: Excited
+    icon: {fileID: 21300000, guid: 962dcd5115d9c3349b9a8cdd777da647, type: 3}
+  - name: Gem Affinity
+    icon: {fileID: 21300000, guid: ee27628e0385dc44b84161f88d62ee7f, type: 3}
+  - name: Clean Pro
+    icon: {fileID: 21300000, guid: 5171df71e4b72ed4f8e91140eab68a97, type: 3}
+  - name: Agile
+    icon: {fileID: 21300000, guid: 25afa3cd4fe960945b3b612baeb62d07, type: 3}
+  - name: Regenerate
+    icon: {fileID: 21300000, guid: bbbc44e645ef7c04084ed67a8c2a47f4, type: 3}
+  - name: Robust
+    icon: {fileID: 21300000, guid: 79b5b707a763e4e468f2f26ddadee4f1, type: 3}
+  - name: Resilience
+    icon: {fileID: 21300000, guid: 748536dbb300490b80132c0def022f93, type: 3}
   iconImages:
   - {fileID: 297172653}
   - {fileID: 555005259}
