@@ -188,6 +188,14 @@ public class SkillUpgradeUI : MonoBehaviour
     public Image[] topArtImages = new Image[3];
     public Image[] bottomArtImages = new Image[3];
 
+    [Header("Card under the mouse")]
+    [Tooltip("The card the mouse is on lifts a little and breathes.")]
+    public bool cardsBreathe = true;
+    [Tooltip("How much bigger it gets (0.03 = 3%), how much it swells and sinks on top of that, and how many breaths a second.")]
+    public float cardLift = 0.03f;
+    public float cardBreath = 0.018f;
+    public float cardBreathRate = 0.9f;
+
     [Header("Flat cards (drawn in code)")]
     [Tooltip("Every card is the same dark rounded panel, told apart only by its category's colour (the line round it, the level dots, the line under the name). Off: the painted card art below.")]
     public bool flatCards = true;
@@ -265,6 +273,15 @@ public class SkillUpgradeUI : MonoBehaviour
         AddTint(cardButtons);
         AddTint(topButtons);
         AddTint(bottomButtons);
+
+        // A card under the mouse breathes.
+        if (cardsBreathe)
+            foreach (Button card in cardButtons)
+                if (card != null && card.GetComponent<CardBreathe>() == null)
+                {
+                    var b = card.gameObject.AddComponent<CardBreathe>();
+                    b.lift = cardLift; b.breath = cardBreath; b.rate = cardBreathRate;
+                }
 
         BuildSkills();
 
