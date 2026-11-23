@@ -4356,7 +4356,7 @@ MonoBehaviour:
   - name: Robust
     icon: {fileID: 21300000, guid: 79b5b707a763e4e468f2f26ddadee4f1, type: 3}
   - name: Resilience
-    icon: {fileID: 21300000, guid: 748536dbb300490b80132c0def022f93, type: 3}
+    icon: {fileID: 21300000, guid: 060c9f950251f064fbc8fd53b21afcec, type: 3}
   iconImages:
   - {fileID: 297172653}
   - {fileID: 555005259}
