@@ -7253,7 +7253,13 @@ MonoBehaviour:
   - name: Recycled Rounds
     icon: {fileID: 21300000, guid: a9a2f26c451a02745bd20f6cbb412918, type: 3}
   - name: Corrosive Cloud
-    icon: {fileID: 21300000, guid: f1f88f856687d0243a71fb0f924254d7, type: 3}
+    icon: {fileID: 21300000, guid: 71e8369bedaac9d498d215ccd0421e90, type: 3}
+  - name: Corrosion Fog
+    icon: {fileID: 21300000, guid: 8d37158e0af0a864da1c446b0d676efa, type: 3}
+  - name: Miasma Zone
+    icon: {fileID: 21300000, guid: ad2207b3d8ba1e44abe2ad4799cf4c64, type: 3}
+  - name: Carbon Capture
+    icon: {fileID: 21300000, guid: 19e4c18348da6f44a9f0818f5ce4e7d1, type: 3}
   - name: Floating Shards
     icon: {fileID: 21300000, guid: f3ecf2dd1975bff48ad7a79066400d26, type: 3}
   - name: Tainted Core
