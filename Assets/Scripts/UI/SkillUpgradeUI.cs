@@ -496,7 +496,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Vine Spirit",
-                description = "A vine pod spirit orbits you and shoots spikes at the nearest enemy. Spike damage 5 (+2 per level), shots 20% faster every level.",
+                description = "A glowing spirit floats above you and shoots spikes of light at the nearest enemy. Spike damage 5 (+2 per level), shots 20% faster every level.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
                 apply = () => { if (playerVines != null) playerVines.level += 1; },
@@ -511,7 +511,7 @@ public class SkillUpgradeUI : MonoBehaviour
                     },
                     new SkillBranch {
                         branchName = "Rapid Growth",
-                        description = "The pod spirit splits in two; each one aims at a different enemy.",
+                        description = "The spirit splits in two; each one aims at a different enemy.",
                         category = Category.Neutral,
                         pollution = NoPollution,
                         apply = () => { if (playerVines != null) playerVines.extraPods = 1; }
