@@ -180,17 +180,58 @@ public class CharacterSelect : MonoBehaviour
             if (nextButton != null) nextButton.onClick.AddListener(Next);
             if (previousButton != null) previousButton.onClick.AddListener(Previous);
         }
-        if (stage != null)
-        {
-            stage.SetActive(true);
-            foreach (Animator a in stage.GetComponentsInChildren<Animator>(true)) a.enabled = playIdleAnimation;
-            if (hidden != null)
-                foreach (Transform t in stage.GetComponentsInChildren<Transform>(true))
-                    if (t.gameObject.activeSelf && System.Array.IndexOf(hidden, t.name) >= 0) t.gameObject.SetActive(false);
-        }
+        linedUp = false;        // this page stages the characters now
+        PrepareStage();
         Film();
         Play(index);
         Spot(1f);
+    }
+
+    /// Switches the stage on, with its models still and its unwanted parts off.
+    private void PrepareStage()
+    {
+        if (stage == null) return;
+        stage.SetActive(true);
+        foreach (Animator a in stage.GetComponentsInChildren<Animator>(true)) a.enabled = playIdleAnimation;
+        if (hidden != null)
+            foreach (Transform t in stage.GetComponentsInChildren<Transform>(true))
+                if (t.gameObject.activeSelf && System.Array.IndexOf(hidden, t.name) >= 0) t.gameObject.SetActive(false);
+    }
+
+    private bool linedUp;
+
+    /// For the main menu's backdrop (MenuBackdrop), called every frame
+    /// while this page is closed: every character at once, standing in a
+    /// row 'spacing' apart across the middle of the stage, breathing, its
+    /// weapon floating beside it.
+    public void Lineup(float spacing, float time)
+    {
+        if (characters == null || stage == null || isActiveAndEnabled) return;
+        Remember();
+        if (!linedUp || !stage.activeSelf)
+        {
+            linedUp = true;
+            PrepareStage();
+            // Whatever an entrance left behind: fire still burning, a turn by the mouse.
+            if (flames != null)
+                foreach (ParticleSystem p in flames) if (p != null) p.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            burning = false;
+            turned = 0f;
+            foreach (Entry e in characters) if (e.root != null) e.root.SetActive(true);
+            if (spotlight != null) spotlight.color = Color.white;
+        }
+
+        int keep = index;
+        for (int i = 0; i < characters.Length; i++)
+        {
+            Entry e = characters[i];
+            Vector3 offset = Vector3.right * ((i - (characters.Length - 1) * 0.5f) * spacing);
+            float standing = time + i * 1.3f;     // not breathing in step
+            Place(e.body, bodyRest[i], offset, Quaternion.identity, new Vector3(1f, Breath(standing + 1f), 1f));
+            Place(e.weapon, weaponRest[i], offset + Vector3.up * Float(standing + 1f), Quaternion.identity, Vector3.one);
+            index = i; Glow(e);                    // its outline and glow, as on the character page
+        }
+        index = keep;
     }
 
     private void OnDisable()
