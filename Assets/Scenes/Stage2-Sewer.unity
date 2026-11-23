@@ -4309,7 +4309,7 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 24c8047d327d3044799fe79e12003e3d, type: 3}
   - name: Mycelium Network
     icon: {fileID: 0}
-  - name: Symbiotic Vines
+  - name: Vine Spirit
     icon: {fileID: 21300000, guid: 3d9059a9fb73cfe43928a0cee9f25951, type: 3}
   - name: Acid Spikes
     icon: {fileID: 21300000, guid: c8cf52773b552e242b0fd3b34f371f9b, type: 3}

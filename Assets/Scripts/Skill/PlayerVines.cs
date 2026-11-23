@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// Symbiotic Vines: a vine pod spirit floats above the player's head and every so often
+/// Vine Spirit: a vine pod spirit floats above the player's head and every so often
 /// shoots a spike at the nearest enemy in range. Each level adds
 /// damagePerLevel and cuts the time between shots by cooldownCutPerLevel.
 /// The Lv 5 branches (set by SkillUpgradeUI) add a second pod, splash

@@ -34,7 +34,7 @@ public class Bullet : MonoBehaviour
     private float modelScale = 1f;
 
     /// Called with the enemy's position when this bullet's direct hit kills
-    /// it (not its splash). Symbiotic Vines' Healing Bloom listens for this.
+    /// it (not its splash). Vine Spirit's Healing Bloom listens for this.
     public System.Action<Vector3> killed;
 
     private const float FragmentSpread = 45f; // degrees either side of straight on

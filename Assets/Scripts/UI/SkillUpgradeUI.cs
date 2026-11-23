@@ -495,7 +495,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 }
             },
             new SkillOption {
-                skillName = "Symbiotic Vines",
+                skillName = "Vine Spirit",
                 description = "A vine pod spirit orbits you and shoots spikes at the nearest enemy. Spike damage 5 (+2 per level), shots 20% faster every level.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },

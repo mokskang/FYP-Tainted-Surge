@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// A flower left on the ground where a Symbiotic Vines spike killed an enemy
+/// A flower left on the ground where a Vine Spirit spike killed an enemy
 /// (Healing Bloom branch). Walking over it heals the player 'heal' HP and
 /// tells the vines, which count flowers toward lowering Soil pollution. It
 /// wilts after 'lifetime' if nobody picks it up.

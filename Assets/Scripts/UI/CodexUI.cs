@@ -262,7 +262,7 @@ public class CodexUI : MonoBehaviour
                 getter = () => skillUpgradeUI.playerCloud.level;
                 setter = v => skillUpgradeUI.playerCloud.level = v;
                 return true;
-            case "Symbiotic Vines":
+            case "Vine Spirit":
                 if (skillUpgradeUI.playerVines == null) return false;
                 getter = () => skillUpgradeUI.playerVines.level;
                 setter = v => skillUpgradeUI.playerVines.level = v;
