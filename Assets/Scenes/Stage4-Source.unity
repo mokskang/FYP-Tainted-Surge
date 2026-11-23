@@ -4255,11 +4255,37 @@ MonoBehaviour:
   - name: Mycelium Network
     icon: {fileID: 0}
   - name: Symbiotic Vines
-    icon: {fileID: 21300000, guid: 7a09eee8ba636894e9acadbf7e5138f7, type: 3}
+    icon: {fileID: 21300000, guid: 3d9059a9fb73cfe43928a0cee9f25951, type: 3}
+  - name: Acid Spikes
+    icon: {fileID: 21300000, guid: c8cf52773b552e242b0fd3b34f371f9b, type: 3}
+  - name: Rapid Growth
+    icon: {fileID: 21300000, guid: edf0fd303e98efb4dbff9aeaa1e59be9, type: 3}
+  - name: Healing Bloom
+    icon: {fileID: 21300000, guid: 0f83729e8cf70f544a8b8893b2a5cca7, type: 3}
   - name: Rainfall
-    icon: {fileID: 21300000, guid: 957eed901e6fa3741be6ccc05a23a472, type: 3}
+    icon: {fileID: 21300000, guid: eb35a0907fd5462994206ec506a1f505, type: 3}
+  - name: Sulfur Rain
+    icon: {fileID: 21300000, guid: 1e1be5dcbf5b6f842b677503a313887b, type: 3}
+  - name: Cloud Seeding
+    icon: {fileID: 21300000, guid: b7f905989b2bb2345b5553c157a73f22, type: 3}
+  - name: Blessed Rain
+    icon: {fileID: 21300000, guid: 3269f0eabf26b2e44b8ba24b0a2ffd2f, type: 3}
   - name: Purifying Shield
-    icon: {fileID: 21300000, guid: 277689235b7aa864c9bbfac702953d73, type: 3}
+    icon: {fileID: 21300000, guid: 938f8ba4c942ed2449429e9bd4cc2544, type: 3}
+  - name: Energy Backlash
+    icon: {fileID: 21300000, guid: 3cc147a0037dde94697b552b4e52c88a, type: 3}
+  - name: Energy Frame
+    icon: {fileID: 21300000, guid: 5d9a3a0ac98adee44a56c33222b78ee4, type: 3}
+  - name: Energy Feedback
+    icon: {fileID: 21300000, guid: 5577aab6ee763c640921bc8f21ad51de, type: 3}
+  - name: Air Pulse
+    icon: {fileID: 21300000, guid: f16426fb0832ad344b8732a07976a760, type: 3}
+  - name: Compressed Air Blades
+    icon: {fileID: 21300000, guid: 9a5898ce173146146b76c4a107bdd3a6, type: 3}
+  - name: Aftershock
+    icon: {fileID: 21300000, guid: 14021c5d61beb9945866bbf1af6ff3fd, type: 3}
+  - name: Tailwind
+    icon: {fileID: 21300000, guid: 49c9c871918c6fd499d016d7631ff87e, type: 3}
   iconImages:
   - {fileID: 297172653}
   - {fileID: 555005259}
