@@ -9,7 +9,31 @@ public static class FlatCardArt
     private const int Size = 64;
     private const float Corner = 14f;
 
-    private static Sprite panel, outline, disc;
+    private static Sprite panel, outline, disc, glow;
+
+    /// A soft ball of light: bright in the middle, fading to nothing at its edge.
+    public static Sprite Glow
+    {
+        get
+        {
+            if (glow != null) return glow;
+            var tex = Blank("FlatGlow");
+            float mid = (Size - 1) * 0.5f;
+            var pixels = new Color32[Size * Size];
+            for (int y = 0; y < Size; y++)
+                for (int x = 0; x < Size; x++)
+                {
+                    float d = Mathf.Clamp01(Mathf.Sqrt((x - mid) * (x - mid) + (y - mid) * (y - mid)) / mid);
+                    float a = (1f - d) * (1f - d);
+                    pixels[y * Size + x] = new Color(1f, 1f, 1f, a * a * (3f - 2f * a) * 0.5f + a * 0.5f);
+                }
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            glow = Sprite.Create(tex, new Rect(0, 0, Size, Size), new Vector2(0.5f, 0.5f), 100f);
+            glow.name = "FlatGlow";
+            return glow;
+        }
+    }
 
     /// A filled rounded rectangle.
     public static Sprite Panel { get { if (panel == null) panel = Rounded("FlatPanel", 0f); return panel; } }

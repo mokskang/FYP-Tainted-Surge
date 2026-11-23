@@ -30,6 +30,7 @@ Menus
   LevelUp           the player gains a level
   SkillPick         a skill card is chosen
   BranchPick        a Lv 5 branch is chosen
+  CardAppear        a skill card lands on the screen after a level-up
 
 Player
   Shoot             JIJI's blaster fires

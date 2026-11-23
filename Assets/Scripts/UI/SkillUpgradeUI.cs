@@ -188,6 +188,12 @@ public class SkillUpgradeUI : MonoBehaviour
     public Image[] topArtImages = new Image[3];
     public Image[] bottomArtImages = new Image[3];
 
+    [Header("Level-up: how the cards arrive")]
+    [Tooltip("Light wells up from the player, rises, and flies out as a streak for each card, which bursts out of it. Off: the cards are simply there.")]
+    public bool levelUpReveal = true;
+    [Tooltip("The light's colour for each character, in the order of the Player's PlayerCharacter list (JIJI, GAGA, MOMO).")]
+    public Color[] levelUpColors = { new Color(0.3f, 0.65f, 1f), new Color(0.72f, 0.38f, 1f), new Color(1f, 0.8f, 0.25f) };
+
     [Header("Card under the mouse")]
     [Tooltip("The card the mouse is on lifts a little and breathes.")]
     public bool cardsBreathe = true;
@@ -260,6 +266,9 @@ public class SkillUpgradeUI : MonoBehaviour
     // Level-ups queue up (e.g. a big XP gain crossing two thresholds at
     // once) instead of being lost - the panel just reopens after each pick.
     private int pendingLevelUps;
+    private Vector3[] cardRest;
+    private LevelUpReveal reveal;
+    private float panelDimAlpha;
 
     // Recycled Rounds Lv 5: every KillsPerRecycle kills lower Waste by 1.
     private const int KillsPerRecycle = 5;
@@ -274,6 +283,15 @@ public class SkillUpgradeUI : MonoBehaviour
         AddTint(topButtons);
         AddTint(bottomButtons);
 
+        // How dark the panel makes the game behind the cards (the reveal fades it in).
+        var dimmer = panel != null ? panel.GetComponent<Graphic>() : null;
+        panelDimAlpha = dimmer != null ? dimmer.color.a : 0f;
+
+        // The size each card has in the scene (the reveal grows them from nothing to it).
+        cardRest = new Vector3[cardButtons.Length];
+        for (int k = 0; k < cardButtons.Length; k++)
+            cardRest[k] = cardButtons[k] != null ? cardButtons[k].transform.localScale : Vector3.one;
+
         // A card under the mouse breathes.
         if (cardsBreathe)
             foreach (Button card in cardButtons)
@@ -281,6 +299,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     var b = card.gameObject.AddComponent<CardBreathe>();
                     b.lift = cardLift; b.breath = cardBreath; b.rate = cardBreathRate;
+                    b.SetRest(card.transform.localScale);
                 }
 
         BuildSkills();
@@ -1048,6 +1067,46 @@ public class SkillUpgradeUI : MonoBehaviour
             if (showPair) FillPairCard(i, pair);
             else FillCard(i, pick);
         }
+
+        if (levelUpReveal) RevealCards(picks.Count);
+    }
+
+    /// The cards arrive as streaks of light flown out of the player (LevelUpReveal).
+    private void RevealCards(int count)
+    {
+        if (panel == null) return;
+        var canvas = panel.GetComponentInParent<Canvas>();
+        Transform player = playerXP != null ? playerXP.transform : playerMove != null ? playerMove.transform : null;
+        if (canvas == null || player == null || Camera.main == null) return;
+        var canvasRect = (RectTransform)canvas.rootCanvas.transform;
+
+        if (reveal == null)
+        {
+            // Its own layer over the game and the dimming, under the cards.
+            var go = new GameObject("LevelUpReveal", typeof(RectTransform));
+            go.transform.SetParent(panel.transform, false);
+            HudBuilder.Stretch((RectTransform)go.transform, 0f, 0f, 0f, 0f);
+            go.transform.SetAsFirstSibling();
+            reveal = go.AddComponent<LevelUpReveal>();
+        }
+        var clicks = panel.GetComponent<CanvasGroup>();
+        if (clicks == null) clicks = panel.AddComponent<CanvasGroup>();
+
+        var cards = new RectTransform[count];
+        var rest = new Vector3[count];
+        for (int i = 0; i < count; i++)
+        {
+            cards[i] = (RectTransform)cardButtons[i].transform;
+            rest[i] = cardRest[i];
+        }
+
+        var who = player.GetComponent<PlayerCharacter>();
+        int c = who != null ? who.current : 0;
+        Color color = levelUpColors != null && levelUpColors.Length > 0 ? levelUpColors[Mathf.Clamp(c, 0, levelUpColors.Length - 1)] : Color.white;
+
+        Vector2 from = ((RectTransform)reveal.transform).InverseTransformPoint(
+            canvasRect.TransformPoint(LevelUpReveal.OnCanvas(canvasRect, player.position + Vector3.up * 0.6f)));
+        reveal.Play(from, cards, rest, color, panel.GetComponent<Graphic>(), panelDimAlpha, clicks);
     }
 
     private static bool Offerable(SkillOption s) => !s.IsMaxed && (s.available == null || s.available());

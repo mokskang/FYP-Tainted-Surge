@@ -18,6 +18,9 @@ public class CardBreathe : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     private bool known, over;
     private float k, clock;
 
+    /// The card's own size, when it is known before the card is first shown.
+    public void SetRest(Vector3 scale) { rest = scale; known = true; }
+
     private void OnEnable()
     {
         if (!known) { rest = transform.localScale; known = true; }
@@ -36,6 +39,8 @@ public class CardBreathe : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     {
         float to = over ? 1f : 0f;
         if (k == to && !over) return;
+        // Still being brought in (smaller than its own size): leave it alone.
+        if (transform.localScale.x < rest.x * 0.999f && k == 0f) { over = false; return; }
         k = Mathf.MoveTowards(k, to, Time.unscaledDeltaTime * 7f);
         clock += Time.unscaledDeltaTime;
         float eased = k * k * (3f - 2f * k);
