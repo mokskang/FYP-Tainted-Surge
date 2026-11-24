@@ -4212,6 +4212,16 @@ MonoBehaviour:
   - {fileID: 1153118340}
   - {fileID: 584881998}
   icons:
+  - name: Sticky Fuel
+    icon: {fileID: 21300000, guid: bba2216f31cee844682941bd4d952bfc, type: 3}
+  - name: Accelerant
+    icon: {fileID: 21300000, guid: cd975778dcd65934e8a37880455992a7, type: 3}
+  - name: Refined Nozzle
+    icon: {fileID: 21300000, guid: 52c8923d2171719408e98a975ed6f18e, type: 3}
+  - name: Pressurized Tank
+    icon: {fileID: 21300000, guid: 5b6b50194e3b07c4c84cb3224e2e9c27, type: 3}
+  - name: Flamethrower
+    icon: {fileID: 21300000, guid: 191f526b4fc98ee41a35c9402fab5d01, type: 3}
   - name: Green Blaster
     icon: {fileID: 21300000, guid: 5704eee689c7b17478f68ae533b59f39, type: 3}
   - name: Scrap Scatter

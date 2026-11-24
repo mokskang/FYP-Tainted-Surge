@@ -215,6 +215,13 @@ public class SkillUpgradeUI : MonoBehaviour
     public Color flatTextColor = new Color(0.8f, 0.83f, 0.82f);
     [Tooltip("The description's letters are never bigger than this, so a short one doesn't fill the card.")]
     public float flatTextMaxSize = 15f;
+    [Tooltip("Lit level dots glow a little in their colour (0 = no glow).")]
+    [Range(0f, 1f)] public float flatDotGlow = 0.45f;
+    [Tooltip("How far the Neutral cards' lit dots are pushed towards white.")]
+    [Range(0f, 1f)] public float neutralDotWhite = 0.7f;
+    [Tooltip("The last level's dot is a diamond instead (the level that gives the max bonus), drawn this much bigger so it weighs the same as the round ones.")]
+    public bool lastDotDiamond = true;
+    public float diamondSize = 1.3f;
     [Tooltip("A pair card's own panel is only a quiet tray behind its two halves: how solid the tray and the line round it are (0 = not drawn).")]
     [Range(0f, 1f)] public float pairTrayAlpha = 0.45f;
     [Range(0f, 1f)] public float pairTrayLine = 0.22f;
@@ -244,6 +251,7 @@ public class SkillUpgradeUI : MonoBehaviour
     public Sprite neutralHole;
     private Sprite[] plainCardSprites;
     private readonly Dictionary<Image, Sprite> plainSprites = new Dictionary<Image, Sprite>(); // art as built, for categories without their own
+    private readonly Dictionary<Image, float> ballRest = new Dictionary<Image, float>(); // each ball's own size (the diamond is drawn bigger)
     private readonly Dictionary<Transform, Image> pulsingBalls = new Dictionary<Transform, Image>(); // each ball row's ball this pick gives
 
     public PlayerHealth playerHealth;
@@ -1440,26 +1448,34 @@ public class SkillUpgradeUI : MonoBehaviour
         if (row == null) return;
         pulsingBalls.Remove(row);
 
+        int count = 0;
+        foreach (var each in row.GetComponentsInChildren<Image>())
+            if (each.transform.parent == row) count++;
+
         int k = 0;
         foreach (var ball in row.GetComponentsInChildren<Image>())
         {
             if (ball.transform.parent != row) continue; // only the row's own balls
-            SetArt(ball, flatCards ? FlatCardArt.Disc : ballSprite != null ? ballSprite : EmblemFor(category));
-            Color lit = flatCards ? FlatColor(category)
+            bool gem = flatCards && lastDotDiamond && k == count - 1;   // the last level
+            SetArt(ball, gem ? FlatCardArt.Diamond : flatCards ? FlatCardArt.Disc : ballSprite != null ? ballSprite : EmblemFor(category));
+            Color lit = flatCards ? (category == Category.Neutral ? Color.Lerp(flatNeutralColor, Color.white, neutralDotWhite) : FlatColor(category))
                       : category == Category.Fast ? fastBallColor : category == Category.Sustainable ? sustainableBallColor : neutralBallColor;
             bool on = k < owned || k == next;
             ball.color = on ? lit : flatCards ? new Color(1f, 1f, 1f, 0.16f) : ballEmptyColor;
 
             // Its glow: only round lit balls, in their colour.
             Color glowColor = lit;
-            glowColor.a *= ballGlowAlpha;
+            glowColor.a *= flatCards ? flatDotGlow : ballGlowAlpha;
             foreach (var glow in ball.GetComponentsInChildren<Image>())
             {
                 if (glow == ball) continue;
-                glow.enabled = on && !flatCards;
+                if (flatCards) SetArt(glow, FlatCardArt.Glow);
+                glow.enabled = on && glowColor.a > 0f;
                 glow.color = glowColor;
+                glow.raycastTarget = false;
             }
-            ball.transform.localScale = Vector3.one;
+            ballRest[ball] = gem ? diamondSize : 1f;
+            ball.transform.localScale = Vector3.one * ballRest[ball];
             if (k == next) pulsingBalls[row] = ball;
             k++;
         }
@@ -1474,7 +1490,7 @@ public class SkillUpgradeUI : MonoBehaviour
         if (panel != null && !panel.activeSelf) return;
         float grow = 1f + ballPulseSize * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * ballPulseSpeed));
         foreach (var ball in pulsingBalls.Values)
-            if (ball != null) ball.transform.localScale = Vector3.one * grow;
+            if (ball != null) ball.transform.localScale = Vector3.one * (grow * (ballRest.TryGetValue(ball, out float size) ? size : 1f));
     }
 
     /// Card i's icon; with none for this skill its whole slot (hole art
