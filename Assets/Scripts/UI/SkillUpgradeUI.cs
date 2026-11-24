@@ -215,6 +215,11 @@ public class SkillUpgradeUI : MonoBehaviour
     public Color flatTextColor = new Color(0.8f, 0.83f, 0.82f);
     [Tooltip("The description's letters are never bigger than this, so a short one doesn't fill the card.")]
     public float flatTextMaxSize = 15f;
+    [Tooltip("A pair card's own panel is only a quiet tray behind its two halves: how solid the tray and the line round it are (0 = not drawn).")]
+    [Range(0f, 1f)] public float pairTrayAlpha = 0.45f;
+    [Range(0f, 1f)] public float pairTrayLine = 0.22f;
+    [Tooltip("Size of the weapon's icon beside a pair card's title.")]
+    public float pairHeaderIcon = 30f;
 
     [Header("Card art per category (optional)")]
     [Tooltip("Card background for each category. A category with one shows it in its own colours; one without is tinted its category colour as before.")]
@@ -301,6 +306,12 @@ public class SkillUpgradeUI : MonoBehaviour
                     b.lift = cardLift; b.breath = cardBreath; b.rate = cardBreathRate;
                     b.SetRest(card.transform.localScale);
                 }
+        // On a pair card each half breathes by itself instead (the card stays still).
+        if (cardsBreathe)
+        {
+            AddBreathe(topButtons);
+            AddBreathe(bottomButtons);
+        }
 
         BuildSkills();
 
@@ -980,6 +991,18 @@ public class SkillUpgradeUI : MonoBehaviour
         throw new System.ArgumentException("No skill called " + skillName);
     }
 
+    private void AddBreathe(Button[] halves)
+    {
+        if (halves == null) return;
+        foreach (Button half in halves)
+            if (half != null && half.GetComponent<CardBreathe>() == null)
+            {
+                var b = half.gameObject.AddComponent<CardBreathe>();
+                b.lift = cardLift; b.breath = cardBreath; b.rate = cardBreathRate;
+                b.SetRest(half.transform.localScale);
+            }
+    }
+
     private static void AddTint(Button[] buttons)
     {
         if (buttons == null) return;
@@ -1150,6 +1173,9 @@ public class SkillUpgradeUI : MonoBehaviour
         SetShown(At(levelTexts, i), !pair);
         SetShown(At(pollutionTexts, i), !pair);
         cardButtons[i].interactable = !pair;
+        // The mouse on a half would otherwise set the whole card breathing.
+        var breathe = cardButtons[i].GetComponent<CardBreathe>();
+        if (breathe != null) breathe.enabled = !pair;
         if (At(pairRoots, i) != null) pairRoots[i].SetActive(pair);
     }
 
@@ -1175,9 +1201,41 @@ public class SkillUpgradeUI : MonoBehaviour
             pairHeaders[i].text = (balls || !pair.sharedLevel) && !string.IsNullOrEmpty(pair.weapon) ? pair.weapon : pair.title + "  " + LevelText(pair.fast);
 
         DressCard(i, Category.Neutral);
+        if (flatCards) DressPairTray(i, pair);
 
         FillHalf(At(topButtons, i), At(topArtImages, i), At(topNames, i), At(topDescs, i), At(topIcons, i), At(topBallRows, i), At(topPollutionRows, i), pair.fast);
         FillHalf(At(bottomButtons, i), At(bottomArtImages, i), At(bottomNames, i), At(bottomDescs, i), At(bottomIcons, i), At(bottomBallRows, i), At(bottomPollutionRows, i), pair.sustainable);
+    }
+
+    /// A flat pair card: its own panel fades back to a quiet tray, so the two
+    /// halves read as the cards; the weapon's icon sits beside the title
+    /// (hidden when it has none).
+    private void DressPairTray(int i, SkillPair pair)
+    {
+        var panelImage = cardButtons[i].GetComponent<Image>();
+        if (panelImage != null) { Color c = panelImage.color; c.a *= pairTrayAlpha; panelImage.color = c; }
+        Transform line = cardButtons[i].transform.Find("FlatBorder");
+        var lineImage = line != null ? line.GetComponent<Image>() : null;
+        if (lineImage != null) { Color c = lineImage.color; c.a = pairTrayLine; lineImage.color = c; }
+
+        TMP_Text header = At(pairHeaders, i);
+        if (header == null || header.transform.parent == null) return;
+        Transform found = header.transform.parent.Find("Logo");
+        var logo = found != null ? found.GetComponent<Image>() : null;
+        if (logo == null) return;
+        Sprite weaponIcon = IconFor(pair.weapon);
+        logo.gameObject.SetActive(weaponIcon != null);
+        if (weaponIcon == null) return;
+        logo.sprite = weaponIcon;
+        logo.color = Color.white;
+        logo.preserveAspect = true;
+        logo.raycastTarget = false;
+        // Level with the title's letters, just left of them.
+        RectTransform r = logo.rectTransform, t = header.rectTransform;
+        r.anchorMin = r.anchorMax = new Vector2(0f, 0.5f);
+        r.pivot = new Vector2(0.5f, 0.5f);
+        r.sizeDelta = new Vector2(pairHeaderIcon, pairHeaderIcon);
+        r.anchoredPosition = new Vector2(Mathf.Max(pairHeaderIcon * 0.5f + 4f, t.offsetMin.x - pairHeaderIcon * 0.5f - 6f), (t.offsetMin.y + t.offsetMax.y) * 0.5f);
     }
 
     private void FillHalf(Button button, Image artImage, TMP_Text nameText, TMP_Text descText, Image icon, Transform ballRow, Transform chips, SkillOption skill)
@@ -1211,6 +1269,12 @@ public class SkillUpgradeUI : MonoBehaviour
             FlatText(nameText, flatNameColor, 0f);
             FlatText(descText, flatTextColor, flatTextMaxSize);
             if (icon != null && icon.enabled) icon.color = Color.white;
+            // The icons carry their own ring: the old disc behind them is not drawn.
+            if (icon != null && icon.transform.parent != button.transform)
+            {
+                var disc = icon.transform.parent.GetComponent<Image>();
+                if (disc != null) disc.enabled = false;
+            }
         }
         else if (artImage != null)
         {

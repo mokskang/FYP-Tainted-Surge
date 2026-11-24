@@ -4092,14 +4092,18 @@ MonoBehaviour:
   - {fileID: 1153118340}
   - {fileID: 584881998}
   icons:
+  - name: Green Blaster
+    icon: {fileID: 21300000, guid: 5704eee689c7b17478f68ae533b59f39, type: 3}
+  - name: Scrap Scatter
+    icon: {fileID: 21300000, guid: e3992374cc426ad4080bf2186e962ff0, type: 3}
   - name: Rapid Fire
-    icon: {fileID: 21300000, guid: 615ba53d0ac06514895c7776977164f4, type: 3}
+    icon: {fileID: 21300000, guid: 3d3f2663e5fa6c94c9cea370cdb8a969, type: 3}
   - name: Efficient Loader
-    icon: {fileID: 21300000, guid: 8fe71902d0a3ef6479b997d7a3df9945, type: 3}
+    icon: {fileID: 21300000, guid: e4e0a0692fefbc34aa0c420aadf0844b, type: 3}
   - name: Piercing Rounds
-    icon: {fileID: 21300000, guid: 5110f625e404d7446bbb066bc4b2630e, type: 3}
+    icon: {fileID: 21300000, guid: e3b5c9d2c6daf774d8e86c0a8065feb9, type: 3}
   - name: Recycled Rounds
-    icon: {fileID: 21300000, guid: a9a2f26c451a02745bd20f6cbb412918, type: 3}
+    icon: {fileID: 21300000, guid: 19000a29f13fc2f4f8e48addd52b9fdd, type: 3}
   - name: Corrosive Cloud
     icon: {fileID: 21300000, guid: 71e8369bedaac9d498d215ccd0421e90, type: 3}
   - name: Corrosion Fog
