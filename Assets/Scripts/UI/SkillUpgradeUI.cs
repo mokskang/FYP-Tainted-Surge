@@ -118,6 +118,9 @@ public class SkillUpgradeUI : MonoBehaviour
     // Editor/SkillUpgradeUIEditor). Ticked skills are given at Lv 5 the
     // moment Play starts. Editor and development builds only.
     [HideInInspector] public bool testSkills;
+    [Header("Testing")]
+    [Tooltip("TEST: every level-up's first card is one of this skill's Lv 5 branches (picked at random), next to two ordinary cards, to compare the diamond icon with the round ones. Picking it gives the skill at Lv 5 with that branch. Empty = off.")]
+    public string testBranchSkill = "Land Mine";
     [HideInInspector] public bool testPollution;
     [HideInInspector] public List<string> testPicks = new List<string>();
 
@@ -222,6 +225,8 @@ public class SkillUpgradeUI : MonoBehaviour
     [Tooltip("The last level's dot is a diamond instead (the level that gives the max bonus), drawn this much bigger so it weighs the same as the round ones.")]
     public bool lastDotDiamond = true;
     public float diamondSize = 1.3f;
+    [Tooltip("A Lv 5 branch's icon is a diamond: drawn this much bigger than a round icon, since its four tips take up room without adding weight.")]
+    public float branchIconScale = 1.25f;
     [Tooltip("A pair card's own panel is only a quiet tray behind its two halves: how solid the tray and the line round it are (0 = not drawn).")]
     [Range(0f, 1f)] public float pairTrayAlpha = 0.45f;
     [Range(0f, 1f)] public float pairTrayLine = 0.22f;
@@ -1100,6 +1105,8 @@ public class SkillUpgradeUI : MonoBehaviour
             else FillCard(i, pick);
         }
 
+        ShowTestBranch();
+
         if (levelUpReveal) RevealCards(picks.Count);
     }
 
@@ -1575,10 +1582,11 @@ public class SkillUpgradeUI : MonoBehaviour
         if (initial != null) initial.gameObject.SetActive(missing);
     }
 
-    private void SetCardIcon(int i, string skillName, Category category)
+    private void SetCardIcon(int i, string skillName, Category category, bool branch = false)
     {
         Image icon = At(iconImages, i);
         if (icon == null) return;
+        icon.rectTransform.localScale = Vector3.one * (branch ? branchIconScale : 1f);
         Sprite sprite = IconFor(skillName);
         icon.sprite = sprite;
         icon.enabled = true;
@@ -1774,19 +1782,48 @@ public class SkillUpgradeUI : MonoBehaviour
             cardButtons[i].gameObject.SetActive(used);
             if (!used) continue;
 
-            SetPairLayout(i, false);
             SkillBranch branch = skill.branches[i];
-
-            if (nameTexts[i] != null) nameTexts[i].text = branch.branchName;
-            SetCardIcon(i, branch.branchName, branch.category);
-            ShowLevelBalls(i, MaxLevel, -1, branch.category);
-            FillParts(i, branch.category, skill.skillName + " MAX", branch.description, branch.pollution);
-
-            DressCard(i, branch.category);
-
-            cardButtons[i].onClick.RemoveAllListeners();
+            FillBranchCard(i, skill, branch);
             cardButtons[i].onClick.AddListener(() => PickBranch(skill, branch));
         }
+    }
+
+    /// Card i shows one of a skill's Lv 5 branches (its click is left to the caller).
+    private void FillBranchCard(int i, SkillOption skill, SkillBranch branch)
+    {
+        SetPairLayout(i, false);
+        if (nameTexts[i] != null) nameTexts[i].text = branch.branchName;
+        SetCardIcon(i, branch.branchName, branch.category, true);
+        ShowLevelBalls(i, MaxLevel, -1, branch.category);
+        FillParts(i, branch.category, skill.skillName + " MAX", branch.description, branch.pollution);
+        DressCard(i, branch.category);
+        cardButtons[i].onClick.RemoveAllListeners();
+    }
+
+    /// TEST (testBranchSkill): the first card becomes one of that skill's
+    /// branches, beside the ordinary cards. Picking it brings the skill
+    /// straight to Lv 5 with that branch.
+    private void ShowTestBranch()
+    {
+        if (string.IsNullOrWhiteSpace(testBranchSkill) || cardButtons.Length == 0 || cardButtons[0] == null) return;
+        SkillOption skill = null;
+        foreach (var s in allSkills)
+            if (string.Equals(s.skillName, testBranchSkill.Trim(), System.StringComparison.OrdinalIgnoreCase)) skill = s;
+        if (skill == null || skill.branches == null || skill.branches.Length == 0 || skill.chosenBranch != null) return;
+
+        SkillBranch branch = skill.branches[Random.Range(0, skill.branches.Length)];
+        cardButtons[0].gameObject.SetActive(true);
+        FillBranchCard(0, skill, branch);
+        cardButtons[0].onClick.AddListener(() =>
+        {
+            while (!skill.IsMaxed)
+            {
+                skill.level++;
+                skill.apply?.Invoke();
+            }
+            skill.applyMax?.Invoke();
+            PickBranch(skill, branch);
+        });
     }
 
     private void PickBranch(SkillOption skill, SkillBranch branch)
