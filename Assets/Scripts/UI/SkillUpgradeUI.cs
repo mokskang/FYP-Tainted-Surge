@@ -225,8 +225,9 @@ public class SkillUpgradeUI : MonoBehaviour
     [Tooltip("A pair card's own panel is only a quiet tray behind its two halves: how solid the tray and the line round it are (0 = not drawn).")]
     [Range(0f, 1f)] public float pairTrayAlpha = 0.45f;
     [Range(0f, 1f)] public float pairTrayLine = 0.22f;
-    [Tooltip("Size of the weapon's icon beside a pair card's title.")]
-    public float pairHeaderIcon = 30f;
+    [Tooltip("Size of the weapon's icon at the top left of a pair card, and how much of it sticks out above the card's top edge (0.4 = 40%).")]
+    public float pairLogoSize = 64f;
+    [Range(0f, 1f)] public float pairLogoOut = 0.4f;
 
     [Header("Card art per category (optional)")]
     [Tooltip("Card background for each category. A category with one shows it in its own colours; one without is tinted its category colour as before.")]
@@ -1180,6 +1181,7 @@ public class SkillUpgradeUI : MonoBehaviour
         SetShown(At(categoryImages, i), !pair);
         SetShown(At(levelTexts, i), !pair);
         SetShown(At(pollutionTexts, i), !pair);
+        SetShown(At(pollutionRows, i), !pair);   // the single card's gem chips would show through between the halves
         cardButtons[i].interactable = !pair;
         // The mouse on a half would otherwise set the whole card breathing.
         var breathe = cardButtons[i].GetComponent<CardBreathe>();
@@ -1238,12 +1240,18 @@ public class SkillUpgradeUI : MonoBehaviour
         logo.color = Color.white;
         logo.preserveAspect = true;
         logo.raycastTarget = false;
-        // Level with the title's letters, just left of them.
-        RectTransform r = logo.rectTransform, t = header.rectTransform;
-        r.anchorMin = r.anchorMax = new Vector2(0f, 0.5f);
+        // At the card's top left corner, breaking out above its top edge.
+        // (Worked out from the layout's own numbers, so it holds while the
+        // card is still being grown in by the reveal.)
+        var cardRect = (RectTransform)cardButtons[i].transform;
+        Vector2 corner = new Vector2(cardRect.rect.xMin, cardRect.rect.yMax);
+        for (Transform step = logo.transform.parent; step != null && step != cardRect; step = step.parent)
+            corner -= (Vector2)step.localPosition;
+        RectTransform r = logo.rectTransform;
+        r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
         r.pivot = new Vector2(0.5f, 0.5f);
-        r.sizeDelta = new Vector2(pairHeaderIcon, pairHeaderIcon);
-        r.anchoredPosition = new Vector2(Mathf.Max(pairHeaderIcon * 0.5f + 4f, t.offsetMin.x - pairHeaderIcon * 0.5f - 6f), (t.offsetMin.y + t.offsetMax.y) * 0.5f);
+        r.sizeDelta = new Vector2(pairLogoSize, pairLogoSize);
+        r.localPosition = new Vector3(corner.x + pairLogoSize * 0.5f + 6f, corner.y + pairLogoSize * (pairLogoOut - 0.5f), 0f);
     }
 
     private void FillHalf(Button button, Image artImage, TMP_Text nameText, TMP_Text descText, Image icon, Transform ballRow, Transform chips, SkillOption skill)
