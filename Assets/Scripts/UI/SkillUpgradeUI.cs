@@ -120,7 +120,7 @@ public class SkillUpgradeUI : MonoBehaviour
     [HideInInspector] public bool testSkills;
     [Header("Testing")]
     [Tooltip("TEST: every level-up's first card is one of this skill's Lv 5 branches (picked at random), next to two ordinary cards, to compare the diamond icon with the round ones. Picking it gives the skill at Lv 5 with that branch. Empty = off.")]
-    public string testBranchSkill = "Land Mine";
+    public string testBranchSkill = "";
     [HideInInspector] public bool testPollution;
     [HideInInspector] public List<string> testPicks = new List<string>();
 
@@ -1794,7 +1794,7 @@ public class SkillUpgradeUI : MonoBehaviour
         SetPairLayout(i, false);
         if (nameTexts[i] != null) nameTexts[i].text = branch.branchName;
         SetCardIcon(i, branch.branchName, branch.category, true);
-        ShowLevelBalls(i, MaxLevel, -1, branch.category);
+        ShowLevelBalls(i, MaxLevel, MaxLevel - 1, branch.category);   // all lit; the last one (the diamond) is the one this pick stands for, so it pulses
         FillParts(i, branch.category, skill.skillName + " MAX", branch.description, branch.pollution);
         DressCard(i, branch.category);
         cardButtons[i].onClick.RemoveAllListeners();
