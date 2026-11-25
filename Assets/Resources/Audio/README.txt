@@ -46,7 +46,7 @@ Skills
   MineDrop          a mine is laid
   MineExplode       a mine goes off
   NuclearExplode    Nuclear Blast's mine goes off
-  RainStart         Rainfall's clouds appear
+  Rain              Rainfall is raining (a loop: fades out when the rain stops)
   CloudCast         a Corrosive Cloud is thrown
   VineShot          a vine pod fires
   ShieldBlock       the shield takes a hit

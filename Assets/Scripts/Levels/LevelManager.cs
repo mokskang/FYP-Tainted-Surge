@@ -275,6 +275,7 @@ public class LevelManager : MonoBehaviour
         }
 
         State = result;
+        AudioManager.StopLoop("Rain", 0.5f);
         AudioManager.Play(result == LevelState.Won ? "Win" : "Lose", 1f, 0f);
         Time.timeScale = 0f;
 

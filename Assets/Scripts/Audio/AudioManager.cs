@@ -38,6 +38,8 @@ public class AudioManager : MonoBehaviour
     private readonly Dictionary<string, List<AudioClip>> sounds = new Dictionary<string, List<AudioClip>>();
     private readonly Dictionary<string, float> lastPlayed = new Dictionary<string, float>();
     private readonly Dictionary<string, AudioSource> loops = new Dictionary<string, AudioSource>();
+    private readonly Dictionary<string, float> fading = new Dictionary<string, float>();   // loops dying away: volume lost per second
+    private readonly List<string> faded = new List<string>();
     private readonly HashSet<string> missing = new HashSet<string>();
     private readonly HashSet<Button> wired = new HashSet<Button>();
     private AudioSource[] pool;
@@ -101,6 +103,7 @@ public class AudioManager : MonoBehaviour
         // A new scene starts clean: no boss music, no flame left roaring.
         override_ = "";
         foreach (AudioSource loop in loops.Values) if (loop != null) loop.Stop();
+        fading.Clear();
         if (!EndingSequence.Active) StartSceneMusic(scene.name);
         WireButtons();
     }
@@ -124,6 +127,16 @@ public class AudioManager : MonoBehaviour
     public static void StopLoop(string name)
     {
         if (instance != null) instance.Loop(name, 0f, false);
+    }
+
+    /// Stops a loop by fading it out over 'seconds' (the rain dying away).
+    public static void StopLoop(string name, float seconds)
+    {
+        if (instance == null) return;
+        AudioSource s;
+        if (!instance.loops.TryGetValue(name, out s) || s == null || !s.isPlaying) return;
+        if (seconds <= 0f) { s.Stop(); return; }
+        instance.fading[name] = s.volume / seconds;
     }
 
     private AudioClip Find(string name)
@@ -162,6 +175,7 @@ public class AudioManager : MonoBehaviour
     {
         AudioSource s;
         loops.TryGetValue(name, out s);
+        fading.Remove(name);
         if (!on) { if (s != null) s.Stop(); return; }
 
         if (s == null)
@@ -172,6 +186,8 @@ public class AudioManager : MonoBehaviour
             s.clip = clip;
             loops[name] = s;
         }
+        // Still dying away from the last time: begin again from the start.
+        if (s.isPlaying && s.volume < Mathf.Clamp01(volume) * sfxLevel * GameSettings.SfxVolume * 0.99f) s.Stop();
         s.volume = Mathf.Clamp01(volume) * sfxLevel * GameSettings.SfxVolume;
         if (!s.isPlaying) s.Play();
     }
@@ -239,6 +255,19 @@ public class AudioManager : MonoBehaviour
         musicA.volume = level * musicBlend;
         musicB.volume = level * (1f - musicBlend);
         if (musicBlend >= 1f && musicB.isPlaying) musicB.Stop();
+
+        if (fading.Count == 0) return;
+        faded.Clear();
+        foreach (var fade in fading)
+        {
+            AudioSource s;
+            if (!loops.TryGetValue(fade.Key, out s) || s == null) { faded.Add(fade.Key); continue; }
+            s.volume -= fade.Value * Time.unscaledDeltaTime;
+            if (s.volume > 0.001f) continue;
+            s.Stop();
+            faded.Add(fade.Key);
+        }
+        foreach (string done in faded) fading.Remove(done);
     }
 
     // ---- buttons -------------------------------------------------------

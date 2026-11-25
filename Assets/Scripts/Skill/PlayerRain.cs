@@ -12,6 +12,8 @@ public class PlayerRain : MonoBehaviour
     public int level;
     public float cooldown = 3f;
     public float rainDuration = 4f;
+    [Tooltip("Seconds the rain's sound takes to die away when the rain stops.")]
+    public float rainFadeOut = 0.7f;
     public int baseClouds = 3;
     public float baseDps = 5f;
     public float dpsPerLevel = 3f;
@@ -121,7 +123,7 @@ public class PlayerRain : MonoBehaviour
 
     private void StartWave()
     {
-        AudioManager.Play("RainStart", 0.7f);
+        AudioManager.PlayLoop("Rain", 0.7f);   // goes on until the wave ends (EndWave fades it out)
         waveTimer = rainDuration;
         waveArea = PlayerStats.AreaOf(this); // fixed for the wave, so the clouds don't resize mid-rain
         tickTimer = 0f; // the first drops hit straight away
@@ -315,6 +317,7 @@ public class PlayerRain : MonoBehaviour
     /// short (skill removed), which doesn't count toward Blessed Rain.
     private void EndWave(bool finished)
     {
+        AudioManager.StopLoop("Rain", rainFadeOut);
         // All of them go together: each stops raining and shrinks away.
         foreach (var cloud in clouds)
         {
