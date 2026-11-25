@@ -111,7 +111,7 @@ public class PlayerPulse : MonoBehaviour
     /// The blast: every enemy within the radius is hit and knocked back.
     private void Blast(float scale)
     {
-        AudioManager.Play("PulseBlast", Mathf.Lerp(0.6f, 1f, scale));
+        AudioManager.Play("PulseBlast", Mathf.Lerp(0.4f, 0.7f, scale));
         float radius = Radius * scale;
         float damage = Damage * scale;
 
