@@ -200,6 +200,8 @@ public class SkillUpgradeUI : MonoBehaviour
     [Header("Card under the mouse")]
     [Tooltip("The card the mouse is on lifts a little and breathes.")]
     public bool cardsBreathe = true;
+    [Tooltip("Light runs along the frame of the card the mouse is on: from the middle of each side up and round to the middle of the top.")]
+    public bool cardEdgeGlow = true;
     [Tooltip("How much bigger it gets (0.03 = 3%), how much it swells and sinks on top of that, and how many breaths a second.")]
     public float cardLift = 0.03f;
     public float cardBreath = 0.018f;
@@ -320,6 +322,13 @@ public class SkillUpgradeUI : MonoBehaviour
                     b.lift = cardLift; b.breath = cardBreath; b.rate = cardBreathRate;
                     b.SetRest(card.transform.localScale);
                 }
+        // Light runs up the frame of the card (or half) the mouse is on.
+        if (cardEdgeGlow)
+        {
+            AddEdgeGlow(cardButtons);
+            AddEdgeGlow(topButtons);
+            AddEdgeGlow(bottomButtons);
+        }
         // On a pair card each half breathes by itself instead (the card stays still).
         if (cardsBreathe)
         {
@@ -1005,6 +1014,13 @@ public class SkillUpgradeUI : MonoBehaviour
         throw new System.ArgumentException("No skill called " + skillName);
     }
 
+    private static void AddEdgeGlow(Button[] cards)
+    {
+        if (cards == null) return;
+        foreach (Button card in cards)
+            if (card != null && card.GetComponent<CardEdgeGlow>() == null) card.gameObject.AddComponent<CardEdgeGlow>();
+    }
+
     private void AddBreathe(Button[] halves)
     {
         if (halves == null) return;
@@ -1193,6 +1209,8 @@ public class SkillUpgradeUI : MonoBehaviour
         // The mouse on a half would otherwise set the whole card breathing.
         var breathe = cardButtons[i].GetComponent<CardBreathe>();
         if (breathe != null) breathe.enabled = !pair;
+        var edge = cardButtons[i].GetComponent<CardEdgeGlow>();
+        if (edge != null) edge.enabled = !pair;   // on a pair card the light is on the half under the mouse
         if (At(pairRoots, i) != null) pairRoots[i].SetActive(pair);
     }
 
