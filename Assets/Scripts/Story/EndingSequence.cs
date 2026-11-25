@@ -32,10 +32,17 @@ public class EndingSequence : MonoBehaviour
     public static bool Active { get; private set; }
 
     [Header("Timing (seconds)")]
-    public float burstSeconds = 2.6f;
+    [Tooltip("The burst where the hand died: how long the light takes to spread out.")]
+    public float burstSeconds = 4.5f;
+    [Tooltip("The flight over one level, when there is no music to fit (see below) - and never shorter than this.")]
     public float shotSeconds = 13f;
     public float fadeSeconds = 1f;
-    public float endHoldSeconds = 7f;
+    [Tooltip("How long \"Thank you for playing\" stays.")]
+    public float endHoldSeconds = 8f;
+    [Tooltip("The flights are stretched so the music's own ending lands on \"Thank you for playing\": each level gets an equal share of what is left of the music (worked out afresh before each level, so loading pauses don't throw it off). The music then plays once instead of looping.")]
+    public bool fitToMusic = true;
+    [Tooltip("With Fit To Music: a level's flight is never longer than this.")]
+    public float longestShot = 40f;
 
     [Header("Camera")]
     [Tooltip("How high above the ground the camera flies, and how far behind the point it looks at.")]
@@ -137,6 +144,7 @@ public class EndingSequence : MonoBehaviour
         {
             music.clip = clip;
             music.volume = GameSettings.MusicVolume * 0.6f;
+            music.loop = !fitToMusic;
             music.Play();
         }
         else Debug.Log("Ending: no music 'Ending' in Assets/Resources/Audio/Music - it plays without music.");
@@ -154,6 +162,7 @@ public class EndingSequence : MonoBehaviour
         AsyncOperation next = scenes.Count > 0 ? Preload(scenes[0]) : null;
 
         // 1. The burst, where the hand died.
+        SilencePlayer();
         HideOtherCanvases();
         EnergyWave burst = EnergyWave.Create(burstAt);
         AudioManager.Play("EnergyBurst", 1f, 0f);
@@ -170,7 +179,7 @@ public class EndingSequence : MonoBehaviour
         SetFade(Color.white, 1f);
 
         // 2. Level by level. The credits roll through all of it.
-        float total = scenes.Count * shotSeconds + endHoldSeconds;
+        float total = scenes.Count * ShotLength(scenes.Count) + endHoldSeconds;
         credits.gameObject.SetActive(true);
         StartCoroutine(RollCredits(total));
 
@@ -186,7 +195,7 @@ public class EndingSequence : MonoBehaviour
             next = i + 1 < scenes.Count ? Preload(scenes[i + 1]) : null;
 
             string line = i < StoryScript.Ending.Length ? StoryScript.Ending[i] : "";
-            yield return Shot(line);
+            yield return Shot(line, ShotLength(scenes.Count - i));
         }
 
         // 3. The end.
@@ -247,9 +256,41 @@ public class EndingSequence : MonoBehaviour
 
     // ---------- one level ----------
 
-    private IEnumerator Shot(string line)
+    /// How long the next level's flight is, with 'shotsLeft' still to
+    /// come (this one included): its share of what is left of the music
+    /// once the closing title has had its time, or shotSeconds without music.
+    private float ShotLength(int shotsLeft)
+    {
+        if (!fitToMusic || music == null || music.clip == null || !music.isPlaying || shotsLeft <= 0) return shotSeconds;
+        // After the last flight: white to black, the title fading in (3 s), then the title held.
+        float left = music.clip.length - music.time - 3f - endHoldSeconds;
+        return Mathf.Clamp(left / shotsLeft, shotSeconds, Mathf.Max(shotSeconds, longestShot));
+    }
+
+    /// The player's weapons and skills stop (nothing fires during the
+    /// ending). Everything on the player named Player... except what moves
+    /// it and keeps it alive.
+    public static void SilencePlayer()
+    {
+        var p = GameObject.FindGameObjectWithTag("Player");
+        if (p == null) return;
+        foreach (MonoBehaviour part in p.GetComponents<MonoBehaviour>())
+        {
+            if (part == null || !part.enabled) continue;
+            string kind = part.GetType().Name;
+            bool weapon = kind == "FuelBottleThrower" || (kind.StartsWith("Player") && kind != "PlayerMove" && kind != "PlayerHealth"
+                          && kind != "PlayerXP" && kind != "PlayerStats" && kind != "PlayerCharacter");
+            if (weapon) part.enabled = false;
+        }
+        // What was already in the air goes too.
+        foreach (Bullet shot in FindObjectsOfType<Bullet>()) Destroy(shot.gameObject);
+        AudioManager.StopLoop("Rain", 0.3f);
+    }
+
+    private IEnumerator Shot(string line, float seconds)
     {
         Time.timeScale = 1f;
+        SilencePlayer();
 
         // Nobody home: the player unseen and out of harm, nothing spawning, no HUD.
         Transform player = null;
@@ -296,11 +337,11 @@ public class EndingSequence : MonoBehaviour
 
         caption.text = line;
         float clock = 0f;
-        while (clock < shotSeconds)
+        while (clock < seconds)
         {
             clock += Time.unscaledDeltaTime;
             Time.timeScale = 1f;
-            float k = Mathf.Clamp01(clock / shotSeconds);
+            float k = Mathf.Clamp01(clock / seconds);
             float eased = Mathf.SmoothStep(0f, 1f, k);
 
             Vector3 look = Vector3.Lerp(start, end, eased);
@@ -315,13 +356,13 @@ public class EndingSequence : MonoBehaviour
 
             // Everything the front has passed is purified; near the end, whatever is left as well.
             purify.Sweep(origin, reach);
-            if (clock > shotSeconds - fadeSeconds - 1.5f) purify.Finish(origin);
+            if (clock > seconds - fadeSeconds - 1.5f) purify.Finish(origin);
             purify.Mood(Mathf.InverseLerp(0.15f, 0.85f, k));
 
             // White at both ends, the line of text in between.
-            float white = Mathf.Max(1f - clock / fadeSeconds, (clock - (shotSeconds - fadeSeconds)) / fadeSeconds);
+            float white = Mathf.Max(1f - clock / fadeSeconds, (clock - (seconds - fadeSeconds)) / fadeSeconds);
             SetFade(Color.white, white);
-            float show = Mathf.Min(Mathf.InverseLerp(1.2f, 2.4f, clock), Mathf.InverseLerp(shotSeconds - 1.2f, shotSeconds - 2.4f, clock));
+            float show = Mathf.Min(Mathf.InverseLerp(1.2f, 2.4f, clock), Mathf.InverseLerp(seconds - 1.2f, seconds - 2.4f, clock));
             caption.color = new Color(1f, 1f, 1f, Mathf.Clamp01(show));
 
             if (clock < 3f || Time.frameCount % 30 == 0) HideOtherCanvases();

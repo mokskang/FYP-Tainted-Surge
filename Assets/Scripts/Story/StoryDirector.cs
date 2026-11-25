@@ -329,6 +329,7 @@ public class StoryDirector : MonoBehaviour
         if (spawner != null) spawner.HaltSpawning();
         foreach (var go in GameObject.FindGameObjectsWithTag("Enemy")) Destroy(go);
 
+        EndingSequence.SilencePlayer();   // nothing fires while JIM speaks
         ui.Hush();
         Say("hand_dead");
         yield return new WaitForSecondsRealtime(0.5f);
