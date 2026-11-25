@@ -332,6 +332,7 @@ public class PollutionManager : MonoBehaviour
         AudioManager.Play("BossAppear", 1f, 0f);
         AudioManager.PlayMusic("Boss");
         boss.onKilled = OnBossKilled;
+        BossIntro.Play(boss.transform, type);
 
         string what = swallowed.Count == 0
             ? "a boss has appeared!"

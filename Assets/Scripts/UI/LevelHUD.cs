@@ -69,6 +69,7 @@ public class LevelHUD : MonoBehaviour
     private TMP_Text introTitle;
     private TMP_Text introObjective;
     private float introTimer;
+    private bool introRetitled;
 
     private RectTransform markerRoot;
     private RectTransform markerArrow;
@@ -160,6 +161,12 @@ public class LevelHUD : MonoBehaviour
     private void UpdateIntro(float dt)
     {
         if (introTimer <= 0f) return;
+        if (StageTitleCard.Showing) return;     // the level's title card is up: the missions follow it
+        if (!introRetitled && StageTitleCard.Shown)
+        {
+            introRetitled = true;
+            introTitle.text = "MISSION";          // the card has already given the level's name
+        }
 
         introTimer -= dt;
         float fadeIn = Mathf.Clamp01((IntroDuration - introTimer) / 0.4f);

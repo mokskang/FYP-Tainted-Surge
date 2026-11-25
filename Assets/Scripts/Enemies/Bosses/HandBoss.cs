@@ -119,7 +119,7 @@ public class HandBoss : EliteMover
     [Tooltip("The bone the orb gathers on (found by name anywhere under the hand).")]
     public string fingertipBone = "Index_Tip";
 
-    private static readonly Color EnergyColor = new Color(0.85f, 0.55f, 1f);
+    public static readonly Color EnergyColor = new Color(0.85f, 0.55f, 1f);
     private static readonly Color WarnColor = new Color(1f, 0.35f, 0.35f);
 
     private enum Phase { Wait, Approach, Attack, Rest }
@@ -157,6 +157,8 @@ public class HandBoss : EliteMover
     private TMP_Text promptText;
 
     public float HpRatio { get { return chase != null ? chase.HpRatio : 1f; } }
+    /// The fight has begun (the hand can be hurt).
+    public bool InFight { get { return chase != null; } }
 
     /// The way the palm faces, along the ground.
     private Vector3 Forward { get { return Quaternion.Euler(0f, transform.eulerAngles.y - faceYaw, 0f) * Vector3.forward; } }
@@ -234,8 +236,9 @@ public class HandBoss : EliteMover
         if (pollution != null)
         {
             pollution.BeginFinale();
-            pollution.Announce(BossName + " - THE HAND BEHIND IT ALL", EnergyColor);
         }
+        // Its name card (the camera stays on the player: the hand fills the view as it is).
+        BossIntro.Play(transform, BossName, "The Hand Behind It All", EnergyColor, false);
 
         attack = 1;
         t = 0f;

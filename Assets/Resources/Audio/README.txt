@@ -57,6 +57,8 @@ Enemies and bosses
   EnemyHit          an enemy is hurt
   EnemyDie          an enemy dies
   BossAppear        a boss arrives
+  BossName          a boss's name lands on the screen in its entrance
+  StageTitle        a level's title card comes up
   BossDie           a boss is beaten
   HandGrab          JIM reaches to grab
   HandSlam          JIM's slam lands

@@ -74,6 +74,9 @@ public class PollutionHUD : MonoBehaviour
     private Image bossFill;
     private PollutionType shownBossType;
     private bool bossNameSet;
+    private Image bossGhost, bossFrame;
+    private bool shownHand;
+    private float bossLost, bossLostFrom, bossLostHold, bossShown;
 
     public void Init(PollutionManager owner)
     {
@@ -245,9 +248,15 @@ public class PollutionHUD : MonoBehaviour
 
     private void UpdateBossBar()
     {
+        // The pollution boss in the field, or else the hand.
         EnemyChase boss = manager.ActiveBoss;
-        bool show = manager.BossActive && boss != null;
+        bool pollutionBoss = manager.BossActive && boss != null;
+        HandBoss hand = pollutionBoss ? null : HandBoss.Instance;
+        bool handUp = hand != null && !HandBoss.Defeated && hand.InFight;
+        float ratio = pollutionBoss ? boss.HpRatio : handUp ? hand.HpRatio : 0f;
 
+        // It waits for the boss's entrance to finish.
+        bool show = (pollutionBoss || handUp) && !BossIntro.Playing;
         if (bossRoot.activeSelf != show) bossRoot.SetActive(show);
         if (!show)
         {
@@ -256,15 +265,32 @@ public class PollutionHUD : MonoBehaviour
         }
 
         PollutionType type = manager.ActiveBossType;
-        if (!bossNameSet || type != shownBossType)
+        if (!bossNameSet || type != shownBossType || handUp != shownHand)
         {
             shownBossType = type;
+            shownHand = handUp;
             bossNameSet = true;
-            bossName.text = type.ToString().ToUpper() + " POLLUTION BOSS";
-            bossFill.color = PollutionPalette.ColorOf(type);
+            Color color = handUp ? HandBoss.EnergyColor : PollutionPalette.ColorOf(type);
+            bossName.text = handUp ? HandBoss.BossName : BossIntro.NameOf(type);
+            bossName.color = Color.Lerp(color, Color.white, 0.45f);
+            bossFill.color = color;
+            bossFrame.color = new Color(color.r, color.g, color.b, 0.9f);
+            bossLost = ratio;
+            bossShown = 0f;
         }
 
-        bossFill.rectTransform.anchorMax = new Vector2(boss.HpRatio, 1f);
+        // The bar fills up as it arrives; after that the health just lost
+        // lingers in white for a moment before draining away.
+        float dt = Time.unscaledDeltaTime;
+        bossShown = Mathf.MoveTowards(bossShown, 1f, dt / 0.6f);
+        if (ratio > bossLost) bossLost = ratio;
+        if (ratio < bossLostFrom) bossLostHold = 0.35f;
+        bossLostFrom = ratio;
+        if (bossLostHold > 0f) bossLostHold -= dt;
+        else bossLost = Mathf.MoveTowards(bossLost, ratio, dt * 0.6f);
+
+        bossFill.rectTransform.anchorMax = new Vector2(ratio * bossShown, 1f);
+        bossGhost.rectTransform.anchorMax = new Vector2(bossLost * bossShown, 1f);
     }
 
     // ---------- construction ----------
@@ -384,12 +410,23 @@ public class PollutionHUD : MonoBehaviour
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
             new Vector2(0f, -BossBarTop), new Vector2(BossBarWidth, BossBarHeight));
 
-        bossName = HudBuilder.CreateText("BossName", bossRoot.transform, 13f, TextAlignmentOptions.Center, Color.white);
+        bossName = HudBuilder.CreateText("BossName", bossRoot.transform, 14f, TextAlignmentOptions.Center, Color.white);
         bossName.fontStyle = FontStyles.Bold;
+        bossName.characterSpacing = 6f;
         HudBuilder.StretchFraction(bossName.rectTransform, 0f, 0.5f, 1f, 1f);
+
+        // A thin line of the boss's colour round the bar.
+        bossFrame = HudBuilder.CreateImage("BossBarFrame", bossRoot.transform, Color.white);
+        HudBuilder.StretchFraction(bossFrame.rectTransform, 0f, 0f, 1f, 0.4f);
+        bossFrame.rectTransform.offsetMin = new Vector2(-2f, -2f);
+        bossFrame.rectTransform.offsetMax = new Vector2(2f, 2f);
 
         var back = HudBuilder.CreateImage("BossBarBack", bossRoot.transform, BarBg);
         HudBuilder.StretchFraction(back.rectTransform, 0f, 0f, 1f, 0.4f);
+
+        // The health just lost (white), under the health left.
+        bossGhost = HudBuilder.CreateImage("BossBarLost", back.transform, new Color(1f, 1f, 1f, 0.85f));
+        HudBuilder.Stretch(bossGhost.rectTransform, 0f, 0f, 0f, 0f);
 
         bossFill = HudBuilder.CreateImage("BossBarFill", back.transform, Color.white);
         HudBuilder.Stretch(bossFill.rectTransform, 0f, 0f, 0f, 0f);

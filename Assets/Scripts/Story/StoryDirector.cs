@@ -111,6 +111,9 @@ public class StoryDirector : MonoBehaviour
 
     private IEnumerator Begin(string scene)
     {
+        // The level opens on its title card (black from the first frame; not when a test starts part-way in).
+        StageTitleCard card = skipToVoid || skipIntro ? null : StageTitleCard.Cover(scene);
+
         if (scene == "Stage1-City" && !openingShown)
         {
             openingShown = true;
@@ -118,6 +121,8 @@ public class StoryDirector : MonoBehaviour
             yield return ui.Pages(StoryScript.Opening, false);
             Time.timeScale = 1f;
         }
+
+        if (card != null) yield return card.Run();
 
         yield return new WaitForSecondsRealtime(1.5f);
         if (skipToVoid) Say("void");

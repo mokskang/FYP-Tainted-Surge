@@ -40,6 +40,28 @@ public class CameraFollow : MonoBehaviour
         shakeSeconds = shakeLeft = Mathf.Max(0.01f, seconds);
     }
 
+    // A cutscene's hold on the view (see FocusOn).
+    private static Transform focus;
+    private static Vector3 focusPoint;
+    private static float focusZoom = 1f, focusGoal, focusWeight;
+
+    /// The view leaves the player for 'what' and moves in on it ('zoom'
+    /// below 1 = closer), gliding over in about half a second; Release sends
+    /// it back. Runs on unscaled time, so it works while the game is frozen.
+    public static void FocusOn(Transform what, float zoom)
+    {
+        focus = what;
+        if (what != null) focusPoint = what.position;
+        focusZoom = zoom;
+        focusGoal = 1f;
+    }
+
+    public static void Release()
+    {
+        focus = null;
+        focusGoal = 0f;
+    }
+
     private float yaw;                // how far the view is turned right now (degrees)
     private float targetYaw;          // how far the keys have asked it to turn
 
@@ -54,8 +76,18 @@ public class CameraFollow : MonoBehaviour
         // Swing the offset around the vertical axis through the player,
         // then aim straight at the player.
         Quaternion turn = Quaternion.AngleAxis(yaw, Vector3.up);
-        transform.position = target.position + turn * offset;
-        transform.rotation = Quaternion.LookRotation(target.position - transform.position, Vector3.up);
+        Vector3 centre = target.position;
+        float zoom = 1f;
+        if (focusGoal > 0f || focusWeight > 0f)
+        {
+            if (focus != null) focusPoint = focus.position;   // (a focus that is destroyed leaves its last spot)
+            focusWeight = Mathf.MoveTowards(focusWeight, focusGoal, Time.unscaledDeltaTime / 0.55f);
+            float k = focusWeight * focusWeight * (3f - 2f * focusWeight);
+            centre = Vector3.Lerp(centre, focusPoint, k);
+            zoom = Mathf.Lerp(1f, focusZoom, k);
+        }
+        transform.position = centre + turn * offset * zoom;
+        transform.rotation = Quaternion.LookRotation(centre - transform.position, Vector3.up);
 
         if (shakeLeft > 0f)
         {
