@@ -7916,9 +7916,10 @@ MonoBehaviour:
   cloudHeight: 40
   areaRadius: 16
   areaPerLevel: 0.33
-  rainDensity: 0.03
+  rainDensity: 0.02
+  rainAlpha: 0.5
   bigCloudSize: 2.5
-  cloudShowHeight: 42
+  cloudShowHeight: 24
   cloudStay: 0.15
   cloudLift: 4
   cloudLiftTime: 0.6
