@@ -41,6 +41,8 @@ public class EndingSequence : MonoBehaviour
     public float endHoldSeconds = 8f;
     [Tooltip("The flights are stretched so the music's own ending lands on \"Thank you for playing\": each level gets an equal share of what is left of the music (worked out afresh before each level, so loading pauses don't throw it off). The music then plays once instead of looping.")]
     public bool fitToMusic = true;
+    [Tooltip("With Fit To Music: \"Thank you for playing\" starts to appear at this moment of the music (seconds from its start; 107 = 1:47) and stays until the music ends. 0 = it is timed from the music's end instead (the title's fade-in and hold end with the music).")]
+    public float titleAtMusicTime = 107f;
     [Tooltip("With Fit To Music: a level's flight is never longer than this.")]
     public float longestShot = 40f;
 
@@ -179,7 +181,7 @@ public class EndingSequence : MonoBehaviour
         SetFade(Color.white, 1f);
 
         // 2. Level by level. The credits roll through all of it.
-        float total = scenes.Count * ShotLength(scenes.Count) + endHoldSeconds;
+        float total = scenes.Count * ShotLength(scenes.Count) + TitleHold();
         credits.gameObject.SetActive(true);
         StartCoroutine(RollCredits(total));
 
@@ -212,8 +214,8 @@ public class EndingSequence : MonoBehaviour
         }
         theEnd.color = Color.white;
 
-        float held = 0f;
-        while (held < endHoldSeconds && !(held > 1.5f && Input.anyKeyDown))
+        float held = 0f, hold = TitleHold();
+        while (held < hold && !(held > 1.5f && Input.anyKeyDown))
         {
             held += Time.unscaledDeltaTime;
             yield return null;
@@ -263,8 +265,22 @@ public class EndingSequence : MonoBehaviour
     {
         if (!fitToMusic || music == null || music.clip == null || !music.isPlaying || shotsLeft <= 0) return shotSeconds;
         // After the last flight: white to black, the title fading in (3 s), then the title held.
-        float left = music.clip.length - music.time - 3f - endHoldSeconds;
+        // (or, with a set moment for the title: up to 1.5 s before it, the time the white takes to turn black)
+        float left = titleAtMusicTime > 0f ? titleAtMusicTime - music.time - 1.5f
+                                           : music.clip.length - music.time - 3f - endHoldSeconds;
         return Mathf.Clamp(left / shotsLeft, shotSeconds, Mathf.Max(shotSeconds, longestShot));
+    }
+
+    /// How long the closing title stays: to the end of the music when the
+    /// flights are fitted to it (never less than endHoldSeconds, never more
+    /// than half a minute), otherwise endHoldSeconds.
+    private float TitleHold()
+    {
+        if (!fitToMusic || music == null || music.clip == null || !music.isPlaying) return endHoldSeconds;
+        float end = music.clip.length - music.time;
+        // Asked before the last flights: the title's own time is what follows the moment it appears.
+        if (titleAtMusicTime > 0f && music.time < titleAtMusicTime) end = music.clip.length - titleAtMusicTime;
+        return Mathf.Clamp(end, endHoldSeconds, 30f);
     }
 
     /// The player's weapons and skills stop (nothing fires during the
