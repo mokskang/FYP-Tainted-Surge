@@ -5,10 +5,20 @@ public class TimerUI : MonoBehaviour
 {
     public EnemySpawner spawner;
     public TMP_Text text;
+    private float nextJump;
 
     private void Update()
     {
         if (spawner == null || text == null) return;
+
+        // JIM's fight: the clock no longer tells the time (FourthWall).
+        if (FourthWall.HandFight)
+        {
+            if (Time.unscaledTime < nextJump) return;
+            nextJump = Time.unscaledTime + Random.Range(0.05f, 0.35f);
+            text.text = string.Format("{0:00}:{1:00}", Random.Range(0, 100), Random.Range(0, 100));
+            return;
+        }
 
         int minutes = Mathf.FloorToInt(spawner.RunTime / 60f);
         int seconds = Mathf.FloorToInt(spawner.RunTime % 60f);

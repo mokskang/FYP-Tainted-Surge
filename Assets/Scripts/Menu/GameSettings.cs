@@ -14,11 +14,13 @@ public static class GameSettings
     /// Index into QualitySettings.names.
     public static int Quality { get; private set; }
     public static bool Fullscreen { get; private set; } = true;
+    /// JIM's fight breaks the HUD and, if he wins, the menu (see FourthWall).
+    public static bool FourthWall { get; private set; } = true;
 
     /// Raised after any setting changes.
     public static event System.Action Changed;
 
-    private const string MusicKey = "settings.music", SfxKey = "settings.sfx", QualityKey = "settings.quality", FullscreenKey = "settings.fullscreen";
+    private const string MusicKey = "settings.music", SfxKey = "settings.sfx", QualityKey = "settings.quality", FullscreenKey = "settings.fullscreen", FourthWallKey = "settings.fourthwall";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     public static void Load()
@@ -27,6 +29,7 @@ public static class GameSettings
         SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxKey, 0.8f));
         Quality = Mathf.Clamp(PlayerPrefs.GetInt(QualityKey, QualitySettings.GetQualityLevel()), 0, Mathf.Max(0, QualitySettings.names.Length - 1));
         Fullscreen = PlayerPrefs.GetInt(FullscreenKey, Screen.fullScreen ? 1 : 0) != 0;
+        FourthWall = PlayerPrefs.GetInt(FourthWallKey, 1) != 0;
         Apply();
     }
 
@@ -34,6 +37,7 @@ public static class GameSettings
     public static void SetSfxVolume(float v) { SfxVolume = Mathf.Clamp01(v); Save(); }
     public static void SetQuality(int index) { Quality = Mathf.Clamp(index, 0, Mathf.Max(0, QualitySettings.names.Length - 1)); Save(); }
     public static void SetFullscreen(bool on) { Fullscreen = on; Save(); }
+    public static void SetFourthWall(bool on) { FourthWall = on; Save(); }
 
     public static string QualityName
     {
@@ -46,6 +50,7 @@ public static class GameSettings
         PlayerPrefs.SetFloat(SfxKey, SfxVolume);
         PlayerPrefs.SetInt(QualityKey, Quality);
         PlayerPrefs.SetInt(FullscreenKey, Fullscreen ? 1 : 0);
+        PlayerPrefs.SetInt(FourthWallKey, FourthWall ? 1 : 0);
         PlayerPrefs.Save();
         Apply();
         if (Changed != null) Changed();

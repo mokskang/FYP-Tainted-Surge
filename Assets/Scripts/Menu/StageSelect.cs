@@ -118,7 +118,14 @@ public class StageSelect : MonoBehaviour
         coverBox.transform.SetParent(frame.transform, false);
         var coverRect = (RectTransform)coverBox.transform;
         HudBuilder.StretchFraction(coverRect, 0.035f, 0.36f, 0.965f, 0.975f);
-        if (picture != null)
+        if (FourthWall.MenuBroken)
+        {
+            // JIM broke the menu: every cover is snow - coarser and slower than the snow over the menu, and no two alike.
+            var broken = coverBox.AddComponent<Image>();
+            broken.raycastTarget = false;
+            StaticScreen.On(broken, Random.Range(46f, 70f), Random.Range(9f, 14f));
+        }
+        else if (picture != null)
         {
             var raw = coverBox.AddComponent<RawImage>();
             raw.texture = picture;

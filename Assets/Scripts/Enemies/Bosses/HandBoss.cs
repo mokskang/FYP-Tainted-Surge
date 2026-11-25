@@ -568,6 +568,7 @@ public class HandBoss : EliteMover
     private void OnKilled()
     {
         Defeated = true;
+        FourthWall.Mend();
         AudioManager.Play("HandDie", 1f, 0f);
         AudioManager.StopMusic();
         AudioManager.PlayMusic("JimDefeated");   // his last words; the ending's own music takes over after

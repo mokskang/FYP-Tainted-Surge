@@ -55,6 +55,7 @@ public class PollutionHUD : MonoBehaviour
 
     private readonly float[] shown = new float[PollutionManager.TypeCount];
     private readonly int[] shownInt = new int[PollutionManager.TypeCount];
+    private readonly float[] jumpAt = new float[PollutionManager.TypeCount];   // FourthWall: when each bar next jumps
     private readonly Image[] fills = new Image[PollutionManager.TypeCount];
     private readonly TMP_Text[] labels = new TMP_Text[PollutionManager.TypeCount];
     private readonly TMP_Text[] valueTexts = new TMP_Text[PollutionManager.TypeCount];
@@ -140,6 +141,22 @@ public class PollutionHUD : MonoBehaviour
             shown[i] = Mathf.Lerp(shown[i], actual, 1f - Mathf.Exp(-10f * dt));
             if (Mathf.Abs(shown[i] - actual) < 0.05f) shown[i] = actual;
             if (fills[i] == null) continue; // no bar panel: the tubes show the meters
+
+            // JIM's fight: the bar loses its colour and jumps about at random (FourthWall).
+            if (FourthWall.HandFight)
+            {
+                if (now >= jumpAt[i])
+                {
+                    jumpAt[i] = now + Random.Range(0.05f, 0.3f);
+                    shown[i] = Random.Range(0f, PollutionManager.MaxValue);
+                    valueTexts[i].text = Mathf.FloorToInt(shown[i]).ToString();
+                    shownInt[i] = -1;
+                }
+                fills[i].rectTransform.anchorMax = new Vector2(Mathf.Clamp01(shown[i] / PollutionManager.MaxValue), 1f);
+                fills[i].color = FourthWall.Grey(PollutionPalette.ColorOf((PollutionType)i));
+                labels[i].color = valueTexts[i].color = DimText;
+                continue;
+            }
 
             RectTransform fillRt = fills[i].rectTransform;
             fillRt.anchorMax = new Vector2(Mathf.Clamp01(shown[i] / PollutionManager.MaxValue), 1f);

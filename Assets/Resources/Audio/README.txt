@@ -66,6 +66,7 @@ Enemies and bosses
   HandSlam          JIM's slam lands
   HandSwipe         JIM swipes
   HandOrb           JIM fires an orb
+  Glitch            the picture breaks up into television snow (JIM kills the player; bursts on the broken menu)
   HandDie           JIM is beaten
 
 Levels

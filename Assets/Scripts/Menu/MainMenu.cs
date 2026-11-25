@@ -106,6 +106,14 @@ public class MainMenu : MonoBehaviour
                 stage.button.onClick.AddListener(() => StartStage(stage.sceneName));
             }
 
+        // JIM killed the player and threw the game back here: the menu flickers with snow (FourthWall).
+        if (FourthWall.MenuBroken)
+        {
+            Canvas top = HudBuilder.CreateCanvas(null, "BrokenMenuCanvas", 90);
+            StaticScreen snow = StaticScreen.Cover(top.transform, 170f, 24f);
+            snow.flicker = true;
+        }
+
         RefreshCharacter();
         ShowMain();
     }

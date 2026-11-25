@@ -178,6 +178,9 @@ public class LevelManager : MonoBehaviour
 
         if (playerHealth != null && playerHealth.IsDead)
         {
+            // Killed by JIM: no result screen - the game is thrown back to a broken menu (FourthWall).
+            if (thrownOut) return;
+            if (FourthWall.TakeOverDeath()) { thrownOut = true; return; }
             Finish(LevelState.Lost);
             return;
         }
@@ -261,6 +264,8 @@ public class LevelManager : MonoBehaviour
         LossReason = reason ?? "";
         Finish(LevelState.Lost);
     }
+
+    private bool thrownOut;
 
     private void Finish(LevelState result)
     {

@@ -59,6 +59,7 @@ public class PollutionTubesUI : MonoBehaviour
         public Image water;
         public float shown;
         public int shownInt = -1;
+        public float lie, jumpAt;   // FourthWall: the made-up level it shows, and when it next jumps
         public float deltaTimer;
         public Vector2 deltaHome;
         public Color deltaColor;
@@ -180,6 +181,18 @@ public class PollutionTubesUI : MonoBehaviour
             l.shown = Mathf.Lerp(l.shown, actual, 1f - Mathf.Exp(-10f * dt));
             if (Mathf.Abs(l.shown - actual) < 0.05f) l.shown = actual;
 
+            // JIM's fight: the meter loses its colour and jumps about at random (FourthWall).
+            bool lying = FourthWall.HandFight;
+            if (lying)
+            {
+                if (Time.unscaledTime >= l.jumpAt)
+                {
+                    l.jumpAt = Time.unscaledTime + Random.Range(0.05f, 0.3f);
+                    l.lie = Random.Range(0f, PollutionManager.MaxValue);
+                }
+                l.shown = l.lie;
+            }
+
             FitGlass(l, tubes[i].tube);
             PlaceWater(l);
 
@@ -187,13 +200,13 @@ public class PollutionTubesUI : MonoBehaviour
             bool warning = actual >= manager.WarningLevel;
             Color c = WaterColor(i);
             if (critical) c = Color.Lerp(c, Color.white, 0.4f * pulse);
-            l.water.color = c;
+            l.water.color = lying ? FourthWall.Grey(WaterColor(i)) : c;
 
             TMP_Text value = tubes[i].value;
             if (value != null)
             {
-                value.color = critical ? Color.Lerp(CriticalText, Color.white, 0.5f * pulse) : warning ? WarnText : DimText;
-                int whole = Mathf.FloorToInt(actual);
+                value.color = lying ? DimText : critical ? Color.Lerp(CriticalText, Color.white, 0.5f * pulse) : warning ? WarnText : DimText;
+                int whole = Mathf.FloorToInt(lying ? l.lie : actual);
                 if (whole != l.shownInt) { l.shownInt = whole; value.text = whole.ToString(); }
             }
 

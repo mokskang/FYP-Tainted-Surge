@@ -21,7 +21,7 @@ public static class StoryScript
     /// Black screen after JIM falls.
     public static readonly string[] Ending =
     {
-        "The hand opens. Everything it took flows back into the world.",
+        "The hand opens. JIM gives back everything he took - and himself with it.",
         "The air clears. The water runs. The soil breathes.",
         "No one is left to thank you.",
         "The world is clean anyway.",
@@ -142,7 +142,13 @@ public static class StoryScript
                         "JIM: I will remake the world with my own hand. You were only ever the tool.",
                     } },
                 { "hand_half", new[] { "JIM: You were born from my waste. You cannot undo me!" } },
-                { "hand_dead", new[] { "JIM: ...It was... supposed to be... mine..." } },
+                { "hand_dead", new[]
+                    {
+                        "JIM: ...So this is what it feels like. To be cleansed.",
+                        "JIM: I only wanted to fix it. All of it. I forgot it was never mine to hold.",
+                        "JIM: You were born from my waste... and you still chose to clean it.",
+                        "JIM: Take it back. All of it. Let me be the last thing the world has to wash away.",
+                    } },
             } } },
     };
 
