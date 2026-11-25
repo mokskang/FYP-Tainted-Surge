@@ -122,7 +122,30 @@ public class PlayerMineDropper : MonoBehaviour
     {
         AudioManager.Play("MineDrop", 0.5f);
         // On the ground at the player's feet, not at their middle.
-        Vector3 pos = new Vector3(transform.position.x, PlayerMove.FeetY(transform), transform.position.z);
+        LayMine(new Vector3(transform.position.x, PlayerMove.FeetY(transform), transform.position.z), mines);
+    }
+
+    // Carpet Bombing (the fusion with Guardian Drone): mines left by drones.
+    // They are counted apart from the player's own, so neither crowds the other out.
+    private readonly List<GameObject> strayMines = new List<GameObject>();
+    [Tooltip("Carpet Bombing: at most this many drone-laid mines lie about at once (the oldest goes).")]
+    public int maxStrayMines = 10;
+
+    /// Lays one of this skill's mines at 'at' (on the ground there), beside the player's own.
+    public void DropMineAt(Vector3 at)
+    {
+        if (level <= 0) return;
+        strayMines.RemoveAll(m => m == null);
+        while (strayMines.Count >= Mathf.Max(1, maxStrayMines))
+        {
+            Destroy(strayMines[0]);
+            strayMines.RemoveAt(0);
+        }
+        LayMine(new Vector3(at.x, PlayerMove.FeetY(transform), at.z), strayMines);
+    }
+
+    private void LayMine(Vector3 pos, List<GameObject> into)
+    {
 
         // The branch decides the model: Nuclear Blast and Purifying Mine have their own.
         GameObject model = mineModelPrefab;
@@ -169,7 +192,7 @@ public class PlayerMineDropper : MonoBehaviour
         mine.stunSeconds = stunSeconds;
         mine.radiationSeconds = radiationSeconds;
         mine.radiationDamagePerTick = BlastDamage * RadiationShare;
-        mines.Add(go);
+        into.Add(go);
 
         // A branch's mines are marked in its colour.
         Color marker = BranchColor;

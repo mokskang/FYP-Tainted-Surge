@@ -100,6 +100,8 @@ public class PlayerRain : MonoBehaviour
     // wavesPerRecovery waves that end lower Soil and Air pollution by 1.
     public float blessingBonus;
     public int wavesPerRecovery;
+    [Tooltip("Acid Storm (fusion): enemies in the rain move at this share of their speed (0.6 = 40% slower; 0 = off).")]
+    public float stormSlow;
 
     private readonly List<GameObject> clouds = new List<GameObject>();
     private float waveTimer;
@@ -425,6 +427,8 @@ public class PlayerRain : MonoBehaviour
             if (chase == null || chase.IsDead || !UnderACloud(e, chase.bodyRadius)) continue;
 
             chase.TakeDamage(damage, false);
+            // Acid Storm (the fusion with Corrosive Cloud): the rain clings and slows.
+            if (stormSlow > 0f && !chase.IsDead) chase.ApplySlow(stormSlow, tickInterval + 0.35f);
             if (burnFraction > 0f && !chase.IsDead)
                 Burning.Apply(e, Dps * burnFraction, burnSeconds, burnVfxPrefab);
         }
