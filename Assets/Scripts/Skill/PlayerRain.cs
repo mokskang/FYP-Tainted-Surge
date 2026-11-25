@@ -29,16 +29,16 @@ public class PlayerRain : MonoBehaviour
 
     [Header("One big cloud")]
     [Tooltip("Radius of the rain's circle round the player at Lv 1.")]
-    public float areaRadius = 5f;
+    public float areaRadius = 12f;
     [Tooltip("The circle's area grows by this share of the Lv 1 area with every level (and with each of Cloud Seeding's extra clouds).")]
     public float areaPerLevel = 0.33f;
     [Tooltip("How thick the rain is next to the effect as it was made (1 = as thick). Lower keeps the fight in view.")]
     [Range(0.05f, 1f)] public float rainDensity = 0.4f;
     [Tooltip("The cloud gathers this high above the player's feet...")]
-    public float cloudShowHeight = 6.5f;
+    public float cloudShowHeight = 20f;
     [Tooltip("...stays this long, then lifts this far in this many seconds, fading out as it goes.")]
     public float cloudStay = 0.45f;
-    public float cloudLift = 9f;
+    public float cloudLift = 4f;
     public float cloudLiftTime = 1.1f;
     [Tooltip("How solid the cloud is while it gathers (it fades from this to nothing).")]
     [Range(0f, 1f)] public float cloudStartAlpha = 0.85f;
@@ -103,7 +103,7 @@ public class PlayerRain : MonoBehaviour
     private float waveAngle;
     private int wavesEnded;
     private float waveArea = 1f;
-    private float waveRadius = 5f;
+    private float waveRadius = 12f;
 
     private RainRing ring;
 
