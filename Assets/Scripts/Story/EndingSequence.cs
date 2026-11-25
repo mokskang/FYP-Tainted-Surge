@@ -42,7 +42,7 @@ public class EndingSequence : MonoBehaviour
     [Tooltip("The flights are stretched so the music's own ending lands on \"Thank you for playing\": each level gets an equal share of what is left of the music (worked out afresh before each level, so loading pauses don't throw it off). The music then plays once instead of looping.")]
     public bool fitToMusic = true;
     [Tooltip("With Fit To Music: \"Thank you for playing\" starts to appear at this moment of the music (seconds from its start; 107 = 1:47) and stays until the music ends. 0 = it is timed from the music's end instead (the title's fade-in and hold end with the music).")]
-    public float titleAtMusicTime = 107f;
+    public float titleAtMusicTime = 110f;
     [Tooltip("With Fit To Music: a level's flight is never longer than this.")]
     public float longestShot = 40f;
 

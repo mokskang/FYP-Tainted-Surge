@@ -104,6 +104,8 @@ public class AudioManager : MonoBehaviour
         override_ = "";
         foreach (AudioSource loop in loops.Values) if (loop != null) loop.Stop();
         fading.Clear();
+        // Nothing is left ringing from the scene before (a flame still roaring over the next level's title card).
+        foreach (AudioSource voice in pool) if (voice != null) voice.Stop();
         if (!EndingSequence.Active) StartSceneMusic(scene.name);
         WireButtons();
     }
@@ -148,8 +150,16 @@ public class AudioManager : MonoBehaviour
         return null;
     }
 
+    /// The game is showing something that is not play - a level's title
+    /// card, the ending - and nothing from the level itself may be heard
+    /// (a weapon firing on a level's very first frame, a flame's roar). Only
+    /// the sounds that belong to those moments still play.
+    public static bool Quiet { get { return StageTitleCard.Showing || EndingSequence.Active; } }
+    private static readonly HashSet<string> heardWhenQuiet = new HashSet<string> { "StageTitle", "EnergyBurst", "EnergyWave", "Click", "Glitch", "Pause" };
+
     private void PlayNow(string name, float volume, float pitchSpread)
     {
+        if (Quiet && !heardWhenQuiet.Contains(name)) return;
         float now = Time.unscaledTime, last;
         if (lastPlayed.TryGetValue(name, out last) && now - last < repeatGap) return;
         AudioClip clip = Find(name);
@@ -177,6 +187,7 @@ public class AudioManager : MonoBehaviour
         loops.TryGetValue(name, out s);
         fading.Remove(name);
         if (!on) { if (s != null) s.Stop(); return; }
+        if (Quiet) return;
 
         if (s == null)
         {
