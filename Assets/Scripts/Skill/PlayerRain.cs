@@ -34,6 +34,8 @@ public class PlayerRain : MonoBehaviour
     public float areaPerLevel = 0.33f;
     [Tooltip("How thick the rain is next to the effect as it was made (1 = as thick). Lower keeps the fight in view.")]
     [Range(0.02f, 1f)] public float rainDensity = 0.15f;
+    [Tooltip("How solid the falling drops are next to the effect as it was made (0.5 = half as see-through again). The splashes on the ground are left alone.")]
+    [Range(0f, 1f)] public float rainAlpha = 0.5f;
     [Tooltip("The big cloud's size, x one of the old small clouds (Cloud Scale). It does not grow with the circle.")]
     public float bigCloudSize = 2.5f;
     [Tooltip("The cloud gathers this high above the player's feet...")]
@@ -196,6 +198,7 @@ public class PlayerRain : MonoBehaviour
                 rainFx.transform.localPosition = Vector3.zero;
                 FitRainToHeight(rainFx.transform);
                 ScaleRainArea(rainFx.transform, waveRadius, rainDensity);
+                FadeDrops(rainFx.transform, rainAlpha);
                 StartMidFall(rainFx.transform);
             }
 
@@ -296,6 +299,40 @@ public class PlayerRain : MonoBehaviour
 
     /// The puffs are this much smaller than a lone cloud, so the whole heap comes out about Big Cloud Size.
     private const float PuffScale = 0.6f;
+
+    /// The falling drops (the Stretched Billboard particles) are made 'alpha' times as solid.
+    private static void FadeDrops(Transform rainFx, float alpha)
+    {
+        if (alpha >= 0.999f) return;
+        foreach (var ps in rainFx.GetComponentsInChildren<ParticleSystem>())
+        {
+            var pr = ps.GetComponent<ParticleSystemRenderer>();
+            if (pr == null || pr.renderMode != ParticleSystemRenderMode.Stretch) continue;
+            var main = ps.main;
+            ParticleSystem.MinMaxGradient c = main.startColor;
+            switch (c.mode)
+            {
+                case ParticleSystemGradientMode.Color:
+                    c.color = Thinner(c.color, alpha);
+                    break;
+                case ParticleSystemGradientMode.TwoColors:
+                    c.colorMin = Thinner(c.colorMin, alpha);
+                    c.colorMax = Thinner(c.colorMax, alpha);
+                    break;
+                default:
+                    // A gradient: one colour at its middle, thinned, is close enough for rain.
+                    c = new ParticleSystem.MinMaxGradient(Thinner(c.Evaluate(0.5f), alpha));
+                    break;
+            }
+            main.startColor = c;
+        }
+    }
+
+    private static Color Thinner(Color c, float alpha)
+    {
+        c.a *= alpha;
+        return c;
+    }
 
     /// The rain starts far above the view, so its first drops would take
     /// seconds to come down: the falling drops begin as if they had already
