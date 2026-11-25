@@ -51,6 +51,8 @@ public class LevelSettings : MonoBehaviour
     public bool testEndingThisLevelOnly;
 
     [Header("Ending")]
+    [Tooltip("The ending plays the FIRST version of its music (Reborn Light, a fifth quieter) with that version's timing - the title's time ends with the music - instead of the second (Reborn Light 2, title at 1:50). Set it on the level the ending starts from (Stage 4), or on any level together with Test Play Ending.")]
+    public bool endingFirstMusic;
     [Tooltip("The clean ground of this level: in the ending this material spreads out under the wave of energy, over the object called Ground. Empty: the ground stays as it is.")]
     public Material purifiedGround;
     [Tooltip("In the ending, this many extra plants sprout on open ground as the wave passes (copies of the objects under PurifyTemplates; 0 = none). Only in a level that has PurifyTemplates.")]

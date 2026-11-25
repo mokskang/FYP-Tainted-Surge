@@ -43,6 +43,9 @@ public class EndingSequence : MonoBehaviour
     public bool fitToMusic = true;
     [Tooltip("With Fit To Music: \"Thank you for playing\" starts to appear at this moment of the music (seconds from its start; 107 = 1:47) and stays until the music ends. 0 = it is timed from the music's end instead (the title's fade-in and hold end with the music).")]
     public float titleAtMusicTime = 110f;
+    [Tooltip("How loud the first version of the music is next to the second (0.8 = a fifth quieter).")]
+    public float firstMusicLoudness = 0.8f;
+    private float musicLoudness = 1f;
     [Tooltip("With Fit To Music: a level's flight is never longer than this.")]
     public float longestShot = 40f;
 
@@ -140,12 +143,21 @@ public class EndingSequence : MonoBehaviour
 
         // The level's music gives way to the ending's own.
         AudioManager.StopMusic();
-        AudioClip clip = Resources.Load<AudioClip>(AudioManager.MusicFolder + "/Ending");
+        // (LevelSettings > Ending First Music: the first version of the music, with its own timing and loudness.)
+        var chosen = FindObjectOfType<LevelSettings>();
+        bool first = chosen != null && chosen.endingFirstMusic;
+        AudioClip clip = Resources.Load<AudioClip>(AudioManager.MusicFolder + (first ? "/Ending1" : "/Ending"));
+        if (clip == null) clip = Resources.Load<AudioClip>(AudioManager.MusicFolder + "/Ending");
         if (clip == null) clip = Resources.Load<AudioClip>("EndingMusic");
+        if (first)
+        {
+            titleAtMusicTime = 0f;   // timed from the music's end: the title's fade-in and hold finish with it
+            musicLoudness = firstMusicLoudness;
+        }
         if (clip != null)
         {
             music.clip = clip;
-            music.volume = GameSettings.MusicVolume * 0.6f;
+            music.volume = GameSettings.MusicVolume * 0.6f * musicLoudness;
             music.loop = !fitToMusic;
             music.Play();
         }
