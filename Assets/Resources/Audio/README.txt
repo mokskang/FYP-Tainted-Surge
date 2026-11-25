@@ -34,7 +34,7 @@ Menus
 
 Player
   Shoot             JIJI's blaster fires
-  FlameLoop         GAGA's flamethrower (a loop: plays while it sprays)
+  Flame             GAGA's flamethrower starts to spray (plays to its own end)
   PlayerHurt        the player is hit
   PlayerDie         the player dies
   GemPickup         an XP gem is collected
