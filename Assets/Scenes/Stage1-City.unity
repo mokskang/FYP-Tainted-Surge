@@ -11778,7 +11778,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level: 0
-  orbitDistance: 7
+  orbitDistance: 13
   rotSpeed: 3.5
   damage: 6
   hitCooldown: 0.3
