@@ -7918,10 +7918,10 @@ MonoBehaviour:
   areaPerLevel: 0.33
   rainDensity: 0.03
   bigCloudSize: 2.5
-  cloudShowHeight: 20
-  cloudStay: 0.45
+  cloudShowHeight: 45
+  cloudStay: 0.15
   cloudLift: 4
-  cloudLiftTime: 1.1
+  cloudLiftTime: 0.6
   cloudStartAlpha: 0.85
   ringColor: {r: 0.45, g: 0.72, b: 1, a: 1}
   ringBrightness: 0.9

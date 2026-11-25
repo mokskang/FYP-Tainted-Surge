@@ -39,11 +39,11 @@ public class PlayerRain : MonoBehaviour
     [Tooltip("The big cloud's size, x one of the old small clouds (Cloud Scale). It does not grow with the circle.")]
     public float bigCloudSize = 2.5f;
     [Tooltip("The cloud gathers this high above the player's feet...")]
-    public float cloudShowHeight = 20f;
+    public float cloudShowHeight = 45f;
     [Tooltip("...stays this long, then lifts this far in this many seconds, fading out as it goes.")]
-    public float cloudStay = 0.45f;
+    public float cloudStay = 0.15f;
     public float cloudLift = 4f;
-    public float cloudLiftTime = 1.1f;
+    public float cloudLiftTime = 0.6f;
     [Tooltip("How solid the cloud is while it gathers (it fades from this to nothing).")]
     [Range(0f, 1f)] public float cloudStartAlpha = 0.85f;
     [Tooltip("The circle on the ground: its colour (the Lv 5 rains use their cloud colours), how bright, and how wide its line is.")]
