@@ -39,6 +39,11 @@ public class RainCloud : MonoBehaviour
 
     public bool Leaving => leaving;
 
+    [Tooltip("When the rain stops, the drops still in the air fade out over this many seconds.")]
+    public float rainFadeTime = 0.35f;
+    private ParticleSystem[] rain;
+    private ParticleSystem.Particle[] drops;
+
     // Lifting away (LiftAway): the cloud starts 'liftFrom' off its root,
     // waits, then rises and fades to nothing.
     private bool lifts;
@@ -77,11 +82,31 @@ public class RainCloud : MonoBehaviour
     {
         if (leaving) return;
         leaving = true;
-        linger = popTime;
-        foreach (var ps in GetComponentsInChildren<ParticleSystem>())
+        // No more rain; what is still in the air fades out quickly (it falls
+        // from far up, so waiting for it to land would leave rain with no rain cloud).
+        linger = Mathf.Max(popTime, rainFadeTime);
+        rain = GetComponentsInChildren<ParticleSystem>();
+        foreach (var ps in rain) ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+    }
+
+    /// The drops still in the air lose their colour over what is left of rainFadeTime.
+    private void FadeRain(float dt)
+    {
+        float left = rainFadeTime - leaveTimer;
+        float keep = left <= dt ? 0f : 1f - dt / left;
+        foreach (var ps in rain)
         {
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-            linger = Mathf.Max(linger, ps.main.startLifetime.constantMax);
+            if (ps == null) continue;
+            int max = ps.main.maxParticles;
+            if (drops == null || drops.Length < max) drops = new ParticleSystem.Particle[max];
+            int n = ps.GetParticles(drops);
+            for (int i = 0; i < n; i++)
+            {
+                Color32 c = drops[i].startColor;
+                c.a = (byte)(c.a * keep);
+                drops[i].startColor = c;
+            }
+            ps.SetParticles(drops, n);
         }
     }
 
@@ -93,6 +118,7 @@ public class RainCloud : MonoBehaviour
         float size;
         if (leaving)
         {
+            if (rain != null && leaveTimer < rainFadeTime) FadeRain(dt);
             leaveTimer += dt;
             if (leaveTimer >= linger) { Destroy(gameObject); return; }
             float t = Mathf.Clamp01(leaveTimer / popTime);

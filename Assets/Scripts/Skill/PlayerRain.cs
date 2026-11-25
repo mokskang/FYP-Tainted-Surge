@@ -169,8 +169,8 @@ public class PlayerRain : MonoBehaviour
             GameObject model;
             if (cloudModelPrefab != null)
             {
-                model = Instantiate(cloudModelPrefab, cloud.transform);
-                model.transform.localScale *= modelSize;
+                model = BuildBigCloud(cloud.transform);
+                model.transform.localScale = Vector3.one * modelSize;
             }
             else
             {
@@ -195,7 +195,7 @@ public class PlayerRain : MonoBehaviour
                 GameObject rainFx = Instantiate(rainPrefab, cloud.transform);
                 rainFx.transform.localPosition = Vector3.zero;
                 FitRainToHeight(rainFx.transform);
-                ScaleRainArea(rainFx.transform, waveRadius / Mathf.Max(0.01f, rainVfxRadius), rainDensity);
+                ScaleRainArea(rainFx.transform, waveRadius, rainDensity);
                 StartMidFall(rainFx.transform);
             }
 
@@ -247,6 +247,56 @@ public class PlayerRain : MonoBehaviour
         }
     }
 
+    // The big cloud: copies of the cloud model heaped together. Each row is
+    // a puff's place (in cloud-widths: right, up, forward) and its size.
+    private static readonly float[,] Puffs =
+    {
+        {  0.00f,  0.10f,  0.00f, 1.00f },   // the heart of it
+        {  0.85f, -0.05f,  0.15f, 0.78f },
+        { -0.90f, -0.02f, -0.10f, 0.82f },
+        {  0.40f,  0.02f, -0.62f, 0.70f },
+        { -0.42f,  0.00f,  0.60f, 0.72f },
+        {  0.35f,  0.42f,  0.20f, 0.62f },   // heaped on top
+        { -0.30f,  0.38f, -0.22f, 0.58f },
+        {  1.45f, -0.12f, -0.25f, 0.50f },   // trailing wisps
+        { -1.50f, -0.10f,  0.30f, 0.52f },
+        {  0.05f, -0.10f,  1.05f, 0.48f },
+        { -0.10f, -0.12f, -1.08f, 0.50f },
+    };
+
+    /// One big cloud made of many: the cloud model copied into a heap of
+    /// puffs of different sizes, each turned its own way, so it reads as a
+    /// proper bank of cloud instead of one blob blown up.
+    private GameObject BuildBigCloud(Transform parent)
+    {
+        var heap = new GameObject("BigCloud");
+        heap.transform.SetParent(parent, false);
+
+        // How wide one copy of the model is, to space the puffs by.
+        GameObject first = Instantiate(cloudModelPrefab, heap.transform);
+        float width = 0f;
+        foreach (var rend in first.GetComponentsInChildren<Renderer>())
+            width = Mathf.Max(width, Mathf.Max(rend.bounds.extents.x, rend.bounds.extents.z));
+        if (width <= 0f) width = 1f;
+        Vector3 own = first.transform.localScale;
+
+        var random = new System.Random(clouds.Count * 31 + wavesEnded);
+        for (int i = 0; i < Puffs.GetLength(0); i++)
+        {
+            GameObject puff = i == 0 ? first : Instantiate(cloudModelPrefab, heap.transform);
+            float size = Puffs[i, 3] * PuffScale;
+            puff.transform.localPosition = new Vector3(Puffs[i, 0], Puffs[i, 1], Puffs[i, 2]) * (width * PuffScale);
+            puff.transform.localRotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f) * puff.transform.localRotation;
+            // A little squashed or stretched, so no two look the same.
+            float wide = 0.9f + (float)random.NextDouble() * 0.25f;
+            puff.transform.localScale = Vector3.Scale(own, new Vector3(wide, 0.85f + (float)random.NextDouble() * 0.2f, wide)) * size;
+        }
+        return heap;
+    }
+
+    /// The puffs are this much smaller than a lone cloud, so the whole heap comes out about Big Cloud Size.
+    private const float PuffScale = 0.6f;
+
     /// The rain starts far above the view, so its first drops would take
     /// seconds to come down: the falling drops begin as if they had already
     /// been falling for one whole drop's life, and the rain is there at once.
@@ -261,20 +311,24 @@ public class PlayerRain : MonoBehaviour
         }
     }
 
-    /// Widens the rain effect 'factor' times: every particle system's shape
-    /// gets that much wider and rains factor^2 x 'density' as much - as
-    /// thick as it was made at density 1, thinner below (Local scaling mode
-    /// ignores the effect's own scale).
-    private static void ScaleRainArea(Transform rainFx, float factor, float density)
+    /// The rain effect falls on exactly the circle of 'radius' (the one
+    /// drawn on the ground): every particle system's shape is given that
+    /// radius, and rains as much more as its area grew, x 'density' - as
+    /// thick as it was made at density 1, thinner below.
+    private static void ScaleRainArea(Transform rainFx, float radius, float density)
     {
-        float amount = factor * factor * density;
         foreach (var ps in rainFx.GetComponentsInChildren<ParticleSystem>())
         {
             var shape = ps.shape;
-            shape.radius *= factor;
+            var main = ps.main;
+            // The shape is measured in the system's own scale.
+            float scale = main.scalingMode == ParticleSystemScalingMode.Local ? ps.transform.localScale.x : ps.transform.lossyScale.x;
+            float wanted = radius / Mathf.Max(0.0001f, Mathf.Abs(scale) * Mathf.Max(0.0001f, Mathf.Abs(shape.scale.x)));
+            float was = Mathf.Max(0.01f, shape.radius);
+            float amount = wanted / was * (wanted / was) * density;
+            shape.radius = wanted;
             var emission = ps.emission;
             emission.rateOverTimeMultiplier *= amount;
-            var main = ps.main;
             main.maxParticles = Mathf.Max(8, Mathf.CeilToInt(main.maxParticles * amount));
         }
     }
