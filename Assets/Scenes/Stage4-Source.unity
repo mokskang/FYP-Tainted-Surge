@@ -4164,6 +4164,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   testSkills: 0
+  testBranchSkill: 
   testPollution: 0
   testPicks: []
   panel: {fileID: 1329555198}
@@ -4382,6 +4383,33 @@ MonoBehaviour:
   - {fileID: 435831366}
   - {fileID: 1855849852}
   - {fileID: 690284161}
+  levelUpReveal: 1
+  levelUpColors:
+  - {r: 0.3, g: 0.65, b: 1, a: 1}
+  - {r: 0.72, g: 0.38, b: 1, a: 1}
+  - {r: 1, g: 0.8, b: 0.25, a: 1}
+  cardsBreathe: 1
+  cardLift: 0.03
+  cardBreath: 0.018
+  cardBreathRate: 0.9
+  flatCards: 1
+  flatPanelColor: {r: 0.07, g: 0.085, b: 0.095, a: 0.97}
+  flatPanelTint: 0.1
+  flatFastColor: {r: 1, g: 0, b: 0.235, a: 1}
+  flatNeutralColor: {r: 0.52, g: 0.52, b: 0.55, a: 1}
+  flatSustainableColor: {r: 0.585, g: 0.97, b: 0.17, a: 1}
+  flatNameColor: {r: 1, g: 1, b: 1, a: 1}
+  flatTextColor: {r: 0.8, g: 0.83, b: 0.82, a: 1}
+  flatTextMaxSize: 15
+  flatDotGlow: 0.45
+  neutralDotWhite: 0.7
+  lastDotDiamond: 1
+  diamondSize: 1.3
+  branchIconScale: 1.25
+  pairTrayAlpha: 0.45
+  pairTrayLine: 0.22
+  pairLogoSize: 64
+  pairLogoOut: 0.4
   fastCardBase: {fileID: 21300000, guid: da1d4e3a7fdc917428e0ede4120c4842, type: 3}
   sustainableCardBase: {fileID: 21300000, guid: 6ce338c3d6a410b4cad0d66a1ae395b5,
     type: 3}
@@ -7344,6 +7372,27 @@ MonoBehaviour:
   spinSpeed: 180
   vfxPrefab: {fileID: 2367068729151538741, guid: 7e717ceb63f17e443b924f8152d1984a,
     type: 3}
+  trailSeconds: 0.17
+  trailWidth: 0.5
+  trailColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+  trailGapShare: 0.4
+  branchTrailLength: 1.35
+  branchGlowWidth: 2
+  branchSparks: 40
+  sparkSize: 0.18
+  taintedColor: {r: 1.1, g: 0.3, b: 1.5, a: 1}
+  collectorColor: {r: 1.5, g: 1, b: 0.3, a: 1}
+  pureColor: {r: 0.35, g: 1.5, b: 0.7, a: 1}
+  afterimageLength: 3.5
+  afterimageStrength: 0.14
+  outlineColors:
+  - {r: 0.3, g: 0.65, b: 1, a: 1}
+  - {r: 0.72, g: 0.38, b: 1, a: 1}
+  outlineWidth: 0.003
+  outlineBrightness: 1.3
+  afterimageGapShare: 0.7
+  pureTrailLength: 0.6
+  pureAfterimage: 0.45
   pureTrailPrefab: {fileID: 8852380287587554198, guid: b43b8245815d41ca896de1ea3fd4bdea,
     type: 3}
   taintedTrailPrefab: {fileID: 4427340362085229835, guid: 4b819bc00fda479db4438cd2de4ff5e7,
@@ -7370,6 +7419,8 @@ MonoBehaviour:
   level: 0
   dropEvery: 2
   maxMines: 3
+  replaceOldest: 1
+  replaceDistance: 2
   baseDamage: 18
   damagePerLevel: 6
   baseRadius: 6
@@ -7396,6 +7447,15 @@ MonoBehaviour:
   purifyMineModelPrefab: {fileID: 2370848261851619746, guid: 2be04d808058f2644be4e2e5d197293a,
     type: 3}
   purifyMineScale: 100
+  nuclearColor: {r: 1.9, g: 0.22, b: 0.16, a: 1}
+  modifiedColor: {r: 1.8, g: 1.4, b: 0.22, a: 1}
+  purifyColor: {r: 0.3, g: 1.8, b: 0.55, a: 1}
+  beaconHeight: 3.2
+  beaconWidth: 0.14
+  rippleReach: 2.2
+  ripples: 3
+  rippleSeconds: 2.4
+  rippleWidth: 0.09
   mineCapChange: 0
   dropEveryMultiplier: 1
   mineSizeMultiplier: 1
@@ -7428,6 +7488,13 @@ MonoBehaviour:
   range: 7
   spikeSpeed: 10
   spikeSize: 0.2
+  glowLook: 1
+  glowColor: {r: 0.7, g: 2.6, b: 1, a: 1}
+  orbSize: 0.6
+  orbSparks: 16
+  orbLight: 1.4
+  spikeLength: 0.9
+  spikeThickness: 0.1
   podModelPrefab: {fileID: 4822257425346321333, guid: 6d795cf489a0e9c4bb439cf4e1febe8e,
     type: 3}
   podScale: 1
@@ -7504,6 +7571,14 @@ MonoBehaviour:
   baseInterval: 3
   baseRadius: 15
   baseDamage: 10
+  knockback: 3.5
+  knockbackSeconds: 0.3
+  energyWave: 1
+  waveColor: {r: 0.75, g: 1.25, b: 1.5, a: 1}
+  aftershockColor: {r: 1.4, g: 1.05, b: 0.6, a: 1}
+  waveSeconds: 0.5
+  waveHeight: 1.4
+  waveStreaks: 60
   pulseMaterial: {fileID: 0}
   vfxPrefab: {fileID: 9080140021571130472, guid: 82066d902ed0dd6488ddfd32eb994801,
     type: 3}
@@ -7514,6 +7589,9 @@ MonoBehaviour:
   bladeSpeed: 20
   bladeWidth: 1.4
   bladeVfxPrefab: {fileID: 0}
+  bladeColor: {r: 0.75, g: 1.25, b: 1.5, a: 1}
+  bladeHeight: 1.9
+  bladeLookWidth: 1.7
   aftershock: 0
   aftershockDelay: 0.5
   aftershockScale: 0.6
@@ -7647,6 +7725,7 @@ MonoBehaviour:
   level: 0
   cooldown: 3
   rainDuration: 4
+  rainFadeOut: 0.7
   baseClouds: 3
   baseDps: 5
   dpsPerLevel: 3
@@ -7654,6 +7733,19 @@ MonoBehaviour:
   rainRadius: 3.5
   cloudDistance: 5.4
   cloudHeight: 40
+  areaRadius: 16
+  areaPerLevel: 0.33
+  rainDensity: 0.02
+  rainAlpha: 0.5
+  bigCloudSize: 2.5
+  cloudShowHeight: 24
+  cloudStay: 0.15
+  cloudLift: 4
+  cloudLiftTime: 0.6
+  cloudStartAlpha: 0.85
+  ringColor: {r: 0.45, g: 0.72, b: 1, a: 1}
+  ringBrightness: 0.9
+  ringWidth: 0.14
   rainVfxDesignHeight: 5
   rainVfxRadius: 1.5
   alwaysSeeThrough: 1
@@ -27336,7 +27428,7 @@ MonoBehaviour:
   ambushTriggerDistance: 14
   ambushRing: {x: 6, y: 13}
   testStartInVoid: 0
-  testStartAtAltar: 0
+  testStartAtAltar: 1
   testPlayEnding: 0
   testEndingThisLevelOnly: 0
   purifiedGround: {fileID: 2100000, guid: abe2b842f1707be49861abafa7e3d432, type: 2}
