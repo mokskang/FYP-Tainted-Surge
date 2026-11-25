@@ -56,7 +56,6 @@ public static class HudBuilder
         var go = new GameObject(textName, typeof(RectTransform));
         go.transform.SetParent(parent, false);
         var text = go.AddComponent<TextMeshProUGUI>();
-        GameFont.Apply(text);
         text.fontSize = size;
         text.alignment = align;
         text.color = color;
