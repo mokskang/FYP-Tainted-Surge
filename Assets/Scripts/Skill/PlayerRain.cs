@@ -33,13 +33,13 @@ public class PlayerRain : MonoBehaviour
     [Tooltip("The circle's area grows by this share of the Lv 1 area with every level (and with each of Cloud Seeding's extra clouds).")]
     public float areaPerLevel = 0.33f;
     [Tooltip("How thick the rain is next to the effect as it was made (1 = as thick). Lower keeps the fight in view.")]
-    [Range(0.02f, 1f)] public float rainDensity = 0.15f;
+    [Range(0.02f, 1f)] public float rainDensity = 0.02f;
     [Tooltip("How solid the falling drops are next to the effect as it was made (0.5 = half as see-through again). The splashes on the ground are left alone.")]
     [Range(0f, 1f)] public float rainAlpha = 0.5f;
     [Tooltip("The big cloud's size, x one of the old small clouds (Cloud Scale). It does not grow with the circle.")]
     public float bigCloudSize = 2.5f;
     [Tooltip("The cloud gathers this high above the player's feet...")]
-    public float cloudShowHeight = 42f;
+    public float cloudShowHeight = 24f;
     [Tooltip("...stays this long, then lifts this far in this many seconds, fading out as it goes.")]
     public float cloudStay = 0.15f;
     public float cloudLift = 4f;
