@@ -52,7 +52,7 @@ public class Mine : MonoBehaviour
 
     private void Explode()
     {
-        AudioManager.Play(radiationSeconds > 0f ? "NuclearExplode" : "MineExplode");
+        AudioManager.Play(radiationSeconds > 0f ? "NuclearExplode" : "MineExplode", radiationSeconds > 0f ? 1f : 0.55f);
         GameObject vfx = VfxSpawner.Spawn(explosionVfxPrefab, transform.position, Quaternion.identity);
         if (vfx != null)
         {

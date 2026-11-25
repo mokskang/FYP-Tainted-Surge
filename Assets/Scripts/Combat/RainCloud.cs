@@ -39,6 +39,21 @@ public class RainCloud : MonoBehaviour
 
     public bool Leaving => leaving;
 
+    // Lifting away (LiftAway): the cloud starts 'liftFrom' off its root,
+    // waits, then rises and fades to nothing.
+    private bool lifts;
+    private float liftFrom, liftStay, liftBy, liftTime = 1f;
+    private bool gone;
+
+    /// The cloud gathers 'from' metres off its root (negative = below it),
+    /// stays 'stay' seconds, then rises 'by' metres in 'seconds', fading
+    /// out on the way - and is not seen again.
+    public void LiftAway(float from, float stay, float by, float seconds)
+    {
+        lifts = true;
+        liftFrom = from; liftStay = stay; liftBy = by; liftTime = Mathf.Max(0.05f, seconds);
+    }
+
     /// 'model' is the cloud's look; it starts at nothing and puffs up.
     public void Setup(Transform cloudModel, float radius = 1.5f)
     {
@@ -89,6 +104,28 @@ public class RainCloud : MonoBehaviour
         }
 
         if (model == null) return;
+
+        if (lifts)
+        {
+            if (gone) return;
+            float k = Mathf.Clamp01((age - popTime - liftStay) / liftTime);
+            float eased = k * k;   // slow off the mark, then away
+            model.localScale = fullScale * (leaving ? size : PopIn(age / popTime));
+            model.localPosition = Vector3.up * (liftFrom + liftBy * eased + Mathf.Sin(age * bobSpeed + phase) * bobAmount);
+            if (fadeMaterial != null)
+            {
+                alpha = fadedAlpha * (1f - k);
+                if (k < 1f) ShowFade();
+            }
+            else model.localScale *= 1f - k;   // nothing to fade with: it shrinks away instead
+            if (k >= 1f)
+            {
+                gone = true;
+                foreach (var r in model.GetComponentsInChildren<Renderer>()) r.enabled = false;
+            }
+            return;
+        }
+
         model.localScale = fullScale * size;
         model.localPosition = Vector3.up * (Mathf.Sin(age * bobSpeed + phase) * bobAmount);
 

@@ -1,12 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// Rainfall: a wave of rain clouds appears around the player all at once,
-/// follows them, and rains for rainDuration; then every cloud goes at the
-/// same time and the next wave comes 'cooldown' seconds later. Rain hurts
-/// each enemy under a cloud (to the edge of its body, along the ground).
-/// Each level adds a cloud and dpsPerLevel. The Lv 5 branches (set by
-/// SkillUpgradeUI) add burning rain, more clouds, or a damage blessing.
+/// Rainfall: one big rain cloud gathers over the player, lifts away out
+/// of sight (so it never hides the fight) and rains for rainDuration on a
+/// circle round the player that follows them - the circle is drawn on the
+/// ground. The next rain comes 'cooldown' seconds later. Rain hurts every
+/// enemy in the circle (to the edge of its body, along the ground).
+/// Each level widens the circle and adds dpsPerLevel. The Lv 5 branches
+/// (set by SkillUpgradeUI) add burning rain, a wider circle, or a damage
+/// blessing.
 public class PlayerRain : MonoBehaviour
 {
     public int level;
@@ -18,12 +20,32 @@ public class PlayerRain : MonoBehaviour
     public float baseDps = 5f;
     public float dpsPerLevel = 3f;
     public float tickInterval = 0.5f;
-    [Tooltip("Rain falls on a circle this wide under each cloud.")]
+    [Tooltip("The size the cloud model was set up for (Cloud Scale is its size at this radius). The rain itself falls on Area Radius below.")]
     public float rainRadius = 2.25f;
-    [Tooltip("Clouds sit evenly round the player this far out.")]
+    [Tooltip("No longer used (the single cloud sits over the player).")]
     public float cloudDistance = 4.2f;
-    [Tooltip("How high above the player's feet the clouds float. The rain effects reach down to the ground from any height.")]
+    [Tooltip("How high above the player's feet the rain starts. The rain effects reach down to the ground from any height.")]
     public float cloudHeight = 11f;
+
+    [Header("One big cloud")]
+    [Tooltip("Radius of the rain's circle round the player at Lv 1.")]
+    public float areaRadius = 5f;
+    [Tooltip("The circle's area grows by this share of the Lv 1 area with every level (and with each of Cloud Seeding's extra clouds).")]
+    public float areaPerLevel = 0.33f;
+    [Tooltip("How thick the rain is next to the effect as it was made (1 = as thick). Lower keeps the fight in view.")]
+    [Range(0.05f, 1f)] public float rainDensity = 0.4f;
+    [Tooltip("The cloud gathers this high above the player's feet...")]
+    public float cloudShowHeight = 6.5f;
+    [Tooltip("...stays this long, then lifts this far in this many seconds, fading out as it goes.")]
+    public float cloudStay = 0.45f;
+    public float cloudLift = 9f;
+    public float cloudLiftTime = 1.1f;
+    [Tooltip("How solid the cloud is while it gathers (it fades from this to nothing).")]
+    [Range(0f, 1f)] public float cloudStartAlpha = 0.85f;
+    [Tooltip("The circle on the ground: its colour (the Lv 5 rains use their cloud colours), how bright, and how wide its line is.")]
+    public Color ringColor = new Color(0.45f, 0.72f, 1f);
+    [Range(0f, 2f)] public float ringBrightness = 0.9f;
+    public float ringWidth = 0.14f;
     [Tooltip("The cloud height the rain effects were made for: their splashes and ground haze sit this far below the cloud, and their drops fall this far.")]
     public float rainVfxDesignHeight = 5f;
     [Tooltip("The rain radius the rain effects were made for; they are widened (with more drops) to the real one.")]
@@ -81,9 +103,15 @@ public class PlayerRain : MonoBehaviour
     private float waveAngle;
     private int wavesEnded;
     private float waveArea = 1f;
+    private float waveRadius = 5f;
+
+    private RainRing ring;
 
     public bool Raining => clouds.Count > 0;
+    /// What used to be the number of clouds: now each one past the first three widens the circle.
     public int CloudCount => baseClouds + (level - 1) + extraClouds;
+    /// The rain circle's radius at this level (before the player's area bonus).
+    public float Radius => areaRadius * Mathf.Sqrt(1f + areaPerLevel * Mathf.Max(0, CloudCount - baseClouds));
     public float Dps => (baseDps + (level - 1) * dpsPerLevel) * damageMultiplier;
 
     private void Update()
@@ -104,7 +132,6 @@ public class PlayerRain : MonoBehaviour
         if (waveTimer <= 0f) { EndWave(true); return; }
 
         PlaceClouds();
-        FadeBlockingClouds();
 
         tickTimer -= Time.deltaTime;
         if (tickTimer <= 0f)
@@ -129,17 +156,19 @@ public class PlayerRain : MonoBehaviour
         tickTimer = 0f; // the first drops hit straight away
         waveAngle = Random.Range(0f, Mathf.PI * 2f);
 
-        for (int i = 0; i < CloudCount; i++)
+        waveRadius = Radius * waveArea;
         {
-            // The root is placed and does the raining; inside it the model
-            // (its prefab scale times cloudScale) and the rain effect (its
-            // own size) sit side by side, so neither scales the other.
+            // The root is placed (over the player, where the rain starts)
+            // and does the raining; inside it the model (its prefab scale
+            // times cloudScale) and the rain effect (its own size) sit side
+            // by side, so neither scales the other.
             var cloud = new GameObject("RainCloud");
+            float modelSize = cloudScale * waveRadius / Mathf.Max(0.01f, rainRadius);
             GameObject model;
             if (cloudModelPrefab != null)
             {
                 model = Instantiate(cloudModelPrefab, cloud.transform);
-                model.transform.localScale *= cloudScale * waveArea;
+                model.transform.localScale *= modelSize;
             }
             else
             {
@@ -148,13 +177,13 @@ public class PlayerRain : MonoBehaviour
                 var rend = model.GetComponent<Renderer>();
                 if (rend != null) rend.material.color = new Color(0.35f, 0.37f, 0.42f);
                 model.transform.SetParent(cloud.transform, false);
-                model.transform.localScale = new Vector3(2.4f, 0.9f, 2.4f) * (cloudScale * waveArea);
+                model.transform.localScale = new Vector3(2.4f, 0.9f, 2.4f) * modelSize;
             }
             model.transform.localPosition = Vector3.zero;
 
-            Color fadeColor = cloudFadeColor;
-            if (burnFraction > 0f) { TintCloud(model, sulfurCloudTint, sulfurCloudShadow); fadeColor = Color.Lerp(sulfurCloudTint, sulfurCloudShadow, 0.5f); }
-            else if (blessingBonus > 0f) { TintCloud(model, blessedCloudTint, blessedCloudShadow); fadeColor = Color.Lerp(blessedCloudTint, blessedCloudShadow, 0.5f); }
+            Color fadeColor = cloudFadeColor, circle = ringColor;
+            if (burnFraction > 0f) { TintCloud(model, sulfurCloudTint, sulfurCloudShadow); fadeColor = Color.Lerp(sulfurCloudTint, sulfurCloudShadow, 0.5f); circle = sulfurCloudShadow; }
+            else if (blessingBonus > 0f) { TintCloud(model, blessedCloudTint, blessedCloudShadow); fadeColor = Color.Lerp(blessedCloudTint, blessedCloudShadow, 0.5f); circle = blessedCloudShadow; }
 
             GameObject rainPrefab = burnFraction > 0f && sulfurRainVfxPrefab != null ? sulfurRainVfxPrefab
                                   : blessingBonus > 0f && blessedRainVfxPrefab != null ? blessedRainVfxPrefab
@@ -164,17 +193,22 @@ public class PlayerRain : MonoBehaviour
                 GameObject rainFx = Instantiate(rainPrefab, cloud.transform);
                 rainFx.transform.localPosition = Vector3.zero;
                 FitRainToHeight(rainFx.transform);
-                ScaleRainArea(rainFx.transform, rainRadius * waveArea / Mathf.Max(0.01f, rainVfxRadius));
+                ScaleRainArea(rainFx.transform, waveRadius / Mathf.Max(0.01f, rainVfxRadius), rainDensity);
             }
 
             var look = cloud.AddComponent<RainCloud>();
             look.fadeMaterial = cloudFadeMaterial;
             look.fadeColor = fadeColor;
-            look.fadedAlpha = fadedAlpha;
+            look.fadedAlpha = cloudStartAlpha;
             look.fadeSpeed = fadeSpeed;
-            look.SetFaded(alwaysSeeThrough);
+            look.SetFaded(true);
+            // It gathers low over the player, then lifts away and is gone.
+            look.LiftAway(cloudShowHeight - cloudHeight, cloudStay, cloudLift, cloudLiftTime);
             look.Setup(model.transform, CloudRadius(model));
             clouds.Add(cloud);
+
+            if (ring != null) ring.Leave();
+            ring = RainRing.Create(waveRadius, ringWidth, circle, ringBrightness);
         }
         PlaceClouds();
     }
@@ -210,19 +244,20 @@ public class PlayerRain : MonoBehaviour
     }
 
     /// Widens the rain effect 'factor' times: every particle system's shape
-    /// gets that much wider and rains factor^2 as much, so the rain stays
-    /// as thick (Local scaling mode ignores the effect's own scale).
-    private static void ScaleRainArea(Transform rainFx, float factor)
+    /// gets that much wider and rains factor^2 x 'density' as much - as
+    /// thick as it was made at density 1, thinner below (Local scaling mode
+    /// ignores the effect's own scale).
+    private static void ScaleRainArea(Transform rainFx, float factor, float density)
     {
-        if (Mathf.Abs(factor - 1f) < 0.001f) return;
+        float amount = factor * factor * density;
         foreach (var ps in rainFx.GetComponentsInChildren<ParticleSystem>())
         {
             var shape = ps.shape;
             shape.radius *= factor;
             var emission = ps.emission;
-            emission.rateOverTimeMultiplier *= factor * factor;
+            emission.rateOverTimeMultiplier *= amount;
             var main = ps.main;
-            main.maxParticles = Mathf.CeilToInt(main.maxParticles * factor * factor);
+            main.maxParticles = Mathf.Max(8, Mathf.CeilToInt(main.maxParticles * amount));
         }
     }
 
@@ -237,19 +272,6 @@ public class PlayerRain : MonoBehaviour
             r = Mathf.Max(r, Mathf.Max(e.x, Mathf.Max(e.y, e.z)));
         }
         return r > 0f ? r : 1.5f;
-    }
-
-    /// Clouds in the line from the camera to the player turn see-through.
-    private void FadeBlockingClouds()
-    {
-        Camera cam = Camera.main;
-        Vector3 eye = cam != null ? cam.transform.position : Vector3.zero;
-        foreach (var cloud in clouds)
-        {
-            var look = cloud.GetComponent<RainCloud>();
-            if (look == null) continue;
-            look.SetFaded(alwaysSeeThrough || (fadeBlockingClouds && cam != null && Blocks(eye, transform.position, cloud.transform.position, look.Radius)));
-        }
     }
 
     /// The segment from 'eye' to 'target' passes within 'radius' of 'center'.
@@ -274,17 +296,14 @@ public class PlayerRain : MonoBehaviour
         }
     }
 
-    /// Spread evenly round the player, floating above the ground.
+    /// The cloud's root (where the rain starts) stays over the player, and the circle under them.
     private void PlaceClouds()
     {
-        float y = PlayerMove.FeetY(transform) + cloudHeight;
-        for (int i = 0; i < clouds.Count; i++)
-        {
-            float a = waveAngle + i * (Mathf.PI * 2f / clouds.Count);
-            Vector3 p = transform.position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (cloudDistance * waveArea);
-            p.y = y;
-            clouds[i].transform.position = p;
-        }
+        float feet = PlayerMove.FeetY(transform);
+        Vector3 p = transform.position;
+        p.y = feet + cloudHeight;
+        foreach (var cloud in clouds) cloud.transform.position = p;
+        if (ring != null) ring.transform.position = new Vector3(p.x, feet + 0.06f, p.z);
     }
 
     /// One tick of rain: every enemy under any cloud is hit once.
@@ -302,15 +321,12 @@ public class PlayerRain : MonoBehaviour
         }
     }
 
+    /// Inside the rain's circle (which is centred on the player).
     private bool UnderACloud(GameObject enemy, float bodyRadius)
     {
-        foreach (var cloud in clouds)
-        {
-            Vector3 offset = enemy.transform.position - cloud.transform.position;
-            offset.y = 0f;
-            if (offset.magnitude - bodyRadius <= rainRadius * waveArea) return true;
-        }
-        return false;
+        Vector3 offset = enemy.transform.position - transform.position;
+        offset.y = 0f;
+        return offset.magnitude - bodyRadius <= waveRadius;
     }
 
     /// All clouds go together. 'finished' is false when the wave is cut
@@ -327,6 +343,7 @@ public class PlayerRain : MonoBehaviour
             else Destroy(cloud);
         }
         clouds.Clear();
+        if (ring != null) { ring.Leave(); ring = null; }
         waveTimer = PlayerStats.NextCooldown(this, cooldown * PlayerStats.CooldownOf(this));
 
         if (!finished) return;
@@ -342,6 +359,7 @@ public class PlayerRain : MonoBehaviour
     {
         foreach (var cloud in clouds)
             if (cloud != null) Destroy(cloud);
+        if (ring != null) Destroy(ring.gameObject);
         // The bonus is static, so it must not outlive this run's player.
         if (blessingBonus > 0f) EnemyChase.playerDamageMultiplier = 1f;
     }

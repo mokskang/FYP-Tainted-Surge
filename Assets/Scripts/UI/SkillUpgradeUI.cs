@@ -703,7 +703,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Rainfall",
-                description = "Every few seconds rain clouds gather round you and follow you, raining for 4 s. 3 clouds (+1 per level), 5 damage a second (+3 per level).",
+                description = "Every few seconds a rain cloud gathers over you and rains for 4 s on a circle that follows you. 5 damage a second (+3 per level); the circle widens every level.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Soil(-1), Water(-1) },
                 apply = () => { var r = Rain(); if (r != null) r.level += 1; },
@@ -718,10 +718,10 @@ public class SkillUpgradeUI : MonoBehaviour
                     },
                     new SkillBranch {
                         branchName = "Cloud Seeding",
-                        description = "2 more clouds in every wave.",
+                        description = "The rain's circle is much wider (about 55% more ground).",
                         category = Category.Neutral,
                         pollution = new[] { Waste(1), Water(1) },
-                        apply = () => { var r = Rain(); if (r != null) r.extraClouds = 2; }
+                        apply = () => { var r = Rain(); if (r != null) r.extraClouds = 4; }
                     },
                     new SkillBranch {
                         branchName = "Blessed Rain",
