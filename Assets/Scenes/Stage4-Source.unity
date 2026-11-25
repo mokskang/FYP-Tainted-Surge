@@ -7653,7 +7653,7 @@ MonoBehaviour:
   tickInterval: 0.5
   rainRadius: 3.5
   cloudDistance: 5.4
-  cloudHeight: 11.2
+  cloudHeight: 40
   rainVfxDesignHeight: 5
   rainVfxRadius: 1.5
   alwaysSeeThrough: 1

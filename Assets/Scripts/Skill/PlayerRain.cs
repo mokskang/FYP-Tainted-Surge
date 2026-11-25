@@ -25,11 +25,11 @@ public class PlayerRain : MonoBehaviour
     [Tooltip("No longer used (the single cloud sits over the player).")]
     public float cloudDistance = 4.2f;
     [Tooltip("How high above the player's feet the rain starts. The rain effects reach down to the ground from any height.")]
-    public float cloudHeight = 11f;
+    public float cloudHeight = 40f;
 
     [Header("One big cloud")]
     [Tooltip("Radius of the rain's circle round the player at Lv 1.")]
-    public float areaRadius = 12f;
+    public float areaRadius = 16f;
     [Tooltip("The circle's area grows by this share of the Lv 1 area with every level (and with each of Cloud Seeding's extra clouds).")]
     public float areaPerLevel = 0.33f;
     [Tooltip("How thick the rain is next to the effect as it was made (1 = as thick). Lower keeps the fight in view.")]
@@ -103,7 +103,7 @@ public class PlayerRain : MonoBehaviour
     private float waveAngle;
     private int wavesEnded;
     private float waveArea = 1f;
-    private float waveRadius = 12f;
+    private float waveRadius = 16f;
 
     private RainRing ring;
 
@@ -194,6 +194,7 @@ public class PlayerRain : MonoBehaviour
                 rainFx.transform.localPosition = Vector3.zero;
                 FitRainToHeight(rainFx.transform);
                 ScaleRainArea(rainFx.transform, waveRadius / Mathf.Max(0.01f, rainVfxRadius), rainDensity);
+                StartMidFall(rainFx.transform);
             }
 
             var look = cloud.AddComponent<RainCloud>();
@@ -240,6 +241,21 @@ public class PlayerRain : MonoBehaviour
             if (pr == null || pr.renderMode != ParticleSystemRenderMode.Stretch) continue;
             var main = ps.main;
             main.startLifetimeMultiplier *= fall;
+            main.maxParticles = Mathf.CeilToInt(main.maxParticles * fall);   // more of them are in the air at once
+        }
+    }
+
+    /// The rain starts far above the view, so its first drops would take
+    /// seconds to come down: the falling drops begin as if they had already
+    /// been falling for one whole drop's life, and the rain is there at once.
+    private static void StartMidFall(Transform rainFx)
+    {
+        foreach (var ps in rainFx.GetComponentsInChildren<ParticleSystem>())
+        {
+            var pr = ps.GetComponent<ParticleSystemRenderer>();
+            if (pr == null || pr.renderMode != ParticleSystemRenderMode.Stretch) continue;
+            ps.Simulate(ps.main.startLifetime.constantMax, false, true);
+            ps.Play(false);
         }
     }
 
