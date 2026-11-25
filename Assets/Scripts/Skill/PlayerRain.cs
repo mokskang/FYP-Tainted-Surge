@@ -20,7 +20,7 @@ public class PlayerRain : MonoBehaviour
     public float baseDps = 5f;
     public float dpsPerLevel = 3f;
     public float tickInterval = 0.5f;
-    [Tooltip("The size the cloud model was set up for (Cloud Scale is its size at this radius). The rain itself falls on Area Radius below.")]
+    [Tooltip("No longer used (the rain falls on Area Radius below).")]
     public float rainRadius = 2.25f;
     [Tooltip("No longer used (the single cloud sits over the player).")]
     public float cloudDistance = 4.2f;
@@ -33,7 +33,9 @@ public class PlayerRain : MonoBehaviour
     [Tooltip("The circle's area grows by this share of the Lv 1 area with every level (and with each of Cloud Seeding's extra clouds).")]
     public float areaPerLevel = 0.33f;
     [Tooltip("How thick the rain is next to the effect as it was made (1 = as thick). Lower keeps the fight in view.")]
-    [Range(0.05f, 1f)] public float rainDensity = 0.4f;
+    [Range(0.02f, 1f)] public float rainDensity = 0.15f;
+    [Tooltip("The big cloud's size, x one of the old small clouds (Cloud Scale). It does not grow with the circle.")]
+    public float bigCloudSize = 2.5f;
     [Tooltip("The cloud gathers this high above the player's feet...")]
     public float cloudShowHeight = 20f;
     [Tooltip("...stays this long, then lifts this far in this many seconds, fading out as it goes.")]
@@ -163,7 +165,7 @@ public class PlayerRain : MonoBehaviour
             // times cloudScale) and the rain effect (its own size) sit side
             // by side, so neither scales the other.
             var cloud = new GameObject("RainCloud");
-            float modelSize = cloudScale * waveRadius / Mathf.Max(0.01f, rainRadius);
+            float modelSize = cloudScale * bigCloudSize;   // its own size: the circle may be far wider than any cloud should be
             GameObject model;
             if (cloudModelPrefab != null)
             {
