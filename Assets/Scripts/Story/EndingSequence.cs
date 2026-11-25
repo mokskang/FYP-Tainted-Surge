@@ -240,10 +240,23 @@ public class EndingSequence : MonoBehaviour
             yield return null;
         }
 
-        Active = false;
+        // Off to the menu. The black screen (this object) stays up until the
+        // menu has really arrived - taken away at once, the last level would
+        // show for a moment while the menu loads.
         Time.timeScale = 1f;
+        string leaving = SceneManager.GetActiveScene().name;
         if (MainMenu.Available) MainMenu.Load();
         else SceneManager.LoadScene(0);
+        float waited = 0f;
+        while (SceneManager.GetActiveScene().name == leaving && waited < 10f)
+        {
+            waited += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        yield return null;   // the menu has drawn its first frame
+
+        Active = false;
+        AudioManager.SceneMusic();   // the menu's own music (held back while the ending was still on)
         Destroy(gameObject);
     }
 
