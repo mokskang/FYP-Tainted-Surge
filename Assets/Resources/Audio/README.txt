@@ -19,6 +19,7 @@ Stage4-Source   level 4          /
 Stage           any level with no music of its own
 Boss            while a boss is alive
 FinalBoss       the fight with JIM in the void
+JimDefeated     JIM has fallen: his last words, until the ending begins
 Ending          the ending and the credits
 
 SOUND EFFECTS  (Audio/Sfx)
@@ -41,6 +42,7 @@ Player
   ItemPickup        an item is collected
 
 Skills
+  ShardHit          a Floating Shard knocks into an enemy
   PulseBlast        Air Pulse goes off
   AirBlades         Air Pulse: the blades fly out
   MineDrop          a mine is laid

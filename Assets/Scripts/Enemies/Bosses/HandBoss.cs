@@ -570,6 +570,7 @@ public class HandBoss : EliteMover
         Defeated = true;
         AudioManager.Play("HandDie", 1f, 0f);
         AudioManager.StopMusic();
+        AudioManager.PlayMusic("JimDefeated");   // his last words; the ending's own music takes over after
         LastPosition = transform.position;
         Release();
         var pollution = PollutionManager.Instance;

@@ -47,6 +47,7 @@ public class EnemyChase : MonoBehaviour
     /// Every hit an enemy takes comes from one of the player's skills, so
     /// this scales the damage of all of them at once (Blessed Rain: 1.1).
     public static float playerDamageMultiplier = 1f;
+    private float unshownDamage, nextNumberAt;
 
     /// The pollution meter this enemy's family grows out of (set by EnemySpawner).
     public PollutionType family;
@@ -383,8 +384,18 @@ public class EnemyChase : MonoBehaviour
         // bullet...) could otherwise pay out XP / onKilled more than once.
         if (dead) return;
 
-        hp -= amount * playerDamageMultiplier * (playerStats != null ? playerStats.DamageMultiplierAgainst(this) : 1f);
+        float dealt = amount * playerDamageMultiplier * (playerStats != null ? playerStats.DamageMultiplierAgainst(this) : 1f);
+        hp -= dealt;
         flashTimer = flashDuration;
+
+        // The number that pops out: hits landing close together (a flame, rain) are added up into one.
+        unshownDamage += dealt;
+        if (Time.time >= nextNumberAt || hp <= 0f)
+        {
+            DamageNumbers.Show(transform.position + Vector3.up * (bodyRadius * 2f + 0.5f), unshownDamage);
+            unshownDamage = 0f;
+            nextNumberAt = Time.time + 0.22f;
+        }
         AudioManager.Play("EnemyHit", 0.5f, 0.12f);
 
         if (applyKnockback && target != null)

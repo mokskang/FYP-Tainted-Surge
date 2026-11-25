@@ -16,6 +16,7 @@ using UnityEngine;
 [DefaultExecutionOrder(-50)]
 public class PlayerOrbShield : MonoBehaviour
 {
+    private float nextHitSound;
     public int level;
     [Tooltip("Distance from the player to the shards' circle, in metres.")]
     public float orbitDistance = 3.5f;
@@ -269,6 +270,12 @@ public class PlayerOrbShield : MonoBehaviour
                 if (Time.time - last < hitCooldown) continue;
 
                 chase.TakeDamage(damage * damageMultiplier);
+                // The knock of a shard landing (not more than about a dozen a second, however many land).
+                if (Time.time >= nextHitSound)
+                {
+                    nextHitSound = Time.time + 0.08f;
+                    AudioManager.Play("ShardHit", 0.5f, 0.12f);
+                }
                 lastHitAt[e] = Time.time;
             }
         }

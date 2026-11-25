@@ -114,6 +114,7 @@ public class PlayerHealth : MonoBehaviour
         if (shield != null && shield.TryBlock(damage, hp, this)) return;
 
         hp -= damage;
+        DamageNumbers.ShowPlayerLoss(transform.position + Vector3.up * 2.2f, damage);
         HitBack(damage);
         AudioManager.Play("PlayerHurt");
         Debug.Log("Player HP: " + hp);
