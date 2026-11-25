@@ -2,30 +2,26 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// The skill card under the mouse gets light running along its frame: two
-/// streaks set off from the middle of its left and right edges, run up
-/// them, round the top corners and meet at the middle of the top edge,
-/// where they flare - again and again while the mouse stays. The light is
-/// the colour of the card's own line (its category). Only the card (or the
-/// half of a pair card) the mouse is on has it. Runs on real time, since
-/// the game is paused while the cards are up. SkillUpgradeUI adds it.
+/// The skill card under the mouse gets a light running round its frame:
+/// one bright point with a fading tail that circles the whole frame, again
+/// and again while the mouse stays. The light is the colour of the card's
+/// own line (its category). Only the card (or the half of a pair card) the
+/// mouse is on has it. Runs on real time, since the game is paused while
+/// the cards are up. SkillUpgradeUI adds it.
 public class CardEdgeGlow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    [Tooltip("Seconds a streak takes from the middle of a side to the middle of the top.")]
-    public float runTime = 0.85f;
-    [Tooltip("Seconds between one run ending and the next setting off.")]
-    public float pause = 0.2f;
-    [Tooltip("How many dots of light make up a streak, how far apart they are, and how big the leading one is.")]
-    public int dots = 16;
+    [Tooltip("Seconds the light takes to go once round the frame.")]
+    public float lapTime = 2.2f;
+    [Tooltip("How many dots of light make up its tail, how far apart they are, and how big the leading one is.")]
+    public int dots = 22;
     public float spacing = 6f;
-    public float headSize = 22f;
+    public float headSize = 24f;
     [Range(0f, 1f)] public float brightness = 0.95f;
     [Tooltip("The frame's corner radius (the flat card's is 14).")]
     public float corner = 14f;
 
     private RectTransform rect, holder;
-    private Image[] left, right;
-    private Image flare;
+    private Image[] trail;
     private bool over;
     private float shown, clock;
 
@@ -49,14 +45,8 @@ public class CardEdgeGlow : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         holder.sizeDelta = Vector2.zero;
         go.AddComponent<LayoutElement>().ignoreLayout = true;   // not laid out with the card's own parts
 
-        left = new Image[dots];
-        right = new Image[dots];
-        for (int i = 0; i < dots; i++)
-        {
-            left[i] = Dot("L" + i);
-            right[i] = Dot("R" + i);
-        }
-        flare = Dot("Flare");
+        trail = new Image[dots];
+        for (int i = 0; i < dots; i++) trail[i] = Dot("Dot" + i);
     }
 
     private Image Dot(string name)
@@ -86,49 +76,60 @@ public class CardEdgeGlow : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         if (lineImage != null) color = lineImage.color;
         color = Color.Lerp(color, Color.white, 0.35f);
 
-        // One side's way: up the edge, round the corner, along the top to the middle.
+        // Once round the frame, clockwise from the middle of the top.
         Rect r = rect.rect;
         float halfW = r.width * 0.5f, halfH = r.height * 0.5f;
         float c = Mathf.Min(corner, Mathf.Min(halfW, halfH));
-        float up = halfH - c, bend = Mathf.PI * 0.5f * c, across = halfW - c;
-        float length = up + bend + across;
-        Vector2 middle = Vector2.zero;   // the holder sits at the card's middle
-
-        float tail = dots * spacing;
-        float cycle = runTime * (1f + tail / length) + pause;
-        float t = clock % cycle;
-        float head = t / runTime * length;   // runs on past the end so the tail follows it in
+        float lap = 4f * (halfW - c) + 4f * (halfH - c) + 2f * Mathf.PI * c;
+        float head = clock / Mathf.Max(0.1f, lapTime) * lap;
 
         for (int i = 0; i < dots; i++)
         {
-            float s = head - i * spacing;
-            bool on = s >= 0f && s <= length;
             float fade = 1f - (float)i / dots;
-            float a = on ? brightness * shown * fade * fade : 0f;
             float size = Mathf.Lerp(headSize * 0.3f, headSize, fade);
-            Vector2 p = on ? Along(s, up, bend, c, halfW, halfH) : Vector2.zero;
-            Place(right[i], middle + p, size, color, a);
-            Place(left[i], middle + new Vector2(-p.x, p.y), size, color, a);
+            Vector2 p = Around(Mathf.Repeat(head - i * spacing, lap), c, halfW, halfH);
+            Place(trail[i], p, size, i == 0 ? Color.Lerp(color, Color.white, 0.4f) : color, brightness * shown * fade * fade);
         }
-
-        // Where the two meet: a flare as the heads arrive, dying as the tails follow.
-        float arrive = (head - length) / Mathf.Max(1f, tail);
-        float burst = arrive < 0f ? 0f : Mathf.Clamp01(1f - arrive);
-        Place(flare, middle + new Vector2(0f, halfH), headSize * (1.6f + 1.4f * (1f - burst)), Color.Lerp(color, Color.white, 0.5f), brightness * shown * burst * burst);
     }
 
-    /// The point 's' along the right-hand way, measured from the card's middle.
-    private static Vector2 Along(float s, float up, float bend, float c, float halfW, float halfH)
+    /// The point 's' along the frame (a rounded rectangle), clockwise
+    /// from the middle of the top edge, measured from the card's middle.
+    private static Vector2 Around(float s, float c, float halfW, float halfH)
     {
-        if (s <= up) return new Vector2(halfW, s);
-        s -= up;
-        if (s <= bend)
-        {
-            float a = s / Mathf.Max(0.0001f, c);   // 0 = pointing right, quarter turn = pointing up
-            return new Vector2(halfW - c + Mathf.Cos(a) * c, halfH - c + Mathf.Sin(a) * c);
-        }
+        float flatW = halfW - c, flatH = halfH - c, bend = Mathf.PI * 0.5f * c;
+        // top edge, right half
+        if (s <= flatW) return new Vector2(s, halfH);
+        s -= flatW;
+        // top right corner
+        if (s <= bend) return Arc(flatW, flatH, c, 90f - s / bend * 90f);
         s -= bend;
-        return new Vector2(halfW - c - s, halfH);
+        // right edge, going down
+        if (s <= 2f * flatH) return new Vector2(halfW, flatH - s);
+        s -= 2f * flatH;
+        // bottom right corner
+        if (s <= bend) return Arc(flatW, -flatH, c, -s / bend * 90f);
+        s -= bend;
+        // bottom edge, going left
+        if (s <= 2f * flatW) return new Vector2(flatW - s, -halfH);
+        s -= 2f * flatW;
+        // bottom left corner
+        if (s <= bend) return Arc(-flatW, -flatH, c, -90f - s / bend * 90f);
+        s -= bend;
+        // left edge, going up
+        if (s <= 2f * flatH) return new Vector2(-halfW, -flatH + s);
+        s -= 2f * flatH;
+        // top left corner
+        if (s <= bend) return Arc(-flatW, flatH, c, 180f - s / bend * 90f);
+        s -= bend;
+        // top edge, left half
+        return new Vector2(-flatW + s, halfH);
+    }
+
+    /// A point on the corner circle round (x, y): 'degrees' 0 = to the right, 90 = up.
+    private static Vector2 Arc(float x, float y, float c, float degrees)
+    {
+        float a = degrees * Mathf.Deg2Rad;
+        return new Vector2(x + Mathf.Cos(a) * c, y + Mathf.Sin(a) * c);
     }
 
     private static void Place(Image img, Vector2 at, float size, Color color, float alpha)
