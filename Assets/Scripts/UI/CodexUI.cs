@@ -397,6 +397,7 @@ public class CodexUI : MonoBehaviour
         rt.offsetMax = Vector2.zero;
 
         var text = go.AddComponent<TextMeshProUGUI>();
+        GameFont.Apply(text);
         text.fontSize = size;
         text.alignment = align;
         text.color = Color.white;
