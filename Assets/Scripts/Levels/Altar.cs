@@ -28,6 +28,8 @@ public class Altar : MonoBehaviour
     public KeyCode repairKey = KeyCode.Space;
     [Tooltip("Sealed: can't be repaired and shows no prompt (the final level seals its altar until the waves are over).")]
     public bool locked;
+    [Tooltip("Only stands there (level 1): it can never be activated, shows no prompt and is no mission of the level.")]
+    public bool decorative;
 
     [Header("Effects (optional)")]
     [Tooltip("Played when the look changes (Heavy -> Light, Light -> Repaired).")]
@@ -59,7 +61,15 @@ public class Altar : MonoBehaviour
     private TMP_Text promptText;
     private Image barFill;
 
-    private void OnEnable() { if (!All.Contains(this)) All.Add(this); }
+    private void OnEnable() { if (!decorative && !All.Contains(this)) All.Add(this); }
+
+    /// True when the scene has an altar that can be activated (ones that only stand there don't count).
+    public static bool AnyToActivate()
+    {
+        foreach (Altar altar in FindObjectsOfType<Altar>())
+            if (!altar.decorative) return true;
+        return false;
+    }
     private void OnDisable() { All.Remove(this); }
 
     private AltarShrine shrine;
@@ -84,7 +94,7 @@ public class Altar : MonoBehaviour
         }
 
         PlayerNear = false;
-        if (player != null && !IsRepaired && !locked)
+        if (player != null && !IsRepaired && !locked && !decorative)
         {
             Vector3 d = player.position - transform.position;
             d.y = 0f;

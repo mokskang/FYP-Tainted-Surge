@@ -82,12 +82,12 @@ public class LevelSettings : MonoBehaviour
             // The final level: the waves first, then the sealed altar.
             WaveDirector director = WaveDirector.Create(settings);
             objectives.Add(new SurviveWavesObjective(director));
-            if (FindObjectsOfType<Altar>().Length > 0) objectives.Add(new RepairSealedAltarObjective(director));
+            if (Altar.AnyToActivate()) objectives.Add(new RepairSealedAltarObjective(director));
             // ... and the hand waiting (switched off) in the void beyond it.
             if (FindObjectOfType<HandBoss>(true) != null) objectives.Add(new DefeatHandObjective());
         }
         else if (FindObjectOfType<HandBoss>() != null) objectives.Add(new DefeatHandObjective());   // a scene with only the hand
-        else if (FindObjectsOfType<Altar>().Length > 0)
+        else if (Altar.AnyToActivate())
         {
             // With pollution sources too (the forest): the sources first, the altars sealed until they are all purified.
             if (FindObjectsOfType<PollutionSource>().Length > 0)
