@@ -38,6 +38,8 @@ public class HandBoss : EliteMover
     public float hp = 5000f;
     [Tooltip("How big it is for the player's hits (metres).")]
     public float bodyRadius = 3.5f;
+    [Tooltip("The height shots are aimed at and fly in at, in metres above the ground.")]
+    public float aimHeight = 1.5f;
     public float xp = 200f;
     [Tooltip("The model's palm side faces local -Z: 180 turns that side to the player. Change it if the hand faces the wrong way.")]
     public float faceYaw = 180f;
@@ -227,6 +229,19 @@ public class HandBoss : EliteMover
         chase.knockbackForce = 0f;
         chase.knockbackDuration = 0f;
         chase.onKilled += OnKilled;
+
+        // Something for bullets to strike: they hit what they touch (a trigger), and the model has no
+        // collider of its own - without this only the skills that measure distance could hurt the hand.
+        // A trigger, so it doesn't push the player about; a ball round the wrist, its middle at the height
+        // shots are aimed at (weapons aim at the middle of an enemy's collider).
+        if (GetComponentInChildren<Collider>() == null)
+        {
+            float scale = Mathf.Max(0.0001f, Mathf.Abs(transform.lossyScale.y));
+            var body = gameObject.AddComponent<SphereCollider>();
+            body.isTrigger = true;
+            body.radius = bodyRadius / scale;
+            body.center = new Vector3(0f, aimHeight / scale, 0f);
+        }
 
         // This fight is the level: no other enemy appears, and no
         // pollution boss may cut in.
