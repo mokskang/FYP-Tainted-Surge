@@ -628,6 +628,8 @@ public class StoryDirector : MonoBehaviour
 
         // ---- 2. the spirit again ----
         yield return ui.Fade(Color.white, 0f, 1f, 0.2f);
+        // The ending's first level starts loading now, behind the last words, so nothing waits for it later.
+        EndingSequence.Warm();
         HideHud();   // (the hand's "has fallen" and the like, come up since)
         if (husk != null)
         {
@@ -637,7 +639,7 @@ public class StoryDirector : MonoBehaviour
 
         Vector3 ground = fell;
         if (player != null) ground.y = PlayerMove.FeetY(player);
-        Vector3 restAt = ground + Vector3.up * 1.4f;
+        Vector3 restAt = ground + Vector3.up * 2f;
 
         // The player a few steps from it, facing it (moved there behind the white if they stood too near or too far).
         Vector3 feet = player != null ? player.position : ground - Vector3.forward * 11f;
@@ -646,9 +648,9 @@ public class StoryDirector : MonoBehaviour
         ahead.y = 0f;
         float apart = ahead.magnitude;
         ahead = apart > 0.5f ? ahead / apart : Vector3.forward;
-        if (player != null && (apart < 8f || apart > 14f))
+        if (player != null && (apart < 14f || apart > 19f))
         {
-            apart = 11f;
+            apart = 16f;
             feet = ground - ahead * apart;
             PlayerMove.Teleport(player, new Vector3(feet.x, player.position.y, feet.z));
         }
@@ -660,7 +662,7 @@ public class StoryDirector : MonoBehaviour
             guide = GuideSpirit.Create(player);
             guide.Place(restAt);
             guide.Tint(faded);
-            guide.Swell(0.9f);
+            guide.Swell(2.4f);
         }
 
         // The view: low behind the player, on the little light.
@@ -691,7 +693,7 @@ public class StoryDirector : MonoBehaviour
         string[] lines;
         if (story == null || !story.events.TryGetValue("hand_dead", out lines)) lines = new string[0];
         ui.WaitForKey = true;
-        float size = 0.9f;
+        float size = 2.4f;
         for (int i = 0; i < lines.Length; i++)
         {
             ui.Say(lines[i]);
@@ -707,7 +709,7 @@ public class StoryDirector : MonoBehaviour
                 PowerStream wisp = PowerStream.Create(restAt, sky, alive, alive);
                 wisp.spread = 0.5f;
                 wisp.perSecond = 30f;
-                float smaller = Mathf.Max(0.45f, size - 0.12f);
+                float smaller = Mathf.Max(1.7f, size - 0.15f);   // a little less of it each time, never small
                 for (float t = 0f; t < 1.1f; t += Time.unscaledDeltaTime)
                 {
                     guide.Swell(Mathf.Lerp(size, smaller, t / 1.1f));
@@ -730,7 +732,7 @@ public class StoryDirector : MonoBehaviour
                 float k = t / gather;
                 // It turns from grey to the green of what it gives, swells and lifts off the ground.
                 guide.Tint(Color.Lerp(faded, alive, Mathf.SmoothStep(0f, 1f, k)));
-                guide.Swell(Mathf.Lerp(size, 3.2f, k * k));
+                guide.Swell(Mathf.Lerp(size, 5.5f, k * k));
                 burstAt = restAt + Vector3.up * (4f * Mathf.SmoothStep(0f, 1f, k));
                 guide.Place(burstAt + Random.insideUnitSphere * (0.15f * k));
                 if (cam != null) cam.transform.rotation = Quaternion.LookRotation(Vector3.Lerp(restAt, burstAt, 0.7f) + Vector3.up * (tall * 0.35f) - viewAt, Vector3.up);
@@ -743,7 +745,48 @@ public class StoryDirector : MonoBehaviour
 
         // What it lets go washes over the world: the ending (EndingSequence) takes over from here -
         // the burst, the flight over every level, the credits - and leaves for the main menu by itself.
+        // All of it at once: motes thrown out everywhere, and wave after wave along the ground.
+        PowerStream.Burst(burstAt, alive, new Color(0.8f, 1f, 0.85f));
         burstAt.y = ground.y;
+        StartCoroutine(BurstWaves(burstAt, cam, viewAt));
         EndingSequence.Begin(burstAt);
+    }
+
+    /// Rings of light racing out from the burst one after another (beside the ending's own, slower one),
+    /// and the view shaken by them.
+    private IEnumerator BurstWaves(Vector3 at, Camera cam, Vector3 viewAt)
+    {
+        const int rings = 4;
+        const float every = 0.3f, life = 2.2f, reach = 130f;
+        var waves = new EnergyWave[rings];
+        var born = new float[rings];
+        float clock = 0f;
+        int made = 0;
+        while (clock < every * rings + life)
+        {
+            clock += Time.unscaledDeltaTime;
+            if (made < rings && clock >= made * every)
+            {
+                waves[made] = EnergyWave.Create(at + Vector3.up * 0.15f);
+                waves[made].trail = 12f;
+                waves[made].height = 9f;
+                waves[made].motesPerSecond = 90f;
+                born[made] = clock;
+                made++;
+            }
+            for (int i = 0; i < made; i++)
+            {
+                if (waves[i] == null) continue;
+                float k = (clock - born[i]) / life;
+                if (k >= 1f) { Destroy(waves[i].gameObject); waves[i] = null; continue; }
+                waves[i].radius = Mathf.Lerp(0.5f, reach, 1f - (1f - k) * (1f - k));   // fast at first, easing out
+            }
+            if (cam != null)
+            {
+                float jolt = 0.6f * Mathf.Clamp01(1f - clock / 1.6f);
+                cam.transform.position = viewAt + cam.transform.right * Random.Range(-jolt, jolt) + cam.transform.up * Random.Range(-jolt, jolt);
+            }
+            yield return null;
+        }
     }
 }

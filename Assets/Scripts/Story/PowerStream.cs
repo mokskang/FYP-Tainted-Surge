@@ -35,6 +35,64 @@ public class PowerStream : MonoBehaviour
         return stream;
     }
 
+    /// Everything let go at once: a great many motes thrown out in all directions from 'at' (fast ones
+    /// that streak away, slower ones that hang and rise), turning from one colour to the other.
+    public static void Burst(Vector3 at, Color from, Color to)
+    {
+        Throw(at, from, to, 700, 14f, 60f, new Vector2(1.2f, 3f), new Vector2(0.3f, 1.3f), 1.4f);
+        Throw(at, to, Color.white, 320, 2f, 12f, new Vector2(2.2f, 4.5f), new Vector2(0.5f, 2f), 0.4f);
+    }
+
+    private static void Throw(Vector3 at, Color from, Color to, int count, float slow, float fast, Vector2 life, Vector2 size, float drag)
+    {
+        var go = new GameObject("PowerBurst");
+        go.transform.position = at;
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        var main = ps.main;
+        main.loop = false;
+        main.playOnAwake = false;
+        main.duration = 1f;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(life.x, life.y);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(slow, fast);
+        main.startSize = new ParticleSystem.MinMaxCurve(size.x, size.y);
+        main.startColor = new ParticleSystem.MinMaxGradient(from, to);
+        main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.gravityModifier = -0.03f;
+        main.maxParticles = count + 10;
+        main.useUnscaledTime = true;
+
+        var emission = ps.emission;
+        emission.enabled = false;
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = 0.6f;
+
+        var slowDown = ps.limitVelocityOverLifetime;
+        slowDown.enabled = true;
+        slowDown.drag = drag;
+        slowDown.limit = 1000f;
+        slowDown.dampen = 0f;
+
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var gradient = new Gradient();
+        gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                         new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.5f), new GradientAlphaKey(0f, 1f) });
+        fade.color = gradient;
+
+        var rend = go.GetComponent<ParticleSystemRenderer>();
+        Material spark = Resources.Load<Material>("GuideSpark");
+        if (spark != null) rend.sharedMaterial = spark;
+        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        ps.Emit(count);
+        ps.Play();
+        Destroy(go, life.y + 1f);
+    }
+
     private void Build()
     {
         motes = gameObject.AddComponent<ParticleSystem>();

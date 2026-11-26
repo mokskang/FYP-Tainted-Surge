@@ -173,7 +173,17 @@ public class EndingSequence : MonoBehaviour
             if (Application.CanStreamedLevelBeLoaded(scene)) scenes.Add(scene);
             else Debug.LogWarning("Ending: scene '" + scene + "' isn't in Build Settings - skipped.");
         }
-        AsyncOperation next = scenes.Count > 0 ? Preload(scenes[0]) : null;
+        // (the first may have been started early - see Warm; a load started for another level has to be
+        // let through first, as loads wait in line)
+        AsyncOperation next = null;
+        if (warmed != null && scenes.Count > 0 && warmedScene == scenes[0]) next = warmed;
+        else
+        {
+            if (warmed != null) Debug.LogWarning("Ending: '" + warmedScene + "' was loading ahead of time but the ending starts with another level.");
+            next = scenes.Count > 0 ? Preload(scenes[0]) : null;
+        }
+        warmed = null;
+        warmedScene = "";
 
         // 1. The burst, where the hand died.
         SilencePlayer();
@@ -258,6 +268,23 @@ public class EndingSequence : MonoBehaviour
         Active = false;
         AudioManager.SceneMusic();   // the menu's own music (held back while the ending was still on)
         Destroy(gameObject);
+    }
+
+    private static AsyncOperation warmed;
+    private static string warmedScene = "";
+
+    /// Starts loading the ending's first level ahead of time (while the last scene before it still plays),
+    /// so the ending doesn't sit waiting for it. Begin picks the load up.
+    public static void Warm()
+    {
+        if (Active || warmed != null) return;
+        foreach (string scene in StoryScript.EndingScenes)
+        {
+            if (!Application.CanStreamedLevelBeLoaded(scene)) continue;
+            warmedScene = scene;
+            warmed = Preload(scene);
+            return;
+        }
     }
 
     /// Starts loading a level without showing it yet.
