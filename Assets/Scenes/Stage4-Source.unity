@@ -44762,6 +44762,18 @@ PrefabInstance:
       propertyPath: repairSeconds
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 9149476852332487271, guid: aa4f125b9e9e80c40a1f6e64bbfe9053, type: 3}
+      propertyPath: pillarsModel
+      value: 
+      objectReference: {fileID: 919132149155446097, guid: 908b282215f33a34084dbc39414b4e9d, type: 3}
+    - target: {fileID: 9149476852332487271, guid: aa4f125b9e9e80c40a1f6e64bbfe9053, type: 3}
+      propertyPath: ringModel
+      value: 
+      objectReference: {fileID: 919132149155446097, guid: 414ac8b4860793f4f82efedfd08ad0d1, type: 3}
+    - target: {fileID: 9149476852332487271, guid: aa4f125b9e9e80c40a1f6e64bbfe9053, type: 3}
+      propertyPath: ballModel
+      value: 
+      objectReference: {fileID: 919132149155446097, guid: 21c6dab2f6107e040ab33b5231a5a738, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
