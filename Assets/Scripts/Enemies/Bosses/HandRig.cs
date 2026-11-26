@@ -26,6 +26,35 @@ public static class HandRig
         return true;
     }
 
+    /// Where the palm is, from the hand's root and along the ground, at
+    /// 'time' seconds into the clip called 'clipName' (in the world, with
+    /// the hand turned as it is now): put the root this far back from a
+    /// spot and the palm closes exactly on it - sideways as well as in
+    /// front. False when the clip or the bones can't be found.
+    public static bool PalmOffsetAt(Animator animator, Transform root, Transform wrist, Transform knuckle,
+                                    string clipName, float time, out Vector3 offset)
+    {
+        offset = Vector3.zero;
+        if (animator == null || root == null || wrist == null || knuckle == null || animator.runtimeAnimatorController == null) return false;
+
+        AnimationClip clip = null, idle = null;
+        foreach (AnimationClip c in animator.runtimeAnimatorController.animationClips)
+        {
+            if (c == null) continue;
+            if (c.name == clipName) clip = c;
+            if (c.name.EndsWith("Idle")) idle = c;
+        }
+        if (clip == null) return false;
+
+        clip.SampleAnimation(animator.gameObject, Mathf.Clamp(time, 0f, clip.length));
+        Vector3 palm;
+        Palm(wrist, knuckle, out palm);
+        offset = palm - root.position;
+        offset.y = 0f;
+        if (idle != null) idle.SampleAnimation(animator.gameObject, 0f);   // back to rest
+        return true;
+    }
+
     /// How far in front of the hand's root (along 'forward', on the ground)
     /// the palm is at 'time' seconds into the clip called 'clipName' -
     /// e.g. where the fingers close in Hand_Grab. The clip is sampled on

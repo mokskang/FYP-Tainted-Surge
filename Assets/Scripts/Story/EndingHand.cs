@@ -19,4 +19,7 @@ public class EndingHand : MonoBehaviour
     public float riseSeconds = 1.3f;
     [Tooltip("The moment in the Grab clip the fingers close.")]
     public float grabCloseAt = 1.05f;
+    [Tooltip("Fine tuning of where it stands for the grab, in metres: to the right on the screen, and further away from the camera. 0 = its palm closes exactly where the player stands (measured on the model).")]
+    public float grabRight;
+    public float grabForward;
 }

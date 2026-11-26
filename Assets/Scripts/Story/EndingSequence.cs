@@ -311,21 +311,24 @@ public class EndingSequence : MonoBehaviour
     /// The player's weapons and skills stop (nothing fires during the
     /// ending). Everything on the player named Player... except what moves
     /// it and keeps it alive.
-    public static void SilencePlayer()
+    /// Returns what it switched off, for a scene that hands them back afterwards.
+    public static System.Collections.Generic.List<MonoBehaviour> SilencePlayer()
     {
+        var silenced = new System.Collections.Generic.List<MonoBehaviour>();
         var p = GameObject.FindGameObjectWithTag("Player");
-        if (p == null) return;
+        if (p == null) return silenced;
         foreach (MonoBehaviour part in p.GetComponents<MonoBehaviour>())
         {
             if (part == null || !part.enabled) continue;
             string kind = part.GetType().Name;
             bool weapon = kind == "FuelBottleThrower" || (kind.StartsWith("Player") && kind != "PlayerMove" && kind != "PlayerHealth"
                           && kind != "PlayerXP" && kind != "PlayerStats" && kind != "PlayerCharacter");
-            if (weapon) part.enabled = false;
+            if (weapon) { part.enabled = false; silenced.Add(part); }
         }
         // What was already in the air goes too.
         foreach (Bullet shot in FindObjectsOfType<Bullet>()) Destroy(shot.gameObject);
         AudioManager.StopLoop("Rain", 0.3f);
+        return silenced;
     }
 
     private IEnumerator Shot(string line, float seconds)

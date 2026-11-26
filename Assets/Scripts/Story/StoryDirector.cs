@@ -221,6 +221,8 @@ public class StoryDirector : MonoBehaviour
         if (playerMove != null) playerMove.held = true;
         if (playerHealth != null) playerHealth.GrantInvincibility(180f);
         ui.Hush();
+        // Their weapons and skills stop for the whole scene (handed back when the fight begins).
+        var silenced = EndingSequence.SilencePlayer();
 
         yield return new WaitForSecondsRealtime(1.2f);
 
@@ -340,6 +342,28 @@ public class StoryDirector : MonoBehaviour
         Vector3 floatAt = ground + toward * 10f + Vector3.up * 6f;
         if (guide != null) guide.Place(floatAt);
 
+        // Nothing shows in the dark but the player's own body and the guide: whatever a skill left
+        // round the player (shards, a shield, drones, clouds) is hidden until the fight.
+        var hidden = new System.Collections.Generic.List<Renderer>();
+        var character = player != null ? player.GetComponent<PlayerCharacter>() : null;
+        Transform body = character != null && character.Current != null ? character.Current.model : null;
+        foreach (Renderer r in FindObjectsOfType<Renderer>())
+        {
+            if (r == null || !r.enabled) continue;
+            Transform tr = r.transform;
+            if (guide != null && tr.IsChildOf(guide.transform)) continue;
+            if (body != null ? tr.IsChildOf(body) : (player != null && tr.IsChildOf(player) && !(r is ParticleSystemRenderer) && !(r is TrailRenderer) && !(r is LineRenderer))) continue;
+            if (body != null && character.Current.shown != null)
+            {
+                bool own = false;
+                foreach (GameObject part in character.Current.shown)
+                    if (part != null && tr.IsChildOf(part.transform)) own = true;
+                if (own) continue;
+            }
+            r.enabled = false;
+            hidden.Add(r);
+        }
+
         // The same view as in the cave: low behind the player, looking up - at nothing but the guide in the dark.
         Vector3 darkAt = ground - toward * back + Vector3.up * (eye - feet.y);
         Quaternion darkTurn = Quaternion.LookRotation(Quaternion.AngleAxis(-(fov * 0.5f - 2f), Vector3.Cross(Vector3.up, toward)) * toward, Vector3.up);
@@ -378,6 +402,10 @@ public class StoryDirector : MonoBehaviour
         AudioManager.Play("NuclearExplode", 0.7f, 0.02f);
         if (guide != null) { guide.Vanish(); guide = null; }
 
+        // The hand is big: from here on the view stands further back (the white hides the step).
+        darkAt = ground - toward * (back * 2.6f) + Vector3.up * (eye - feet.y + 0.6f);
+        if (cam != null) cam.transform.position = darkAt;
+
         EndingHand hand = FindObjectOfType<EndingHand>(true);
         float restY = player != null ? player.position.y : 0f;
         if (hand != null)
@@ -392,8 +420,15 @@ public class StoryDirector : MonoBehaviour
             var animator = hand.GetComponentInChildren<Animator>();
             Transform wrist = HandRig.Find(h, HandRig.WristBone);
             Transform knuckle = HandRig.Find(h, HandRig.KnuckleBone);
-            float reach = HandRig.ReachAt(animator, h, wrist, knuckle, "Hand_Grab", hand.grabCloseAt, -toward, hand.distance);
-            h.position = ground + toward * reach;
+            // (measured on the model: where its palm is when the fingers close - sideways as well as in front)
+            Vector3 palmFromRoot;
+            if (HandRig.PalmOffsetAt(animator, h, wrist, knuckle, "Hand_Grab", hand.grabCloseAt, out palmFromRoot))
+                h.position = ground - palmFromRoot + toward * hand.grabForward + Vector3.Cross(Vector3.up, toward) * hand.grabRight;
+            else
+            {
+                float reach = HandRig.ReachAt(animator, h, wrist, knuckle, "Hand_Grab", hand.grabCloseAt, -toward, hand.distance);
+                h.position = ground + toward * reach + Vector3.Cross(Vector3.up, toward) * hand.grabRight;
+            }
 
             // It swells out of the burst, a little past its size and back.
             StartCoroutine(ui.Fade(Color.white, 1f, 0f, 0.9f));
@@ -450,6 +485,10 @@ public class StoryDirector : MonoBehaviour
         // In the dark: the player back on their feet, the floor of static on, the hand that is fought in its place.
         if (player != null) PlayerMove.Teleport(player, new Vector3(ground.x, restY, ground.z));
         theVoid.ShowFloor(true);
+        foreach (Renderer r in hidden)
+            if (r != null) r.enabled = true;
+        foreach (MonoBehaviour part in silenced)
+            if (part != null) part.enabled = true;
         if (boss != null) boss.gameObject.SetActive(true);
         if (playerMove != null) playerMove.held = false;
         if (playerHealth != null) playerHealth.EndInvincibility();
