@@ -125,6 +125,22 @@ public class LevelPurify
             else if (crack.purifiedMaterial != null) p.rivers.Add(crack);   // a river: its water turns clean
         }
 
+        // Puddles of toxic water shrink away as the wave reaches them.
+        foreach (ToxicPuddle puddle in Object.FindObjectsOfType<ToxicPuddle>())
+        {
+            ToxicPuddle one = puddle;
+            p.waiting.Add(new Target
+            {
+                at = one.transform.position,
+                purify = dir =>
+                {
+                    if (one == null) return;
+                    PurifySparkle.Burst(one.transform.position + Vector3.up * 0.8f, Mathf.Abs(one.transform.lossyScale.x) * 1.4f, 1.5f);
+                    one.Purify();
+                }
+            });
+        }
+
         // The forest: withered to begin with, healed tree by tree.
         foreach (ForestTree tree in Object.FindObjectsOfType<ForestTree>())
         {
