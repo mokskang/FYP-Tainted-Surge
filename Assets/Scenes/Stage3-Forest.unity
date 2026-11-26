@@ -25255,7 +25255,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!65 &1183870813
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -28135,6 +28135,7 @@ GameObject:
   - component: {fileID: 1303331955}
   - component: {fileID: 1303331954}
   - component: {fileID: 1303331959}
+  - component: {fileID: 1303331960}
   m_Layer: 0
   m_Name: River
   m_TagString: Untagged
@@ -28189,7 +28190,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 3fcdeeae0f2a9094aa0b95548e092320, type: 2}
+  - {fileID: 2100000, guid: c30db3b7497a41b08065257f8e9a5b28, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -28911,7 +28912,7 @@ MonoBehaviour:
   closesWhenPurified: 0
   glowMaterial: {fileID: 2100000, guid: 466aa2e84b2742e38e2eb0ab99e666bf, type: 2}
   glowColor: {r: 0.7, g: 1, b: 0.2, a: 1}
-  glowStrength: 0.2
+  glowStrength: 0
   groundGlowWidth: 0.8
   shaftHeight: 1.5
   shaftLean: 0.5
@@ -28920,6 +28921,24 @@ MonoBehaviour:
   pulseSeconds: 3.5
   report: 0
   showGlowOnTop: 0
+--- !u!114 &1303331960
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1303331953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db5a6e1eb896477796e9e773d6aee197, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  crossings: {fileID: 1329804461}
+  crossingWidth: 7
+  crossingReach: 14
+  below: 1
+  above: 5
+  showInScene: 1
 --- !u!1001 &1305316268
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -35348,7 +35367,7 @@ MonoBehaviour:
   testPlayEnding: 0
   testEndingThisLevelOnly: 0
   endingFirstMusic: 0
-  purifiedGround: {fileID: 0}
+  purifiedGround: {fileID: 2100000, guid: 05b90f95ca47f4942a2badf8173f791f, type: 2}
   extraPlants: 45
   extraPlantSize: {x: 0.3, y: 1.25}
   pollution:
@@ -55076,7 +55095,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 05b90f95ca47f4942a2badf8173f791f, type: 2}
+  - {fileID: 2100000, guid: 6dc957d30b8d41f09e03c4bf26ad6d3e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
