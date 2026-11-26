@@ -50,6 +50,8 @@ public class PlayerDrones : MonoBehaviour
     public bool salvoWhenFull;
     public float volleyInterval = 0.25f;
     public bool noScrap;
+    [Tooltip("Carpet Bombing (fusion): every drone that blows up leaves a Land Mine there.")]
+    public bool minesOnBlast;
     public float buildTimeMultiplier = 1f;
     public int storageMultiplier = 1;
     // Mass Production: one more stored.
@@ -225,6 +227,12 @@ public class PlayerDrones : MonoBehaviour
     private void OnDroneExploded(Vector3 at)
     {
         AudioManager.Play("DroneExplode", 0.7f, 0.1f);
+        // Carpet Bombing (the fusion with Land Mine): a mine is left where the drone burst.
+        if (minesOnBlast)
+        {
+            var miner = GetComponent<PlayerMineDropper>();
+            if (miner != null) miner.DropMineAt(at);
+        }
         if (noScrap) return;
 
         if (autoRecover)

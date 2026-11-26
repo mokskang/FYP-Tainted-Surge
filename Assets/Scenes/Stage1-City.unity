@@ -11682,7 +11682,7 @@ MonoBehaviour:
   fireRate: 2
   bulletSpeed: 30
   bulletLife: 3
-  bulletDamage: 10
+  bulletDamage: 18
   chainLevel: 0
   zapMaterial: {fileID: 2100000, guid: f8370c4c705c2fe4b875263d25e19e8f, type: 2}
   chainVfxPrefab: {fileID: 2705533495200665743, guid: e84c40719cee66744925cce01bef28fc,
@@ -11778,7 +11778,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level: 0
-  orbitDistance: 7
+  orbitDistance: 13
   rotSpeed: 3.5
   damage: 6
   hitCooldown: 0.3
@@ -12078,7 +12078,7 @@ MonoBehaviour:
   buildTimeCutPerLevel: 0.05
   maxStored: 4
   launchEvery: 2
-  baseDamage: 12
+  baseDamage: 30
   damagePerLevel: 4
   explosionRadius: 4
   droneSpeed: 10

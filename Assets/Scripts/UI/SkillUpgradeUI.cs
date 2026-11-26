@@ -1065,8 +1065,150 @@ public class SkillUpgradeUI : MonoBehaviour
         if (pendingLevelUps == 1) ShowPanel();
     }
 
+    // ---------- fusions ----------
+
+    /// Two skills both at Lv 5 make a fusion available: a gold card of its
+    /// own, offered alone at the next level-up. "Not now" goes back to the
+    /// ordinary cards for that level-up (the fusion is offered again at the
+    /// next one); taking it is that level-up's pick.
+    private class Fusion
+    {
+        public string fusionName, first, second, description;
+        public System.Action apply;
+        public bool taken;
+    }
+
+    [Header("Fusions (two skills at Lv 5)")]
+    [Tooltip("Off: no fusion is ever offered.")]
+    public bool fusionsOn = true;
+    public Color fusionColor = new Color(1f, 0.8f, 0.22f);
+    [Tooltip("TEST: fusions are offered without the two skills being at Lv 5 (taking one still only does anything if the player has both skills).")]
+    public bool testFusions;
+
+    private Fusion[] fusions;
+    private bool fusionDeclined;       // "Not now" was pressed for this level-up
+    private Button fusionSkip;
+
+    private void BuildFusions()
+    {
+        fusions = new[]
+        {
+            new Fusion {
+                fusionName = "Carpet Bombing", first = "Land Mine", second = "Guardian Drone",
+                description = "Every drone that blows up leaves a mine where it burst.",
+                apply = () => { var d = Drones(); if (d != null) d.minesOnBlast = true; } },
+            new Fusion {
+                fusionName = "Acid Storm", first = "Rainfall", second = "Corrosive Cloud",
+                description = "Rain damage +50%. Enemies in the rain are slowed by 40%.",
+                apply = () => { var r = Rain(); if (r != null) { r.damageMultiplier *= 1.5f; r.stormSlow = 0.6f; } } },
+            new Fusion {
+                fusionName = "Crystal Aegis", first = "Floating Shards", second = "Purifying Shield",
+                description = "While a shield is up, your shards hit twice as hard.",
+                apply = () => { if (playerOrbShield != null) playerOrbShield.aegisMultiplier = 2f; } },
+        };
+    }
+
+    /// A fusion whose two skills are both at Lv 5 and that has not been taken, or null.
+    private Fusion FusionReady()
+    {
+        if (!fusionsOn) return null;
+        if (fusions == null) BuildFusions();
+        foreach (Fusion f in fusions)
+        {
+            if (f.taken) continue;
+            if (testFusions || (FindSkill(f.first).IsMaxed && FindSkill(f.second).IsMaxed)) return f;
+        }
+        return null;
+    }
+
+    /// The gold card, alone in the middle, with "Not now" under it.
+    private void ShowFusion(Fusion fusion)
+    {
+        Time.timeScale = 0f;
+        if (panel != null) panel.SetActive(true);
+
+        int middle = cardButtons.Length / 2;
+        for (int i = 0; i < cardButtons.Length; i++)
+            cardButtons[i].gameObject.SetActive(i == middle);
+
+        SetPairLayout(middle, false);
+        if (nameTexts[middle] != null) nameTexts[middle].text = fusion.fusionName;
+        SetCardIcon(middle, fusion.fusionName, Category.Neutral, true);
+        SetShown(At(levelBallRows, middle), false);
+        FillParts(middle, Category.Neutral, "FUSION", "<b>" + fusion.first + "  +  " + fusion.second + "</b>\n\n" + fusion.description, NoPollution);
+        DressCard(middle, Category.Neutral);
+
+        // Gold: the line round it, a warmer panel, its name, and the disc of a card without an icon.
+        var card = cardButtons[middle];
+        var face = card.GetComponent<Image>();
+        if (face != null) { Color fill = Color.Lerp(flatPanelColor, fusionColor, 0.18f); fill.a = flatPanelColor.a; face.color = fill; }
+        Transform line = card.transform.Find("FlatBorder");
+        var lineImage = line != null ? line.GetComponent<Image>() : null;
+        if (lineImage != null) lineImage.color = fusionColor;
+        if (nameTexts[middle] != null) nameTexts[middle].color = fusionColor;
+        Image icon = At(iconImages, middle);
+        if (icon != null && IconFor(fusion.fusionName) == null)
+        {
+            icon.color = fusionColor;
+            var initial = icon.GetComponentInChildren<TMP_Text>(true);
+            if (initial != null) initial.color = new Color(0.12f, 0.09f, 0.02f);
+        }
+        // A fusion is always worth the diamond's size.
+        card.transform.localScale = cardRest[middle];
+
+        card.onClick.RemoveAllListeners();
+        card.onClick.AddListener(() => PickFusion(fusion));
+
+        ShowFusionSkip(true);
+        AudioManager.Play("CardAppear", 0.8f, 0f);
+    }
+
+    private void PickFusion(Fusion fusion)
+    {
+        AudioManager.Play("BranchPick");
+        fusion.taken = true;
+        fusion.apply?.Invoke();
+        ShowFusionSkip(false);
+        FinishLevelUp();
+    }
+
+    /// "Not now": the ordinary cards for this level-up instead.
+    private void DeclineFusion()
+    {
+        ShowFusionSkip(false);
+        fusionDeclined = true;
+        ShowPanel();
+    }
+
+    private void ShowFusionSkip(bool show)
+    {
+        if (fusionSkip == null)
+        {
+            if (!show || panel == null) return;
+            Image back = HudBuilder.CreateImage("FusionSkip", panel.transform, new Color(0.07f, 0.085f, 0.095f, 0.95f));
+            back.sprite = FlatCardArt.Panel;
+            back.type = Image.Type.Sliced;
+            back.raycastTarget = true;
+            HudBuilder.Pin(back.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -212f), new Vector2(230f, 34f));
+            fusionSkip = back.gameObject.AddComponent<Button>();
+            fusionSkip.targetGraphic = back;
+            fusionSkip.onClick.AddListener(AudioManager.Click);
+            fusionSkip.onClick.AddListener(DeclineFusion);
+            TMP_Text label = HudBuilder.CreateText("Label", back.transform, 14f, TextAlignmentOptions.Center, flatTextColor);
+            label.text = "Not now  -  choose a skill";
+            HudBuilder.Stretch(label.rectTransform, 0f, 0f, 0f, 0f);
+        }
+        fusionSkip.gameObject.SetActive(show);
+    }
+
     private void ShowPanel()
     {
+        // A fusion comes first, by itself (unless it was just turned down for this level-up).
+        Fusion ready = fusionDeclined ? null : FusionReady();
+        fusionDeclined = false;
+        if (ready != null) { ShowFusion(ready); return; }
+        ShowFusionSkip(false);
+
         // Maxed skills are never offered again. A pair goes in once (as its
         // Fast half) so it takes a single card, and so does a group (as its
         // first skill left; the card draws its two halves later).

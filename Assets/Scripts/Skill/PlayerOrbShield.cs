@@ -17,6 +17,17 @@ using UnityEngine;
 public class PlayerOrbShield : MonoBehaviour
 {
     private float nextHitSound;
+
+    [Tooltip("Crystal Aegis (the fusion with Purifying Shield): while a shield is up, shards hit this many times as hard (1 = off).")]
+    public float aegisMultiplier = 1f;
+    private PlayerShield aegisShield;
+
+    private float AegisBonus()
+    {
+        if (aegisMultiplier <= 1f) return 1f;
+        if (aegisShield == null) aegisShield = GetComponent<PlayerShield>();
+        return aegisShield != null && aegisShield.Shields > 0 ? aegisMultiplier : 1f;
+    }
     public int level;
     [Tooltip("Distance from the player to the shards' circle, in metres.")]
     public float orbitDistance = 3.5f;
@@ -269,7 +280,7 @@ public class PlayerOrbShield : MonoBehaviour
                 float last = lastHitAt.TryGetValue(e, out float t) ? t : -999f;
                 if (Time.time - last < hitCooldown) continue;
 
-                chase.TakeDamage(damage * damageMultiplier);
+                chase.TakeDamage(damage * damageMultiplier * AegisBonus());
                 // The knock of a shard landing (not more than about a dozen a second, however many land).
                 if (Time.time >= nextHitSound)
                 {
