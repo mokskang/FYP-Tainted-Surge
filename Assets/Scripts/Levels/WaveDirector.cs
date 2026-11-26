@@ -90,9 +90,13 @@ public class WaveDirector : MonoBehaviour
         d.ambushTrigger = settings.ambushTriggerDistance;
         d.ambushRing = settings.ambushRing;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        d.StartInVoid = settings.testStartInVoid || settings.testJimDefeated;
-        d.FellHand = settings.testJimDefeated;
-        d.StartAtAltar = settings.testStartAtAltar && !d.StartInVoid;
+        // (not while the ending flies over this level: the test switches would put its player in the void again)
+        if (!EndingSequence.Active)
+        {
+            d.StartInVoid = settings.testStartInVoid || settings.testJimDefeated;
+            d.FellHand = settings.testJimDefeated;
+            d.StartAtAltar = settings.testStartAtAltar && !d.StartInVoid;
+        }
 #endif
         return d;
     }

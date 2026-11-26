@@ -60,7 +60,7 @@ public class EndingSequence : MonoBehaviour
     [Tooltip("The wave's front runs this far ahead of the point the camera looks at.")]
     public float waveLead = 22f;
     [Tooltip("The wave pulls further and further ahead of the view as the flight goes on: by its end it is this many metres beyond where it would be, so it is seen to sweep the whole level and not stop short.")]
-    public float waveRunsOn = 320f;
+    public float waveRunsOn = 200f;
 
     private Canvas canvas;
     private Image fade;
@@ -219,6 +219,10 @@ public class EndingSequence : MonoBehaviour
             }
             yield return null;   // its objects have started
             next = i + 1 < scenes.Count ? Preload(scenes[i + 1]) : null;
+            // After the last level, what is loaded behind the flight is the menu the ending leaves for.
+            if (next == null && menuLoad == null)
+                menuLoad = MainMenu.Available ? Preload(MainMenu.SceneName) : SceneManager.LoadSceneAsync(0);
+            if (next == null && menuLoad != null) menuLoad.allowSceneActivation = false;
 
             string line = i < StoryScript.Ending.Length ? StoryScript.Ending[i] : "";
             yield return Shot(line, ShotLength(scenes.Count - i));
@@ -257,7 +261,8 @@ public class EndingSequence : MonoBehaviour
         // show for a moment while the menu loads.
         Time.timeScale = 1f;
         string leaving = SceneManager.GetActiveScene().name;
-        if (MainMenu.Available) MainMenu.Load();
+        if (menuLoad != null) menuLoad.allowSceneActivation = true;   // already loaded behind the flight: only switched in
+        else if (MainMenu.Available) MainMenu.Load();
         else SceneManager.LoadScene(0);
         float waited = 0f;
         while (SceneManager.GetActiveScene().name == leaving && waited < 10f)
@@ -272,6 +277,7 @@ public class EndingSequence : MonoBehaviour
         Destroy(gameObject);
     }
 
+    private AsyncOperation menuLoad;
     private static AsyncOperation warmed;
     private static string warmedScene = "";
 
