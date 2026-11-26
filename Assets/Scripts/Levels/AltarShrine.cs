@@ -158,6 +158,14 @@ public class AltarShrine : MonoBehaviour
         repairing = going;
     }
 
+    private float drained;
+
+    /// Its power is being taken (0 = all there, 1 = all gone): the glow, the edge light and the lamp fade with it.
+    public void Drain(float amount)
+    {
+        drained = Mathf.Clamp01(amount);
+    }
+
     /// The repair is done: the burst, and the altar comes alive.
     public void Celebrate()
     {
@@ -207,17 +215,20 @@ public class AltarShrine : MonoBehaviour
         // The glow: the ring's faint, the ball's bright; a little of both shows while the repair runs.
         float ringLevel = done ? ringGlow * alive : progress * ringGlow * (repairing ? 0.8f + 0.2f * Mathf.Sin(t * 9f) : 0.5f);
         float ballLevel = done ? ballGlow * alive * (1f + 0.12f * Mathf.Sin(t * 2.4f)) : progress * ballGlow * 0.12f;
+        float left = 1f - drained;
+        ringLevel *= left;
+        ballLevel *= left;
         Shine(ringMaterials, ringLevel);
         Shine(ballMaterials, ballLevel);
 
         // The line of light along their edges.
-        float edge = done ? alive : progress * 0.25f;
+        float edge = (done ? alive : progress * 0.25f) * left;
         if (ballRimMaterial != null) ballRimMaterial.SetFloat("_Strength", edge * ballRim * (done ? 1f + 0.12f * Mathf.Sin(t * 2.4f) : 1f));
         if (ringRimMaterial != null) ringRimMaterial.SetFloat("_Strength", edge * ringRim);
 
         if (lamp != null)
         {
-            float level = done ? alive : progress * 0.4f;
+            float level = (done ? alive : progress * 0.4f) * left;
             lamp.enabled = level > 0.01f && lampStrength > 0f;
             lamp.intensity = lampStrength * level;
             lamp.transform.position = ball.position;

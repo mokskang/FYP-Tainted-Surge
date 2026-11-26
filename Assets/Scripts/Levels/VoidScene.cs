@@ -102,6 +102,14 @@ public class VoidScene : MonoBehaviour
         }
     }
 
+    /// The floor of static shown or not (off: nothing but black - the collider stays, so there is still ground to stand on).
+    public void ShowFloor(bool on)
+    {
+        if (ground == null) return;
+        var rend = ground.GetComponent<Renderer>();
+        if (rend != null) rend.enabled = on;
+    }
+
     private void OnDestroy()
     {
         if (material != null) Destroy(material);

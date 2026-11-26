@@ -145,6 +145,27 @@ public class GuideSpirit : MonoBehaviour
         }
     }
 
+    /// Its light and its body turn 'color' (the guide showing what it is).
+    public void Tint(Color color)
+    {
+        if (lamp != null) lamp.color = color;
+        if (ball == null) return;
+        var rend = ball.GetComponent<Renderer>();
+        if (rend == null) return;
+        Material m = rend.material;   // its own copy from here on
+        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", color);
+        if (m.HasProperty("_Color")) m.SetColor("_Color", color);
+        if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", color * 2f);
+    }
+
+    /// Is at 'point' at once and stays there.
+    public void Place(Vector3 point)
+    {
+        free = true;
+        freeTarget = point;
+        transform.position = point;
+    }
+
     public void Vanish()
     {
         Destroy(gameObject);
