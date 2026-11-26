@@ -35,9 +35,11 @@ public class AltarShrine : MonoBehaviour
     [Tooltip("How much the ball rises and falls on its way round (metres).")]
     public float orbitWave = 0.4f;
     [ColorUsage(false, true)] public Color glow = new Color(0.45f, 1f, 0.72f);
-    [Tooltip("How strongly the ring's stone glows once repaired (faint), and the ball's (bright).")]
-    public float ringGlow = 0.35f;
-    public float ballGlow = 2.4f;
+    [Tooltip("How strongly the ring's stone glows once repaired (faint), and the ball's (stronger). Kept low so the stone's own texture still shows: at 1 and above the glow starts to cover it.")]
+    public float ringGlow = 0.1f;
+    public float ballGlow = 0.45f;
+    [Tooltip("The soft light that follows the ball once the altar is repaired (0 = none).")]
+    public float lampStrength = 1.6f;
     [Tooltip("The burst when the repair is done: rings of light along the ground, and motes that keep rising after.")]
     public bool groundRings = true;
     public bool risingMotes = true;
@@ -173,8 +175,8 @@ public class AltarShrine : MonoBehaviour
         if (lamp != null)
         {
             float level = done ? alive : progress * 0.4f;
-            lamp.enabled = level > 0.01f;
-            lamp.intensity = 3.5f * level;
+            lamp.enabled = level > 0.01f && lampStrength > 0f;
+            lamp.intensity = lampStrength * level;
             lamp.transform.position = ball.position;
         }
 
