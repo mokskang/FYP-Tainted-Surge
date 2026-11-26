@@ -60,6 +60,8 @@ public class LevelHUD : MonoBehaviour
         public TMP_Text status;
         public string shownStatus;
         public RowState shownState = (RowState)(-1);
+        public float reveal = 1f;      // 0 while its mission is hidden, rising to 1 when it shows
+        public float alpha = 1f;       // what its state asks for
     }
 
     private LevelManager level;
@@ -142,6 +144,10 @@ public class LevelHUD : MonoBehaviour
 
             row.fill.rectTransform.anchorMax = new Vector2(progress, 1f);
 
+            // A hidden mission has no row; it comes up (fading in) the moment it stops being hidden.
+            row.reveal = missions[i].Hidden ? 0f : Mathf.MoveTowards(row.reveal, 1f, Time.unscaledDeltaTime / 0.6f);
+            row.group.alpha = row.alpha * row.reveal;
+
             if (status != row.shownStatus)
             {
                 row.shownStatus = status;
@@ -151,7 +157,7 @@ public class LevelHUD : MonoBehaviour
             if (state != row.shownState)
             {
                 row.shownState = state;
-                row.group.alpha = state == RowState.Locked ? LockedAlpha : 1f;
+                row.alpha = state == RowState.Locked ? LockedAlpha : 1f;
                 row.fill.color = state == RowState.Done ? DoneFill : BarFill;
                 row.status.color = state == RowState.Done ? WinColor : DimText;
             }
@@ -355,8 +361,9 @@ public class LevelHUD : MonoBehaviour
 
         // Every mission of the level, one per line, hanging below the title.
         LevelObjective[] missions = level.Level.objectives;
-        var goals = new string[missions.Length];
-        for (int i = 0; i < missions.Length; i++) goals[i] = missions[i].Describe();
+        var goals = new System.Collections.Generic.List<string>();
+        for (int i = 0; i < missions.Length; i++)
+            if (!missions[i].Hidden) goals.Add(missions[i].Describe());
 
         introObjective = HudBuilder.CreateText("IntroObjective", parent, 18f, TextAlignmentOptions.Top, Color.clear);
         introObjective.text = string.Join("\n", goals);

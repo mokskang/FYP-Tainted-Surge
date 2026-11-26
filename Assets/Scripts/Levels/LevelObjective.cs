@@ -43,6 +43,10 @@ public abstract class LevelObjective
         return Progress(stats) >= 1f;
     }
 
+    /// Kept out of sight for now (the tracker shows no row for it and the level's opening doesn't list it):
+    /// a mission the player isn't to know about until it comes.
+    public virtual bool Hidden { get { return false; } }
+
     /// Called once, when the objective before this one is completed. Lets an
     /// objective start something - the exit objective opens the manhole here.
     public virtual void OnActivated(LevelManager level)
@@ -203,6 +207,9 @@ public class DefeatHandObjective : LevelObjective
     {
         return "Defeat " + HandBoss.BossName;
     }
+
+    /// Not shown until the hand is there to be fought (in the void).
+    public override bool Hidden { get { return HandBoss.Instance == null && !HandBoss.Defeated; } }
 
     public override float Progress(LevelStats stats)
     {

@@ -208,11 +208,13 @@ public class StoryDirector : MonoBehaviour
 
     /// 1. Over the altar the guide drinks its power: motes stream out of
     ///    the altar into it, it swells and turns the hand's colour, the
-    ///    altar's light goes out.
+    ///    altar's light goes out. Seen from low behind the player, looking
+    ///    up: their back, the cave, and none of the ground.
     /// 2. The world goes dark: everything is taken to the void, where for
     ///    now there is nothing at all - only the player and the guide.
-    /// 3. There, with nothing in the way, it becomes the hand; the floor of
-    ///    static comes on and the fight begins.
+    /// 3. There, with nothing in the way, it becomes the hand, takes the
+    ///    player in its grip - and the dark closes. When it lifts, the
+    ///    floor of static is on and the fight begins.
     private IEnumerator SourceEnding(Altar altar, VoidScene theVoid, System.Action done)
     {
         // The player can only watch.
@@ -227,26 +229,71 @@ public class StoryDirector : MonoBehaviour
         var shrine = altar != null ? altar.GetComponent<AltarShrine>() : null;
         Vector3 heart = shrine != null && shrine.Ready ? shrine.ball.position : altarAt + Vector3.up * 8f;
 
-        // In front of the altar, on the player's side, where nothing of it stands in the way.
-        Vector3 toPlayer = player != null ? player.position - altarAt : Vector3.back;
-        toPlayer.y = 0f;
-        toPlayer = toPlayer.sqrMagnitude > 0.01f ? toPlayer.normalized : Vector3.back;
-        Vector3 hover = altarAt + toPlayer * 8f + Vector3.up * 7f;
+        // The view: low behind the player, tilted up at the altar - so low and so tilted that the ground is out of the picture.
+        Camera cam = Camera.main;
+        CameraFollow follow = cam != null ? cam.GetComponent<CameraFollow>() : null;
+        Vector3 feet = player != null ? player.position : altarAt;
+        if (player != null) feet.y = PlayerMove.FeetY(player);
+        Vector3 ahead = altarAt - feet;
+        ahead.y = 0f;
+        float far = ahead.magnitude;
+        ahead = far > 0.5f ? ahead / far : Vector3.forward;
+
+        float tall = 2f;
+        if (player != null)
+            foreach (Renderer r in player.GetComponentsInChildren<Renderer>())
+                if (!(r is ParticleSystemRenderer)) tall = Mathf.Max(tall, r.bounds.max.y - feet.y);
+        tall = Mathf.Min(tall, 6f);
+
+        float fov = cam != null ? cam.fieldOfView : 60f;
+        float back = Mathf.Max(5f, tall * 2.6f);
+        float eye = feet.y + tall * 0.55f;
+        float highest = fov - 2f - 12f;                 // the guide stays this far (degrees) inside the picture's top edge
+        // Over the altar - but no higher than the view can take in; if that would push it down into the altar, the view backs off instead.
+        float hoverY = heart.y + 3.5f;
+        float allowed = eye + (far + back) * Mathf.Tan(highest * Mathf.Deg2Rad);
+        if (hoverY > allowed)
+        {
+            float need = (hoverY - eye) / Mathf.Tan(highest * Mathf.Deg2Rad) - far;
+            back = Mathf.Clamp(need, back, 22f);
+            hoverY = Mathf.Min(hoverY, eye + (far + back) * Mathf.Tan(highest * Mathf.Deg2Rad));
+        }
+        Vector3 hover = new Vector3(altarAt.x, hoverY, altarAt.z);
+        Vector3 viewAt = feet - ahead * back + Vector3.up * (eye - feet.y);
+        // Its bottom edge points 2 degrees below level: the player's back from about the waist up, no ground.
+        Quaternion viewTurn = Quaternion.LookRotation(Quaternion.AngleAxis(-(fov * 0.5f - 2f), Vector3.Cross(Vector3.up, ahead)) * ahead, Vector3.up);
 
         Color own = guide != null ? guide.glow : new Color(0.55f, 0.95f, 1f);
         Color taken = HandBoss.EnergyColor;
+        if (guide != null) guide.FlyTo(hover, 12f);
+
+        // The camera glides there.
+        if (cam != null)
+        {
+            if (follow != null) follow.enabled = false;
+            Vector3 fromAt = cam.transform.position;
+            Quaternion fromTurn = cam.transform.rotation;
+            const float glide = 1.6f;
+            for (float t = 0f; t < glide; t += Time.unscaledDeltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / glide);
+                cam.transform.SetPositionAndRotation(Vector3.Lerp(fromAt, viewAt, k), Quaternion.Slerp(fromTurn, viewTurn, k));
+                yield return null;
+            }
+            cam.transform.SetPositionAndRotation(viewAt, viewTurn);
+        }
+        if (guide != null)
+            for (float t = 0f; t < 3f && Vector3.Distance(guide.transform.position, hover) > 0.3f; t += Time.unscaledDeltaTime) yield return null;
+
         PowerStream stream = null;
         if (guide != null)
         {
-            guide.FlyTo(hover, 9f);
-            CameraFollow.FocusOn(guide.transform, 0.85f);
-            for (float t = 0f; t < 3f && Vector3.Distance(guide.transform.position, hover) > 0.3f; t += Time.unscaledDeltaTime) yield return null;
             stream = PowerStream.Create(heart, guide.transform, shrine != null ? shrine.glow : new Color(0.45f, 1f, 0.72f), taken);
             AudioManager.Play("EnergyWave", 0.6f, 0.03f);
         }
 
         Say("betrayal");
-        float grown = 1f, quake = 0f;
+        float grown = 1f;
         while (ui.Talking || grown < 3.9f)
         {
             grown = Mathf.MoveTowards(grown, 4f, Time.unscaledDeltaTime * 0.35f);
@@ -257,9 +304,12 @@ public class StoryDirector : MonoBehaviour
                 guide.Tint(Color.Lerp(own, taken, k));
             }
             if (shrine != null) shrine.Drain(k);
-            // The ground trembles harder as it fills.
-            quake -= Time.unscaledDeltaTime;
-            if (quake <= 0f) { quake = 1.1f; CameraFollow.Shake(0.08f + 0.22f * k, 0.5f); }
+            // The cave trembles harder as it fills (the view is held by hand here, so it is shaken by hand too).
+            if (cam != null)
+            {
+                float jolt = 0.02f + 0.1f * k;
+                cam.transform.position = viewAt + cam.transform.right * Random.Range(-jolt, jolt) + cam.transform.up * Random.Range(-jolt, jolt);
+            }
             yield return null;
         }
         if (stream != null) stream.Stop();
@@ -267,24 +317,27 @@ public class StoryDirector : MonoBehaviour
         yield return new WaitForSecondsRealtime(0.6f);
 
         // ---- 2. into the dark ----
-        CameraFollow.Shake(0.5f, 1.1f);
-        yield return ui.Fade(Color.black, 0f, 1f, 1.1f);
+        const float dusk = 1.1f;
+        for (float t = 0f; t < dusk; t += Time.unscaledDeltaTime)
+        {
+            ui.SetFade(Color.black, t / dusk);
+            if (cam != null) cam.transform.position = viewAt + cam.transform.right * Random.Range(-0.25f, 0.25f) + cam.transform.up * Random.Range(-0.25f, 0.25f);
+            yield return null;
+        }
+        ui.SetFade(Color.black, 1f);
+        if (follow != null) follow.enabled = true;
 
-        // The hand waits (switched off) in the void: it must not begin before the guide has turned into it.
+        // The hand that is fought waits (switched off) in the void: it must not begin before all this is over.
         HandBoss boss = FindObjectOfType<HandBoss>(true);
         if (boss != null) boss.gameObject.SetActive(false);
         theVoid.Enter(player);
         theVoid.ShowFloor(false);
         CameraFollow.Release();
 
-        Vector3 spot;
-        if (boss != null) spot = boss.transform.position;
-        else
-        {
-            spot = player != null ? player.position + Vector3.forward * 22f : Vector3.zero;
-            if (player != null) spot.y = PlayerMove.FeetY(player);
-        }
-        Vector3 floatAt = spot + Vector3.up * 7f;
+        Vector3 ground = player != null ? player.position : Vector3.zero;
+        if (player != null) ground.y = PlayerMove.FeetY(player);
+        Vector3 toward = Vector3.forward;                       // up the screen from the player
+        Vector3 floatAt = ground + toward * 10f + Vector3.up * 6f;
         if (guide != null)
         {
             guide.Place(floatAt);
@@ -303,7 +356,7 @@ public class StoryDirector : MonoBehaviour
         // ---- 3. the hand ----
         // It strains, bigger and wilder...
         const float strain = 1.8f;
-        quake = 0f;
+        float quake = 0f;
         for (float t = 0f; t < strain; t += Time.unscaledDeltaTime)
         {
             float k = t / strain;
@@ -317,40 +370,80 @@ public class StoryDirector : MonoBehaviour
             yield return null;
         }
 
-        // ... and bursts: in the white, the hand stands where it was.
+        // ... and bursts: in the white, the hand stands over the player.
         yield return ui.Fade(Color.white, 0f, 1f, 0.2f);
         AudioManager.Play("NuclearExplode", 0.7f, 0.02f);
         CameraFollow.Release();   // before the guide goes: the view was on it
         if (guide != null) { guide.Vanish(); guide = null; }
-        theVoid.ShowFloor(true);
-        Vector3 full = Vector3.one;
-        if (boss != null)
-        {
-            full = boss.transform.localScale;
-            boss.gameObject.SetActive(true);
-        }
-        yield return null;   // its first frame at its full size (it measures its own reach then)
-        CameraFollow.Shake(0.9f, 0.9f);
-        StartCoroutine(ui.Fade(Color.white, 1f, 0f, 0.9f));
 
-        // It swells out of the burst, a little past its size and back.
-        if (boss != null)
+        EndingHand hand = FindObjectOfType<EndingHand>(true);
+        float restY = player != null ? player.position.y : 0f;
+        if (hand != null)
         {
+            Transform h = hand.transform;
+            Vector3 full = h.localScale;
+            h.rotation = Quaternion.LookRotation(-toward, Vector3.up) * Quaternion.Euler(0f, hand.faceYaw, 0f);
+            h.position = ground + toward * hand.distance;
+            hand.gameObject.SetActive(true);
+
+            // Exactly as far off as the grab reaches, so the fingers close on the player.
+            var animator = hand.GetComponentInChildren<Animator>();
+            Transform wrist = HandRig.Find(h, HandRig.WristBone);
+            Transform knuckle = HandRig.Find(h, HandRig.KnuckleBone);
+            float reach = HandRig.ReachAt(animator, h, wrist, knuckle, "Hand_Grab", hand.grabCloseAt, -toward, hand.distance);
+            h.position = ground + toward * reach;
+            CameraFollow.FocusOn(player != null ? player : h, 0.6f);   // close in on the two of them
+
+            // It swells out of the burst, a little past its size and back.
+            CameraFollow.Shake(0.9f, 0.9f);
+            StartCoroutine(ui.Fade(Color.white, 1f, 0f, 0.9f));
             const float swell = 0.7f;
             for (float t = 0f; t < swell; t += Time.unscaledDeltaTime)
             {
                 float k = t / swell;
-                float s = k < 0.7f ? Mathf.SmoothStep(0.15f, 1.12f, k / 0.7f) : Mathf.SmoothStep(1.12f, 1f, (k - 0.7f) / 0.3f);
-                if (boss != null) boss.transform.localScale = full * s;
+                h.localScale = full * (k < 0.7f ? Mathf.SmoothStep(0.15f, 1.12f, k / 0.7f) : Mathf.SmoothStep(1.12f, 1f, (k - 0.7f) / 0.3f));
                 yield return null;
             }
-            if (boss != null) boss.transform.localScale = full;
+            h.localScale = full;
+            yield return new WaitForSecondsRealtime(1.1f);
+
+            // It closes on the player, and everything goes dark.
+            if (animator != null) animator.SetTrigger("Grab");
+            yield return new WaitForSecondsRealtime(Mathf.Max(0.2f, hand.grabCloseAt));
+
+            CameraFollow.Shake(hand.grabShake, hand.grabShakeSeconds);
+            const float held = 1.1f, darkFrom = 0.45f;
+            for (float t = 0f; t < held; t += Time.unscaledDeltaTime)
+            {
+                Vector3 palm;
+                if (player != null && HandRig.Palm(wrist, knuckle, out palm))
+                {
+                    palm.y = Mathf.Max(restY, palm.y - 0.5f);
+                    PlayerMove.Teleport(player, palm);
+                }
+                if (t >= darkFrom) ui.SetFade(Color.black, Mathf.Clamp01((t - darkFrom) / (held - darkFrom)));
+                yield return null;
+            }
+            ui.SetFade(Color.black, 1f);
+            yield return new WaitForSecondsRealtime(0.6f);
+            hand.gameObject.SetActive(false);
+        }
+        else
+        {
+            // No hand to do the grabbing in this scene: straight from the burst to the dark.
+            yield return ui.Fade(Color.black, 0f, 1f, 0.5f);
         }
 
+        CameraFollow.Release();
+        // In the dark: the player back on their feet, the floor of static on, the hand that is fought in its place.
+        if (player != null) PlayerMove.Teleport(player, new Vector3(ground.x, restY, ground.z));
+        theVoid.ShowFloor(true);
+        if (boss != null) boss.gameObject.SetActive(true);
         if (playerMove != null) playerMove.held = false;
         if (playerHealth != null) playerHealth.EndInvincibility();
         if (done != null) done();
-        yield return new WaitForSecondsRealtime(0.6f);
+        yield return new WaitForSecondsRealtime(0.4f);
+        yield return ui.Fade(Color.black, 1f, 0f, 1.2f);
         Say("void");
 
         endingBegun = false;   // back to watching: the hand's lines and its fall
