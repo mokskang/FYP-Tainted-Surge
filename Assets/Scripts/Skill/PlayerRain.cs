@@ -100,8 +100,8 @@ public class PlayerRain : MonoBehaviour
     // wavesPerRecovery waves that end lower Soil and Air pollution by 1.
     public float blessingBonus;
     public int wavesPerRecovery;
-    [Tooltip("Enemies in the rain move at this share of their speed (0.55 = 45% slower; 0 or 1 = not slowed). The Acid Storm fusion lowers it further.")]
-    public float stormSlow = 0.55f;
+    [Tooltip("Enemies in the rain move at this share of their speed (0.8 = 20% slower; 0 or 1 = not slowed). The Acid Storm fusion lowers it further.")]
+    public float stormSlow = 0.8f;
 
     private readonly List<GameObject> clouds = new List<GameObject>();
     private float waveTimer;

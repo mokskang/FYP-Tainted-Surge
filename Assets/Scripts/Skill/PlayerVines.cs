@@ -23,21 +23,23 @@ public class PlayerVines : MonoBehaviour
     public float damagePerLevel = 2f;
     public float range = 7f;
     public float spikeSpeed = 10f;
-    public float spikeSize = 0.2f;
+    public float spikeSize = 0.3f;
 
     [Header("Glowing look (drawn in code)")]
     [Tooltip("The spirit is a glowing ball throwing off sparks, and its spikes glowing rods, all in Glow Color. Off: the models below.")]
     public bool glowLook = true;
     [ColorUsage(false, true)] public Color glowColor = new Color(0.7f, 2.6f, 1f);
     [Tooltip("The ball's width in metres.")]
-    public float orbSize = 0.6f;
+    public float orbSize = 1f;
     [Tooltip("Sparks the ball throws off, a second.")]
-    public float orbSparks = 16f;
+    public float orbSparks = 26f;
+    [Tooltip("The sparks drift upwards at about this speed (metres a second) and live longer the higher it is.")]
+    public float sparkRise = 2.2f;
     [Tooltip("The light the ball sheds on what is round it (0 = none).")]
     public float orbLight = 1.4f;
     [Tooltip("A spike's length and thickness in metres.")]
-    public float spikeLength = 0.9f;
-    public float spikeThickness = 0.1f;
+    public float spikeLength = 1.5f;
+    public float spikeThickness = 0.17f;
 
     [Header("The old look (used while Glow Look is off)")]
     [Tooltip("Optional pod model; a plain sphere is used when empty. The model keeps its own prefab scale.")]
@@ -237,13 +239,14 @@ public class PlayerVines : MonoBehaviour
             ParticleSystem.MainModule main = ps.main;
             main.loop = true;
             main.playOnAwake = false;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.8f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 1.8f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.13f);
+            // They leave the ball slowly and float up, like motes off something alive.
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.7f, 1.5f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.15f, 0.6f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.19f);
             main.startColor = new ParticleSystem.MinMaxGradient(Color.white, tint);
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.scalingMode = ParticleSystemScalingMode.Shape;
-            main.maxParticles = 80;
+            main.maxParticles = 160;
             ParticleSystem.EmissionModule emission = ps.emission;
             emission.rateOverTime = orbSparks;
             ParticleSystem.ShapeModule shape = ps.shape;
@@ -251,6 +254,15 @@ public class PlayerVines : MonoBehaviour
             shape.shapeType = ParticleSystemShapeType.Sphere;
             shape.radius = orbSize * 0.5f / Mathf.Max(0.0001f, podScale);
             shape.radiusThickness = 0f;         // from its surface, straight outwards
+            if (sparkRise > 0f)
+            {
+                ParticleSystem.VelocityOverLifetimeModule rise = ps.velocityOverLifetime;
+                rise.enabled = true;
+                rise.space = ParticleSystemSimulationSpace.World;
+                rise.x = new ParticleSystem.MinMaxCurve(-0.25f, 0.25f);
+                rise.y = new ParticleSystem.MinMaxCurve(sparkRise * 0.6f, sparkRise * 1.2f);
+                rise.z = new ParticleSystem.MinMaxCurve(-0.25f, 0.25f);
+            }
             ParticleSystem.SizeOverLifetimeModule size = ps.sizeOverLifetime;
             size.enabled = true;
             size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f)));

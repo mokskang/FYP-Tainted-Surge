@@ -7261,7 +7261,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bcaba9a72a4ebf4db55391b9315e9cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 20
+  moveSpeed: 15
   gravity: 20
   model: {fileID: 276561616}
   turnSpeed: 720
@@ -7508,14 +7508,14 @@ MonoBehaviour:
   damagePerLevel: 2
   range: 7
   spikeSpeed: 10
-  spikeSize: 0.2
+  spikeSize: 0.3
   glowLook: 1
   glowColor: {r: 0.7, g: 2.6, b: 1, a: 1}
-  orbSize: 0.6
-  orbSparks: 16
+  orbSize: 1
+  orbSparks: 26
   orbLight: 1.4
-  spikeLength: 0.9
-  spikeThickness: 0.1
+  spikeLength: 1.5
+  spikeThickness: 0.17
   podModelPrefab: {fileID: 4822257425346321333, guid: 6d795cf489a0e9c4bb439cf4e1febe8e,
     type: 3}
   podScale: 1
@@ -7796,7 +7796,7 @@ MonoBehaviour:
   extraClouds: 0
   blessingBonus: 0
   wavesPerRecovery: 0
-  stormSlow: 0
+  stormSlow: 0.8
 --- !u!114 &379315908
 MonoBehaviour:
   m_ObjectHideFlags: 0

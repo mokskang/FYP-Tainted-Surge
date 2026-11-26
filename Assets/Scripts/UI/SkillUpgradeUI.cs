@@ -1068,8 +1068,8 @@ public class SkillUpgradeUI : MonoBehaviour
                 apply = () => { var d = Drones(); if (d != null) d.minesOnBlast = true; } },
             new Fusion {
                 fusionName = "Acid Storm", first = "Rainfall", second = "Corrosive Cloud",
-                description = "Rain damage +50%, and its slow turns to a crawl: enemies in the rain move at a third of their speed.",
-                apply = () => { var r = Rain(); if (r != null) { r.damageMultiplier *= 1.5f; r.stormSlow = 0.33f; } } },
+                description = "Rain damage +50%, and its slow deepens: enemies in the rain move at half speed.",
+                apply = () => { var r = Rain(); if (r != null) { r.damageMultiplier *= 1.5f; r.stormSlow = 0.5f; } } },
             new Fusion {
                 fusionName = "Crystal Aegis", first = "Floating Shards", second = "Purifying Shield",
                 description = "While a shield is up, your shards hit twice as hard.",

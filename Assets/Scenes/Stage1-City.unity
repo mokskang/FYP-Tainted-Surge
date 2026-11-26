@@ -11659,7 +11659,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bcaba9a72a4ebf4db55391b9315e9cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 10
+  moveSpeed: 15
   gravity: 20
   model: {fileID: 276561616}
   turnSpeed: 720
@@ -11904,7 +11904,7 @@ MonoBehaviour:
   damagePerLevel: 2
   range: 7
   spikeSpeed: 10
-  spikeSize: 0.2
+  spikeSize: 0.3
   podModelPrefab: {fileID: 4822257425346321333, guid: 6d795cf489a0e9c4bb439cf4e1febe8e,
     type: 3}
   podScale: 1
