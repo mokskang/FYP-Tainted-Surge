@@ -19,6 +19,19 @@ public class Altar : MonoBehaviour
     public GameObject lightLook;
     public GameObject repairedLook;
 
+    [Header("The new look: pillars, a floating ring and a ball (optional)")]
+    [Tooltip("With all three models set, the altar is built from them instead of the three looks above: the ring floats and breathes until the altar is repaired, then the ball circles the ring (see AltarShrine).")]
+    public GameObject pillarsModel;
+    public GameObject ringModel;
+    public GameObject ballModel;
+    [Tooltip("The size each model is given (as they were set up in the scene), and the size of the whole altar on top of that.")]
+    public float pillarsScale = 250f;
+    public float ringScale = 200f;
+    public float ballScale = 50f;
+    public float shrineSize = 0.8f;
+    [Tooltip("How far the ring's middle floats above the pillars' middle (metres, before Shrine Size).")]
+    public float ringLift = 2.95f;
+
     [Header("Repair")]
     public float repairSeconds = 30f;
     [Tooltip("Progress (0-1) at which the Heavy look gives way to the Light one.")]
@@ -62,9 +75,17 @@ public class Altar : MonoBehaviour
     private void OnEnable() { if (!All.Contains(this)) All.Add(this); }
     private void OnDisable() { All.Remove(this); }
 
+    private AltarShrine shrine;
+
     private void Start()
     {
+        if (pillarsModel != null && ringModel != null && ballModel != null)
+        {
+            shrine = gameObject.AddComponent<AltarShrine>();
+            shrine.Build(pillarsModel, ringModel, ballModel, pillarsScale, ringScale, ballScale, ringLift, shrineSize);
+        }
         ShowStage(StageFor(Progress), false);
+        if (shrine != null && IsRepaired) shrine.Celebrate();
     }
 
     private int StageFor(float p) => p >= 1f ? 2 : p >= lightAt ? 1 : 0;
@@ -99,15 +120,17 @@ public class Altar : MonoBehaviour
             }
         }
 
+        if (shrine != null) shrine.SetRepair(Progress, Repairing);
         UpdatePrompt();
     }
 
     private void ShowStage(int s, bool withVfx)
     {
         stage = s;
-        if (heavyLook != null) heavyLook.SetActive(s == 0);
-        if (lightLook != null) lightLook.SetActive(s == 1);
-        if (repairedLook != null) repairedLook.SetActive(s == 2);
+        // (With the new look the three old ones stay hidden: the ring and the ball show how far the repair is.)
+        if (heavyLook != null) heavyLook.SetActive(s == 0 && shrine == null);
+        if (lightLook != null) lightLook.SetActive(s == 1 && shrine == null);
+        if (repairedLook != null) repairedLook.SetActive(s == 2 && shrine == null);
         if (withVfx && changeVfx != null) VfxSpawner.Spawn(changeVfx, transform.position, Quaternion.identity);
     }
 
@@ -115,6 +138,7 @@ public class Altar : MonoBehaviour
     {
         AudioManager.Play("AltarRepaired", 1f, 0f);
         Repairing = false;
+        if (shrine != null) shrine.Celebrate();
         if (repairedVfx != null) VfxSpawner.Spawn(repairedVfx, transform.position, Quaternion.identity);
         var pm = PollutionManager.Instance;
         if (pm != null) pm.Announce("ALTAR REPAIRED (" + RepairedCount + "/" + All.Count + ")", new Color(0.55f, 1f, 0.75f));
