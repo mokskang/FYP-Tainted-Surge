@@ -288,7 +288,8 @@ public class StoryDirector : MonoBehaviour
         PowerStream stream = null;
         if (guide != null)
         {
-            stream = PowerStream.Create(heart, guide.transform, shrine != null ? shrine.glow : new Color(0.45f, 1f, 0.72f), taken);
+            // The altar's own green, deeper, and kept most of the way: it only turns the hand's colour as it is swallowed.
+            stream = PowerStream.Create(heart, guide.transform, new Color(0.15f, 1f, 0.3f), taken);
             AudioManager.Play("EnergyWave", 0.6f, 0.03f);
         }
 
@@ -325,7 +326,6 @@ public class StoryDirector : MonoBehaviour
             yield return null;
         }
         ui.SetFade(Color.black, 1f);
-        if (follow != null) follow.enabled = true;
 
         // The hand that is fought waits (switched off) in the void: it must not begin before all this is over.
         HandBoss boss = FindObjectOfType<HandBoss>(true);
@@ -338,11 +338,12 @@ public class StoryDirector : MonoBehaviour
         if (player != null) ground.y = PlayerMove.FeetY(player);
         Vector3 toward = Vector3.forward;                       // up the screen from the player
         Vector3 floatAt = ground + toward * 10f + Vector3.up * 6f;
-        if (guide != null)
-        {
-            guide.Place(floatAt);
-            CameraFollow.FocusOn(guide.transform, 0.55f);
-        }
+        if (guide != null) guide.Place(floatAt);
+
+        // The same view as in the cave: low behind the player, looking up - at nothing but the guide in the dark.
+        Vector3 darkAt = ground - toward * back + Vector3.up * (eye - feet.y);
+        Quaternion darkTurn = Quaternion.LookRotation(Quaternion.AngleAxis(-(fov * 0.5f - 2f), Vector3.Cross(Vector3.up, toward)) * toward, Vector3.up);
+        if (cam != null) cam.transform.SetPositionAndRotation(darkAt, darkTurn);
         yield return new WaitForSecondsRealtime(0.8f);
         yield return ui.Fade(Color.black, 1f, 0f, 1.4f);
 
@@ -356,7 +357,6 @@ public class StoryDirector : MonoBehaviour
         // ---- 3. the hand ----
         // It strains, bigger and wilder...
         const float strain = 1.8f;
-        float quake = 0f;
         for (float t = 0f; t < strain; t += Time.unscaledDeltaTime)
         {
             float k = t / strain;
@@ -365,15 +365,17 @@ public class StoryDirector : MonoBehaviour
                 guide.Swell(Mathf.Lerp(4f, 9f, k * k) + Random.Range(-0.4f, 0.4f) * k);
                 guide.Place(floatAt + Random.insideUnitSphere * (0.5f * k));
             }
-            quake -= Time.unscaledDeltaTime;
-            if (quake <= 0f) { quake = 0.25f; CameraFollow.Shake(0.15f + 0.5f * k, 0.3f); }
+            if (cam != null)
+            {
+                float jolt = 0.03f + 0.22f * k;
+                cam.transform.position = darkAt + cam.transform.right * Random.Range(-jolt, jolt) + cam.transform.up * Random.Range(-jolt, jolt);
+            }
             yield return null;
         }
 
         // ... and bursts: in the white, the hand stands over the player.
         yield return ui.Fade(Color.white, 0f, 1f, 0.2f);
         AudioManager.Play("NuclearExplode", 0.7f, 0.02f);
-        CameraFollow.Release();   // before the guide goes: the view was on it
         if (guide != null) { guide.Vanish(); guide = null; }
 
         EndingHand hand = FindObjectOfType<EndingHand>(true);
@@ -392,29 +394,37 @@ public class StoryDirector : MonoBehaviour
             Transform knuckle = HandRig.Find(h, HandRig.KnuckleBone);
             float reach = HandRig.ReachAt(animator, h, wrist, knuckle, "Hand_Grab", hand.grabCloseAt, -toward, hand.distance);
             h.position = ground + toward * reach;
-            CameraFollow.FocusOn(player != null ? player : h, 0.6f);   // close in on the two of them
 
             // It swells out of the burst, a little past its size and back.
-            CameraFollow.Shake(0.9f, 0.9f);
             StartCoroutine(ui.Fade(Color.white, 1f, 0f, 0.9f));
             const float swell = 0.7f;
             for (float t = 0f; t < swell; t += Time.unscaledDeltaTime)
             {
                 float k = t / swell;
                 h.localScale = full * (k < 0.7f ? Mathf.SmoothStep(0.15f, 1.12f, k / 0.7f) : Mathf.SmoothStep(1.12f, 1f, (k - 0.7f) / 0.3f));
+                if (cam != null)
+                {
+                    float jolt = 0.35f * (1f - k);
+                    cam.transform.position = darkAt + cam.transform.right * Random.Range(-jolt, jolt) + cam.transform.up * Random.Range(-jolt, jolt);
+                }
                 yield return null;
             }
             h.localScale = full;
+            if (cam != null) cam.transform.position = darkAt;
             yield return new WaitForSecondsRealtime(1.1f);
 
             // It closes on the player, and everything goes dark.
             if (animator != null) animator.SetTrigger("Grab");
             yield return new WaitForSecondsRealtime(Mathf.Max(0.2f, hand.grabCloseAt));
 
-            CameraFollow.Shake(hand.grabShake, hand.grabShakeSeconds);
             const float held = 1.1f, darkFrom = 0.45f;
             for (float t = 0f; t < held; t += Time.unscaledDeltaTime)
             {
+                if (cam != null)
+                {
+                    float jolt = hand.grabShake * 0.4f * Mathf.Clamp01(1f - t / Mathf.Max(0.1f, hand.grabShakeSeconds));
+                    cam.transform.position = darkAt + cam.transform.right * Random.Range(-jolt, jolt) + cam.transform.up * Random.Range(-jolt, jolt);
+                }
                 Vector3 palm;
                 if (player != null && HandRig.Palm(wrist, knuckle, out palm))
                 {
@@ -434,6 +444,8 @@ public class StoryDirector : MonoBehaviour
             yield return ui.Fade(Color.black, 0f, 1f, 0.5f);
         }
 
+        // The usual view from above comes back for the fight.
+        if (follow != null) follow.enabled = true;
         CameraFollow.Release();
         // In the dark: the player back on their feet, the floor of static on, the hand that is fought in its place.
         if (player != null) PlayerMove.Teleport(player, new Vector3(ground.x, restY, ground.z));

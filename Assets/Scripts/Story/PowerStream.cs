@@ -13,7 +13,7 @@ public class PowerStream : MonoBehaviour
     [Tooltip("How far round the source they appear, in metres.")]
     public float spread = 2.5f;
     public float perSecond = 55f;
-    public Color from = new Color(0.45f, 1f, 0.72f);
+    public Color from = new Color(0.15f, 1f, 0.3f);
     public Color to = new Color(0.85f, 0.55f, 1f);
     [Tooltip("Their size, in metres (smallest, biggest).")]
     public Vector2 size = new Vector2(0.25f, 0.6f);
@@ -104,7 +104,7 @@ public class PowerStream : MonoBehaviour
             float pull = Mathf.Clamp01(age * 5f);
             Vector3 wanted = way / distance * (5f + age * 60f);
             buffer[i].velocity = Vector3.Lerp(buffer[i].velocity, wanted, Mathf.Clamp01(dt * (1.5f + pull * 8f)));
-            buffer[i].startColor = Color.Lerp(from, to, Mathf.Clamp01(age * 3f));
+            buffer[i].startColor = Color.Lerp(from, to, Mathf.Clamp01(1f - distance / 3f));   // its own colour until it is nearly there
         }
         motes.SetParticles(buffer, n);
     }
