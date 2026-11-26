@@ -141,6 +141,22 @@ public class LevelPurify
             });
         }
 
+        // Rubbish (anything in the scene with Trash in its name, enemies apart) is cleared away.
+        foreach (Transform t in Object.FindObjectsOfType<Transform>())
+        {
+            if (t.name.IndexOf("Trash", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+            // Only the topmost object of a heap: its parts go with it.
+            Transform up = t.parent;
+            bool part = false;
+            while (up != null && !part)
+            {
+                part = up.name.IndexOf("Trash", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                up = up.parent;
+            }
+            if (part || t.GetComponentInParent<EnemyChase>() != null || t.GetComponentInChildren<Renderer>() == null) continue;
+            p.AddHide(t.gameObject);
+        }
+
         // The forest: withered to begin with, healed tree by tree.
         foreach (ForestTree tree in Object.FindObjectsOfType<ForestTree>())
         {
