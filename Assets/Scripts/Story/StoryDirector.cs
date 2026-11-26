@@ -125,7 +125,14 @@ public class StoryDirector : MonoBehaviour
         if (card != null) yield return card.Run();
 
         yield return new WaitForSecondsRealtime(1.5f);
-        if (skipToVoid) Say("void");
+        if (skipToVoid && WaveDirector.Instance != null && WaveDirector.Instance.FellHand)
+        {
+            // Testing: straight to the scene after the fight.
+            for (float t = 0f; t < 5f && (HandBoss.Instance == null || !HandBoss.Instance.InFight); t += Time.unscaledDeltaTime) yield return null;
+            if (HandBoss.Instance != null) HandBoss.Instance.Fell();
+            else Debug.LogWarning("Test Jim Defeated: no hand in the void to beat.");
+        }
+        else if (skipToVoid) Say("void");
         else if (!skipIntro) ui.Say(story.intro);
         started = true;
     }

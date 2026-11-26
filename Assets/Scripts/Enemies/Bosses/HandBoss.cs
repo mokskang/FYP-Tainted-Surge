@@ -189,6 +189,12 @@ public class HandBoss : EliteMover
         Defeated = false;
     }
 
+    /// Testing: beaten on the spot, as if its health had run out.
+    public void Fell()
+    {
+        if (chase != null && !chase.IsDead) chase.TakeDamage(chase.maxHp * 100f, false);
+    }
+
     private void OnDestroy()
     {
         Release();

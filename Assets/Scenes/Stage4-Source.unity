@@ -27515,6 +27515,7 @@ MonoBehaviour:
   ambushRing: {x: 6, y: 13}
   testStartInVoid: 0
   testStartAtAltar: 0
+  testJimDefeated: 0
   testPlayEnding: 1
   testEndingThisLevelOnly: 0
   endingFirstMusic: 0

@@ -53,6 +53,8 @@ public class WaveDirector : MonoBehaviour
     public bool EndingDone { get; private set; }
     /// Testing: this run skips everything and starts in the void (LevelSettings' Test Start In Void).
     public bool StartInVoid { get; private set; }
+    /// Testing: the hand falls as soon as the fight in the void begins (LevelSettings' Test Jim Defeated).
+    public bool FellHand { get; private set; }
     /// Testing: this run starts with the waves done, at the unsealed altar (LevelSettings' Test Start At Altar).
     public bool StartAtAltar { get; private set; }
 
@@ -88,8 +90,9 @@ public class WaveDirector : MonoBehaviour
         d.ambushTrigger = settings.ambushTriggerDistance;
         d.ambushRing = settings.ambushRing;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        d.StartInVoid = settings.testStartInVoid;
-        d.StartAtAltar = settings.testStartAtAltar && !settings.testStartInVoid;
+        d.StartInVoid = settings.testStartInVoid || settings.testJimDefeated;
+        d.FellHand = settings.testJimDefeated;
+        d.StartAtAltar = settings.testStartAtAltar && !d.StartInVoid;
 #endif
         return d;
     }

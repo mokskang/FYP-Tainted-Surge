@@ -45,6 +45,8 @@ public class LevelSettings : MonoBehaviour
     public bool testStartInVoid;
     [Tooltip("TESTING (Editor and development builds only): the waves count as survived and the player starts inside the cave, a few steps from the unsealed altar - walk up, repair it and the ending plays.")]
     public bool testStartAtAltar;
+    [Tooltip("TESTING (Editor and development builds only): start in the void and the hand falls at once - straight to the scene that plays when JIM is beaten (his last words, the burst, the ending).")]
+    public bool testJimDefeated;
     [Tooltip("TESTING (Editor and development builds only): play the game's ending (the flight over every level, credits) as soon as this level starts. Works in any level.")]
     public bool testPlayEnding;
     [Tooltip("With Test Play Ending: the ending flies over this level only, not all four (to look at this level's part without waiting).")]
