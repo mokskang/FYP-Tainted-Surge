@@ -129,7 +129,12 @@ public class StoryDirector : MonoBehaviour
         {
             // Testing: straight to the scene after the fight.
             for (float t = 0f; t < 5f && (HandBoss.Instance == null || !HandBoss.Instance.InFight); t += Time.unscaledDeltaTime) yield return null;
-            if (HandBoss.Instance != null) HandBoss.Instance.Fell();
+            if (HandBoss.Instance != null)
+            {
+                // (seen here and now: the watch in Update only starts after this, when the hand is already gone)
+                handSeen = true;
+                HandBoss.Instance.Fell();
+            }
             else Debug.LogWarning("Test Jim Defeated: no hand in the void to beat.");
         }
         else if (skipToVoid) Say("void");
