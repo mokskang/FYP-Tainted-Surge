@@ -66,10 +66,11 @@ public class LevelPurify
     private Camera view;
 
     /// True when this level has anything the wave changes.
-    public bool Any { get { return waiting.Count > 0 || moodChanges || groundMaterial != null || rivers.Count > 0; } }
+    public bool Any { get { return waiting.Count > 0 || moodChanges || groundMaterial != null || rivers.Count > 0 || bigWaters.Count > 0; } }
 
     // Rivers whose water turns clean as the wave sets out (it runs the whole map: it changes as one).
     private readonly List<SunkenCrack> rivers = new List<SunkenCrack>();
+    private readonly List<Renderer> bigWaters = new List<Renderer>();
     private const float RiverSeconds = 7f;
 
     public static LevelPurify Collect()
@@ -123,6 +124,23 @@ public class LevelPurify
         {
             if (crack.closesWhenPurified) p.AddHide(crack.gameObject);
             else if (crack.purifiedMaterial != null) p.rivers.Add(crack);   // a river: its water turns clean
+        }
+
+        // Toxic water (anything drawn with the water shader: the city's and the sewer's water, the water
+        // under the grates) turns clean. A small one as the wave reaches it; a big body of water - which
+        // the wave would only "reach" at its middle - from the moment the wave sets out, like the rivers.
+        foreach (Renderer water in Object.FindObjectsOfType<Renderer>())
+        {
+            if (!water.enabled || water.sharedMaterial == null || !water.sharedMaterial.HasProperty("_Highight")) continue;
+            if (water.GetComponentInParent<SunkenCrack>() != null) continue;   // a river: see above
+            Renderer one = water;
+            if (Mathf.Max(one.bounds.size.x, one.bounds.size.z) > 60f) p.bigWaters.Add(one);
+            else
+                p.waiting.Add(new Target
+                {
+                    at = one.bounds.center,
+                    purify = dir => WaterClear.Begin(one, 2.5f)
+                });
         }
 
         // Puddles of toxic water shrink away as the wave reaches them.
@@ -431,6 +449,11 @@ public class LevelPurify
     /// The wave's front is 'radius' out from 'origin': everything it has reached is purified.
     public void Sweep(Vector3 origin, float radius)
     {
+        if (bigWaters.Count > 0 && radius > 0f)
+        {
+            foreach (Renderer water in bigWaters) WaterClear.Begin(water, RiverSeconds);
+            bigWaters.Clear();
+        }
         if (rivers.Count > 0 && radius > 0f)
         {
             foreach (SunkenCrack river in rivers)
@@ -529,6 +552,45 @@ public class LevelPurify
             sun.color = Color.Lerp(sunFrom, sunTo, k);
             sun.intensity = Mathf.Lerp(sunIntensityFrom, sunIntensityTo, k);
         }
+    }
+}
+
+/// Toxic water turning clean: the two colours of the water shader (its body and its highlights) go
+/// from what they are to clear blue over 'seconds'. On the renderer's own copy of the material.
+public class WaterClear : MonoBehaviour
+{
+    private static readonly Color CleanBody = new Color(0.076f, 0.46f, 0.464f, 0f);
+    private static readonly Color CleanLight = new Color(0.402f, 0.605f, 0.668f, 0f);
+
+    private Material look;
+    private Color bodyFrom, lightFrom;
+    private float seconds, t;
+
+    public static void Begin(Renderer water, float seconds)
+    {
+        if (water == null || water.GetComponent<WaterClear>() != null) return;
+        var clear = water.gameObject.AddComponent<WaterClear>();
+        clear.look = water.material;
+        clear.bodyFrom = clear.look.GetColor("_Color");
+        clear.lightFrom = clear.look.GetColor("_Highight");
+        clear.seconds = Mathf.Max(0.05f, seconds);
+    }
+
+    private void Update()
+    {
+        t += Time.unscaledDeltaTime;
+        float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / seconds));
+        if (look != null)
+        {
+            look.SetColor("_Color", Color.Lerp(bodyFrom, CleanBody, k));
+            look.SetColor("_Highight", Color.Lerp(lightFrom, CleanLight, k));
+        }
+        if (k >= 1f) enabled = false;
+    }
+
+    private void OnDestroy()
+    {
+        if (look != null) Destroy(look);
     }
 }
 
