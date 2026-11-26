@@ -20,10 +20,13 @@ using TMPro;
 /// frozen at Time.timeScale 0 when the result screen is up.
 public class LevelHUD : MonoBehaviour
 {
-    private const float TrackerWidth = 300f; // same as the XP bar above it
-    private static readonly Vector2 TrackerPosition = new Vector2(20f, -66f); // just under the XP bar
-    private const float RowHeight = 30f;
-    private const float RowStep = 36f;       // top of one mission row to the top of the next
+    private const float TrackerWidth = 214f; // inside its panel, which is as wide as the bars above it (230)
+    private static readonly Vector2 TrackerPosition = new Vector2(28f, -86f); // under the XP bar and the panel's heading
+    private const float RowHeight = 26f;
+    private const float RowStep = 31f;       // top of one mission row to the top of the next
+    private const float PanelPad = 8f;       // the panel's edge to the rows
+    private const float HeadingHeight = 16f; // the level's name, above the first row
+    private static readonly Color PanelColor = new Color(0.03f, 0.04f, 0.05f, 0.45f);
     private const float LockedAlpha = 0.45f;
 
     private const float IntroDuration = 4f;
@@ -67,6 +70,8 @@ public class LevelHUD : MonoBehaviour
     private LevelManager level;
 
     private MissionRow[] rows;
+    private RectTransform trackerPanel;
+    private int panelRows = -1;
 
     private TMP_Text introTitle;
     private TMP_Text introObjective;
@@ -133,6 +138,17 @@ public class LevelHUD : MonoBehaviour
         LevelStats stats = finished ? level.FinalStats : level.CurrentStats;
         int active = finished ? level.FinalObjectiveIndex : level.ActiveObjectiveIndex;
         LevelObjective[] missions = level.Level.objectives;
+
+        // The panel reaches down to the last mission that shows (a hidden one - the hand, before it comes - has no row yet).
+        int showing = 0;
+        for (int i = 0; i < rows.Length; i++)
+            if (!missions[i].Hidden) showing = i + 1;
+        if (trackerPanel != null && showing != panelRows)
+        {
+            panelRows = showing;
+            float tall = HeadingHeight + PanelPad * 2f + (showing > 0 ? (showing - 1) * RowStep + RowHeight : 0f);
+            trackerPanel.sizeDelta = new Vector2(TrackerWidth + PanelPad * 2f, tall);
+        }
 
         for (int i = 0; i < rows.Length; i++)
         {
@@ -314,6 +330,23 @@ public class LevelHUD : MonoBehaviour
         LevelObjective[] missions = level.Level.objectives;
         rows = new MissionRow[missions.Length];
 
+        // A see-through panel behind the missions (as tall as the rows that show), headed by the level's name.
+        Image panel = HudBuilder.CreateImage("MissionPanel", parent, PanelColor);
+        panel.sprite = FlatCardArt.Panel;
+        panel.type = Image.Type.Sliced;
+        panel.pixelsPerUnitMultiplier = 1.6f;
+        panel.raycastTarget = false;
+        trackerPanel = panel.rectTransform;
+        HudBuilder.Pin(trackerPanel, new Vector2(0f, 1f), new Vector2(0f, 1f),
+            new Vector2(TrackerPosition.x - PanelPad, TrackerPosition.y + HeadingHeight + PanelPad),
+            new Vector2(TrackerWidth + PanelPad * 2f, HeadingHeight + PanelPad * 2f));
+        TMP_Text heading = HudBuilder.CreateText("Level", panel.transform, 11f, TextAlignmentOptions.TopLeft, TitleText);
+        heading.fontStyle = FontStyles.Bold;
+        heading.enableWordWrapping = false;
+        heading.overflowMode = TextOverflowModes.Ellipsis;
+        heading.text = level.Level.name.ToUpper();
+        HudBuilder.Stretch(heading.rectTransform, PanelPad, 0f, PanelPad, PanelPad - 2f);
+
         for (int i = 0; i < missions.Length; i++)
         {
             var box = new GameObject("Mission" + (i + 1), typeof(RectTransform));
@@ -332,11 +365,15 @@ public class LevelHUD : MonoBehaviour
             string goal = missions[i].Describe();
             TMP_Text title = HudBuilder.CreateText("Goal", box.transform, 11f, TextAlignmentOptions.Left, TitleText);
             title.fontStyle = FontStyles.Bold;
-            title.text = (i == 0 ? level.Level.name + "  -  " + goal : goal).ToUpper();
-            HudBuilder.StretchFraction(title.rectTransform, 0f, 0.4f, 0.68f, 1f);
+            title.fontSize = 10f;
+            title.enableWordWrapping = false;
+            title.overflowMode = TextOverflowModes.Ellipsis;
+            title.text = goal.ToUpper();   // (the level's name heads the panel)
+            HudBuilder.StretchFraction(title.rectTransform, 0f, 0.4f, 0.74f, 1f);
 
-            row.status = HudBuilder.CreateText("Progress", box.transform, 11f, TextAlignmentOptions.Right, DimText);
-            HudBuilder.StretchFraction(row.status.rectTransform, 0.68f, 0.4f, 1f, 1f);
+            row.status = HudBuilder.CreateText("Progress", box.transform, 10f, TextAlignmentOptions.Right, DimText);
+            row.status.enableWordWrapping = false;
+            HudBuilder.StretchFraction(row.status.rectTransform, 0.74f, 0.4f, 1f, 1f);
 
             var back = HudBuilder.CreateImage("BarBack", box.transform, BarBg);
             HudBuilder.StretchFraction(back.rectTransform, 0f, 0f, 1f, 0.3f);
