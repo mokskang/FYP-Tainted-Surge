@@ -28452,6 +28452,7 @@ GameObject:
   - component: {fileID: 1303331956}
   - component: {fileID: 1303331955}
   - component: {fileID: 1303331954}
+  - component: {fileID: 1303331959}
   m_Layer: 0
   m_Name: River
   m_TagString: Untagged
@@ -28486,6 +28487,33 @@ MonoBehaviour:
   lineWidth: 0.25
   dashLength: 1.5
   gapLength: 1.5
+--- !u!114 &1303331959
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1303331953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 911e7ca16587471a91aaa440b0df7228, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maskMaterial: {fileID: 2100000, guid: 1ba8664014ef4bb8855449444f88b21a, type: 2}
+  wallMaterial: {fileID: 2100000, guid: 2500581be54542a1b5741f03244c4b45, type: 2}
+  depth: 1.6
+  closesWhenPurified: 0
+  glowMaterial: {fileID: 2100000, guid: 466aa2e84b2742e38e2eb0ab99e666bf, type: 2}
+  glowColor: {r: 0.7, g: 1, b: 0.2, a: 1}
+  glowStrength: 0.2
+  groundGlowWidth: 0.8
+  shaftHeight: 1.5
+  shaftLean: 0.5
+  glowLift: 0.06
+  pulse: 0.2
+  pulseSeconds: 3.5
+  report: 0
+  showGlowOnTop: 0
 --- !u!23 &1303331955
 MeshRenderer:
   m_ObjectHideFlags: 0

@@ -115,7 +115,8 @@ public class LevelPurify
             }
         }
 
-        foreach (SunkenCrack crack in Object.FindObjectsOfType<SunkenCrack>()) p.AddHide(crack.gameObject);
+        foreach (SunkenCrack crack in Object.FindObjectsOfType<SunkenCrack>())
+            if (crack.closesWhenPurified) p.AddHide(crack.gameObject);
 
         // The forest: withered to begin with, healed tree by tree.
         foreach (ForestTree tree in Object.FindObjectsOfType<ForestTree>())

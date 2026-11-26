@@ -29,6 +29,8 @@ public class SunkenCrack : MonoBehaviour
     public Material wallMaterial;
     [Tooltip("How deep the crack is, in metres.")]
     public float depth = 1.6f;
+    [Tooltip("When the level is purified the crack closes (is switched off). Off for something that stays, like a river.")]
+    public bool closesWhenPurified = true;
 
     [Header("Light coming out of it")]
     [Tooltip("Material with the TaintedSurge/GlowAdditive shader. Empty: no glow.")]
@@ -91,7 +93,7 @@ public class SunkenCrack : MonoBehaviour
         floor.transform.localPosition = down;
 
         // The walls: from the crack's outline down to the floor.
-        List<Edge> outline = Outline(mesh, model);
+        List<Edge> outline = Outline(mesh, model, Mathf.Max(1, rend.sharedMaterials.Length));
         Mesh wallMesh = BuildWalls(outline, down);
         if (wallMesh != null)
         {
@@ -167,10 +169,14 @@ public class SunkenCrack : MonoBehaviour
 
     /// The crack's outline: the edges that belong to only one upward-facing
     /// triangle of the model.
-    private List<Edge> Outline(Mesh mesh, Transform model)
+    private List<Edge> Outline(Mesh mesh, Transform model, int parts)
     {
         Vector3[] v = mesh.vertices;
-        int[] t = mesh.triangles;
+        // Only the parts of the model that are drawn (one per material): a
+        // road built from a spline also carries lane lines nobody sees.
+        var shown = new List<int>();
+        for (int part = 0; part < Mathf.Min(parts, mesh.subMeshCount); part++) shown.AddRange(mesh.GetTriangles(part));
+        int[] t = shown.ToArray();
 
         // Corners at the same spot count as one (a model is split along its texture seams).
         float cell = Mathf.Max(mesh.bounds.size.magnitude * 0.00002f, 1e-7f);
