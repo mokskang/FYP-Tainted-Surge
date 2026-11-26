@@ -21,7 +21,7 @@ public static class StoryScript
     /// Black screen after JIM falls.
     public static readonly string[] Ending =
     {
-        "The hand opens. JIM gives back everything he took - and himself with it.",
+        "With the last of his power, JIM does what he once set out to do. It washes over the world.",
         "The air clears. The water runs. The soil breathes.",
         "No one is left to thank you.",
         "The world is clean anyway.",
@@ -148,7 +148,8 @@ public static class StoryScript
                         "JIM: ...So this is what it feels like. To be cleansed.",
                         "JIM: I only wanted to fix it. All of it. I forgot it was never mine to hold.",
                         "JIM: You were born from my waste... and you still chose to clean it.",
-                        "JIM: Take it back. All of it. Let me be the last thing the world has to wash away.",
+                        "JIM: There is a little power left in me. Let it do what I could not.",
+                        "JIM: And let me be the last thing the world has to wash away.",
                     } },
             } } },
     };

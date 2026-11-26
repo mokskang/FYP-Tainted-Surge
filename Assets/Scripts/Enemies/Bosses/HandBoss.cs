@@ -33,6 +33,8 @@ public class HandBoss : EliteMover
     public static bool Defeated { get; private set; }
     /// Where the hand was when it fell (the ending's burst of energy starts there).
     public static Vector3 LastPosition { get; private set; }
+    /// How it was turned when it fell.
+    public static Quaternion LastRotation { get; private set; }
 
     [Header("Body")]
     public float hp = 5000f;
@@ -588,6 +590,7 @@ public class HandBoss : EliteMover
         AudioManager.StopMusic();
         AudioManager.PlayMusic("JimDefeated");   // his last words; the ending's own music takes over after
         LastPosition = transform.position;
+        LastRotation = transform.rotation;
         Release();
         var pollution = PollutionManager.Instance;
         if (pollution != null) pollution.Announce(BossName + " HAS FALLEN", new Color(0.55f, 1f, 0.75f));

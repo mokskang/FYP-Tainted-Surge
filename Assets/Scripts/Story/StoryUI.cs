@@ -40,6 +40,12 @@ public class StoryUI : MonoBehaviour
     private readonly Queue<string> queue = new Queue<string>();
     private float lineTimer;
     private bool showing;
+    private float shownFor;
+    private TMP_Text keyHint;
+
+    /// While on, a subtitle stays until the player presses a key (any key or mouse button) instead of
+    /// moving on by itself - for the scenes that shouldn't be hurried.
+    public bool WaitForKey { get; set; }
 
     /// A subtitle is on screen or waiting.
     public bool Talking { get { return showing || queue.Count > 0; } }
@@ -74,6 +80,10 @@ public class StoryUI : MonoBehaviour
         HudBuilder.StretchFraction(speakerText.rectTransform, 0.03f, 0.62f, 0.97f, 0.95f);
         lineText = HudBuilder.CreateText("Line", bar.transform, 15f, TextAlignmentOptions.TopLeft, Color.white);
         HudBuilder.StretchFraction(lineText.rectTransform, 0.03f, 0.06f, 0.97f, 0.62f);
+        keyHint = HudBuilder.CreateText("KeyHint", bar.transform, 11f, TextAlignmentOptions.BottomRight, new Color(1f, 1f, 1f, 0.6f));
+        HudBuilder.StretchFraction(keyHint.rectTransform, 0.6f, 0.04f, 0.98f, 0.4f);
+        keyHint.text = "Press any key";
+        keyHint.gameObject.SetActive(false);
     }
 
     private void OnDestroy()
@@ -105,8 +115,23 @@ public class StoryUI : MonoBehaviour
 
         if (showing)
         {
-            lineTimer -= dt;
-            if (lineTimer <= 0f) showing = false;
+            shownFor += dt;
+            if (WaitForKey)
+            {
+                // (not in the first moment, so a key still held from the fight doesn't skip the line)
+                if (shownFor > 0.5f && Input.anyKeyDown) showing = false;
+            }
+            else
+            {
+                lineTimer -= dt;
+                if (lineTimer <= 0f) showing = false;
+            }
+        }
+        if (keyHint != null)
+        {
+            bool hint = showing && WaitForKey && shownFor > 0.5f;
+            if (keyHint.gameObject.activeSelf != hint) keyHint.gameObject.SetActive(hint);
+            if (hint) keyHint.alpha = 0.45f + 0.3f * Mathf.Sin(Time.unscaledTime * 4f);
         }
 
         if (!showing && queue.Count > 0)
@@ -125,6 +150,7 @@ public class StoryUI : MonoBehaviour
             lineText.text = line;
             lineTimer = Mathf.Clamp(2.2f + line.Length * 0.05f, 2.8f, 7f);
             showing = true;
+            shownFor = 0f;
         }
 
         barGroup.alpha = Mathf.MoveTowards(barGroup.alpha, showing ? 1f : 0f, dt * 5f);

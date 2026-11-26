@@ -344,25 +344,7 @@ public class StoryDirector : MonoBehaviour
 
         // Nothing shows in the dark but the player's own body and the guide: whatever a skill left
         // round the player (shards, a shield, drones, clouds) is hidden until the fight.
-        var hidden = new System.Collections.Generic.List<Renderer>();
-        var character = player != null ? player.GetComponent<PlayerCharacter>() : null;
-        Transform body = character != null && character.Current != null ? character.Current.model : null;
-        foreach (Renderer r in FindObjectsOfType<Renderer>())
-        {
-            if (r == null || !r.enabled) continue;
-            Transform tr = r.transform;
-            if (guide != null && tr.IsChildOf(guide.transform)) continue;
-            if (body != null ? tr.IsChildOf(body) : (player != null && tr.IsChildOf(player) && !(r is ParticleSystemRenderer) && !(r is TrailRenderer) && !(r is LineRenderer))) continue;
-            if (body != null && character.Current.shown != null)
-            {
-                bool theirs = false;
-                foreach (GameObject part in character.Current.shown)
-                    if (part != null && tr.IsChildOf(part.transform)) theirs = true;
-                if (theirs) continue;
-            }
-            r.enabled = false;
-            hidden.Add(r);
-        }
+        var hidden = HideAllButPlayer();
 
         // The same view as in the cave: low behind the player, looking up - at nothing but the guide in the dark.
         Vector3 darkAt = ground - toward * back + Vector3.up * (eye - feet.y);
@@ -510,24 +492,216 @@ public class StoryDirector : MonoBehaviour
 
     // ---------- the end ----------
 
+    /// Switches off everything that is drawn except the player's own body (and what it carries) and
+    /// the guide - for a scene in the dark, where whatever a skill left round the player would show.
+    /// Returns what it switched off, to be switched on again.
+    private System.Collections.Generic.List<Renderer> HideAllButPlayer()
+    {
+        var hidden = new System.Collections.Generic.List<Renderer>();
+        var character = player != null ? player.GetComponent<PlayerCharacter>() : null;
+        Transform body = character != null && character.Current != null ? character.Current.model : null;
+        foreach (Renderer r in FindObjectsOfType<Renderer>())
+        {
+            if (r == null || !r.enabled) continue;
+            Transform tr = r.transform;
+            if (guide != null && tr.IsChildOf(guide.transform)) continue;
+            if (body != null ? tr.IsChildOf(body) : (player != null && tr.IsChildOf(player) && !(r is ParticleSystemRenderer) && !(r is TrailRenderer) && !(r is LineRenderer))) continue;
+            if (body != null && character.Current.shown != null)
+            {
+                bool theirs = false;
+                foreach (GameObject part in character.Current.shown)
+                    if (part != null && tr.IsChildOf(part.transform)) theirs = true;
+                if (theirs) continue;
+            }
+            r.enabled = false;
+            hidden.Add(r);
+        }
+        return hidden;
+    }
+
+    /// The hand is beaten.
+    /// 1. A slow moment; the floor of static flickers out, and in the
+    ///    dark the hand shudders, sinks and shrinks.
+    /// 2. In a flash it is the little spirit again - small, dim, grey.
+    ///    Seen from low behind the player.
+    /// 3. Its last words, one at a time, each waiting for the player's
+    ///    key; with each, a wisp of what it took leaves it and it fades.
+    /// 4. It gathers the last of its own power, rises, and lets it go:
+    ///    the burst that washes over the world (EndingSequence).
     private IEnumerator FinalEnding()
     {
-        if (playerHealth != null) playerHealth.GrantInvincibility(120f);
+        if (playerHealth != null) playerHealth.GrantInvincibility(600f);
+        if (playerMove != null) playerMove.held = true;
 
         // Nothing else is left to fight.
         var spawner = FindObjectOfType<EnemySpawner>();
         if (spawner != null) spawner.HaltSpawning();
         foreach (var go in GameObject.FindGameObjectsWithTag("Enemy")) Destroy(go);
-
-        EndingSequence.SilencePlayer();   // nothing fires while JIM speaks
+        EndingSequence.SilencePlayer();   // nothing fires from here on
         ui.Hush();
-        Say("hand_dead");
-        yield return new WaitForSecondsRealtime(0.5f);
-        while (ui.Talking) yield return null;
 
-        // The hand lets go of everything it took: the ending (EndingSequence)
-        // takes over from here - the burst, the flight over every level, the
-        // credits - and leaves for the main menu by itself.
-        EndingSequence.Begin(HandBoss.LastPosition);
+        Vector3 fell = HandBoss.LastPosition;
+        VoidScene theVoid = FindObjectOfType<VoidScene>();
+        Camera cam = Camera.main;
+        CameraFollow follow = cam != null ? cam.GetComponent<CameraFollow>() : null;
+
+        // ---- 1. it falls ----
+        // The body that falls: the same model, waiting switched off in the scene (the one that was fought is gone).
+        EndingHand husk = FindObjectOfType<EndingHand>(true);
+        Vector3 huskSize = Vector3.one;
+        if (husk != null)
+        {
+            huskSize = husk.transform.localScale;
+            husk.transform.SetPositionAndRotation(fell, HandBoss.LastRotation);
+            husk.gameObject.SetActive(true);
+        }
+        // In the dark only the player and the falling hand show (whatever skills left about is hidden; the husk is switched back on).
+        HideAllButPlayer();
+        if (husk != null)
+            foreach (Renderer r in husk.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
+
+        CameraFollow.Shake(0.8f, 0.9f);
+        Time.timeScale = 0.3f;
+        const float fall = 2.6f;
+        float flick = 0f;
+        for (float t = 0f; t < fall; t += Time.unscaledDeltaTime)
+        {
+            float k = t / fall;
+            if (t > 0.9f) Time.timeScale = 1f;
+            // The static stutters, more off than on, and is gone by half-way.
+            flick -= Time.unscaledDeltaTime;
+            if (theVoid != null && flick <= 0f)
+            {
+                flick = Random.Range(0.04f, 0.14f);
+                theVoid.ShowFloor(k < 0.5f && Random.value > 0.35f + k);
+            }
+            if (husk != null)
+            {
+                Transform h = husk.transform;
+                float shudder = 0.35f * (1f - k);
+                h.position = fell + new Vector3(Random.Range(-shudder, shudder), -6f * k * k, Random.Range(-shudder, shudder));
+                h.localScale = huskSize * Mathf.Lerp(1f, 0.45f, k * k);
+            }
+            yield return null;
+        }
+        Time.timeScale = 1f;
+        if (theVoid != null) theVoid.ShowFloor(false);
+
+        // ---- 2. the spirit again ----
+        yield return ui.Fade(Color.white, 0f, 1f, 0.2f);
+        if (husk != null)
+        {
+            husk.gameObject.SetActive(false);
+            husk.transform.localScale = huskSize;
+        }
+
+        Vector3 ground = fell;
+        if (player != null) ground.y = PlayerMove.FeetY(player);
+        Vector3 restAt = ground + Vector3.up * 1.4f;
+
+        // The player a few steps from it, facing it (moved there behind the white if they stood too near or too far).
+        Vector3 feet = player != null ? player.position : ground - Vector3.forward * 11f;
+        if (player != null) feet.y = ground.y;
+        Vector3 ahead = ground - feet;
+        ahead.y = 0f;
+        float apart = ahead.magnitude;
+        ahead = apart > 0.5f ? ahead / apart : Vector3.forward;
+        if (player != null && (apart < 8f || apart > 14f))
+        {
+            apart = 11f;
+            feet = ground - ahead * apart;
+            PlayerMove.Teleport(player, new Vector3(feet.x, player.position.y, feet.z));
+        }
+
+        Color faded = new Color(0.62f, 0.55f, 0.72f);
+        Color alive = new Color(0.4f, 1f, 0.55f);
+        if (player != null)
+        {
+            guide = GuideSpirit.Create(player);
+            guide.Place(restAt);
+            guide.Tint(faded);
+            guide.Swell(0.9f);
+        }
+
+        // The view: low behind the player, on the little light.
+        float tall = 2f;
+        if (player != null)
+            foreach (Renderer r in player.GetComponentsInChildren<Renderer>())
+                if (r.enabled && !(r is ParticleSystemRenderer)) tall = Mathf.Max(tall, r.bounds.max.y - ground.y);
+        tall = Mathf.Min(tall, 6f);
+        float back = Mathf.Max(5f, tall * 2.6f);
+        Vector3 viewAt = feet - ahead * back + Vector3.up * (tall * 0.6f);
+        if (cam != null)
+        {
+            if (follow != null) follow.enabled = false;
+            CameraFollow.Release();
+            cam.transform.SetPositionAndRotation(viewAt, Quaternion.LookRotation(restAt + Vector3.up * (tall * 0.35f) - viewAt, Vector3.up));
+        }
+        yield return new WaitForSecondsRealtime(0.3f);
+        yield return ui.Fade(Color.white, 1f, 0f, 1.2f);
+        yield return new WaitForSecondsRealtime(0.8f);
+
+        // ---- 3. its last words ----
+        // Somewhere far overhead for the wisps to leave to.
+        var sky = new GameObject("WispsLeaveTo").transform;
+        sky.position = restAt + Vector3.up * 40f;
+
+        string[] lines;
+        if (story == null || !story.events.TryGetValue("hand_dead", out lines)) lines = new string[0];
+        ui.WaitForKey = true;
+        float size = 0.9f;
+        for (int i = 0; i < lines.Length; i++)
+        {
+            ui.Say(lines[i]);
+            yield return null;
+            while (ui.Talking)
+            {
+                if (guide != null) guide.Swell(size * (1f + 0.08f * Mathf.Sin(Time.unscaledTime * 3f)));
+                yield return null;
+            }
+            // With each thing said, some of what it took goes back up - and there is less of it.
+            if (i < lines.Length - 1 && guide != null)
+            {
+                PowerStream wisp = PowerStream.Create(restAt, sky, alive, alive);
+                wisp.spread = 0.5f;
+                wisp.perSecond = 30f;
+                float smaller = Mathf.Max(0.45f, size - 0.12f);
+                for (float t = 0f; t < 1.1f; t += Time.unscaledDeltaTime)
+                {
+                    guide.Swell(Mathf.Lerp(size, smaller, t / 1.1f));
+                    yield return null;
+                }
+                size = smaller;
+                wisp.Stop();
+            }
+        }
+        ui.WaitForKey = false;
+
+        // ---- 4. the last of its power ----
+        Vector3 burstAt = restAt;
+        if (guide != null)
+        {
+            AudioManager.Play("EnergyWave", 0.7f, 0.03f);
+            const float gather = 2.4f;
+            for (float t = 0f; t < gather; t += Time.unscaledDeltaTime)
+            {
+                float k = t / gather;
+                // It turns from grey to the green of what it gives, swells and lifts off the ground.
+                guide.Tint(Color.Lerp(faded, alive, Mathf.SmoothStep(0f, 1f, k)));
+                guide.Swell(Mathf.Lerp(size, 3.2f, k * k));
+                burstAt = restAt + Vector3.up * (4f * Mathf.SmoothStep(0f, 1f, k));
+                guide.Place(burstAt + Random.insideUnitSphere * (0.15f * k));
+                if (cam != null) cam.transform.rotation = Quaternion.LookRotation(Vector3.Lerp(restAt, burstAt, 0.7f) + Vector3.up * (tall * 0.35f) - viewAt, Vector3.up);
+                yield return null;
+            }
+            guide.Vanish();
+            guide = null;
+        }
+        Destroy(sky.gameObject);
+
+        // What it lets go washes over the world: the ending (EndingSequence) takes over from here -
+        // the burst, the flight over every level, the credits - and leaves for the main menu by itself.
+        burstAt.y = ground.y;
+        EndingSequence.Begin(burstAt);
     }
 }
