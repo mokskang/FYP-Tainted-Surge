@@ -36,8 +36,17 @@ public class AltarShrine : MonoBehaviour
     public float orbitWave = 0.4f;
     [ColorUsage(false, true)] public Color glow = new Color(0.45f, 1f, 0.72f);
     [Tooltip("How strongly the ring's stone glows once repaired (faint), and the ball's (stronger). Kept low so the stone's own texture still shows: at 1 and above the glow starts to cover it.")]
-    public float ringGlow = 0.1f;
-    public float ballGlow = 0.45f;
+    public float ringGlow = 0.04f;
+    public float ballGlow = 0.1f;
+    [Header("The veil of light (like the Purifying Shield's bubble)")]
+    [Tooltip("The shield's rim-light material. With it, the repaired ball wears a bubble of light and the ring a veil of it: the stone shows through, lit at its edges. Empty: no veil.")]
+    public Material shellMaterial;
+    [Tooltip("The colour property of that material.")]
+    public string shellColorProperty = "_RimColor";
+    [Tooltip("How big the ball's bubble is next to the ball, and how strong the bubble and the ring's veil are.")]
+    public float bubbleSize = 1.2f;
+    [Range(0f, 2f)] public float bubbleStrength = 1f;
+    [Range(0f, 2f)] public float ringVeil = 0.6f;
     [Tooltip("The soft light that follows the ball once the altar is repaired (0 = none).")]
     public float lampStrength = 1.6f;
     [Tooltip("The burst when the repair is done: rings of light along the ground, and motes that keep rising after.")]
@@ -59,6 +68,8 @@ public class AltarShrine : MonoBehaviour
     private float[] pulseAge;
     private float nextPulse;
     private Material lineMaterial;
+    private Material bubbleMaterial, veilMaterial;
+    private Transform bubble;
 
     /// The ring and the ball are in place and this can run.
     public bool Ready { get { return ring != null && ball != null; } }
@@ -83,6 +94,8 @@ public class AltarShrine : MonoBehaviour
         foreach (var r in ring.GetComponentsInChildren<Renderer>())
             ringSize = Mathf.Max(r.bounds.extents.x, r.bounds.extents.z);
 
+        BuildVeil();
+
         lamp = new GameObject("Glow").AddComponent<Light>();
         lamp.transform.SetParent(transform, false);
         lamp.type = LightType.Point;
@@ -90,6 +103,48 @@ public class AltarShrine : MonoBehaviour
         lamp.range = Mathf.Max(10f, ringSize * 3f);
         lamp.intensity = 0f;
         lamp.shadows = LightShadows.None;
+    }
+
+    /// The ball's bubble (a sphere of the shield's rim light round it) and
+    /// the ring's veil (the same light drawn over the ring's own shape).
+    private void BuildVeil()
+    {
+        if (shellMaterial == null) return;
+
+        bubbleMaterial = new Material(shellMaterial);
+        GameObject sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        sphere.name = "BallBubble";
+        Destroy(sphere.GetComponent<Collider>());
+        bubble = sphere.transform;
+        bubble.SetParent(transform, false);
+        float across = 1f;
+        foreach (var r in ball.GetComponentsInChildren<Renderer>())
+            across = Mathf.Max(r.bounds.size.x, Mathf.Max(r.bounds.size.y, r.bounds.size.z));
+        bubble.localScale = Vector3.one * (across * bubbleSize / Mathf.Max(0.0001f, transform.lossyScale.x));
+        var look = sphere.GetComponent<Renderer>();
+        look.sharedMaterial = bubbleMaterial;
+        look.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        look.receiveShadows = false;
+        sphere.SetActive(false);
+
+        // The ring is drawn a second time in the rim light, over its stone.
+        veilMaterial = new Material(shellMaterial);
+        foreach (var r in ring.GetComponentsInChildren<Renderer>())
+        {
+            Material[] own = r.sharedMaterials;
+            var both = new Material[own.Length + 1];
+            for (int i = 0; i < own.Length; i++) both[i] = own[i];
+            both[own.Length] = veilMaterial;
+            r.sharedMaterials = both;
+        }
+    }
+
+    private void Veil(Material material, float level)
+    {
+        if (material == null) return;
+        Color c = glow * Mathf.Clamp01(level);
+        c.a = Mathf.Clamp01(level);
+        material.SetColor(shellColorProperty, c);
     }
 
     /// The object's materials as copies of its own, so their glow can be changed.
@@ -111,6 +166,8 @@ public class AltarShrine : MonoBehaviour
         if (ringMaterials != null) foreach (var m in ringMaterials) if (m != null) Destroy(m);
         if (ballMaterials != null) foreach (var m in ballMaterials) if (m != null) Destroy(m);
         if (lineMaterial != null) Destroy(lineMaterial);
+        if (bubbleMaterial != null) Destroy(bubbleMaterial);
+        if (veilMaterial != null) Destroy(veilMaterial);
     }
 
     /// How the repair stands (0-1), and whether it is going on right now.
@@ -171,6 +228,17 @@ public class AltarShrine : MonoBehaviour
         float ballLevel = done ? ballGlow * alive * (1f + 0.12f * Mathf.Sin(t * 2.4f)) : progress * ballGlow * 0.12f;
         Shine(ringMaterials, ringLevel);
         Shine(ballMaterials, ballLevel);
+
+        // The veil of light over the stone: the ball's bubble and the ring's rim.
+        float veil = done ? alive : progress * 0.25f;
+        Veil(veilMaterial, veil * ringVeil);
+        Veil(bubbleMaterial, veil * bubbleStrength * (done ? 1f + 0.1f * Mathf.Sin(t * 2.4f) : 1f));
+        if (bubble != null)
+        {
+            bool shown = veil * bubbleStrength > 0.01f;
+            if (bubble.gameObject.activeSelf != shown) bubble.gameObject.SetActive(shown);
+            bubble.position = ball.position;
+        }
 
         if (lamp != null)
         {

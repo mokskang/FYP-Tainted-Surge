@@ -784,6 +784,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ring: {fileID: 7310045520118830032}
   ball: {fileID: 7310045520118830033}
+  shellMaterial: {fileID: 2100000, guid: 9e3ccf45a7540514d83f4a1f96045d38, type: 2}
 --- !u!65 &7310045520118830014
 BoxCollider:
   m_ObjectHideFlags: 0
