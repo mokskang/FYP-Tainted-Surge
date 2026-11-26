@@ -10,7 +10,7 @@ public static class SettingsPanel
 {
     public const string ControlsText =
         "W A S D - move          Q / E - turn the view\n" +
-        "Mouse - aim          SPACE - repair an altar\n" +
+        "Mouse - aim          SPACE - activate an altar\n" +
         "ESC - pause          TAB - Codex";
 
     /// Opens the page on 'canvas'; onClose runs when Back is pressed.

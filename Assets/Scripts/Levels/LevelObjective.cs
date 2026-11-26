@@ -90,7 +90,18 @@ public class RepairAltarsObjective : LevelObjective
 {
     public override string Describe()
     {
-        return "Repair the altars";
+        return Altar.All.Count == 1 ? "Activate the altar" : "Activate the altars";
+    }
+
+    /// The mission before this one is done (the forest: every source is
+    /// purified): altars that were kept sealed until now open.
+    public override void OnActivated(LevelManager level)
+    {
+        bool opened = false;
+        foreach (Altar altar in Altar.All)
+            if (altar != null && altar.locked) { altar.locked = false; opened = true; }
+        var pollution = PollutionManager.Instance;
+        if (opened && pollution != null) pollution.Announce("THE ALTAR AWAKENS - ACTIVATE IT", new Color(0.55f, 1f, 0.75f));
     }
 
     public override float Progress(LevelStats stats)
@@ -157,7 +168,7 @@ public class RepairSealedAltarObjective : LevelObjective
 
     public override string Describe()
     {
-        return "Repair the altar in the cave";
+        return "Activate the altar in the cave";
     }
 
     public override float Progress(LevelStats stats)

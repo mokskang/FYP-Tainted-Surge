@@ -93,7 +93,7 @@ public static class StoryScript
             intro = new[]
             {
                 "DUDU: The sewers. Four altars once kept this water clean.",
-                "DUDU: Repair them all. Stand close and hold on - they take time.",
+                "DUDU: Activate them all. Stand close and hold on - they take time.",
             },
             events =
             {
@@ -107,6 +107,7 @@ public static class StoryScript
             {
                 "DUDU: The forest is sick. The sources of it are scattered across the river.",
                 "DUDU: Destroy every source. I will gather what is purified.",
+                "DUDU: When the last one is gone, the altar at the heart of the forest will wake. Activate it.",
             },
             events =
             {
@@ -126,7 +127,7 @@ public static class StoryScript
             {
                 { "wave_half",  new[] { "DUDU: Halfway. The source is sending its strongest now." } },
                 { "altar_open", new[] { "DUDU: It is quiet. The cave, to the north - go. Quickly." } },
-                { "ambush",     new[] { "DUDU: They are guarding it. Repair it - it will only take a moment!" } },
+                { "ambush",     new[] { "DUDU: They are guarding it. Activate it - it will only take a moment!" } },
                 // The turn: said over the repaired altar, just before the hand appears.
                 { "betrayal", new[]
                     {

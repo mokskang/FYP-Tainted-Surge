@@ -126,7 +126,7 @@ public class Altar : MonoBehaviour
         if (shrine != null) shrine.Celebrate();
         if (repairedVfx != null) VfxSpawner.Spawn(repairedVfx, transform.position, Quaternion.identity);
         var pm = PollutionManager.Instance;
-        if (pm != null) pm.Announce("ALTAR REPAIRED (" + RepairedCount + "/" + All.Count + ")", new Color(0.55f, 1f, 0.75f));
+        if (pm != null) pm.Announce("ALTAR ACTIVATED (" + RepairedCount + "/" + All.Count + ")", new Color(0.55f, 1f, 0.75f));
         AnyRepaired?.Invoke(this);
     }
 
@@ -167,9 +167,9 @@ public class Altar : MonoBehaviour
 
         int pct = Mathf.FloorToInt(Progress * 100f);
         string key = repairKey == KeyCode.Space ? "SPACE" : repairKey.ToString().ToUpper();
-        promptText.text = Repairing ? "Repairing... " + pct + "%"
+        promptText.text = Repairing ? "Activating... " + pct + "%"
                         : Progress > 0f ? "[" + key + "] Continue  " + pct + "%"
-                        : "[" + key + "] Repair";
+                        : "[" + key + "] Activate";
         barFill.rectTransform.anchorMax = new Vector2(Progress, 1f);
     }
 

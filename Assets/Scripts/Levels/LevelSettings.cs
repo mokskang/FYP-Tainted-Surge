@@ -85,7 +85,16 @@ public class LevelSettings : MonoBehaviour
             if (FindObjectOfType<HandBoss>(true) != null) objectives.Add(new DefeatHandObjective());
         }
         else if (FindObjectOfType<HandBoss>() != null) objectives.Add(new DefeatHandObjective());   // a scene with only the hand
-        else if (FindObjectsOfType<Altar>().Length > 0) objectives.Add(new RepairAltarsObjective());
+        else if (FindObjectsOfType<Altar>().Length > 0)
+        {
+            // With pollution sources too (the forest): the sources first, the altars sealed until they are all purified.
+            if (FindObjectsOfType<PollutionSource>().Length > 0)
+            {
+                foreach (Altar altar in FindObjectsOfType<Altar>()) altar.locked = true;
+                objectives.Add(new PurifySourcesObjective());
+            }
+            objectives.Add(new RepairAltarsObjective());
+        }
         else if (FindObjectsOfType<PollutionSource>().Length > 0) objectives.Add(new PurifySourcesObjective());   // Level 3
         else objectives.Add(new SurviveObjective(seconds));
         if (exit != null) objectives.Add(new ReachExitObjective(exit.label));

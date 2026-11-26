@@ -254,7 +254,7 @@ public class WaveDirector : MonoBehaviour
         if (pollution != null)
         {
             pollution.BeginFinale();   // no more bosses, and a full meter no longer ends the run
-            if (!StartInVoid) pollution.Announce("THE SOURCE FALLS QUIET - REPAIR THE ALTAR IN THE CAVE", AltarColor);
+            if (!StartInVoid) pollution.Announce("THE SOURCE FALLS QUIET - ACTIVATE THE ALTAR IN THE CAVE", AltarColor);
         }
 
         foreach (var altar in Altar.All) altar.locked = false;
