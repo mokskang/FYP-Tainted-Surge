@@ -207,6 +207,9 @@ public class StoryDirector : MonoBehaviour
     /// off in this scene) it becomes the hand, which is fought there.
     /// False when this scene has no void (the caller then ends the level
     /// its usual way); otherwise 'done' is called once the hand stands.
+    /// One of the story's own scenes is playing (the guide's turn, or the hand's fall and the ending after it).
+    public bool InCutscene { get { return endingBegun; } }
+
     public bool PlaySourceEnding(Altar altar, System.Action done)
     {
         if (story == null || endingBegun) return false;
@@ -550,6 +553,8 @@ public class StoryDirector : MonoBehaviour
         if (spawner != null) spawner.HaltSpawning();
         foreach (var go in GameObject.FindGameObjectsWithTag("Enemy")) Destroy(go);
         EndingSequence.SilencePlayer();   // nothing fires from here on
+        // No experience from here on either: a level-up card would freeze the game over the scene.
+        foreach (ExpGem gem in FindObjectsOfType<ExpGem>()) Destroy(gem.gameObject);
         ui.Hush();
 
         Vector3 fell = HandBoss.LastPosition;

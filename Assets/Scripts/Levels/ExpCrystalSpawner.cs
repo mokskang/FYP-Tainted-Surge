@@ -61,6 +61,10 @@ public class ExpCrystalSpawner : MonoBehaviour
         crystals.RemoveAll(c => c == null);
         if (crystals.Count >= maxCrystals) return;
 
+        // Not while the story has taken over (the guide's turn, the hand's fall and what follows).
+        var story = StoryDirector.Instance;
+        if (story != null && story.InCutscene) return;
+
         // During a boss fight the player is shut in the arena.
         var pollution = PollutionManager.Instance;
         if (pollution != null && pollution.BossActive) return;
