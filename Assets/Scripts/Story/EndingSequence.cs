@@ -157,7 +157,7 @@ public class EndingSequence : MonoBehaviour
         if (clip != null)
         {
             music.clip = clip;
-            music.volume = GameSettings.MusicVolume * 0.6f * musicLoudness;
+            music.volume = Mathf.Clamp01(GameSettings.MusicVolume * 0.66f * musicLoudness);   // 10% louder than it was (0.6)
             music.loop = !fitToMusic;
             music.Play();
         }
