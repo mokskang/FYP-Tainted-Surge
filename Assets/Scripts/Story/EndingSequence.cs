@@ -59,6 +59,8 @@ public class EndingSequence : MonoBehaviour
     public Vector2 travel = new Vector2(90f, 200f);
     [Tooltip("The wave's front runs this far ahead of the point the camera looks at.")]
     public float waveLead = 22f;
+    [Tooltip("The wave pulls further and further ahead of the view as the flight goes on: by its end it is this many metres beyond where it would be, so it is seen to sweep the whole level and not stop short.")]
+    public float waveRunsOn = 320f;
 
     private Canvas canvas;
     private Image fade;
@@ -422,7 +424,7 @@ public class EndingSequence : MonoBehaviour
                 cam.transform.position = look + behind * cameraBack + Vector3.up * cameraHeight;
                 cam.transform.rotation = Quaternion.LookRotation(look + Vector3.up * 2f - cam.transform.position, Vector3.up);
             }
-            float reach = Vector3.Distance(origin, look) + waveLead;
+            float reach = Vector3.Distance(origin, look) + waveLead + waveRunsOn * k * k * k;   // beside the view at first, racing off ahead later
             if (wave != null) wave.radius = reach;
 
             // Everything the front has passed is purified; near the end, whatever is left as well.

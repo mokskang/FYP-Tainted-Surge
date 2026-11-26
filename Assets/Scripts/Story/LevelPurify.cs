@@ -192,21 +192,10 @@ public class LevelPurify
                 }
             });
         }
-        foreach (PollutionSource source in Object.FindObjectsOfType<PollutionSource>())
-        {
-            PollutionSource one = source;
-            p.waiting.Add(new Target
-            {
-                at = one.transform.position,
-                purify = dir =>
-                {
-                    if (one == null) return;
-                    PurifySparkle.Over(one.gameObject);
-                    one.ShowPurified();
-                    if (one.purifiedLook != null) PurifyPop.Begin(one.purifiedLook.transform);
-                }
-            });
-        }
+        // The forest's pollution sources are simply not there in the flight (the ones left standing would
+        // only be in the way of the picture: the level is shown as it is once they are all gone).
+        foreach (PollutionSource source in Object.FindObjectsOfType<PollutionSource>(true))
+            source.gameObject.SetActive(false);
 
         p.AddPools();
 
