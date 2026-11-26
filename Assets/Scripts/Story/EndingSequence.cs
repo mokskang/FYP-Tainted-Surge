@@ -60,7 +60,7 @@ public class EndingSequence : MonoBehaviour
     [Tooltip("The wave's front runs this far ahead of the point the camera looks at.")]
     public float waveLead = 22f;
     [Tooltip("The wave pulls further and further ahead of the view as the flight goes on: by its end it is this many metres beyond where it would be, so it is seen to sweep the whole level and not stop short.")]
-    public float waveRunsOn = 200f;
+    public float waveRunsOn = 100f;
 
     private Canvas canvas;
     private Image fade;
