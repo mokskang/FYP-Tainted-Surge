@@ -42,7 +42,6 @@ public class HandBoss : EliteMover
     public float bodyRadius = 3.5f;
     [Tooltip("The height shots are aimed at and fly in at, in metres above the ground.")]
     public float aimHeight = 1.5f;
-    public float xp = 200f;
     [Tooltip("The model's palm side faces local -Z: 180 turns that side to the player. Change it if the hand faces the wrong way.")]
     public float faceYaw = 180f;
     [Tooltip("How far in front of the hand's root its palm comes down / closes (metres). Only used when it can't be measured from the model's own animations (the bones 'Wrist' and 'Middle_1' and the clips Hand_Grab / Hand_Slam).")]
@@ -232,7 +231,7 @@ public class HandBoss : EliteMover
         chase.maxHp = hp;
         chase.moveSpeed = 0f;
         chase.contactDamage = 0f;
-        chase.xpValue = xp;
+        chase.xpValue = 0f;   // no experience for the last blow: a level-up card would freeze the game over the scene that follows
         chase.bodyRadius = bodyRadius;
         chase.knockbackForce = 0f;
         chase.knockbackDuration = 0f;
