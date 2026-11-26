@@ -31,6 +31,8 @@ public class SunkenCrack : MonoBehaviour
     public float depth = 1.6f;
     [Tooltip("When the level is purified the crack closes (is switched off). Off for something that stays, like a river.")]
     public bool closesWhenPurified = true;
+    [Tooltip("What the crack's floor turns into when the level is purified (a river: its clean water). Empty: it stays as it is.")]
+    public Material purifiedMaterial;
 
     [Header("Light coming out of it")]
     [Tooltip("Material with the TaintedSurge/GlowAdditive shader. Empty: no glow.")]
@@ -60,6 +62,38 @@ public class SunkenCrack : MonoBehaviour
 
     private readonly List<Object> made = new List<Object>();
     private Material glow;        // this crack's own copy, so it can pulse
+    private Material floorLook;   // the floor's own copy of the model's material
+
+    /// The floor's look turns into Purified Material over 'seconds'.
+    public void BeginPurify(float seconds)
+    {
+        if (purifiedMaterial == null || !isActiveAndEnabled) return;
+        StartCoroutine(TurnClean(Mathf.Max(0.1f, seconds)));
+    }
+
+    private System.Collections.IEnumerator TurnClean(float seconds)
+    {
+        // Not sunk (the model isn't readable, or no mask): the model itself changes.
+        Material look = floorLook;
+        if (look == null)
+        {
+            var rend = GetComponentInChildren<MeshRenderer>();
+            if (rend == null) yield break;
+            look = rend.material;
+            made.Add(look);
+        }
+        int queue = look.renderQueue;
+        var before = new Material(look);
+        made.Add(before);
+        for (float t = 0f; t < seconds; t += Time.deltaTime)
+        {
+            look.Lerp(before, purifiedMaterial, Mathf.SmoothStep(0f, 1f, t / seconds));
+            look.renderQueue = queue;
+            yield return null;
+        }
+        look.Lerp(before, purifiedMaterial, 1f);
+        look.renderQueue = queue;
+    }
 
     /// One edge of the crack's outline, in the model's own space; 'inside'
     /// is a point of the crack beside it (the third corner of its triangle).
@@ -89,6 +123,7 @@ public class SunkenCrack : MonoBehaviour
         Material floorMaterial = new Material(rend.sharedMaterial);
         floorMaterial.renderQueue = InsideQueue;
         made.Add(floorMaterial);
+        floorLook = floorMaterial;
         GameObject floor = Child("CrackFloor", model, mesh, floorMaterial);
         floor.transform.localPosition = down;
 

@@ -42,14 +42,52 @@ public class RiverBarrier : MonoBehaviour
     private Vector3 seenPlace;
     private readonly List<Vector3> lines = new List<Vector3>();
 
+    private static readonly List<RiverBarrier> All = new List<RiverBarrier>();
+
     private void OnEnable()
     {
         seenCorners = -1;
+        if (!All.Contains(this)) All.Add(this);
     }
 
     private void OnDisable()
     {
+        All.Remove(this);
         Clear();
+    }
+
+    /// True when the spot (x, z) lies in a river: a line drawn from it
+    /// crosses the river's wall an odd number of times.
+    public static bool Inside(float x, float z)
+    {
+        foreach (RiverBarrier river in All)
+        {
+            if (river == null) continue;
+            if (river.built == null)
+            {
+                // Asked before its first frame (a scene just loaded): build it now.
+                river.Update();
+                Physics.SyncTransforms();
+            }
+            if (river.built == null) continue;
+            var collider = river.built.GetComponent<MeshCollider>();
+            if (collider == null) continue;
+            float left = collider.bounds.max.x - x + 1f;
+            if (left <= 0f || z < collider.bounds.min.z || z > collider.bounds.max.z) continue;
+
+            var from = new Vector3(x, river.transform.position.y + 0.5f, z);
+            int crossings = 0;
+            for (int guard = 0; guard < 200 && left > 0f; guard++)
+            {
+                RaycastHit hit;
+                if (!collider.Raycast(new Ray(from, Vector3.right), out hit, left)) break;
+                crossings++;
+                from.x += hit.distance + 0.01f;
+                left -= hit.distance + 0.01f;
+            }
+            if (crossings % 2 == 1) return true;
+        }
+        return false;
     }
 
     private void OnValidate()

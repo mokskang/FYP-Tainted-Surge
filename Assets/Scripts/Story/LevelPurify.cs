@@ -66,7 +66,11 @@ public class LevelPurify
     private Camera view;
 
     /// True when this level has anything the wave changes.
-    public bool Any { get { return waiting.Count > 0 || moodChanges || groundMaterial != null; } }
+    public bool Any { get { return waiting.Count > 0 || moodChanges || groundMaterial != null || rivers.Count > 0; } }
+
+    // Rivers whose water turns clean as the wave sets out (it runs the whole map: it changes as one).
+    private readonly List<SunkenCrack> rivers = new List<SunkenCrack>();
+    private const float RiverSeconds = 7f;
 
     public static LevelPurify Collect()
     {
@@ -116,7 +120,10 @@ public class LevelPurify
         }
 
         foreach (SunkenCrack crack in Object.FindObjectsOfType<SunkenCrack>())
+        {
             if (crack.closesWhenPurified) p.AddHide(crack.gameObject);
+            else if (crack.purifiedMaterial != null) p.rivers.Add(crack);   // a river: its water turns clean
+        }
 
         // The forest: withered to begin with, healed tree by tree.
         foreach (ForestTree tree in Object.FindObjectsOfType<ForestTree>())
@@ -261,7 +268,16 @@ public class LevelPurify
                 minZ = Mathf.Min(minZ, at.z); maxZ = Mathf.Max(maxZ, at.z);
             }
         }
+        // A level without those (the forest): wherever the wave has something to change - its trees.
+        if (!any)
+            foreach (Vector3 at in taken)
+            {
+                if (!any) { minX = maxX = at.x; minZ = maxZ = at.z; any = true; }
+                minX = Mathf.Min(minX, at.x); maxX = Mathf.Max(maxX, at.x);
+                minZ = Mathf.Min(minZ, at.z); maxZ = Mathf.Max(maxZ, at.z);
+            }
         if (!any) return;
+        float spacing = Mathf.Max(0.05f, settings.extraPlantSpacing);
 
         float groundY = floor != null ? floor.bounds.max.y : 0f;
         float small = Mathf.Min(settings.extraPlantSize.x, settings.extraPlantSize.y);
@@ -275,15 +291,15 @@ public class LevelPurify
             // Most of them small, a few big.
             float roll = (float)rnd.NextDouble();
             float size = Mathf.Lerp(small, large, roll * roll);
-            float room = 4f + 5f * size;
+            float room = (4f + 5f * size) * spacing;
 
             bool clear = true;
             foreach (Vector3 other in taken)
-                if ((other.x - x) * (other.x - x) + (other.z - z) * (other.z - z) < (room + 4f) * (room + 4f)) { clear = false; break; }
+                if ((other.x - x) * (other.x - x) + (other.z - z) * (other.z - z) < (room + 4f * spacing) * (room + 4f * spacing)) { clear = false; break; }
             if (clear)
                 foreach (Vector3 other in planted)
                     if ((other.x - x) * (other.x - x) + (other.z - z) * (other.z - z) < (room + other.y) * (room + other.y)) { clear = false; break; }
-            if (!clear) continue;
+            if (!clear || RiverBarrier.Inside(x, z)) continue;
 
             planted.Add(new Vector3(x, room, z));   // y carries the room it takes
             GameObject template = templates[rnd.Next(templates.Count)];
@@ -383,6 +399,13 @@ public class LevelPurify
     /// The wave's front is 'radius' out from 'origin': everything it has reached is purified.
     public void Sweep(Vector3 origin, float radius)
     {
+        if (rivers.Count > 0 && radius > 0f)
+        {
+            foreach (SunkenCrack river in rivers)
+                if (river != null) river.BeginPurify(RiverSeconds);
+            rivers.Clear();
+        }
+
         // The clean ground reaches as far as the front (a touch short, under its glow).
         if (groundMaterial != null)
         {

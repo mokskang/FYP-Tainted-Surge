@@ -59,6 +59,8 @@ public class LevelSettings : MonoBehaviour
     public int extraPlants = 45;
     [Tooltip("How big the extra plants are, x the template's size (smallest, biggest). Most come out small, a few big.")]
     public Vector2 extraPlantSize = new Vector2(0.3f, 1.25f);
+    [Tooltip("How much room each extra plant keeps round itself, x the usual (1 = bushes on open ground; lower lets small plants stand between trees).")]
+    public float extraPlantSpacing = 1f;
 
     [Header("Pollution of this level")]
     public PollutionProfile pollution = new PollutionProfile();
