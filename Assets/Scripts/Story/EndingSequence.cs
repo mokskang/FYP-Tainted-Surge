@@ -41,8 +41,8 @@ public class EndingSequence : MonoBehaviour
     public float endHoldSeconds = 8f;
     [Tooltip("The flights are stretched so the music's own ending lands on \"Thank you for playing\": each level gets an equal share of what is left of the music (worked out afresh before each level, so loading pauses don't throw it off). The music then plays once instead of looping.")]
     public bool fitToMusic = true;
-    [Tooltip("With Fit To Music: \"Thank you for playing\" starts to appear at this moment of the music (seconds from its start; 107 = 1:47) and stays until the music ends. 0 = it is timed from the music's end instead (the title's fade-in and hold end with the music).")]
-    public float titleAtMusicTime = 110f;
+    [Tooltip("With Fit To Music: \"Thank you for playing\" starts to appear at this moment of the music (seconds from its start; 103 = 1:43) and stays until the music ends. 0 = it is timed from the music's end instead (the title's fade-in and hold end with the music).")]
+    public float titleAtMusicTime = 103f;
     [Tooltip("How loud the first version of the music is next to the second (0.8 = a fifth quieter).")]
     public float firstMusicLoudness = 0.8f;
     private float musicLoudness = 1f;

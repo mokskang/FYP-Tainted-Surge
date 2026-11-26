@@ -27517,7 +27517,7 @@ MonoBehaviour:
   testStartAtAltar: 0
   testPlayEnding: 1
   testEndingThisLevelOnly: 0
-  endingFirstMusic: 1
+  endingFirstMusic: 0
   purifiedGround: {fileID: 2100000, guid: abe2b842f1707be49861abafa7e3d432, type: 2}
   extraPlants: 45
   extraPlantSize: {x: 0.3, y: 0.8}
