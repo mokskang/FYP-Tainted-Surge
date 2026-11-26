@@ -654,6 +654,7 @@ GameObject:
   - component: {fileID: 52070167}
   - component: {fileID: 52070166}
   - component: {fileID: 52070165}
+  - component: {fileID: 52070170}
   m_Layer: 0
   m_Name: Road
   m_TagString: Untagged
@@ -1695,6 +1696,22 @@ Transform:
   - {fileID: 372273149}
   m_Father: {fileID: 1104551796}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &52070170
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 52070164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35e95dc5ff2b64380880dd7ac5922847, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Size: {x: 38.278717, y: 4.104007, z: 28.571594}
+  m_Center: {x: -53.38655, y: 0.44799662, z: -8.855579}
+  m_Area: 0
+  m_AffectedAgents: ffffffff
 --- !u!1 &53301671
 GameObject:
   m_ObjectHideFlags: 0
