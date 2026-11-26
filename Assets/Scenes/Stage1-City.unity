@@ -678,6 +678,7 @@ MonoBehaviour:
   lineWidth: 0.25
   dashLength: 1.5
   gapLength: 1.5
+  junctionMaterial: {fileID: 2100000, guid: 8f104117a180d1443b2d726bae127e63, type: 2}
 --- !u!23 &52070166
 MeshRenderer:
   m_ObjectHideFlags: 0

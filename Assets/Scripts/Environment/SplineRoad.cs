@@ -33,6 +33,12 @@ public class SplineRoad : MonoBehaviour
     [Tooltip("Distance between cross-sections. Smaller = smoother curves, more triangles.")]
     public float segmentLength = 0.5f;
 
+    [Header("Junctions")]
+    [Tooltip("A material of their own for the junctions (where roads meet or cross) - e.g. the road without painted lines, since the road texture cannot follow every arm of a junction at once. Empty: the junctions use the road's material. When set, it becomes the Mesh Renderer's third material.")]
+    public Material junctionMaterial;
+    [Tooltip("How big one copy of the junction material's texture is on the ground, in metres (0 = the road's Texture Length).")]
+    public float junctionTextureSize;
+
     [Header("Bends (for a texture that smears or tears in a turn)")]
     [Tooltip("How many strips the road is cut into across its width. 1 = as before. 8 or so stops the texture shearing in a bend (each strip is narrow, so it stretches evenly).")]
     [Range(1, 32)] public int widthSegments = 1;
@@ -370,6 +376,8 @@ public class SplineRoad : MonoBehaviour
         var uvs = new List<Vector2>();
         var surface = new List<int>();
         var lines = new List<int>();
+        // With a material of their own the junctions are a third part of the mesh; otherwise they are road surface.
+        var crossings = junctionMaterial != null ? new List<int>() : surface;
 
         for (int i = 0; i < paths.Count; i++)
             if (paths[i] != null) AddRoad(paths[i], cuts[i], vertices, uvs, surface);
@@ -377,22 +385,38 @@ public class SplineRoad : MonoBehaviour
         var shape = new JunctionShape.Settings
         {
             width = width, cornerRadius = cornerRadius, cornerSegments = cornerSegments,
-            textureSize = textureLength, lineWidth = lineWidth, dashLength = dashLength, gapLength = gapLength,
+            textureSize = junctionMaterial != null && junctionTextureSize > 0f ? junctionTextureSize : textureLength, lineWidth = lineWidth, dashLength = dashLength, gapLength = gapLength,
         };
         foreach (var junction in junctions)
         {
             float y = junction.centre.y + heightOffset;
-            JunctionShape.AddSurface(junction.arms, junction.centre, y, shape, vertices, uvs, surface);
+            JunctionShape.AddSurface(junction.arms, junction.centre, y, shape, vertices, uvs, crossings);
             if (junctionLines)
                 JunctionShape.AddLaneLines(junction.arms, junction.centre, y + LineLift, shape, vertices, uvs, lines);
         }
 
         mesh.Clear();
-        mesh.subMeshCount = 2; // 0 = road surface, 1 = lane lines
+        bool ownJunctions = junctionMaterial != null;
+        mesh.subMeshCount = ownJunctions ? 3 : 2; // 0 = road surface, 1 = lane lines, 2 = junctions (when they have their own material)
         mesh.SetVertices(vertices);
         mesh.SetUVs(0, uvs);
         mesh.SetTriangles(surface, 0);
         mesh.SetTriangles(lines, 1);
+        if (ownJunctions)
+        {
+            mesh.SetTriangles(crossings, 2);
+            // The Mesh Renderer's third material is the junctions': kept in step with the field.
+            var rend = GetComponent<MeshRenderer>();
+            Material[] mats = rend.sharedMaterials;
+            if (mats.Length < 3 || mats[2] != junctionMaterial)
+            {
+                var three = new Material[3];
+                for (int m = 0; m < 3; m++) three[m] = m < mats.Length ? mats[m] : null;
+                if (three[1] == null) three[1] = three[0];   // no line material was set: the lines keep showing as road
+                three[2] = junctionMaterial;
+                rend.sharedMaterials = three;
+            }
+        }
         mesh.RecalculateNormals();
         mesh.RecalculateTangents(); // needed for normal maps
         mesh.RecalculateBounds();
