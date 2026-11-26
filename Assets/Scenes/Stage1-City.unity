@@ -31767,8 +31767,44 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c22971e863519a4438d3e9cb395ecc58, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1797000002}
   m_SourcePrefab: {fileID: 100100000, guid: c22971e863519a4438d3e9cb395ecc58, type: 3}
+--- !u!1 &1797000001 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c22971e863519a4438d3e9cb395ecc58, type: 3}
+  m_PrefabInstance: {fileID: 880887147}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1797000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1797000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 911e7ca16587471a91aaa440b0df7228, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maskMaterial: {fileID: 2100000, guid: 1ba8664014ef4bb8855449444f88b21a, type: 2}
+  wallMaterial: {fileID: 2100000, guid: 2500581be54542a1b5741f03244c4b45, type: 2}
+  depth: 1.6
+  closesWhenPurified: 1
+  purifiedMaterial: {fileID: 0}
+  glowMaterial: {fileID: 0}
+  glowColor: {r: 0.7, g: 1, b: 0.2, a: 1}
+  glowStrength: 0
+  groundGlowWidth: 0.8
+  shaftHeight: 1.5
+  shaftLean: 0.5
+  glowLift: 0.06
+  pulse: 0.2
+  pulseSeconds: 3.5
+  report: 0
+  showGlowOnTop: 0
 --- !u!4 &881920435 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7092470824331742964, guid: 817b067d6490e81438da1f1e5268e168,
