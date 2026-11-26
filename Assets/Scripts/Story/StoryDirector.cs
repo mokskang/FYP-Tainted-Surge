@@ -355,10 +355,10 @@ public class StoryDirector : MonoBehaviour
             if (body != null ? tr.IsChildOf(body) : (player != null && tr.IsChildOf(player) && !(r is ParticleSystemRenderer) && !(r is TrailRenderer) && !(r is LineRenderer))) continue;
             if (body != null && character.Current.shown != null)
             {
-                bool own = false;
+                bool theirs = false;
                 foreach (GameObject part in character.Current.shown)
-                    if (part != null && tr.IsChildOf(part.transform)) own = true;
-                if (own) continue;
+                    if (part != null && tr.IsChildOf(part.transform)) theirs = true;
+                if (theirs) continue;
             }
             r.enabled = false;
             hidden.Add(r);
