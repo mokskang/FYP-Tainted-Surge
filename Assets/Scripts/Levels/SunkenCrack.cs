@@ -27,6 +27,8 @@ public class SunkenCrack : MonoBehaviour
     public Material maskMaterial;
     [Tooltip("The crack's walls (dark rock).")]
     public Material wallMaterial;
+    [Tooltip("The wall material's texture repeats every this many metres.")]
+    public float wallTextureSize = 4f;
     [Tooltip("How deep the crack is, in metres.")]
     public float depth = 1.6f;
     [Tooltip("When the level is purified the crack closes (is switched off). Off for something that stays, like a river.")]
@@ -129,7 +131,7 @@ public class SunkenCrack : MonoBehaviour
 
         // The walls: from the crack's outline down to the floor.
         List<Edge> outline = Outline(mesh, model, Mathf.Max(1, rend.sharedMaterials.Length));
-        Mesh wallMesh = BuildWalls(outline, down);
+        Mesh wallMesh = BuildWalls(outline, down, model);
         if (wallMesh != null)
         {
             made.Add(wallMesh);
@@ -263,28 +265,42 @@ public class SunkenCrack : MonoBehaviour
     }
 
     /// A band from every outline edge down to the floor.
-    private Mesh BuildWalls(List<Edge> outline, Vector3 down)
+    private Mesh BuildWalls(List<Edge> outline, Vector3 down, Transform model)
     {
         if (outline.Count == 0) return null;
         var vertices = new List<Vector3>();
+        var uvs = new List<Vector2>();
         var triangles = new List<int>();
+        float tile = Mathf.Max(0.1f, wallTextureSize);
+        float deep = model.TransformVector(down).magnitude / tile;
         foreach (Edge edge in outline)
         {
             int first = vertices.Count;
             vertices.Add(edge.a); vertices.Add(edge.b); vertices.Add(edge.b + down); vertices.Add(edge.a + down);
-            // Both faces, so the wall shows whichever way the outline runs.
+            // The texture runs along the wall at its real size: measured along whichever way the wall mostly runs,
+            // so neighbouring pieces carry on from each other.
+            Vector3 wa = model.TransformPoint(edge.a), wb = model.TransformPoint(edge.b);
+            bool alongX = Mathf.Abs(wb.x - wa.x) >= Mathf.Abs(wb.z - wa.z);
+            float ua = (alongX ? wa.x : wa.z) / tile, ub = (alongX ? wb.x : wb.z) / tile;
+            uvs.Add(new Vector2(ua, 0f)); uvs.Add(new Vector2(ub, 0f)); uvs.Add(new Vector2(ub, -deep)); uvs.Add(new Vector2(ua, -deep));
+            // Both faces, so the wall shows whichever way the outline runs - the back face on corners
+            // of its own, so each face is lit from its own side.
             triangles.Add(first); triangles.Add(first + 1); triangles.Add(first + 2);
             triangles.Add(first); triangles.Add(first + 2); triangles.Add(first + 3);
-            triangles.Add(first + 2); triangles.Add(first + 1); triangles.Add(first);
-            triangles.Add(first + 3); triangles.Add(first + 2); triangles.Add(first);
+            int back = vertices.Count;
+            for (int k = 0; k < 4; k++) { vertices.Add(vertices[first + k]); uvs.Add(uvs[first + k]); }
+            triangles.Add(back + 2); triangles.Add(back + 1); triangles.Add(back);
+            triangles.Add(back + 3); triangles.Add(back + 2); triangles.Add(back);
         }
 
         var walls = new Mesh();
         walls.name = "CrackWalls";
         walls.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
         walls.SetVertices(vertices);
+        walls.SetUVs(0, uvs);
         walls.SetTriangles(triangles, 0);
         walls.RecalculateNormals();
+        walls.RecalculateTangents();
         walls.RecalculateBounds();
         return walls;
     }

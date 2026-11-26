@@ -31790,7 +31790,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maskMaterial: {fileID: 2100000, guid: 1ba8664014ef4bb8855449444f88b21a, type: 2}
-  wallMaterial: {fileID: 2100000, guid: 2500581be54542a1b5741f03244c4b45, type: 2}
+  wallMaterial: {fileID: 2100000, guid: 8bfec12925bd418449c48f030f3094ac, type: 2}
+  wallTextureSize: 1
   depth: 1.6
   closesWhenPurified: 1
   purifiedMaterial: {fileID: 0}
