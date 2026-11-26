@@ -91,6 +91,7 @@ public class EnemyChase : MonoBehaviour
     private int cornerCount;
     private int cornerIndex;
     private float repathTimer = -1f;
+    private Vector3 frameStart;               // where it stood when this frame began
 
     /// 0-1 health fraction (reads full until Start has run, so a freshly
     /// spawned boss doesn't flash an empty bar for a frame).
@@ -173,6 +174,7 @@ public class EnemyChase : MonoBehaviour
 
     private void Update()
     {
+        frameStart = transform.position;
         hitCooldown -= Time.deltaTime;
         flashTimer -= Time.deltaTime;
         if (rend != null) rend.material.color = flashTimer > 0f ? Color.white : baseColor;
@@ -309,6 +311,24 @@ public class EnemyChase : MonoBehaviour
     private void StayOnNavMesh()
     {
         if (flying) return;
+
+        // First: whatever moved it this frame (its own steps, the crowd
+        // pushing, a knockback, a pull) may not carry it across an edge of
+        // the walkable area - through a wall or a fence. It stops at the edge.
+        Vector3 now = transform.position;
+        if (FlatDistance(frameStart, now) > 0.0005f &&
+            NavMesh.SamplePosition(frameStart, out NavMeshHit start, NavSearch, NavMesh.AllAreas))
+        {
+            Vector3 goal = new Vector3(now.x, start.position.y, now.z);
+            if (NavMesh.Raycast(start.position, goal, out NavMeshHit edge, NavMesh.AllAreas))
+            {
+                now.x = edge.position.x;
+                now.z = edge.position.z;
+                transform.position = now;
+                return;
+            }
+        }
+
         if (!NavMesh.SamplePosition(transform.position, out NavMeshHit hit, NavSearch, NavMesh.AllAreas)) return;
 
         Vector3 p = transform.position;
