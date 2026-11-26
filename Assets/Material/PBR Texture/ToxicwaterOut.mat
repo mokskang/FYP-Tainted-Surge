@@ -53,8 +53,8 @@ Material:
     m_Floats:
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _Scale: 8
-    - _Speed: 0.5
+    - _Scale: 15
+    - _Speed: 0.08
     m_Colors:
     - _Color: {r: 0.1778292, g: 0.2679245, b: 0.07228905, a: 0}
     - _Highight: {r: 0.3054131, g: 0.4792453, b: 0.10760408, a: 0}
