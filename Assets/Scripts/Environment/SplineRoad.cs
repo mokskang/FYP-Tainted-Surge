@@ -33,6 +33,12 @@ public class SplineRoad : MonoBehaviour
     [Tooltip("Distance between cross-sections. Smaller = smoother curves, more triangles.")]
     public float segmentLength = 0.5f;
 
+    [Header("Bends (for a texture that smears or tears in a turn)")]
+    [Tooltip("How many strips the road is cut into across its width. 1 = as before. 8 or so stops the texture shearing in a bend (each strip is narrow, so it stretches evenly).")]
+    [Range(1, 32)] public int widthSegments = 1;
+    [Tooltip("In a bend tighter than half the road's width, the inside edge would cross over itself and the texture tears. On: the inside edge stops at the middle of the bend instead.")]
+    public bool preventFolds;
+
     [Tooltip("Ignore the knots' heights and lay the whole road flat at this object's height, so every part lines up.")]
     public bool keepFlat = true;
 
@@ -431,28 +437,60 @@ public class SplineRoad : MonoBehaviour
         float halfWidth = width * 0.5f;
         float repeat = Mathf.Max(0.01f, textureLength);
         int first = vertices.Count;
+        int columns = Mathf.Clamp(widthSegments, 1, 32);
+        int perStation = columns + 1;
+
+        // Each cross-section's middle and direction first: the bend of the
+        // road at a cross-section comes from its neighbours' directions.
+        var centres = new Vector3[stations.Count];
+        var forwards = new Vector3[stations.Count];
+        for (int i = 0; i < stations.Count; i++)
+        {
+            path.At(stations[i], out centres[i], out forwards[i]);
+            centres[i].y += heightOffset;
+        }
 
         for (int i = 0; i < stations.Count; i++)
         {
-            path.At(stations[i], out Vector3 centre, out Vector3 forward);
-            centre.y += heightOffset;
+            Vector3 centre = centres[i], forward = forwards[i];
 
             // Sideways direction on the ground, at right angles to the road.
             Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
             float v = stations[i] / repeat;
 
-            vertices.Add(centre - right * halfWidth); // left edge
-            vertices.Add(centre + right * halfWidth); // right edge
-            uvs.Add(new Vector2(0f, v));
-            uvs.Add(new Vector2(1f, v));
+            // How far to each side the road can reach here before its edge
+            // would cross over itself: on the inside of a bend, no further
+            // than the middle of the bend's circle.
+            float leftReach = halfWidth, rightReach = halfWidth;
+            if (preventFolds && stations.Count > 2)
+            {
+                int before = Mathf.Max(0, i - 1), after = Mathf.Min(stations.Count - 1, i + 1);
+                float span = stations[after] - stations[before];
+                // + = the road bends to the right here, - = to the left; 1 / |bend| is the radius.
+                float bend = span > 1e-4f ? Vector3.Dot(forwards[after] - forwards[before], right) / span : 0f;
+                if (bend > 1e-4f) rightReach = Mathf.Min(halfWidth, 0.96f / bend);
+                else if (bend < -1e-4f) leftReach = Mathf.Min(halfWidth, 0.96f / -bend);
+            }
+
+            for (int k = 0; k <= columns; k++)
+            {
+                float u = (float)k / columns;
+                float across = Mathf.Lerp(-halfWidth, halfWidth, u);
+                across = Mathf.Clamp(across, -leftReach, rightReach);
+                vertices.Add(centre + right * across);
+                uvs.Add(new Vector2(u, v));
+            }
 
             if (i == 0) continue;
 
             // Clockwise seen from above, so the surface faces up.
-            int left0 = first + (i - 1) * 2, right0 = left0 + 1;
-            int left1 = left0 + 2, right1 = left0 + 3;
-            triangles.Add(left0); triangles.Add(left1); triangles.Add(right1);
-            triangles.Add(left0); triangles.Add(right1); triangles.Add(right0);
+            int row0 = first + (i - 1) * perStation, row1 = row0 + perStation;
+            for (int k = 0; k < columns; k++)
+            {
+                int left0 = row0 + k, right0 = left0 + 1, left1 = row1 + k, right1 = left1 + 1;
+                triangles.Add(left0); triangles.Add(left1); triangles.Add(right1);
+                triangles.Add(left0); triangles.Add(right1); triangles.Add(right0);
+            }
         }
     }
 }

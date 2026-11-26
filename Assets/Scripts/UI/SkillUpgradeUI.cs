@@ -1328,7 +1328,9 @@ public class SkillUpgradeUI : MonoBehaviour
     private void FillCard(int i, SkillOption pick)
     {
         if (nameTexts[i] != null) nameTexts[i].text = pick.skillName;
-        SetCardIcon(i, pick.skillName, pick.category);
+        // The pick that takes a skill to Lv 5 wears its diamond icon, if it has one.
+        string iconName = IconNameAt(pick, pick.level + 1);
+        SetCardIcon(i, iconName, pick.category, iconName != pick.skillName);
         ShowLevelBalls(i, pick.level, pick.level, pick.category); // the next ball is the one this pick gives
         FillParts(i, pick.category, LevelText(pick), DescriptionOnPick(pick), PollutionOnPick(pick));
 
@@ -1393,7 +1395,9 @@ public class SkillUpgradeUI : MonoBehaviour
     private void FillHalf(Button button, Image artImage, TMP_Text nameText, TMP_Text descText, Image icon, Transform ballRow, Transform chips, SkillOption skill)
     {
         if (nameText != null) nameText.text = skill.skillName;
-        SetIcon(icon, skill.skillName);
+        string iconName = IconNameAt(skill, skill.level + 1);
+        SetIcon(icon, iconName);
+        if (icon != null) icon.rectTransform.localScale = Vector3.one * (iconName != skill.skillName ? branchIconScale : 1f);
         ShowBallRow(ballRow, skill.level, skill.level, skill.category);
         PollutionChange[] pollution = PollutionOnPick(skill);
         if (chips != null) ShowPollutionChips(chips, pollution);
@@ -1791,6 +1795,15 @@ public class SkillUpgradeUI : MonoBehaviour
         Sprite sprite = IconFor(skillName);
         image.sprite = sprite;
         image.enabled = sprite != null;
+    }
+
+    /// The name a skill's icon goes by at 'level': at Lv 5, "<name> Lv5"
+    /// (its diamond) when the icon list has one, otherwise the skill's own name.
+    public string IconNameAt(SkillOption skill, int level)
+    {
+        if (level < MaxLevel) return skill.skillName;
+        string max = skill.skillName + " Lv5";
+        return IconFor(max) != null ? max : skill.skillName;
     }
 
     public Sprite IconFor(string skillName)

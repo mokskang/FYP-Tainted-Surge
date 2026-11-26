@@ -393,7 +393,7 @@ public class PauseMenu : MonoBehaviour
         }
         if (row.icon != null)
         {
-            Sprite icon = ui.IconFor(s.skillName);
+            Sprite icon = ui.IconFor(ui.IconNameAt(s, s.level));   // its diamond once it is at Lv 5
             if (icon == null && s.pair != null) icon = ui.IconFor(s.pair.sustainable.skillName);
             row.icon.sprite = icon;
             row.icon.enabled = icon != null;

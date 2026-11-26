@@ -7244,6 +7244,24 @@ MonoBehaviour:
   - {fileID: 1153118340}
   - {fileID: 584881998}
   icons:
+  - name: Rapid Fire Lv5
+    icon: {fileID: 21300000, guid: b7ca81e1ac5c491081f6ee364a947e4e, type: 3}
+  - name: Efficient Loader Lv5
+    icon: {fileID: 21300000, guid: 3e32199cd6ce484abd69a1b4c8fcbbb4, type: 3}
+  - name: Piercing Rounds Lv5
+    icon: {fileID: 21300000, guid: 4a3a9e0a38774c53abda2298395fb51b, type: 3}
+  - name: Recycled Rounds Lv5
+    icon: {fileID: 21300000, guid: 2dc77a571ffa4ce59194c9379c6c510d, type: 3}
+  - name: Scrap Scatter Lv5
+    icon: {fileID: 21300000, guid: cad4ef51b2ee48c59bc3b8a7342c983f, type: 3}
+  - name: Pressurized Tank Lv5
+    icon: {fileID: 21300000, guid: 40042e981b654477956eee7c593fbc41, type: 3}
+  - name: Refined Nozzle Lv5
+    icon: {fileID: 21300000, guid: ca5f527985e04e4c97c1f8c0b75ed72c, type: 3}
+  - name: Accelerant Lv5
+    icon: {fileID: 21300000, guid: b624219ac5c44e4cb6ba2a59d3a81ea4, type: 3}
+  - name: Sticky Fuel Lv5
+    icon: {fileID: 21300000, guid: 31a176e0e86c476a907a0fe1ede12113, type: 3}
   - name: Sticky Fuel
     icon: {fileID: 21300000, guid: bba2216f31cee844682941bd4d952bfc, type: 3}
   - name: Accelerant
