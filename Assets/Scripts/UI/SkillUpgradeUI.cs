@@ -641,37 +641,6 @@ public class SkillUpgradeUI : MonoBehaviour
                 }
             },
             new SkillOption {
-                skillName = "Mycelium Network",
-                description = "A fungus web spreads around you, hurting enemies on it every 0.25 s and slowing them. Damage 1 (+1 per level), radius 2.6 m (+0.3 per level).",
-                category = Category.Sustainable,
-                pollution = new[] { Soil(-4) },
-                apply = () => { if (playerMycelium != null) playerMycelium.level += 1; },
-                branches = new[]
-                {
-                    new SkillBranch {
-                        branchName = "Spore Empire",
-                        description = "Web radius +50%, damage +50%.",
-                        category = Category.Fast,
-                        pollution = new[] { Air(2), Water(2), Soil(2) },
-                        apply = () => { if (playerMycelium != null) { playerMycelium.radiusMultiplier = 1.5f; playerMycelium.damageMultiplier = 1.5f; } }
-                    },
-                    new SkillBranch {
-                        branchName = "Dense Mycelium",
-                        description = "Every 5 hits on the same enemy roots it in place for 1 s.",
-                        category = Category.Neutral,
-                        pollution = NoPollution,
-                        apply = () => { if (playerMycelium != null) playerMycelium.hitsPerRoot = 5; }
-                    },
-                    new SkillBranch {
-                        branchName = "Decomposition",
-                        description = "Each enemy the web kills heals you 1 HP.",
-                        category = Category.Sustainable,
-                        pollution = new[] { Soil(-2) },
-                        apply = () => { if (playerMycelium != null) playerMycelium.healPerKill = 1f; }
-                    },
-                }
-            },
-            new SkillOption {
                 skillName = "Guardian Drone",
                 description = "Builds a suicide drone every 4 s (up to 4 stored) and launches one every 2 s at the nearest enemy. Pick up the scrap it leaves to build faster.",
                 category = Category.Fast,
@@ -712,7 +681,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Rainfall",
-                description = "Every few seconds a rain cloud gathers over you and rains for 4 s on a circle that follows you. 5 damage a second (+3 per level); the circle widens every level.",
+                description = "Every few seconds a rain cloud gathers over you and rains for 4 s on a circle that follows you, hurting and slowing the enemies in it. 5 damage a second (+3 per level); the circle widens every level.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Soil(-1), Water(-1) },
                 apply = () => { var r = Rain(); if (r != null) r.level += 1; },
@@ -1099,8 +1068,8 @@ public class SkillUpgradeUI : MonoBehaviour
                 apply = () => { var d = Drones(); if (d != null) d.minesOnBlast = true; } },
             new Fusion {
                 fusionName = "Acid Storm", first = "Rainfall", second = "Corrosive Cloud",
-                description = "Rain damage +50%. Enemies in the rain are slowed by 40%.",
-                apply = () => { var r = Rain(); if (r != null) { r.damageMultiplier *= 1.5f; r.stormSlow = 0.6f; } } },
+                description = "Rain damage +50%, and its slow turns to a crawl: enemies in the rain move at a third of their speed.",
+                apply = () => { var r = Rain(); if (r != null) { r.damageMultiplier *= 1.5f; r.stormSlow = 0.33f; } } },
             new Fusion {
                 fusionName = "Crystal Aegis", first = "Floating Shards", second = "Purifying Shield",
                 description = "While a shield is up, your shards hit twice as hard.",
