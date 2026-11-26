@@ -84,6 +84,29 @@ public class PlayerMove : MonoBehaviour
         pushTimer = seconds;
     }
 
+    private Animator bodyAnimator;
+    private Transform animatedModel;
+    private bool hasMoving, wasMoving;
+    private static readonly int MovingId = Animator.StringToHash("Moving");
+
+    private void SetMoving(bool moving)
+    {
+        if (model != animatedModel)
+        {
+            // (looked up again when the character changes)
+            animatedModel = model;
+            bodyAnimator = model != null ? model.GetComponentInChildren<Animator>() : null;
+            hasMoving = false;
+            if (bodyAnimator != null && bodyAnimator.runtimeAnimatorController != null)
+                foreach (AnimatorControllerParameter p in bodyAnimator.parameters)
+                    if (p.nameHash == MovingId && p.type == AnimatorControllerParameterType.Bool) hasMoving = true;
+            wasMoving = !moving;
+        }
+        if (!hasMoving || bodyAnimator == null || moving == wasMoving) return;
+        wasMoving = moving;
+        bodyAnimator.SetBool(MovingId, moving);
+    }
+
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
@@ -108,6 +131,10 @@ public class PlayerMove : MonoBehaviour
             slowTimer -= Time.deltaTime;
             if (slowTimer <= 0f) slowMultiplier = 1f;
         }
+
+        // The body's own animation: hopping while walking, breathing while standing (a model whose
+        // Animator has a bool called Moving).
+        SetMoving(!held && (h != 0f || v != 0f));
 
         if (held) { pushTimer = 0f; fallSpeed = 0f; return; }
 

@@ -238,6 +238,8 @@ public class StoryDirector : MonoBehaviour
         ui.Hush();
         // Their weapons and skills stop for the whole scene (handed back when the fight begins).
         var silenced = EndingSequence.SilencePlayer();
+        // ... and the game's screens are put away until then.
+        var screens = HideHud();
 
         yield return new WaitForSecondsRealtime(1.2f);
 
@@ -360,6 +362,7 @@ public class StoryDirector : MonoBehaviour
         // Nothing shows in the dark but the player's own body and the guide: whatever a skill left
         // round the player (shards, a shield, drones, clouds) is hidden until the fight.
         var hidden = HideAllButPlayer();
+        screens.AddRange(HideHud());   // (anything that came up since)
 
         // The same view as in the cave: low behind the player, looking up - at nothing but the guide in the dark.
         Vector3 darkAt = ground - toward * back + Vector3.up * (eye - feet.y);
@@ -494,6 +497,8 @@ public class StoryDirector : MonoBehaviour
             if (r != null) r.enabled = true;
         foreach (MonoBehaviour part in silenced)
             if (part != null) part.enabled = true;
+        foreach (Canvas screen in screens)
+            if (screen != null) screen.enabled = true;
         if (boss != null) boss.gameObject.SetActive(true);
         if (playerMove != null) playerMove.held = false;
         if (playerHealth != null) playerHealth.EndInvincibility();
@@ -506,6 +511,22 @@ public class StoryDirector : MonoBehaviour
     }
 
     // ---------- the end ----------
+
+    /// The game's own screens (meters, missions, health, damage numbers...) off for a story scene: every
+    /// canvas but the story's (its subtitles and fades). Returns what it switched off, to be switched on again.
+    private System.Collections.Generic.List<Canvas> HideHud()
+    {
+        var off = new System.Collections.Generic.List<Canvas>();
+        Canvas own = ui != null ? ui.GetComponentInChildren<Canvas>(true) : null;
+        foreach (Canvas c in FindObjectsOfType<Canvas>())
+        {
+            if (c == null || !c.enabled || c == own || (own != null && c.transform.IsChildOf(own.transform))) continue;
+            if (c.renderMode == RenderMode.WorldSpace) continue;   // things standing in the world, not screens
+            c.enabled = false;
+            off.Add(c);
+        }
+        return off;
+    }
 
     /// Switches off everything that is drawn except the player's own body (and what it carries) and
     /// the guide - for a scene in the dark, where whatever a skill left round the player would show.
@@ -553,6 +574,7 @@ public class StoryDirector : MonoBehaviour
         if (spawner != null) spawner.HaltSpawning();
         foreach (var go in GameObject.FindGameObjectsWithTag("Enemy")) Destroy(go);
         EndingSequence.SilencePlayer();   // nothing fires from here on
+        HideHud();   // the game's screens are done with: nothing but the scene from here
         // No experience from here on either: a level-up card would freeze the game over the scene.
         foreach (ExpGem gem in FindObjectsOfType<ExpGem>()) Destroy(gem.gameObject);
         ui.Hush();
@@ -606,6 +628,7 @@ public class StoryDirector : MonoBehaviour
 
         // ---- 2. the spirit again ----
         yield return ui.Fade(Color.white, 0f, 1f, 0.2f);
+        HideHud();   // (the hand's "has fallen" and the like, come up since)
         if (husk != null)
         {
             husk.gameObject.SetActive(false);
@@ -646,8 +669,10 @@ public class StoryDirector : MonoBehaviour
             foreach (Renderer r in player.GetComponentsInChildren<Renderer>())
                 if (r.enabled && !(r is ParticleSystemRenderer)) tall = Mathf.Max(tall, r.bounds.max.y - ground.y);
         tall = Mathf.Min(tall, 6f);
-        float back = Mathf.Max(5f, tall * 2.6f);
-        Vector3 viewAt = feet - ahead * back + Vector3.up * (tall * 0.6f);
+        // Over the player's shoulder and well back: the player small at one side, the little light and the dark beyond it.
+        float back = Mathf.Max(9f, tall * 5f);
+        Vector3 side = Vector3.Cross(Vector3.up, ahead);
+        Vector3 viewAt = feet - ahead * back + side * (back * 0.3f) + Vector3.up * (tall * 1.1f + 1f);
         if (cam != null)
         {
             if (follow != null) follow.enabled = false;
