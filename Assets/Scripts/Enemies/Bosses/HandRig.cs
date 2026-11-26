@@ -26,7 +26,7 @@ public static class HandRig
         return true;
     }
 
-    /// Where the palm is, from the hand's root and along the ground, at
+    /// Where the palm is, from the hand's root (its height included), at
     /// 'time' seconds into the clip called 'clipName' (in the world, with
     /// the hand turned as it is now): put the root this far back from a
     /// spot and the palm closes exactly on it - sideways as well as in
@@ -49,8 +49,7 @@ public static class HandRig
         clip.SampleAnimation(animator.gameObject, Mathf.Clamp(time, 0f, clip.length));
         Vector3 palm;
         Palm(wrist, knuckle, out palm);
-        offset = palm - root.position;
-        offset.y = 0f;
+        offset = palm - root.position;   // its height too: how far above the root the palm is
         if (idle != null) idle.SampleAnimation(animator.gameObject, 0f);   // back to rest
         return true;
     }

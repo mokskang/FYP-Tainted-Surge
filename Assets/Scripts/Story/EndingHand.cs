@@ -22,4 +22,6 @@ public class EndingHand : MonoBehaviour
     [Tooltip("Fine tuning of where it stands for the grab, in metres: to the right on the screen, and further away from the camera. 0 = its palm closes exactly where the player stands (measured on the model).")]
     public float grabRight;
     public float grabForward;
+    [Tooltip("...and lower (metres). 0 = its palm closes at the middle of the player's height.")]
+    public float grabDown;
 }

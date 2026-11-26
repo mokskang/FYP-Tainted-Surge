@@ -423,7 +423,15 @@ public class StoryDirector : MonoBehaviour
             // (measured on the model: where its palm is when the fingers close - sideways as well as in front)
             Vector3 palmFromRoot;
             if (HandRig.PalmOffsetAt(animator, h, wrist, knuckle, "Hand_Grab", hand.grabCloseAt, out palmFromRoot))
-                h.position = ground - palmFromRoot + toward * hand.grabForward + Vector3.Cross(Vector3.up, toward) * hand.grabRight;
+            {
+                // Sideways and in front: the palm over the spot the player stands on. Up and down: the palm at the
+                // player's middle, however short they are - the hand's root sinks below the (unseen) ground for that.
+                Vector3 flat = palmFromRoot;
+                flat.y = 0f;
+                Vector3 at = ground - flat + toward * hand.grabForward + Vector3.Cross(Vector3.up, toward) * hand.grabRight;
+                at.y = ground.y + tall * 0.5f - palmFromRoot.y - hand.grabDown;
+                h.position = at;
+            }
             else
             {
                 float reach = HandRig.ReachAt(animator, h, wrist, knuckle, "Hand_Grab", hand.grabCloseAt, -toward, hand.distance);
