@@ -268,8 +268,19 @@ public class PauseMenu : MonoBehaviour
         if (look != null) look.Hide();
     }
 
+    /// The pause screen out of the way for JIM, who answers a restart or a way out during his fight himself.
+    private void LeaveToJim()
+    {
+        CloseDialog();
+        HideTooltip();
+        IsPaused = false;
+        if (panel != null) panel.SetActive(false);
+        if (look != null) look.Hide();
+    }
+
     public void Restart()
     {
+        if (FourthWall.TakeOverRestart()) { LeaveToJim(); return; }
         IsPaused = false;
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
@@ -277,6 +288,7 @@ public class PauseMenu : MonoBehaviour
 
     public void Quit()
     {
+        if (FourthWall.TakeOverLeave()) { LeaveToJim(); return; }
         IsPaused = false;
         Time.timeScale = 1f;
         string scene = QuitScene;

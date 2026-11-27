@@ -60,7 +60,11 @@ public class PlayerHealth : MonoBehaviour
         // Kept alive (not disabled) after death specifically so this can
         // still listen for the restart key.
         if (isDead && Input.GetKeyDown(KeyCode.R))
+        {
+            // Killed by JIM: there is no starting over - he says so and throws the game back to the menu (FourthWall).
+            if (FourthWall.TakeOverRestart()) return;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
     }
 
     public void ApplyMaxHpBonus(float amount)

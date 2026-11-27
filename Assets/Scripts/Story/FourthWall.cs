@@ -4,9 +4,11 @@ using UnityEngine.UI;
 
 /// JIM reaches past the game itself. While he is fought, the HUD stops
 /// telling the truth: the four pollution meters lose their colour and jump
-/// about at random, and so does the clock. If he kills the player there is
-/// no "you lost" screen - the picture breaks up into television snow and
-/// the game is thrown back to the main menu, which is now broken too: snow
+/// about at random, and so does the clock. And there is no way out of his
+/// fight but through it: try to start over (R after dying, or Restart on the
+/// pause screen) or to leave for the menu, and he answers - one line for each -
+/// then the picture breaks up into television snow and the game is thrown
+/// back to the main menu, which is now broken too: no music, snow
 /// flickers over it, and every stage's cover is nothing but snow. It stays
 /// that way until JIM is beaten (or the game is restarted).
 ///
@@ -40,23 +42,40 @@ public static class FourthWall
         return new Color(l, l, l, c.a);
     }
 
-    /// The player has just died. During JIM's fight (and with the setting
-    /// on) this takes over from the usual result screen: true = the game is
-    /// on its way back to a broken menu, and nothing else should be shown.
-    public static bool TakeOverDeath()
+    /// What JIM says when the player tries to start the fight over, and when they try to walk out of it.
+    public const string RestartLine = "You think you can start over?";
+    public const string LeaveLine = "Leaving? You don't get to leave.";
+
+    private static bool kicking;
+
+    /// The player asked to restart during JIM's fight (R after dying, or Restart on the pause screen).
+    /// True = JIM has taken over: he says his line and throws the game back to a broken menu - the
+    /// caller does nothing more. False (not his fight, or the setting is off): restart as usual.
+    public static bool TakeOverRestart() { return TakeOver(RestartLine); }
+
+    /// The same for leaving to the main menu (M after dying, or Main Menu on the pause screen).
+    public static bool TakeOverLeave() { return TakeOver(LeaveLine); }
+
+    private static bool TakeOver(string line)
     {
+        if (kicking) return true;
         if (!HandFight || !MainMenu.Available) return false;
+        kicking = true;
         menuBroken = true;
-        new GameObject("FourthWallKick").AddComponent<Kick>();
+        new GameObject("FourthWallKick").AddComponent<Kick>().says = line;
         return true;
     }
-
-    /// What JIM says to the player he has just killed, before throwing them out.
-    public const string Taunt = "You think you can start over?";
 
     /// The picture stutters, JIM speaks over the frozen game, then snow closes over it all and the menu is loaded behind it.
     private class Kick : MonoBehaviour
     {
+        public string says = RestartLine;
+
+        private void OnDestroy()
+        {
+            kicking = false;
+        }
+
         private IEnumerator Start()
         {
             Time.timeScale = 0f;
@@ -87,9 +106,9 @@ public static class FourthWall
             HudBuilder.StretchFraction(line.rectTransform, 0.05f, 0.12f, 0.95f, 0.66f);
 
             // Letter by letter, then held; near the end it starts to break up.
-            for (int i = 1; i <= Taunt.Length; i++)
+            for (int i = 1; i <= says.Length; i++)
             {
-                line.text = Taunt.Substring(0, i);
+                line.text = says.Substring(0, i);
                 yield return new WaitForSecondsRealtime(0.045f);
             }
             yield return new WaitForSecondsRealtime(1.1f);

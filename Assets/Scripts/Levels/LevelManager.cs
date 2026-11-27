@@ -178,9 +178,7 @@ public class LevelManager : MonoBehaviour
 
         if (playerHealth != null && playerHealth.IsDead)
         {
-            // Killed by JIM: no result screen - the game is thrown back to a broken menu (FourthWall).
-            if (thrownOut) return;
-            if (FourthWall.TakeOverDeath()) { thrownOut = true; return; }
+            // (Killed by JIM the result screen comes up as usual - it is choosing to retry or to leave that he answers: FourthWall.)
             Finish(LevelState.Lost);
             return;
         }
@@ -265,7 +263,6 @@ public class LevelManager : MonoBehaviour
         Finish(LevelState.Lost);
     }
 
-    private bool thrownOut;
 
     private void Finish(LevelState result)
     {
@@ -292,6 +289,7 @@ public class LevelManager : MonoBehaviour
         // Won or lost: M goes back to the main menu (when the game has one).
         if (Input.GetKeyDown(KeyCode.M) && MainMenu.Available)
         {
+            if (FourthWall.TakeOverLeave()) return;   // JIM's fight: he throws the player out himself
             MainMenu.Load();
             return;
         }
@@ -303,6 +301,7 @@ public class LevelManager : MonoBehaviour
             bool dead = playerHealth != null && playerHealth.IsDead;
             if (!dead && Input.GetKeyDown(KeyCode.R))
             {
+                if (FourthWall.TakeOverRestart()) return;
                 Time.timeScale = 1f;
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             }
