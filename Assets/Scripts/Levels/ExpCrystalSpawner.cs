@@ -65,6 +65,9 @@ public class ExpCrystalSpawner : MonoBehaviour
         var story = StoryDirector.Instance;
         if (story != null && story.InCutscene) return;
 
+        // None in the void: the fight with the hand has no experience to give.
+        if (HandBoss.Instance != null || FindObjectOfType<VoidScene>() != null) return;
+
         // During a boss fight the player is shut in the arena.
         var pollution = PollutionManager.Instance;
         if (pollution != null && pollution.BossActive) return;

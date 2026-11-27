@@ -1030,6 +1030,10 @@ public class SkillUpgradeUI : MonoBehaviour
 
     public void OnPlayerLevelUp()
     {
+        // (never over a player who is down)
+        var who = GameObject.FindGameObjectWithTag("Player");
+        var health = who != null ? who.GetComponent<PlayerHealth>() : null;
+        if (health != null && health.IsDead) return;
         pendingLevelUps++;
         if (pendingLevelUps == 1) ShowPanel();
     }

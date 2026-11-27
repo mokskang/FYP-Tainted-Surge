@@ -150,6 +150,8 @@ public class HandBoss : EliteMover
     // slam
     private Vector3 slamAt;
     private GameObject slamInnerMark, slamOuterMark;
+    private GameObject grabMark;   // where the fingers will close: whoever stands in it is caught
+    private Vector3 grabAt;
     // orbs
     private bool groundType;
     private GameObject orb;
@@ -351,6 +353,10 @@ public class HandBoss : EliteMover
             case 1:
                 Play("Grab");
                 AudioManager.Play("HandGrab");
+                // The warning: a disc on the ground where the fingers will close. It slides with the hand
+                // while the hand still follows the player, then stays - and everyone inside it is caught.
+                grabAt = PalmPoint;
+                grabMark = BossFx.Disc(grabAt, grabRadius, WarnColor, "GrabMark", 0.08f);
                 break;
             case 2:
                 Play("Slam");
@@ -403,6 +409,8 @@ public class HandBoss : EliteMover
                 Vector3 want = player.position - Forward * aimReach;
                 want.y = pos.y;
                 pos = Vector3.MoveTowards(pos, want, dashSpeed * dt);
+                grabAt = PalmPoint;
+                if (grabMark != null) grabMark.transform.position = new Vector3(grabAt.x, grabMark.transform.position.y, grabAt.z);
             }
             return false;
         }
@@ -410,7 +418,11 @@ public class HandBoss : EliteMover
         if (!didHit)
         {
             didHit = true;
-            if (Flat(player.position - PalmNow).magnitude <= grabRadius) Catch();   // where the fingers really closed
+            // Caught: anyone in the warning's disc (or, should the fingers have closed a little off it, in their reach).
+            bool inMark = Flat(player.position - grabAt).magnitude <= grabRadius;
+            bool inPalm = Flat(player.position - PalmNow).magnitude <= grabRadius;
+            if (grabMark != null) { Destroy(grabMark); grabMark = null; }
+            if (inMark || inPalm) Catch();
         }
         return !holding && t >= grabClipSeconds;
     }
@@ -585,6 +597,8 @@ public class HandBoss : EliteMover
         if (slamInnerMark != null) Destroy(slamInnerMark);
         if (slamOuterMark != null) Destroy(slamOuterMark);
         slamInnerMark = slamOuterMark = null;
+        if (grabMark != null) Destroy(grabMark);
+        grabMark = null;
     }
 
     private void OnKilled()

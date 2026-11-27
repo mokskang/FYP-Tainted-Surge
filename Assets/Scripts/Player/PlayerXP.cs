@@ -43,6 +43,10 @@ public class PlayerXP : MonoBehaviour
 
     public void AddXp(float amount)
     {
+        // A player who is down gains nothing more (a kill landing after their death would otherwise
+        // level them up and bring the skill cards up over the result screen).
+        var health = GetComponent<PlayerHealth>();
+        if (health != null && health.IsDead) return;
         xp += amount * xpGainMultiplier;
         while (xp >= XpToNextLevel)
         {

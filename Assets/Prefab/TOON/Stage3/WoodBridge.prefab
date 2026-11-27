@@ -152,8 +152,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.802, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 2.802, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000007
 GameObject:
   m_ObjectHideFlags: 0
@@ -197,8 +197,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.802, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 2.802, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000010
 GameObject:
   m_ObjectHideFlags: 0
@@ -287,8 +287,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.9249, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 2.9249, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000016
 GameObject:
   m_ObjectHideFlags: 0
@@ -332,8 +332,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.9249, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 2.9249, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000019
 GameObject:
   m_ObjectHideFlags: 0
@@ -422,8 +422,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.0731, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 3.0731, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000025
 GameObject:
   m_ObjectHideFlags: 0
@@ -467,8 +467,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.0731, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 3.0731, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000028
 GameObject:
   m_ObjectHideFlags: 0
@@ -557,8 +557,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.5361, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 2.5361, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000034
 GameObject:
   m_ObjectHideFlags: 0
@@ -602,8 +602,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.5361, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 2.5361, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000037
 GameObject:
   m_ObjectHideFlags: 0
@@ -692,8 +692,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.0735, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 3.0735, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000043
 GameObject:
   m_ObjectHideFlags: 0
@@ -737,8 +737,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.0735, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 3.0735, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000046
 GameObject:
   m_ObjectHideFlags: 0
@@ -827,8 +827,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.802, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 2.802, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000052
 GameObject:
   m_ObjectHideFlags: 0
@@ -872,8 +872,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.802, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 2.802, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000055
 GameObject:
   m_ObjectHideFlags: 0
@@ -962,8 +962,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.9249, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 2.9249, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000061
 GameObject:
   m_ObjectHideFlags: 0
@@ -1007,8 +1007,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.9249, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 2.9249, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000064
 GameObject:
   m_ObjectHideFlags: 0
@@ -1097,8 +1097,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.0731, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 3.0731, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000070
 GameObject:
   m_ObjectHideFlags: 0
@@ -1142,8 +1142,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.0731, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 3.0731, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000073
 GameObject:
   m_ObjectHideFlags: 0
@@ -1232,8 +1232,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.5361, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 2.5361, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000079
 GameObject:
   m_ObjectHideFlags: 0
@@ -1277,8 +1277,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.5361, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 2.5361, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000082
 GameObject:
   m_ObjectHideFlags: 0
@@ -1367,8 +1367,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.0735, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 3.0735, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000088
 GameObject:
   m_ObjectHideFlags: 0
@@ -1412,8 +1412,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.0735, y: 1.3, z: 0.6}
-  m_Center: {x: 0, y: 0.65, z: 0}
+  m_Size: {x: 3.0735, y: 8, z: 0.6}
+  m_Center: {x: 0, y: 4, z: 0}
 --- !u!1 &4000000000000000091
 GameObject:
   m_ObjectHideFlags: 0
