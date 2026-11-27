@@ -21,6 +21,8 @@ public class PauseMenu : MonoBehaviour
     public KeyCode pauseKey = KeyCode.Escape;
     [Tooltip("The whole pause screen; hidden until the game is paused. Put this script on something that stays active (e.g. the Canvas), not on the panel.")]
     public GameObject panel;
+    [Tooltip("On: the pause screen is the one built in code (PauseLook: stats, skill tiles with icons, buttons) and the panel above stays hidden. Off: the panel above is shown, as laid out in the scene.")]
+    public bool builtLook = true;
 
     [Header("Text (all optional)")]
     [Tooltip("Stat names, one a line. If Stat Values is empty, each line here reads \"Name  value\".")]
@@ -72,6 +74,12 @@ public class PauseMenu : MonoBehaviour
     public Button settingsButton;
     [Tooltip("Scene the Quit button loads. Empty: the main menu if the game has one, otherwise Quit closes the game.")]
     public string quitToScene;
+
+    private PauseLook look;
+    private string lastNames = "", lastValues = "";
+
+    /// Quit goes back to a menu (and doesn't close the game).
+    public bool LeavesToMenu { get { return QuitScene != null; } }
 
     private Canvas overlay;      // settings page and the "are you sure?" box
     private GameObject dialog;
@@ -235,7 +243,13 @@ public class PauseMenu : MonoBehaviour
         Time.timeScale = 0f;
         Refresh();
         ShowTab(OpenTab);
-        if (panel != null)
+        if (builtLook)
+        {
+            if (look == null) look = PauseLook.Build(this);
+            look.Show(lastNames, lastValues);
+            if (panel != null) panel.SetActive(false);
+        }
+        else if (panel != null)
         {
             panel.SetActive(true);
             // Lists start at the top every time.
@@ -251,6 +265,7 @@ public class PauseMenu : MonoBehaviour
         IsPaused = false;
         Time.timeScale = 1f;
         if (panel != null) panel.SetActive(false);
+        if (look != null) look.Hide();
     }
 
     public void Restart()
@@ -279,12 +294,16 @@ public class PauseMenu : MonoBehaviour
         var player = GameObject.FindGameObjectWithTag("Player");
         var names = new StringBuilder();
         var values = new StringBuilder();
+        var twoNames = new StringBuilder();
+        var twoValues = new StringBuilder();
         System.Action<string, string> Line = (name, value) =>
         {
+            twoNames.AppendLine(name);
+            twoValues.AppendLine(value);
             if (statValues != null) { names.AppendLine(name); values.AppendLine(value); }
             else names.AppendLine(name + "  " + value);
         };
-        System.Action Gap = () => { names.AppendLine(); if (statValues != null) values.AppendLine(); };
+        System.Action Gap = () => { names.AppendLine(); if (statValues != null) values.AppendLine(); twoNames.AppendLine(); twoValues.AppendLine(); };
 
         if (player != null)
         {
@@ -327,6 +346,9 @@ public class PauseMenu : MonoBehaviour
                 Line("Targets", (1 + shoot.extraTargets).ToString());
             }
         }
+
+        lastNames = twoNames.ToString().TrimEnd();
+        lastValues = twoValues.ToString().TrimEnd();
 
         // One stat a line in both columns, or the values drift off their names.
         if (statNames != null) statNames.enableWordWrapping = false;
@@ -421,7 +443,7 @@ public class PauseMenu : MonoBehaviour
 
     /// What the tooltip says: the skill (both halves of a pair), its max
     /// bonus once maxed, and the branch taken.
-    private static string Describe(SkillUpgradeUI.SkillOption s)
+    public static string Describe(SkillUpgradeUI.SkillOption s)
     {
         var sb = new StringBuilder();
         if (s.pair != null)
