@@ -45,7 +45,7 @@ public class PollutionManager : MonoBehaviour
     /// Radius of the walled arena that rises around the player for a boss
     /// fight. The camera shows roughly 14 units above/below the player and
     /// 17 to each side, so this keeps the whole box on screen.
-    public const float ArenaRadius = 18f;
+    public const float ArenaRadius = 25f;
     /// The boss appears this fraction of the way from the arena's centre
     /// to its wall.
     private const float BossSpawnFraction = 0.8f;

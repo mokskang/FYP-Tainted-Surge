@@ -121,8 +121,8 @@ public class EnemySpawner : MonoBehaviour
     private const float EliteDamageMult = 1.5f;
     private const float EliteXpMult = 3f;
 
-    private const float BossMinScale = 2f;
-    private const float BossScaleMult = 1.7f;
+    private const float BossMinScale = 1.5f;
+    private const float BossScaleMult = 1.3f;
     private const float BossXp = 40f;
 
     [Tooltip("Elites come even with every meter below High (the final level switches this on after wave 10).")]
