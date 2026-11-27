@@ -143,6 +143,24 @@ public class LevelPurify
                 });
         }
 
+        // Altars wake as the wave passes: the ring turns, the ball takes up its orbit, the light comes on
+        // (every altar - the ones never activated in play, and the one that only stands in level 1).
+        foreach (AltarShrine shrine in Object.FindObjectsOfType<AltarShrine>())
+        {
+            AltarShrine one = shrine;
+            p.waiting.Add(new Target
+            {
+                at = one.transform.position,
+                purify = dir =>
+                {
+                    if (one == null) return;
+                    one.Drain(0f);
+                    one.Celebrate();
+                    PurifySparkle.Burst(one.transform.position + Vector3.up * 8f, 9f, 14f);
+                }
+            });
+        }
+
         // Puddles of toxic water shrink away as the wave reaches them.
         foreach (ToxicPuddle puddle in Object.FindObjectsOfType<ToxicPuddle>())
         {
