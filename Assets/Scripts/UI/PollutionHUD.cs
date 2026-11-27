@@ -22,14 +22,18 @@ using TMPro;
 public class PollutionHUD : MonoBehaviour
 {
     // ---------- layout ----------
-    private const float PanelWidth = 190f;
-    private const float PanelPadding = 6f;
-    private const float HeaderHeight = 16f;
-    private const float RowHeight = 19f;     // spacing between rows
-    private const float RowBodyHeight = 17f; // the row's own height
-    private const float LabelWidth = 42f;
-    private const float ValueWidth = 26f;
-    private const float BarInset = 4f;       // gap above / below the bar inside its row
+    /// True: the jars standing in the scenes (PollutionTubesUI) show the meters, as before. False: they are
+    /// switched off and the panel of bars built here is used.
+    public static bool UseJars = false;
+
+    private const float PanelWidth = 200f;
+    private const float PanelPadding = 9f;
+    private const float HeaderHeight = 20f;
+    private const float RowHeight = 20f;     // spacing between rows
+    private const float RowBodyHeight = 16f; // the row's own height
+    private const float LabelWidth = 44f;
+    private const float ValueWidth = 24f;
+    private const float BarInset = 2.5f;     // gap above / below the bar inside its row
     private static readonly Vector2 PanelMargin = new Vector2(20f, 20f);
 
     private const float BossBarWidth = 320f;
@@ -201,7 +205,7 @@ public class PollutionHUD : MonoBehaviour
         float progress = 1f - Mathf.Clamp01(deltaTimers[i] / DeltaDuration);
 
         text.enabled = true;
-        text.rectTransform.anchoredPosition = new Vector2(-5f, 11f * progress);
+        text.rectTransform.anchoredPosition = new Vector2(-12f, 11f * progress);
         Color c = text.color;
         c.a = 1f - progress * progress;
         text.color = c;
@@ -328,37 +332,52 @@ public class PollutionHUD : MonoBehaviour
     {
         Canvas canvas = HudBuilder.CreateCanvas(transform, "PollutionHUD", 5);
 
-        // Test tubes built in the Editor take the place of the bar panel.
-        if (FindObjectOfType<PollutionTubesUI>() == null) BuildPanel(canvas.transform);
+        // The jars laid out in the scenes (PollutionTubesUI) are kept but not used for now: they are switched
+        // off and the panel built here - in the same style as the health and experience bars - shows the meters.
+        // (Use Jars brings them back: then they take the panel's place.)
+        var jars = FindObjectOfType<PollutionTubesUI>(true);
+        if (jars != null && !UseJars) { jars.gameObject.SetActive(false); jars = null; }
+        if (jars == null || !jars.isActiveAndEnabled) BuildPanel(canvas.transform);
         BuildBanner(canvas.transform);
         BuildBossBar(canvas.transform);
     }
 
+    /// The four meters as bars in a see-through panel at the top right, made like the health and
+    /// experience bars: a dark trough, a fill in the pollution's colour with a shade along its bottom and a
+    /// line of light along its top, marks where the warning and the boss level are, and the number.
     private void BuildPanel(Transform parent)
     {
-        float panelHeight = HeaderHeight + RowHeight * PollutionManager.TypeCount + PanelPadding;
+        float panelHeight = HeaderHeight + RowHeight * PollutionManager.TypeCount + PanelPadding - 2f;
 
-        var panel = new GameObject("PollutionPanel", typeof(RectTransform));
-        panel.transform.SetParent(parent, false);
-        HudBuilder.Pin(panel.GetComponent<RectTransform>(),
+        Image shadow = Rounded("PollutionShadow", parent, new Color(0f, 0f, 0f, 0.3f), 1.6f);
+        HudBuilder.Pin(shadow.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f),
+            new Vector2(-PanelMargin.x + 3f, -PanelMargin.y - 3f), new Vector2(PanelWidth + 6f, panelHeight + 5f));
+
+        Image bg = Rounded("PollutionPanel", parent, new Color(0.03f, 0.04f, 0.05f, 0.55f), 1.6f);
+        GameObject panel = bg.gameObject;
+        HudBuilder.Pin(bg.rectTransform,
             new Vector2(1f, 1f), new Vector2(1f, 1f),
             new Vector2(-PanelMargin.x, -PanelMargin.y),
             new Vector2(PanelWidth, panelHeight));
-
-        var bg = panel.AddComponent<Image>();
-        bg.color = PanelBg;
-        bg.raycastTarget = false;
+        Image rim = HudBuilder.CreateImage("Edge", panel.transform, new Color(1f, 1f, 1f, 0.2f));
+        rim.sprite = FlatCardArt.Outline;
+        rim.type = Image.Type.Sliced;
+        rim.pixelsPerUnitMultiplier = 1.6f;
+        rim.raycastTarget = false;
+        HudBuilder.Stretch(rim.rectTransform, 0f, 0f, 0f, 0f);
 
         TMP_Text header = HudBuilder.CreateText("Header", panel.transform, 9f, TextAlignmentOptions.Left, DimText);
-        HudBuilder.Stretch(header.rectTransform, PanelPadding, panelHeight - HeaderHeight, PanelPadding, 0f);
+        HudBuilder.Stretch(header.rectTransform, PanelPadding, panelHeight - HeaderHeight + 1f, PanelPadding, 2f);
         header.text = "POLLUTION";
         header.fontStyle = FontStyles.Bold;
+        header.characterSpacing = 8f;
 
         float rowWidth = PanelWidth - 2f * PanelPadding;
 
         for (int i = 0; i < PollutionManager.TypeCount; i++)
         {
             var type = (PollutionType)i;
+            Color colour = PollutionPalette.ColorOf(type);
 
             var row = new GameObject("Row_" + type, typeof(RectTransform));
             row.transform.SetParent(panel.transform, false);
@@ -369,34 +388,62 @@ public class PollutionHUD : MonoBehaviour
             rowRt.anchoredPosition = new Vector2(0f, -(HeaderHeight + i * RowHeight));
             rowRt.sizeDelta = new Vector2(-2f * PanelPadding, RowBodyHeight);
 
-            labels[i] = HudBuilder.CreateText("Label", row.transform, 10f, TextAlignmentOptions.Left, DimText);
+            labels[i] = HudBuilder.CreateText("Label", row.transform, 9.5f, TextAlignmentOptions.Left, DimText);
             HudBuilder.Stretch(labels[i].rectTransform, 0f, 0f, rowWidth - LabelWidth, 0f);
             labels[i].text = type.ToString().ToUpper();
+            labels[i].fontStyle = FontStyles.Bold;
 
-            var barBack = HudBuilder.CreateImage("BarBack", row.transform, BarBg);
+            // The bar: frame, trough (darker along its top), fill.
+            Image frame = Rounded("BarFrame", row.transform, new Color(0.05f, 0.06f, 0.07f, 0.92f), 2.6f);
+            HudBuilder.Stretch(frame.rectTransform, LabelWidth + 1f, BarInset - 2f, ValueWidth, BarInset - 2f);
+            Image barBack = Rounded("BarBack", row.transform, new Color(colour.r * 0.3f, colour.g * 0.3f, colour.b * 0.3f, 1f), 2.6f);
             HudBuilder.Stretch(barBack.rectTransform, LabelWidth + 3f, BarInset, ValueWidth + 2f, BarInset);
+            Image dip = Rounded("Dip", barBack.transform, new Color(0f, 0f, 0f, 0.35f), 2.6f);
+            HudBuilder.StretchFraction(dip.rectTransform, 0f, 0.5f, 1f, 1f);
 
-            fills[i] = HudBuilder.CreateImage("Fill", barBack.transform, PollutionPalette.ColorOf(type));
+            fills[i] = Rounded("Fill", barBack.transform, colour, 2.6f);
             HudBuilder.Stretch(fills[i].rectTransform, 0f, 0f, 0f, 0f);
             fills[i].rectTransform.anchorMax = new Vector2(shown[i] / PollutionManager.MaxValue, 1f);
+            Image shade = Rounded("Shade", fills[i].transform, new Color(0f, 0f, 0f, 0.28f), 2.6f);
+            HudBuilder.StretchFraction(shade.rectTransform, 0f, 0f, 1f, 0.48f);
+            Image shine = Rounded("Shine", fills[i].transform, new Color(1f, 1f, 1f, 0.3f), 2.6f);
+            HudBuilder.StretchFraction(shine.rectTransform, 0.01f, 0.58f, 0.99f, 0.9f);
 
             // Thin ticks: a faint one where the warning starts and, when a
             // boss comes before the meter is full, a brighter one there.
-            CreateTick(barBack.transform, "WarningTick", manager.WarningLevel, 0.35f);
+            CreateTick(barBack.transform, "WarningTick", manager.WarningLevel, 0.4f);
             if (manager.CriticalLevel < PollutionManager.MaxValue - 0.5f)
-                CreateTick(barBack.transform, "CriticalTick", manager.CriticalLevel, 0.7f);
+                CreateTick(barBack.transform, "CriticalTick", manager.CriticalLevel, 0.8f);
 
-            valueTexts[i] = HudBuilder.CreateText("Value", row.transform, 10f, TextAlignmentOptions.Right, DimText);
+            Image edge = HudBuilder.CreateImage("BarEdge", row.transform, new Color(1f, 1f, 1f, 0.22f));
+            edge.sprite = FlatCardArt.Outline;
+            edge.type = Image.Type.Sliced;
+            edge.pixelsPerUnitMultiplier = 2.6f;
+            edge.raycastTarget = false;
+            HudBuilder.Stretch(edge.rectTransform, LabelWidth + 1f, BarInset - 2f, ValueWidth, BarInset - 2f);
+
+            valueTexts[i] = HudBuilder.CreateText("Value", row.transform, 9.5f, TextAlignmentOptions.Right, DimText);
             HudBuilder.Stretch(valueTexts[i].rectTransform, rowWidth - ValueWidth, 0f, 0f, 0f);
+            valueTexts[i].fontStyle = FontStyles.Bold;
 
             // Floats up just outside the panel's left edge.
             deltaTexts[i] = HudBuilder.CreateText("Delta", row.transform, 12f, TextAlignmentOptions.Right, IncreaseText);
             deltaTexts[i].fontStyle = FontStyles.Bold;
             HudBuilder.Pin(deltaTexts[i].rectTransform,
                 new Vector2(0f, 0.5f), new Vector2(1f, 0.5f),
-                new Vector2(-5f, 0f), new Vector2(56f, RowBodyHeight));
+                new Vector2(-12f, 0f), new Vector2(56f, RowBodyHeight));
             deltaTexts[i].enabled = false;
         }
+    }
+
+    private static Image Rounded(string name, Transform parent, Color color, float corners)
+    {
+        Image img = HudBuilder.CreateImage(name, parent, color);
+        img.sprite = FlatCardArt.Panel;
+        img.type = Image.Type.Sliced;
+        img.pixelsPerUnitMultiplier = corners;
+        img.raycastTarget = false;
+        return img;
     }
 
     private static void CreateTick(Transform bar, string tickName, float level, float alpha)
