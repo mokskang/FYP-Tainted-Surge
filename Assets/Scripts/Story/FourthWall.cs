@@ -51,7 +51,10 @@ public static class FourthWall
         return true;
     }
 
-    /// Snow closes over the picture, holds, and the menu is loaded behind it.
+    /// What JIM says to the player he has just killed, before throwing them out.
+    public const string Taunt = "You think you can start over?";
+
+    /// The picture stutters, JIM speaks over the frozen game, then snow closes over it all and the menu is loaded behind it.
     private class Kick : MonoBehaviour
     {
         private IEnumerator Start()
@@ -62,13 +65,48 @@ public static class FourthWall
 
             Canvas canvas = HudBuilder.CreateCanvas(transform, "FourthWallCanvas", 200);
             StaticScreen snow = StaticScreen.Cover(canvas.transform, 150f, 26f);
-            // In stutters, not smoothly: a few flashes of snow, then all of it.
+
+            // A stutter of snow, then his words across the middle of the frozen picture - unsteady, like everything he touches.
+            snow.strength = 0.6f;
+            yield return new WaitForSecondsRealtime(0.08f);
+            snow.strength = 0f;
+            yield return new WaitForSecondsRealtime(0.5f);
+            snow.strength = 0.22f;
+
+            Image band = HudBuilder.CreateImage("Band", canvas.transform, new Color(0f, 0f, 0f, 0.75f));
+            band.raycastTarget = false;
+            HudBuilder.StretchFraction(band.rectTransform, 0f, 0.4f, 1f, 0.6f);
+            TMPro.TMP_Text who = HudBuilder.CreateText("Who", band.transform, 13f, TMPro.TextAlignmentOptions.Center, new Color(1f, 0.45f, 0.6f));
+            who.text = StoryScript.Hand;
+            who.fontStyle = TMPro.FontStyles.Bold;
+            who.characterSpacing = 10f;
+            HudBuilder.StretchFraction(who.rectTransform, 0.1f, 0.68f, 0.9f, 0.92f);
+            TMPro.TMP_Text line = HudBuilder.CreateText("Line", band.transform, 26f, TMPro.TextAlignmentOptions.Center, Color.white);
+            line.fontStyle = TMPro.FontStyles.Bold;
+            line.enableWordWrapping = false;
+            HudBuilder.StretchFraction(line.rectTransform, 0.05f, 0.12f, 0.95f, 0.66f);
+
+            // Letter by letter, then held; near the end it starts to break up.
+            for (int i = 1; i <= Taunt.Length; i++)
+            {
+                line.text = Taunt.Substring(0, i);
+                yield return new WaitForSecondsRealtime(0.045f);
+            }
+            yield return new WaitForSecondsRealtime(1.1f);
+            var breaking = line.gameObject.AddComponent<GlitchText>();
+            breaking.jump = 7f;
+            breaking.settles = 0.15f;
+            yield return new WaitForSecondsRealtime(0.9f);
+
+            // In stutters, not smoothly: a few flashes of snow, then all of it (his words go under with the picture).
             float[] flashes = { 0.5f, 0f, 0.8f, 0.15f, 1f, 0.4f, 1f };
             foreach (float strength in flashes)
             {
+                band.gameObject.SetActive(strength < 0.5f);
                 snow.strength = strength;
                 yield return new WaitForSecondsRealtime(Random.Range(0.05f, 0.14f));
             }
+            band.gameObject.SetActive(false);
             snow.strength = 1f;
             yield return new WaitForSecondsRealtime(1.1f);
             MainMenu.Load();

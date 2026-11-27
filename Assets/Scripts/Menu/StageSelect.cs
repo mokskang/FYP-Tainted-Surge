@@ -85,12 +85,21 @@ public class StageSelect : MonoBehaviour
         var row = new GameObject("Cards", typeof(RectTransform));
         row.transform.SetParent(transform, false);
         HudBuilder.StretchFraction((RectTransform)row.transform, rowMin.x, rowMin.y, rowMax.x, rowMax.y);
+        // JIM broke the menu: there is nothing left to choose - one stage, his, in the middle (and nothing here holds still).
+        bool brokenMenu = FourthWall.MenuBroken && stages != null && stages.Length > 0;
+        if (brokenMenu)
+        {
+            float mid = (rowMin.x + rowMax.x) * 0.5f, half = (rowMax.x - rowMin.x) / Mathf.Max(1, stages.Length) * 0.5f;
+            HudBuilder.StretchFraction((RectTransform)row.transform, mid - half, rowMin.y, mid + half, rowMax.y);
+            title.gameObject.AddComponent<GlitchText>().junk = 0.2f;
+        }
         var layout = row.AddComponent<HorizontalLayoutGroup>();
         layout.spacing = spacing;
         layout.childControlWidth = true; layout.childControlHeight = true;
         layout.childForceExpandWidth = true; layout.childForceExpandHeight = true;
 
-        for (int i = 0; stages != null && i < stages.Length; i++) Card(row.transform, stages[i], i + 1, style);
+        for (int i = 0; stages != null && i < stages.Length; i++)
+            if (!brokenMenu || i == stages.Length - 1) Card(row.transform, stages[i], i + 1, style);
 
         Button back = MenuBuilder.Button(transform, "Back", () => { if (menu != null) menu.BackFromStages(); }, new Vector2(150f, 34f), style);
         var backRect = (RectTransform)back.transform;
@@ -151,6 +160,16 @@ public class StageSelect : MonoBehaviour
         TMP_Text blurb = Line(frame.transform, "Blurb", stage.blurb, 9f, new Color(0.72f, 0.76f, 0.74f), 0.025f, 0.15f);
         blurb.enableWordWrapping = true;
         blurb.alignment = TextAlignmentOptions.TopLeft;
+        if (FourthWall.MenuBroken)
+        {
+            // Its name jumps about and breaks up; so, less wildly, do the lines round it.
+            name.enableAutoSizing = false;
+            name.overflowMode = TextOverflowModes.Overflow;
+            name.gameObject.AddComponent<GlitchText>();
+            var small = label.gameObject.AddComponent<GlitchText>();
+            small.jump = 2f; small.junk = 0.5f;
+            blurb.text = "";
+        }
 
         if (!ready)
         {

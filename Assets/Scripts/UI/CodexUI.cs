@@ -311,7 +311,7 @@ public class CodexUI : MonoBehaviour
                 {
                     type = EntryType.Skill,
                     title = s.skillName,
-                    subtitle = "Skill · " + s.category,
+                    subtitle = "Skill - " + s.category,
                     description = s.description + "\n\nPollution: " + s.pollutionText,
                     color = SkillUpgradeUI.GetCategoryColor(s.category)
                 });
@@ -382,7 +382,7 @@ public class CodexUI : MonoBehaviour
         counterText = CreateText("Counter", panel.transform, 14, TextAlignmentOptions.TopRight, new Vector2(0.85f, 0.75f), new Vector2(0.99f, 0.95f));
 
         var hint = CreateText("Hint", panel.transform, 12, TextAlignmentOptions.BottomRight, new Vector2(0.7f, 0.02f), new Vector2(0.99f, 0.2f));
-        hint.text = "↑/↓ Switch   ·   Tab Close";
+        hint.text = "Up / Down  Switch      Tab  Close";
         hint.color = new Color(0.6f, 0.6f, 0.6f);
     }
 

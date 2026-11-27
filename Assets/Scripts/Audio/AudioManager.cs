@@ -106,7 +106,9 @@ public class AudioManager : MonoBehaviour
         fading.Clear();
         // Nothing is left ringing from the scene before (a flame still roaring over the next level's title card).
         foreach (AudioSource voice in pool) if (voice != null) voice.Stop();
-        if (!EndingSequence.Active) StartSceneMusic(scene.name);
+        // (no music in the menu JIM has broken: it stays silent until he is beaten)
+        bool silenced = FourthWall.MenuBroken && scene.name == MainMenu.SceneName;
+        if (!EndingSequence.Active && !silenced) StartSceneMusic(scene.name);
         WireButtons();
     }
 
