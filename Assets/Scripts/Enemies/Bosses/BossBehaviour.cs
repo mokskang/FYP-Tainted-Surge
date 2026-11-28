@@ -48,6 +48,8 @@ public abstract class BossBehaviour : EliteMover
             rest = firstDelay;
         }
 
+        Always();
+
         if (Act == 0)
         {
             rest -= Time.deltaTime;
@@ -72,6 +74,8 @@ public abstract class BossBehaviour : EliteMover
     protected abstract void Begin(int act);
     protected abstract bool Tick(int act, Vector3 toPlayer, float distance, ref bool holds);
     protected virtual void End(int act) { }
+    /// Every frame it is alive, whatever it is doing (what it does as its health goes down, say).
+    protected virtual void Always() { }
 
     protected static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
 

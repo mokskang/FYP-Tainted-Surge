@@ -187,12 +187,12 @@ public class SoilBoss : BossBehaviour
         if (stage == 0)
         {
             // It takes aim, then its line is fixed for the last moment: the red strip shows where it will go.
-            if (stageTime < chargeWindUp - chargeAimLock || lane == null)
+            if (stageTime < chargeWindUp - chargeAimLock || stageTime <= Time.deltaTime)
                 chargeDir = toPlayer.sqrMagnitude > 0.0001f ? toPlayer.normalized : Flat(transform.forward).normalized;
             self.TurnToward(chargeDir);
             float k = Mathf.Clamp01(stageTime / chargeWindUp);
             transform.localScale = baseScale * Mathf.Lerp(1f, 1.2f, k);
-            ShowLane(Mathf.Clamp01(stageTime / Mathf.Max(0.05f, chargeWindUp - chargeAimLock)));
+            if (done == 0) ShowLane(Mathf.Clamp01(stageTime / Mathf.Max(0.05f, chargeWindUp - chargeAimLock)));
             if (stageTime < chargeWindUp) return false;
             if (lane != null) Destroy(lane);
             travelled = 0f;

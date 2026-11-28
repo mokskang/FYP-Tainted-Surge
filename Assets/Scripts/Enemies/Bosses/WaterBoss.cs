@@ -53,6 +53,40 @@ public class WaterBoss : BossBehaviour
     private ParticleSystem nozzle, impact;
     private float jetAngle, jetTick;
 
+    [Header("Trait: splitting")]
+    [Tooltip("Each time it has lost this share of its health, elites of its kind split off it.")]
+    [Range(0.05f, 0.5f)] public float splitEvery = 0.25f;
+    public int splitElites = 2;
+    [Tooltip("Its size after each split, x what it was.")]
+    [Range(0.5f, 1f)] public float splitShrink = 0.9f;
+    private int splits;
+    private EnemySpawner spawner;
+
+    protected override void Always()
+    {
+        if (self == null || self.CurrentHp <= 0f) return;
+        if (self.HpRatio > 1f - splitEvery * (splits + 1)) return;
+        splits++;
+        if (spawner == null) spawner = FindObjectOfType<EnemySpawner>();
+        Vector3 here = OnGround(transform.position);
+        if (spawner != null)
+        {
+            float first = Random.Range(0f, 360f);
+            for (int i = 0; i < splitElites; i++)
+            {
+                Vector3 at = here + Turn(Vector3.forward, first + 360f * i / Mathf.Max(1, splitElites)) * (self.bodyRadius + 1.5f);
+                // (kept inside the fence)
+                Vector3 fromMiddle = Flat(at - ArenaCenter);
+                if (fromMiddle.magnitude > ArenaRadius - 2f) at = OnGround(ArenaCenter + fromMiddle.normalized * (ArenaRadius - 2f));
+                spawner.SpawnEliteOf(PollutionType.Water, at);
+            }
+        }
+        // It has given some of itself away: a little smaller every time.
+        transform.localScale *= splitShrink;
+        self.bodyRadius *= splitShrink;
+        WaterFx.Splash(here + Vector3.up * 0.5f, Aqua, 30, 7f, 6f);
+    }
+
     protected override void Begin(int act)
     {
         if (act == 1) { made = 0; return; }

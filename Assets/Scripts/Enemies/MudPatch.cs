@@ -12,13 +12,26 @@ public class MudPatch : MonoBehaviour
     private Transform player;
     private PlayerMove move;
 
-    public static MudPatch Create(Vector3 at, float life, float radius, float slow, GameObject vfxPrefab)
+    public static MudPatch Create(Vector3 at, float life, float radius, float slow, GameObject vfxPrefab, float size = 1f)
     {
         var go = new GameObject("MudPatch");
         go.transform.position = at;
         var p = go.AddComponent<MudPatch>();
         p.life = life; p.radius = radius; p.slow = slow;
-        if (vfxPrefab != null) Instantiate(vfxPrefab, at, Quaternion.identity, go.transform);
+        if (vfxPrefab != null)
+        {
+            GameObject look = Instantiate(vfxPrefab, at, Quaternion.identity, go.transform);
+            if (size != 1f)
+            {
+                look.transform.localScale *= size;
+                // (particles only grow with their object when told to)
+                foreach (var ps in look.GetComponentsInChildren<ParticleSystem>(true))
+                {
+                    var main = ps.main;
+                    main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+                }
+            }
+        }
         return p;
     }
 

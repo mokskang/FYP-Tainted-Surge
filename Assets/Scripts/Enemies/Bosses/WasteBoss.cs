@@ -29,6 +29,20 @@ public class WasteBoss : BossBehaviour
     private int thrown;
     private bool burst;
 
+    [Header("Trait: shedding")]
+    [Tooltip("Each time it has lost this share of its health, scrap flies off it.")]
+    [Range(0.02f, 0.5f)] public float shedEvery = 0.1f;
+    public int shedPieces = 8;
+    private int sheds;
+
+    protected override void Always()
+    {
+        if (self == null || self.CurrentHp <= 0f) return;
+        if (self.HpRatio > 1f - shedEvery * (sheds + 1)) return;
+        sheds++;
+        WasteShards.Burst(OnGround(transform.position) + Vector3.up * 0.8f, shedPieces, scrapSpeed, 0.4f, Damage * scrapDamageMult, ArenaRadius * 2.2f, Color.Lerp(color, Color.gray, 0.4f), scrapSize);
+    }
+
     protected override void Begin(int act)
     {
         thrown = 0;
@@ -64,21 +78,7 @@ public class WasteBoss : BossBehaviour
         if (!burst && t >= burstWindUp)
         {
             burst = true;
-            float first = Random.Range(0f, 360f);
-            GameObject ball = Resources.Load<GameObject>("Boss/BossMudBall");
-            for (int i = 0; i < directions; i++)
-            {
-                BossShot shot = BossShot.Fire(OnGround(transform.position) + Vector3.up * 0.8f, Turn(Vector3.forward, first + 360f * i / directions), scrapSpeed, 0.4f, Damage * scrapDamageMult, ArenaRadius * 2.2f, Color.Lerp(color, Color.gray, 0.4f), 0f, "Scrap");
-                if (ball == null) continue;
-                // The same ball of mud that is thrown, smaller, tumbling: carried by the shot in place of its plain sphere.
-                var plain = shot.GetComponent<Renderer>();
-                if (plain != null) plain.enabled = false;
-                GameObject look = Instantiate(ball, shot.transform.position, ball.transform.rotation);
-                look.name = "ScrapBall";
-                look.transform.localScale = ball.transform.localScale * scrapSize;
-                look.transform.SetParent(shot.transform, true);
-                look.AddComponent<Tumble>();
-            }
+            WasteShards.Burst(OnGround(transform.position) + Vector3.up * 0.8f, directions, scrapSpeed, 0.4f, Damage * scrapDamageMult, ArenaRadius * 2.2f, Color.Lerp(color, Color.gray, 0.4f), scrapSize);
         }
         return t >= burstWindUp + 0.5f;
     }
@@ -167,5 +167,31 @@ public class Tumble : MonoBehaviour
     private void Update()
     {
         transform.Rotate(axis, speed * Time.deltaTime, Space.World);
+    }
+}
+
+/// Pieces of waste flying out evenly all round a spot: what a Waste enemy throws off as it dies, and its boss as it is worn down.
+public static class WasteShards
+{
+    private static GameObject ball;
+
+    public static void Burst(Vector3 at, int count, float speed, float radius, float damage, float range, Color color, float size)
+    {
+        if (ball == null) ball = Resources.Load<GameObject>("Boss/BossMudBall");
+        float first = Random.Range(0f, 360f);
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 dir = Quaternion.Euler(0f, first + 360f * i / count, 0f) * Vector3.forward;
+            BossShot shot = BossShot.Fire(at, dir, speed, radius, damage, range, color, 0f, "Scrap");
+            if (ball == null) continue;
+            // The ball of mud, small and tumbling, carried by the shot in place of its plain sphere.
+            var plain = shot.GetComponent<Renderer>();
+            if (plain != null) plain.enabled = false;
+            GameObject look = Object.Instantiate(ball, shot.transform.position, ball.transform.rotation);
+            look.name = "ScrapBall";
+            look.transform.localScale = ball.transform.localScale * size;
+            look.transform.SetParent(shot.transform, true);
+            look.AddComponent<Tumble>();
+        }
     }
 }

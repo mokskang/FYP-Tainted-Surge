@@ -191,6 +191,13 @@ public class EnemySpawner : MonoBehaviour
         return null;
     }
 
+    /// One of this meter's own elites at 'at' (the Water boss splits them off itself). Null if the meter has none.
+    public EnemyChase SpawnEliteOf(PollutionType type, Vector3 at)
+    {
+        EliteType e = RolledEliteFor(type);
+        return e != null ? SpawnElite(e, at) : null;
+    }
+
     /// Can Poppers go out every packInterval while their meter is High.
     private void UpdatePacks()
     {
@@ -253,6 +260,13 @@ public class EnemySpawner : MonoBehaviour
             if (popper != null) { popper.direction = dir; popper.leaveDistance = spawnDistance * 2.5f; }
         }
     }
+
+    [Header("Waste enemies: pieces thrown off as they die")]
+    public int wasteShards = 4;
+    public float wasteShardSpeed = 9f;
+    public float wasteShardRange = 8f;
+    [Tooltip("A piece's damage, x the enemy's touch damage.")]
+    public float wasteShardDamage = 0.5f;
 
     [Tooltip("Can Poppers cross within this many metres of the player, each a different way.")]
     public float popperSpread = 8f;
@@ -600,6 +614,17 @@ public class EnemySpawner : MonoBehaviour
 
         if (!boss && t.splitInto > 0) chase.onKilled += () => Split(t, chase);
 
+        // Waste, as it dies, throws off a few pieces of itself (its elites have their own tricks; its boss sheds as it is worn down).
+        if (!boss && !(t is EliteType) && t.pollutionType == PollutionType.Waste)
+        {
+            Color scrap = Color.Lerp(t.color, Color.gray, 0.4f);
+            chase.onKilled += () =>
+            {
+                if (chase == null) return;
+                WasteShards.Burst(chase.transform.position + Vector3.up * 0.3f, wasteShards, wasteShardSpeed, 0.3f, chase.contactDamage * wasteShardDamage, wasteShardRange, scrap, 0.28f);
+            };
+        }
+
         AddTrails(t, enemy, chase);
 
         return chase;
@@ -647,7 +672,7 @@ public class EnemySpawner : MonoBehaviour
         {
             var mud = enemy.AddComponent<MudTrail>();
             mud.patchVfx = t.mudPatchVfx;
-            mud.radius = Mathf.Max(1f, chase.bodyRadius);
+            mud.radius = Mathf.Max(1f, chase.bodyRadius) * 1.5f;   // (the mud is drawn twice its prefab's size: MudTrail.patchSize)
         }
     }
 
