@@ -37,6 +37,12 @@ public class PlayerCharacter : MonoBehaviour
         Apply();
     }
 
+    private void Start()
+    {
+        // The weapon this character was born with is shown on a card the first time it is played.
+        WeaponIntroCard.Offer(this);
+    }
+
     /// Shows the current character and hides the rest.
     public void Apply()
     {
