@@ -16,7 +16,7 @@ public class PlayerBoomerang : MonoBehaviour
     [Tooltip("Seconds from the throw to the catch.")]
     public float flightSeconds = 1.7f;
     [Tooltip("How far out it goes, in metres.")]
-    public float range = 9f;
+    public float range = 15f;
     [Tooltip("How many are in the air at once (thrown evenly spread).")]
     public int count = 1;
 
@@ -38,9 +38,9 @@ public class PlayerBoomerang : MonoBehaviour
     [Tooltip("The sapling. Empty: a plain one is built.")]
     public GameObject saplingPrefab;
     [Tooltip("The sapling's size, x what it has in its prefab.")]
-    public float modelScale = 1f;
-    [Tooltip("How the sapling lies while it spins (degrees). It spins flat round the upright axis.")]
-    public Vector3 modelTilt = new Vector3(90f, 0f, 0f);
+    public float modelScale = 0.5f;
+    [Tooltip("Turns the sapling from how it stands in its prefab (degrees). (0, 0, 0): upright, spinning on the spot like a top; (90, 0, 0): lying flat.")]
+    public Vector3 modelTilt = Vector3.zero;
     [Tooltip("Turns a second.")]
     public float spin = 3f;
     [Tooltip("Height above the player's feet it flies at.")]
