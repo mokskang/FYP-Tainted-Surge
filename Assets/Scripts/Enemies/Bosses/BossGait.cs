@@ -8,7 +8,7 @@ using UnityEngine;
 ///   HeavyHop  the same but weighty: a long squat, a low short jump, a hard
 ///             landing that shakes the view. The soil boss. While it
 ///             charges (SoilBoss.Rolling) it rolls like a boulder instead.
-///   Float     hangs high, bobbing, slowly turning. The air boss.
+///   Float     hangs high, bobbing, facing the player. The air boss.
 ///   Crawl     drags itself along: leans and stretches forward, pulls up,
 ///             leans back - moving in surges. The waste boss.
 ///
@@ -41,7 +41,8 @@ public class BossGait : MonoBehaviour
     [Header("Float")]
     public float bobHeight = 0.7f;
     public float bobSeconds = 5f;
-    public float spin = 35f;
+    [Tooltip("Degrees a second it turns on the spot (0 = it keeps facing the player, like the others).")]
+    public float spin = 0f;
 
     [Header("Crawl")]
     public float crawlSeconds = 1.7f;
@@ -138,7 +139,7 @@ public class BossGait : MonoBehaviour
 
                 case Style.Float:
                     height = Mathf.Sin(clock * Mathf.PI * 2f / Mathf.Max(0.5f, bobSeconds)) * bobHeight;
-                    turn = Quaternion.AngleAxis(clock * spin, Vector3.up);
+                    if (spin != 0f) turn = Quaternion.AngleAxis(clock * spin, Vector3.up);
                     break;
 
                 case Style.Crawl:

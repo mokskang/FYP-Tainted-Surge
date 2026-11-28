@@ -23,8 +23,8 @@ public class SoilBoss : BossBehaviour
     [Header("2. Triple charge")]
     public int charges = 3;
     public float chargeWindUp = 0.45f;
-    public float chargeSpeedMult = 4f;
-    public float chargeDistance = 13f;
+    public float chargeSpeedMult = 6.5f;
+    public float chargeDistance = 24f;
     public float chargeRest = 0.3f;
     public float chargeDamageMult = 1.5f;
 

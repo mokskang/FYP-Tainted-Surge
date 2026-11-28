@@ -19,6 +19,8 @@ public class PollutionAmbience : MonoBehaviour
 
     public ParticleSystem[] air;
     public ParticleSystem[] water;
+    [Tooltip("How see-through the water's bubbles are, x what the effect has (1 = as made; lower = fainter, so they don't draw the eye from the fight).")]
+    [Range(0f, 1f)] public float waterAlpha = 0.45f;
     public ParticleSystem[] waste;
     public ParticleSystem[] soil;
 
@@ -36,6 +38,35 @@ public class PollutionAmbience : MonoBehaviour
 
     private void Start()
     {
+        // The bubbles, fainter than they were made.
+        if (water != null && waterAlpha < 1f)
+            foreach (ParticleSystem bubbles in water)
+            {
+                if (bubbles == null) continue;
+                foreach (ParticleSystem part in bubbles.GetComponentsInChildren<ParticleSystem>(true))
+                {
+                    var main = part.main;
+                    ParticleSystem.MinMaxGradient c = main.startColor;
+                    Color a = c.colorMin, b = c.colorMax, one = c.color;
+                    a.a *= waterAlpha; b.a *= waterAlpha; one.a *= waterAlpha;
+                    switch (c.mode)
+                    {
+                        case ParticleSystemGradientMode.Color: main.startColor = one; break;
+                        case ParticleSystemGradientMode.TwoColors: main.startColor = new ParticleSystem.MinMaxGradient(a, b); break;
+                        default:
+                            // (a gradient: dimmed through the renderer's own tint where the material has one)
+                            var rend = part.GetComponent<ParticleSystemRenderer>();
+                            if (rend != null && rend.sharedMaterial != null)
+                            {
+                                Material m = rend.material;
+                                foreach (string tint in new[] { "_BaseColor", "_Color", "_TintColor" })
+                                    if (m.HasProperty(tint)) { Color dimmed = m.GetColor(tint); dimmed.a *= waterAlpha; m.SetColor(tint, dimmed); }
+                            }
+                            break;
+                    }
+                }
+            }
+
         // Nothing shows until its meter says so.
         foreach (PollutionType t in System.Enum.GetValues(typeof(PollutionType))) Set(t, false, true);
     }
