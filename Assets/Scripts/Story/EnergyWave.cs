@@ -14,6 +14,8 @@ public class EnergyWave : MonoBehaviour
     public float radius;
     [Tooltip("How far the glow trails behind the front, in metres.")]
     public float trail = 26f;
+    [Tooltip("How far the glow reaches ahead of the front, in metres.")]
+    public float lead = 2.5f;
     [Tooltip("Height of the curtain of light on the front.")]
     public float height = 16f;
     public int segments = 96;
@@ -158,7 +160,7 @@ public class EnergyWave : MonoBehaviour
         int n = Mathf.Max(12, segments);
         float front = Mathf.Max(0.1f, radius);
         float back = Mathf.Max(0f, front - trail);
-        float ahead = front + 2.5f;
+        float ahead = front + lead;
 
         vertices.Clear(); colors.Clear(); triangles.Clear();
         Color gone = new Color(1f, 1f, 1f, 0f), full = Color.white, curtain = new Color(1f, 1f, 1f, 0.85f);

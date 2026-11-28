@@ -147,7 +147,13 @@ public class HandBoss : EliteMover
     public float orbHeight = 6f;
     public float orbSize = 1.5f;
     [Tooltip("Seconds an orb takes to reach where the player stood when it set off.")]
-    public float orbFlight = 0.45f;
+    public float orbFlight = 0.3f;
+    [Tooltip("Straight type: how many orbs.")]
+    public int orbCount = 12;
+    [Tooltip("They come down anywhere within this far of the player...")]
+    public float orbScatter = 7f;
+    [Tooltip("... but one in this many (orbs and ground patches alike) goes straight for where the player stands.")]
+    public int aimedEvery = 3;
     [Tooltip("How wide an orb bursts where it lands.")]
     public float orbBurst = 2.2f;
     [Tooltip("The bone the orb gathers on (found by name anywhere under the hand).")]
@@ -638,7 +644,7 @@ public class HandBoss : EliteMover
         else if (orb != null) { Destroy(orb); orb = null; }
 
         // Straight type: its orbs come out one by one in a ring round the hand while it gathers, and hang there.
-        int count = Mathf.Max(1, volleys * 2);
+        int count = Mathf.Max(1, orbCount);
         if (Enraged) count = Mathf.CeilToInt(count * rageOrbMult);
         if (!groundType && t >= gatherWindow.x && t < fireWindow.x)
         {
@@ -675,8 +681,7 @@ public class HandBoss : EliteMover
         {
             HandOrb next = waiting[0];
             waiting.RemoveAt(0);
-            Vector3 to = player.position;
-            to.y = GroundY;
+            Vector3 to = Near(orbScatter);
             if (next != null) next.Launch(to, orbFlight, orbBurst, orbDamage + (Enraged ? 2f : 0f));
             return;
         }
@@ -697,13 +702,38 @@ public class HandBoss : EliteMover
 
     private void FirePatch()
     {
-        Vector2 off = Random.insideUnitCircle * patchSpread;
-        Vector3 at = player.position + new Vector3(off.x, 0f, off.y);
-        at.y = GroundY;
+        Vector3 at = Near(patchSpread);
         HandPatch.Create(at, patchRadius, patchWarning, patchLife, patchDamage, WarnColor, EnergyColor);
     }
 
     // ---------- helpers ----------
+
+    /// A spot on the ground for the shot being fired now: somewhere within 'scatter' of the player - but every
+    /// 'aimedEvery'-th one right where they stand, so standing still is never safe.
+    private Vector3 Near(float scatter)
+    {
+        Vector3 at = player.position;
+        if (aimedEvery <= 0 || fired % aimedEvery != 0)
+        {
+            Vector2 off = Random.insideUnitCircle * scatter;
+            at += new Vector3(off.x, 0f, off.y);
+        }
+        at.y = GroundY;
+        return at;
+    }
+
+    /// Dark energy going off on the ground at 'at': a ball of it flaring and gone, a ring thrown out flat, drops flung up.
+    public static void Burst(Vector3 at, float radius)
+    {
+        GameObject flare = BossFx.Ball(at + Vector3.up * (radius * 0.25f), radius * 0.85f, EnergyColor, "DarkBurst");
+        WaterFx.Wear(flare, EnergyLook);
+        flare.AddComponent<BossPuff>().life = 0.3f;
+        GameObject ring = BossFx.Disc(at, radius * 1.15f, Color.Lerp(EnergyColor, Color.white, 0.35f), "DarkBurstRing", 0.05f);
+        ring.AddComponent<BossPuff>().life = 0.22f;
+        WaterFx.Splash(at + Vector3.up * 0.2f, EnergyColor, 20, 9f, 0.7f, 0.32f);
+        WaterFx.Splash(at + Vector3.up * 0.2f, EnergyDeep, 10, 6f, 0.15f, 0.45f);
+        CameraFollow.Shake(0.1f, 0.12f);
+    }
 
     private void Play(string trigger)
     {
@@ -814,6 +844,7 @@ public class HandPatch : MonoBehaviour
 
         Vector3 at = transform.position;
         at.y -= 0.04f;
+        HandBoss.Burst(at, radius);   // it comes up out of the ground with the same burst
         BossZone.Create(at, radius, life, burnColor, damage, 1f, "OrbPatch", 0.1f);
         Destroy(gameObject);
     }
@@ -884,7 +915,8 @@ public class HandWave : MonoBehaviour
         // The purifying wave's own ring of light - a low front with a short trail - in red, with the gaps left out.
         EnergyWave wave = EnergyWave.Create(at + Vector3.up * 0.07f);
         wave.gameObject.name = "SlamWave";
-        wave.trail = 5f;
+        wave.trail = 1.6f;
+        wave.lead = 0.8f;
         wave.height = 3f;
         wave.segments = 120;
         wave.motesPerSecond = 0f;
@@ -1009,7 +1041,7 @@ public class HandOrb : MonoBehaviour
         if (mark != null) Destroy(mark);
         var p = GameObject.FindGameObjectWithTag("Player");
         if (p != null) BossFx.HurtPlayerWithin(p.transform, to, burst, damage);
-        WaterFx.Splash(to + Vector3.up * 0.2f, HandBoss.EnergyColor, 14, 7f, 0.5f, 0.3f);
+        HandBoss.Burst(to, burst);
         Destroy(gameObject);
     }
 
