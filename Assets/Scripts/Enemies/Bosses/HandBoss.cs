@@ -57,6 +57,29 @@ public class HandBoss : EliteMover
     [Tooltip("It gives up sliding and attacks after this long.")]
     public float approachTime = 2.5f;
     public float turnSpeed = 220f;
+    [Tooltip("However far off the player is, it is on them within about this many seconds: the further, the faster it comes (never slower than Move Speed).")]
+    public float catchUpSeconds = 0.9f;
+    [Tooltip("Before a grab or a slam it hangs over the player for this long, its mark on the ground under them, following every step.")]
+    public float stalkSeconds = 1.1f;
+    [Tooltip("The mark (and the hand) stop following the player this long before the grab closes / the slam lands: the time there is to get out.")]
+    public float lockBefore = 0.75f;
+
+    [Header("Second half (below this share of its health)")]
+    [Range(0f, 1f)] public float rageBelow = 0.5f;
+    [Tooltip("Its rest after an attack, once enraged.")]
+    public float rageRestTime = 1.5f;
+    [Tooltip("Orbs: this many times as many volleys / patches, and this many more orbs in a volley.")]
+    public float rageOrbMult = 1.5f;
+    public int rageMoreOrbs = 2;
+    [Tooltip("Enraged, a slam sends a ring out along the ground. It has gaps: stand in one as it passes.")]
+    public float waveSpeed = 6f;
+    public float waveReach = 30f;
+    public float waveDamage = 16f;
+    public int waveGaps = 4;
+    [Tooltip("How wide each gap is, in degrees.")]
+    public float waveGapAngle = 45f;
+    [Tooltip("The ring stands round the slam for this long before it sets off: time to see where its gaps are.")]
+    public float waveHold = 0.6f;
 
     [Header("1 Grab")]
     public float dashSpeed = 26f;
@@ -125,7 +148,12 @@ public class HandBoss : EliteMover
     public static readonly Color EnergyColor = new Color(0.85f, 0.55f, 1f);
     private static readonly Color WarnColor = new Color(1f, 0.35f, 0.35f);
 
-    private enum Phase { Wait, Approach, Attack, Rest }
+    private enum Phase { Wait, Approach, Stalk, Attack, Rest }
+
+    /// Below half its health: quicker, more orbs, and its slams send out a ring.
+    public bool Enraged { get { return chase != null && chase.HpRatio <= rageBelow; } }
+    private GameObject swipeMark;
+    private UnityEngine.UI.Image holdShade;
     private Phase phase = Phase.Wait;
     private int attack;          // 1-4, the one running or coming next
     private float t;             // seconds in the current phase
@@ -294,8 +322,19 @@ public class HandBoss : EliteMover
                 aimReach = attack == 1 ? grabReach : attack == 2 ? slamReach : reach;
                 Vector3 want = player.position - Forward * aimReach;
                 want.y = pos.y;
-                pos = Vector3.MoveTowards(pos, want, moveSpeed * dt);
-                if (t >= approachTime || Flat(want - pos).magnitude < 0.5f) BeginAttack();
+                // The further off the player is, the faster it comes: there is no running away from it.
+                float gap = Flat(want - pos).magnitude;
+                pos = Vector3.MoveTowards(pos, want, Mathf.Max(moveSpeed, gap / Mathf.Max(0.1f, catchUpSeconds)) * dt);
+                if (t >= approachTime || Flat(want - pos).magnitude < 0.5f)
+                {
+                    if (attack <= 2 && stalkSeconds > 0f) BeginStalk(); else BeginAttack();
+                }
+                break;
+
+            case Phase.Stalk:
+                // Over the player, its mark under their feet, step for step with them.
+                Shadow(dt);
+                if (t >= stalkSeconds) BeginAttack();
                 break;
 
             case Phase.Attack:
@@ -303,10 +342,11 @@ public class HandBoss : EliteMover
                 break;
 
             case Phase.Rest:
-                if (t >= restTime)
+                if (t >= (Enraged ? rageRestTime : restTime))
                 {
                     if (animator != null) animator.speed = 1f;
-                    attack = attack % 4 + 1;
+                    // Any of the four next, but never the same one twice running.
+                    attack = (attack - 1 + Random.Range(1, 4)) % 4 + 1;
                     Go(Phase.Approach);
                 }
                 break;
@@ -343,6 +383,50 @@ public class HandBoss : EliteMover
 
     // ---------- attacks ----------
 
+    /// The marks of the grab / slam coming up appear and it starts to shadow the player.
+    private void BeginStalk()
+    {
+        Go(Phase.Stalk);
+        MakeMarks();
+    }
+
+    private void MakeMarks()
+    {
+        if (attack == 1 && grabMark == null)
+        {
+            grabAt = PalmPoint;
+            grabMark = BossFx.Disc(grabAt, grabRadius, WarnColor, "GrabMark", 0.08f);
+        }
+        if (attack == 2 && slamInnerMark == null)
+        {
+            slamAt = PalmPoint;
+            slamOuterMark = BossFx.Disc(slamAt, slamOuterRadius, new Color(0.55f, 0.2f, 0.2f), "SlamOuterMark", 0.04f);
+            slamInnerMark = BossFx.Disc(slamAt, slamInnerRadius, WarnColor, "SlamInnerMark", 0.08f);
+        }
+    }
+
+    /// Keeps the palm over the player (as fast as it takes) and the marks under it.
+    private void Shadow(float dt)
+    {
+        Face(dt * 2f);
+        Vector3 want = player.position - Forward * aimReach;
+        want.y = pos.y;
+        float gap = Flat(want - pos).magnitude;
+        pos = Vector3.MoveTowards(pos, want, Mathf.Max(dashSpeed, gap / 0.12f) * dt);
+        Vector3 at = PalmPoint;
+        if (attack == 1)
+        {
+            grabAt = at;
+            if (grabMark != null) grabMark.transform.position = new Vector3(at.x, grabMark.transform.position.y, at.z);
+        }
+        else
+        {
+            slamAt = at;
+            if (slamInnerMark != null) slamInnerMark.transform.position = new Vector3(at.x, slamInnerMark.transform.position.y, at.z);
+            if (slamOuterMark != null) slamOuterMark.transform.position = new Vector3(at.x, slamOuterMark.transform.position.y, at.z);
+        }
+    }
+
     private void BeginAttack()
     {
         Go(Phase.Attack);
@@ -355,18 +439,17 @@ public class HandBoss : EliteMover
                 AudioManager.Play("HandGrab");
                 // The warning: a disc on the ground where the fingers will close. It slides with the hand
                 // while the hand still follows the player, then stays - and everyone inside it is caught.
-                grabAt = PalmPoint;
-                grabMark = BossFx.Disc(grabAt, grabRadius, WarnColor, "GrabMark", 0.08f);
+                MakeMarks();
                 break;
             case 2:
                 Play("Slam");
-                slamAt = PalmPoint;
-                slamOuterMark = BossFx.Disc(slamAt, slamOuterRadius, new Color(0.55f, 0.2f, 0.2f), "SlamOuterMark", 0.04f);
-                slamInnerMark = BossFx.Disc(slamAt, slamInnerRadius, WarnColor, "SlamInnerMark", 0.08f);
+                MakeMarks();
                 break;
             case 3:
                 Play("Swipe");
                 AudioManager.Play("HandSwipe");
+                // The warning: the stretch of ground the sweep will cross.
+                swipeMark = HandMesh.Fan(pos + Vector3.up * (GroundY - pos.y + 0.06f), Forward, swipeRange, swipeHalfAngle, WarnColor);
                 break;
             case 4:
                 Play("Point");
@@ -403,15 +486,7 @@ public class HandBoss : EliteMover
         if (t < grabCloseAt)
         {
             // The rush: follow the player at first, then commit to where they were.
-            if (t < grabTrackUntil) Face(dt * 2f);
-            if (t < grabTrackUntil)
-            {
-                Vector3 want = player.position - Forward * aimReach;
-                want.y = pos.y;
-                pos = Vector3.MoveTowards(pos, want, dashSpeed * dt);
-                grabAt = PalmPoint;
-                if (grabMark != null) grabMark.transform.position = new Vector3(grabAt.x, grabMark.transform.position.y, grabAt.z);
-            }
+            if (t < grabCloseAt - lockBefore) Shadow(dt);
             return false;
         }
 
@@ -448,7 +523,11 @@ public class HandBoss : EliteMover
         {
             tickTimer = grabTick;
             if (playerHealth != null) playerHealth.TakeDamage(grabDamage);
+            CameraFollow.Shake(0.3f, 0.25f);   // every squeeze
         }
+        // The dark closes in the longer it holds; the words beat.
+        if (holdShade != null) holdShade.color = new Color(0f, 0f, 0f, Mathf.Lerp(0.3f, 0.6f, 1f - holdTimer / Mathf.Max(0.1f, holdSeconds)));
+        if (promptText != null) promptText.rectTransform.localScale = Vector3.one * (1f + 0.07f * Mathf.Sin(Time.unscaledTime * 16f));
 
         if (Input.GetKeyDown(breakKey)) mashes++;
         if (promptText != null) promptText.text = "[" + KeyName() + "]  BREAK FREE!   " + mashes + " / " + mashNeeded;
@@ -481,10 +560,14 @@ public class HandBoss : EliteMover
     // 2 - Slam
     private bool TickSlam()
     {
+        // It follows until a moment before it lands; from then the marks stay where they are.
+        if (!didHit && t < slamLandsAt - lockBefore) Shadow(Time.deltaTime);
         if (!didHit && t >= slamLandsAt)
         {
             didHit = true;
             ClearMarks();
+            CameraFollow.Shake(0.35f, 0.3f);
+            if (Enraged) HandWave.Create(slamAt, slamOuterRadius, waveReach, waveSpeed, waveDamage, waveGaps, waveGapAngle, EnergyColor, waveHold);
             AudioManager.Play("HandSlam");
 
             float d = Flat(player.position - slamAt).magnitude;
@@ -519,6 +602,7 @@ public class HandBoss : EliteMover
                 }
             }
         }
+        if (swipeMark != null && t > swipeWindow.y) { Destroy(swipeMark); swipeMark = null; }
         return t >= swipeClipSeconds;
     }
 
@@ -543,6 +627,7 @@ public class HandBoss : EliteMover
         if (t >= fireWindow.x)
         {
             int total = groundType ? patches : volleys;
+            if (Enraged) total = Mathf.CeilToInt(total * rageOrbMult);
             float span = Mathf.Max(0.01f, fireWindow.y - fireWindow.x);
             int due = Mathf.Min(total, 1 + Mathf.FloorToInt((t - fireWindow.x) / span * total));
             while (fired < due)
@@ -566,7 +651,7 @@ public class HandBoss : EliteMover
         if (aim.sqrMagnitude < 0.01f) aim = Forward;
         aim.Normalize();
 
-        int n = Mathf.Max(1, orbsPerVolley);
+        int n = Mathf.Max(1, orbsPerVolley + (Enraged ? rageMoreOrbs : 0));
         for (int i = 0; i < n; i++)
         {
             float off = n > 1 ? Mathf.Lerp(-volleyFan * 0.5f, volleyFan * 0.5f, i / (n - 1f)) : 0f;
@@ -599,6 +684,8 @@ public class HandBoss : EliteMover
         slamInnerMark = slamOuterMark = null;
         if (grabMark != null) Destroy(grabMark);
         grabMark = null;
+        if (swipeMark != null) Destroy(swipeMark);
+        swipeMark = null;
     }
 
     private void OnKilled()
@@ -625,7 +712,13 @@ public class HandBoss : EliteMover
         if (show && promptCanvas == null)
         {
             promptCanvas = HudBuilder.CreateCanvas(null, "HandGrabPrompt", 20);
-            promptText = HudBuilder.CreateText("Text", promptCanvas.transform, 26f, TextAlignmentOptions.Center, new Color(1f, 0.9f, 0.4f));
+            var shade = new GameObject("Shade", typeof(RectTransform));
+            shade.transform.SetParent(promptCanvas.transform, false);
+            holdShade = shade.AddComponent<UnityEngine.UI.Image>();
+            holdShade.color = new Color(0f, 0f, 0f, 0.3f);
+            holdShade.raycastTarget = false;
+            HudBuilder.StretchFraction(holdShade.rectTransform, 0f, 0f, 1f, 1f);
+            promptText = HudBuilder.CreateText("Text", promptCanvas.transform, 36f, TextAlignmentOptions.Center, new Color(1f, 0.9f, 0.4f));
             HudBuilder.StretchFraction(promptText.rectTransform, 0.2f, 0.28f, 0.8f, 0.38f);
             promptText.enableWordWrapping = false;
         }
@@ -678,5 +771,129 @@ public class HandPatch : MonoBehaviour
         at.y -= 0.04f;
         BossZone.Create(at, radius, life, burnColor, damage, 1f, "OrbPatch", 0.1f);
         Destroy(gameObject);
+    }
+}
+
+/// Flat warning shapes on the ground, built as meshes.
+public static class HandMesh
+{
+    /// A fan lying on the ground at 'at', opening 'halfAngle' degrees either side of 'forward', 'range' long.
+    public static GameObject Fan(Vector3 at, Vector3 forward, float range, float halfAngle, Color color)
+    {
+        const int steps = 24;
+        var verts = new Vector3[steps + 2];
+        verts[0] = Vector3.zero;
+        for (int i = 0; i <= steps; i++)
+            verts[i + 1] = Quaternion.Euler(0f, Mathf.Lerp(-halfAngle, halfAngle, i / (float)steps), 0f) * Vector3.forward * range;
+        var tris = new int[steps * 6];
+        for (int i = 0; i < steps; i++)
+        {
+            // (both ways up, so it shows whatever the material culls)
+            tris[i * 6] = 0; tris[i * 6 + 1] = i + 1; tris[i * 6 + 2] = i + 2;
+            tris[i * 6 + 3] = 0; tris[i * 6 + 4] = i + 2; tris[i * 6 + 5] = i + 1;
+        }
+        GameObject go = Flat("SwipeMark", color, out Mesh mesh);
+        mesh.vertices = verts;
+        mesh.triangles = tris;
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        forward.y = 0f;
+        go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(forward.sqrMagnitude > 0.001f ? forward : Vector3.forward, Vector3.up));
+        return go;
+    }
+
+    /// An object with an empty mesh of its own, painted 'color', no collider, no shadow.
+    public static GameObject Flat(string name, Color color, out Mesh mesh)
+    {
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        go.name = name;
+        var col = go.GetComponent<Collider>();
+        if (col != null) Object.Destroy(col);
+        mesh = new Mesh();
+        go.GetComponent<MeshFilter>().mesh = mesh;
+        var rend = go.GetComponent<Renderer>();
+        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        rend.receiveShadows = false;
+        BossFx.Paint(go, color);
+        return go;
+    }
+}
+
+/// The ring an enraged slam sends out along the ground: it grows from 'from' to 'reach' at 'speed' and hurts the
+/// player it passes over - except through its gaps, which are plain to see: stand in one as it goes by.
+public class HandWave : MonoBehaviour
+{
+    private const int Steps = 72;
+    private const float Thick = 1.4f;
+
+    private float radius, reach, speed, damage, gapAngle;
+    private float[] gaps;
+    private Mesh mesh;
+    private Transform player;
+    private bool hit;
+    private float hold;
+
+    public static void Create(Vector3 at, float from, float reach, float speed, float damage, int gapCount, float gapAngle, Color color, float hold = 0f)
+    {
+        GameObject go = HandMesh.Flat("SlamWave", color, out Mesh m);
+        at.y += 0.07f;
+        go.transform.position = at;
+        var w = go.AddComponent<HandWave>();
+        w.mesh = m; w.radius = from; w.reach = reach; w.speed = speed; w.damage = damage; w.gapAngle = gapAngle; w.hold = hold;
+        float first = Random.Range(0f, 360f);
+        w.gaps = new float[Mathf.Max(0, gapCount)];
+        for (int i = 0; i < w.gaps.Length; i++) w.gaps[i] = first + 360f * i / w.gaps.Length;
+        var p = GameObject.FindGameObjectWithTag("Player");
+        if (p != null) w.player = p.transform;
+        w.Draw();
+    }
+
+    private bool InGap(float degrees)
+    {
+        foreach (float g in gaps)
+            if (Mathf.Abs(Mathf.DeltaAngle(degrees, g)) <= gapAngle * 0.5f) return true;
+        return false;
+    }
+
+    private void Update()
+    {
+        if (hold > 0f) { hold -= Time.deltaTime; return; }
+        float before = radius;
+        radius += speed * Time.deltaTime;
+        if (radius >= reach) { Destroy(gameObject); return; }
+        Draw();
+
+        if (hit || player == null) return;
+        Vector3 d = player.position - transform.position;
+        d.y = 0f;
+        float far = d.magnitude;
+        // It has just passed over where they stand.
+        if (far < before - Thick * 0.5f || far > radius + Thick * 0.5f) return;
+        if (InGap(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg)) return;
+        hit = true;
+        var health = player.GetComponent<PlayerHealth>();
+        if (health != null) health.TakeDamage(damage);
+    }
+
+    /// The ring at its size now: a band, left out where the gaps are.
+    private void Draw()
+    {
+        var verts = new System.Collections.Generic.List<Vector3>();
+        var tris = new System.Collections.Generic.List<int>();
+        float inner = radius - Thick * 0.5f, outer = radius + Thick * 0.5f;
+        for (int i = 0; i < Steps; i++)
+        {
+            float a0 = 360f * i / Steps, a1 = 360f * (i + 1) / Steps;
+            if (InGap((a0 + a1) * 0.5f)) continue;
+            Vector3 d0 = Quaternion.Euler(0f, a0, 0f) * Vector3.forward, d1 = Quaternion.Euler(0f, a1, 0f) * Vector3.forward;
+            int n = verts.Count;
+            verts.Add(d0 * inner); verts.Add(d0 * outer); verts.Add(d1 * inner); verts.Add(d1 * outer);
+            tris.AddRange(new[] { n, n + 1, n + 2, n + 2, n + 1, n + 3, n, n + 2, n + 1, n + 2, n + 3, n + 1 });
+        }
+        mesh.Clear();
+        mesh.SetVertices(verts);
+        mesh.SetTriangles(tris, 0);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
     }
 }
