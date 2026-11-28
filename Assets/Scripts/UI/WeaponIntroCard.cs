@@ -16,7 +16,7 @@ public class WeaponIntroCard : MonoBehaviour
     private static readonly Weapon Blaster = new Weapon {
         name = "Green Blaster",
         line = "Shoots the nearest enemy from a distance.",
-        note = "\"I totally meant to do that.\"",
+        note = "\"Pew pew!\"",
         color = new Color(0.45f, 0.8f, 1f) };
     private static readonly Weapon Flame = new Weapon {
         name = "Flamethrower",
@@ -26,7 +26,7 @@ public class WeaponIntroCard : MonoBehaviour
     private static readonly Weapon Leaf = new Weapon {
         name = "Sapling Boomerang",
         line = "Thrown out to its limit, then home from the side the pointer is on.",
-        note = "\"It always comes back to me.\"",
+        note = "\"Come back safe, little one.\"",
         color = new Color(0.6f, 1f, 0.5f) };
 
     private static readonly HashSet<string> shown = new HashSet<string>();
