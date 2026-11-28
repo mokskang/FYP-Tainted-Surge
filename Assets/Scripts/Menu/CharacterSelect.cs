@@ -265,6 +265,7 @@ public class CharacterSelect : MonoBehaviour
 
     private void OnDisable()
     {
+        QuietLoops();
         if (cam != null) cam.enabled = false;
         if (fill != null) fill.enabled = false;
         if (stage != null) stage.SetActive(false);
@@ -291,6 +292,8 @@ public class CharacterSelect : MonoBehaviour
         if (infoLabel != null) infoLabel.text = e.description;
         AudioManager.Play("CharacterSwitch", 0.8f, 0f);
         clock = 0f;
+        heard = -1f;
+        QuietLoops();
         turned = 0f;
         dragging = false;
         if (flames != null)
@@ -333,6 +336,30 @@ public class CharacterSelect : MonoBehaviour
 
     // ---- the entrances -------------------------------------------------
 
+    // ---- the entrances' sounds (Resources/Audio/Sfx; a missing one is simply silent) ----
+    //   IntroFall    JIJI coming down out of the sky        IntroThud   it hits the ground (and GAGA's last little drop)
+    //   IntroBonk    the gun landing on its head            IntroFlame  the flamethrower out of control (a loop)
+    //   IntroCopter  GAGA's leaf whirling (a loop)
+
+    private float heard = -1f;      // the entrance's clock when its sounds were last looked at
+    private bool flameSound, copterSound;
+
+    /// True on the frame the entrance's clock passes 'at'.
+    private bool Passing(float at) { return heard < at && clock >= at; }
+
+    private void Loop(string name, ref bool playing, bool on, float volume)
+    {
+        if (playing == on) return;
+        playing = on;
+        if (on) AudioManager.PlayLoop(name, volume); else AudioManager.StopLoop(name, 0.35f);
+    }
+
+    private void QuietLoops()
+    {
+        Loop("IntroFlame", ref flameSound, false, 0f);
+        Loop("IntroCopter", ref copterSound, false, 0f);
+    }
+
     private void Animate()
     {
         if (characters == null || index < 0 || index >= characters.Length || bodyRest == null) return;
@@ -350,6 +377,7 @@ public class CharacterSelect : MonoBehaviour
             if (weaponTurnsToo) Turn(e.weapon, spot, round);
         }
         Glow(e);
+        heard = clock;
     }
 
     private static void Turn(Transform part, Vector3 spot, Quaternion round)
@@ -478,6 +506,9 @@ public class CharacterSelect : MonoBehaviour
 
         // When things happen, counted from the start.
         float bonkAt = landed + lieTime;                    // the weapon lands on it
+        if (Passing(0f)) AudioManager.Play("IntroFall", 0.9f, 0f);
+        if (Passing(fall)) AudioManager.Play("IntroThud", 1f, 0.04f);
+        if (Passing(bonkAt)) AudioManager.Play("IntroBonk", 1f, 0f);
         float shiverAt = bonkAt + stunTime;                 // it starts to shiver
         float riseAt = shiverAt + shakeTime;                // it starts to get up
         float upAt = riseAt + riseTime;                     // it is standing
@@ -587,6 +618,7 @@ public class CharacterSelect : MonoBehaviour
         }
         // The fire dies a little before the weapon is quite still.
         Burn(e, t < arrive + struggleTime * 0.65f);
+        Loop("IntroFlame", ref flameSound, t < arrive + struggleTime * 0.65f, 0.8f);
 
         // The character: hops in, then shakes with the effort of holding it.
         float b = t - followDelay;
@@ -612,6 +644,9 @@ public class CharacterSelect : MonoBehaviour
 
         const float drop = 0.16f;
         float hangAt = copterDescend, dropAt = hangAt + copterPause, landAt = dropAt + drop;
+        // The leaf is heard for as long as it whirls: down, away and round again.
+        Loop("IntroCopter", ref copterSound, t < landAt + 0.25f + (copterReturns ? copterFly * 0.85f : copterFly * 0.5f), 0.8f);
+        if (Passing(landAt)) AudioManager.Play("IntroThud", 0.5f, 0.04f);
 
         // How high the feet are.
         float height;

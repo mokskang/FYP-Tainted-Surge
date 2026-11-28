@@ -126,7 +126,9 @@ public class PlayerBoomerang : MonoBehaviour
             }
             // each sapling of several is pulled the same way round its own throw
             Vector3 want = flying.Count > 1 ? Quaternion.Euler(0f, 360f * i / flying.Count, 0f) * (pullTo - Hand) + Hand : pullTo;
-            f.pull = Vector3.Lerp(f.pull, want, 1f - Mathf.Exp(-pullFollow * Time.deltaTime));
+            // It takes no notice of the pointer until it has gone as far as it goes; from there it swings toward it.
+            if (f.t < 0.5f) f.pull = FarPoint(f);
+            else f.pull = Vector3.Lerp(f.pull, want, 1f - Mathf.Exp(-pullFollow * Time.deltaTime));
 
             if (f.t >= 1f)
             {
@@ -191,18 +193,26 @@ public class PlayerBoomerang : MonoBehaviour
         AudioManager.Play("AirBlades", 0.35f, 0.1f);
     }
 
-    /// The curve: out the way it was thrown, round, and home from where the pointer pulls it.
-    /// (a cubic Bezier: its two middle points are 4/3 as far out as the curve itself reaches)
+    /// Where it turns round: as far as it goes, straight out the way it was thrown.
+    private Vector3 FarPoint(Flight f) { return f.from + f.outDir * Range; }
+
+    /// Its path: straight out to its limit, slowing as it gets there; and only then round toward the pointer and
+    /// home to the hand from that side.
     private Vector3 PointOn(Flight f)
     {
-        float t = Mathf.SmoothStep(0f, 1f, f.t) * 0.5f + f.t * 0.5f;   // a little slower at both ends
+        Vector3 far = FarPoint(f);
+        if (f.t <= 0.5f)
+        {
+            float u = f.t / 0.5f;
+            return Vector3.Lerp(f.from, far, 1f - (1f - u) * (1f - u));
+        }
+        float v = (f.t - 0.5f) / 0.5f;
+        float k = v * v * (0.6f + 0.4f * v);   // setting off slowly from where it stopped
         Vector3 hand = Hand;
-        Vector3 a = f.from;
-        Vector3 b = f.from + f.outDir * (Range * 1.333f);
-        Vector3 c = hand + (f.pull - hand) * 1.333f;
-        Vector3 d = hand;
-        float u = 1f - t;
-        return u * u * u * a + 3f * u * u * t * b + 3f * u * t * t * c + t * t * t * d;
+        Vector3 b = Vector3.Lerp(far, f.pull, 0.7f);
+        Vector3 c = f.pull;
+        float w = 1f - k;
+        return w * w * w * far + 3f * w * w * k * b + 3f * w * k * k * c + k * k * k * hand;
     }
 
     private void Build(Flight f)
