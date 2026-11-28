@@ -2,20 +2,20 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// Air boss.
-///  1. Acid spiral: fog spreads out from the middle of the arena in spiral arms across the
-///     whole arena, leaving lanes between the arms. Touching fog hurts. It
-///     all lasts 10 s; once the arms are out the boss chases again.
+///  1. Acid rings: three half circles of fog round the middle of the arena, each a different size and
+///     each open on a different side, drawn out along their curve. Touching fog hurts. Between and
+///     through them there is room to move. They stay until the toxic volleys that follow are over.
 ///  2. Toxic volleys: three volleys of three shots at the player, 1.5 s
 ///     apart, each volley 50% faster than the last, with a quick-fading trail.
 public class AirBoss : BossBehaviour
 {
-    [Header("1. Acid spiral")]
-    public float spiralSeconds = 10f;
-    [Tooltip("Seconds the arms take to reach the arena wall.")]
-    public float spiralGrowSeconds = 3f;
-    public int arms = 3;
-    [Tooltip("Turns each arm makes on its way out.")]
-    public float turns = 1f;
+    [Header("1. Acid rings")]
+    [Tooltip("Seconds the half circles take to draw themselves out.")]
+    public float spiralGrowSeconds = 2.5f;
+    [Tooltip("How big each half circle is, as a share of the arena's radius (as many half circles as numbers here).")]
+    public float[] ringSizes = { 0.32f, 0.58f, 0.84f };
+    [Tooltip("How much of a full circle each one is (0.5 = half).")]
+    [Range(0.2f, 0.9f)] public float ringArc = 0.5f;
     public float puffRadius = 1.2f;
     [Tooltip("Damage per touch (twice a second), x its touch damage.")]
     public float fogDamageMult = 0.5f;
@@ -41,28 +41,35 @@ public class AirBoss : BossBehaviour
     private Vector3 origin;
     private float baseAngle;
     private int placed, fired;
-    private readonly List<Vector2> plan = new List<Vector2>();   // (distance out, angle) of every puff, nearest first
+    private readonly List<List<Vector3>> rings = new List<List<Vector3>>();   // every puff of each half circle, in the order it is drawn
+    private readonly List<int> ringPlaced = new List<int>();
+    private float fogSeconds;
 
     protected override void Begin(int act)
     {
         if (act == 1)
         {
-            origin = OnGround(ArenaCenter);          // the arms start in the middle of the arena
+            origin = OnGround(ArenaCenter);          // they lie round the middle of the arena
             baseAngle = Random.Range(0f, 360f);
-            placed = 0;
-            fog = null;   // (a spiral before this one fades out by itself)
-            plan.Clear();
-            float reach = Vector3.Distance(Flat(origin), Flat(ArenaCenter)) + ArenaRadius;
-            float inner = 2.5f, step = puffRadius * 1.5f;
-            // walk each arm outward in equal steps along its curve
-            float r = inner;
-            while (r < reach)
+            fog = null;   // (what a turn before this one left fades out by itself)
+            rings.Clear();
+            ringPlaced.Clear();
+            float step = puffRadius * 1.5f;
+            for (int i = 0; i < ringSizes.Length; i++)
             {
-                float angle = (r - inner) / (reach - inner) * 360f * turns * (reach / ArenaRadius);
-                plan.Add(new Vector2(r, angle));
-                float perRadian = (reach - inner) / (Mathf.Deg2Rad * 360f * turns * (reach / ArenaRadius));
-                r += step / Mathf.Sqrt(1f + (r / perRadian) * (r / perRadian));
+                // Each opens a third of a turn on from the one inside it, so their gaps never line up.
+                float radius = ArenaRadius * Mathf.Clamp(ringSizes[i], 0.1f, 0.95f);
+                float start = baseAngle + 360f * i / ringSizes.Length;
+                float sweep = 360f * ringArc;
+                int count = Mathf.Max(2, Mathf.CeilToInt(Mathf.Deg2Rad * sweep * radius / step));
+                var points = new List<Vector3>();
+                for (int p = 0; p <= count; p++)
+                    points.Add(origin + Turn(Vector3.forward, start + sweep * p / count) * radius);
+                rings.Add(points);
+                ringPlaced.Add(0);
             }
+            // They last through the chase after this and the volleys after that.
+            fogSeconds = spiralGrowSeconds + restTime + (volleys - 1) * volleyEvery + 1.4f;
         }
         else fired = 0;
     }
@@ -71,14 +78,17 @@ public class AirBoss : BossBehaviour
     {
         if (act == 1)
         {
-            int due = Mathf.Min(plan.Count, Mathf.CeilToInt(plan.Count * Mathf.Clamp01(t / spiralGrowSeconds)));
-            for (; placed < due; placed++)
-                for (int a = 0; a < arms; a++)
+            float drawn = Mathf.Clamp01(t / spiralGrowSeconds);
+            for (int r = 0; r < rings.Count; r++)
+            {
+                int due = Mathf.Min(rings[r].Count, Mathf.CeilToInt(rings[r].Count * drawn));
+                for (; ringPlaced[r] < due; ringPlaced[r]++)
                 {
-                    Vector3 at = origin + Turn(Vector3.forward, baseAngle + plan[placed].y + 360f * a / arms) * plan[placed].x;
+                    Vector3 at = rings[r][ringPlaced[r]];
                     if (Vector3.Distance(Flat(at), Flat(ArenaCenter)) > ArenaRadius) continue;   // nothing outside the fence
+                    float life = Mathf.Max(0.5f, fogSeconds - t);
                     // What hurts is a zone as before; what is seen is haze lying over it (the zone's own solid disc is hidden).
-                    BossZone zone = BossZone.Create(at, puffRadius, spiralSeconds - t, Color.Lerp(color, new Color(0.6f, 0.9f, 0.2f), 0.5f), Damage * fogDamageMult, 1f, "AcidFog", 1.2f);
+                    BossZone zone = BossZone.Create(at, puffRadius, life, Color.Lerp(color, new Color(0.6f, 0.9f, 0.2f), 0.5f), Damage * fogDamageMult, 1f, "AcidFog", 1.2f);
                     var solid = zone.GetComponent<Renderer>();
                     if (solid != null) solid.enabled = false;
                     if (fog == null)
@@ -89,10 +99,11 @@ public class AirBoss : BossBehaviour
                         fog.height = new Vector2(0.3f, 1.1f);
                         fog.puffSize = new Vector2(2f, 2.7f);
                     }
-                    fog.Add(at, puffRadius, spiralSeconds - t);
+                    fog.Add(at, puffRadius, life);
                 }
-            holds = t < spiralGrowSeconds;       // stands still while the arms grow
-            return t >= spiralSeconds;
+            }
+            // It stands still while they are drawn, then goes back to chasing; the fog stays behind.
+            return t >= spiralGrowSeconds;
         }
 
         self.TurnToward(toPlayer);

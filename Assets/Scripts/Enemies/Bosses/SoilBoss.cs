@@ -13,7 +13,7 @@ public class SoilBoss : BossBehaviour
     public float underSeconds = 1.6f;
     [Tooltip("Seconds before coming up that the spot is fixed and marked.")]
     public float warnSeconds = 1f;
-    public float eruptRadius = 2.6f;
+    public float eruptRadius = 4f;
     public float eruptDamageMult = 1.5f;
     public float pitRadius = 3.2f;
     public float pitSeconds = 3f;
@@ -74,7 +74,8 @@ public class SoilBoss : BossBehaviour
         // The warning grows from a spot to its full size as the moment comes: it is coming up, right there.
         if (mark != null)
         {
-            float grown = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(up - warnSeconds, up - 0.08f, t));
+            // (full size a good moment before it comes up: the last stretch is the whole circle, waiting)
+            float grown = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(up - warnSeconds, up - warnSeconds * 0.4f, t));
             float wide = Mathf.Lerp(0.12f, 1f, grown);
             mark.transform.localScale = new Vector3(markFull.x * wide, markFull.y, markFull.z * wide);
         }
