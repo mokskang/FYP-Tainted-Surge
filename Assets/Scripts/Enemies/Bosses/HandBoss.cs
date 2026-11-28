@@ -99,8 +99,8 @@ public class HandBoss : EliteMover
     public float holdLift = 2.5f;
     public float grabClipSeconds = 2.8f;
     [Tooltip("Held: the view comes in close and low. How far in front of the held player the camera stands, and how far above them (below 0 = looking up at them).")]
-    public float holdViewBack = 9f;
-    public float holdViewUp = 1.5f;
+    public float holdViewBack = 24f;
+    public float holdViewUp = 5f;
     [Tooltip("For a grab the hand tips forward and down, so that the fingers close at this height above the ground (the player's middle) and not over their head.")]
     public float grabAtHeight = 1f;
     [Tooltip("Moves where the fingers close to the hand's right (metres; below 0 = left), on top of what is measured from the clip - if the fist still closes beside the player.")]

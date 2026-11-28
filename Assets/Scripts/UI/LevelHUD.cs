@@ -20,10 +20,12 @@ using TMPro;
 /// frozen at Time.timeScale 0 when the result screen is up.
 public class LevelHUD : MonoBehaviour
 {
-    private const float TrackerWidth = 214f; // inside its panel, which is as wide as the bars above it (230)
+    private const float TrackerWidth = 180f; // inside its panel: narrower than the bars above it, to stay clear of a boss's bar in the middle
     private static readonly Vector2 TrackerPosition = new Vector2(28f, -86f); // under the XP bar and the panel's heading
     private const float RowHeight = 26f;
     private const float RowStep = 31f;       // top of one mission row to the top of the next
+    private const float TitleLine = 12f;     // one line of a mission's name (a long name takes more lines, and its row is that much taller)
+    private const float BarHeight = 8f;
     private const float PanelPad = 8f;       // the panel's edge to the rows
     private const float HeadingHeight = 16f; // the level's name, above the first row
     private static readonly Color PanelColor = new Color(0.03f, 0.04f, 0.05f, 0.45f);
@@ -72,6 +74,7 @@ public class LevelHUD : MonoBehaviour
     private MissionRow[] rows;
     private RectTransform trackerPanel;
     private int panelRows = -1;
+    private float[] rowBottom;   // how far below the first row's top each row ends
 
     private TMP_Text introTitle;
     private TMP_Text introObjective;
@@ -146,7 +149,7 @@ public class LevelHUD : MonoBehaviour
         if (trackerPanel != null && showing != panelRows)
         {
             panelRows = showing;
-            float tall = HeadingHeight + PanelPad * 2f + (showing > 0 ? (showing - 1) * RowStep + RowHeight : 0f);
+            float tall = HeadingHeight + PanelPad * 2f + (showing > 0 ? rowBottom[showing - 1] : 0f);
             trackerPanel.sizeDelta = new Vector2(TrackerWidth + PanelPad * 2f, tall);
         }
 
@@ -347,36 +350,54 @@ public class LevelHUD : MonoBehaviour
         heading.text = level.Level.name.ToUpper();
         HudBuilder.Stretch(heading.rectTransform, PanelPad, 0f, PanelPad, PanelPad - 2f);
 
+        rowBottom = new float[missions.Length];
+        float top = 0f;
+        float titleWidth = TrackerWidth * 0.74f;
         for (int i = 0; i < missions.Length; i++)
         {
             var box = new GameObject("Mission" + (i + 1), typeof(RectTransform));
             box.transform.SetParent(parent, false);
-            HudBuilder.Pin(box.GetComponent<RectTransform>(),
-                new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(TrackerPosition.x, TrackerPosition.y - i * RowStep),
-                new Vector2(TrackerWidth, RowHeight));
+            RectTransform boxRect = box.GetComponent<RectTransform>();
 
             var row = new MissionRow();
             row.group = box.AddComponent<CanvasGroup>();
             row.group.interactable = false;
             row.group.blocksRaycasts = false;
 
-            // The first row carries the level's name.
+            // Its name: on as many lines as it needs (a long one goes on to the next line, never cut short).
             string goal = missions[i].Describe();
-            TMP_Text title = HudBuilder.CreateText("Goal", box.transform, 11f, TextAlignmentOptions.Left, TitleText);
+            TMP_Text title = HudBuilder.CreateText("Goal", box.transform, 11f, TextAlignmentOptions.TopLeft, TitleText);
             title.fontStyle = FontStyles.Bold;
             title.fontSize = 10f;
-            title.enableWordWrapping = false;
-            title.overflowMode = TextOverflowModes.Ellipsis;
+            title.enableWordWrapping = true;
+            title.overflowMode = TextOverflowModes.Overflow;
             title.text = goal.ToUpper();   // (the level's name heads the panel)
-            HudBuilder.StretchFraction(title.rectTransform, 0f, 0.4f, 0.74f, 1f);
+            int lines = Mathf.Clamp(Mathf.CeilToInt(title.GetPreferredValues(title.text, titleWidth, 0f).y / TitleLine - 0.25f), 1, 4);
+            float titleTall = lines * TitleLine;
+            float tall = titleTall + 6f + BarHeight;
 
-            row.status = HudBuilder.CreateText("Progress", box.transform, 10f, TextAlignmentOptions.Right, DimText);
+            HudBuilder.Pin(boxRect, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(TrackerPosition.x, TrackerPosition.y - top),
+                new Vector2(TrackerWidth, tall));
+            rowBottom[i] = top + tall;
+            top += tall + (RowStep - RowHeight);
+
+            RectTransform tr = title.rectTransform;
+            tr.anchorMin = new Vector2(0f, 1f); tr.anchorMax = new Vector2(0.74f, 1f);
+            tr.pivot = new Vector2(0f, 1f);
+            tr.offsetMin = new Vector2(0f, -titleTall - 2f); tr.offsetMax = new Vector2(0f, 0f);
+
+            row.status = HudBuilder.CreateText("Progress", box.transform, 10f, TextAlignmentOptions.TopRight, DimText);
             row.status.enableWordWrapping = false;
-            HudBuilder.StretchFraction(row.status.rectTransform, 0.74f, 0.4f, 1f, 1f);
+            RectTransform sr = row.status.rectTransform;
+            sr.anchorMin = new Vector2(0.74f, 1f); sr.anchorMax = new Vector2(1f, 1f);
+            sr.pivot = new Vector2(1f, 1f);
+            sr.offsetMin = new Vector2(0f, -TitleLine - 2f); sr.offsetMax = new Vector2(0f, 0f);
 
             var back = HudBuilder.CreateImage("BarBack", box.transform, BarBg);
-            HudBuilder.StretchFraction(back.rectTransform, 0f, 0f, 1f, 0.3f);
+            RectTransform br = back.rectTransform;
+            br.anchorMin = new Vector2(0f, 0f); br.anchorMax = new Vector2(1f, 0f);
+            br.offsetMin = new Vector2(0f, 0f); br.offsetMax = new Vector2(0f, BarHeight);
 
             row.fill = HudBuilder.CreateImage("BarFill", back.transform, BarFill);
             HudBuilder.Stretch(row.fill.rectTransform, 0f, 0f, 0f, 0f);
