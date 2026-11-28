@@ -19,3 +19,8 @@ MonoBehaviour:
   diamond: {fileID: 21300000, guid: 5b00e7a1c0de4a5e9b0a7e11a9a6b005, type: 3}
   vignette: {fileID: 21300000, guid: 5b00e7a1c0de4a5e9b0a7e11a9a6b006, type: 3}
   arrow: {fileID: 21300000, guid: 5b00e7a1c0de4a5e9b0a7e11a9a6b007, type: 3}
+  pollutionGems:
+  - {fileID: 21300000, guid: 0211bd804e62e594ba898408fd429356, type: 3}
+  - {fileID: 21300000, guid: e6556ae021d150a40a680bef168d2310, type: 3}
+  - {fileID: 21300000, guid: 8e39653f911f4ab44b492e607e4d52ca, type: 3}
+  - {fileID: 21300000, guid: 7b02a23f007d1014d9ea1d919251ef2e, type: 3}

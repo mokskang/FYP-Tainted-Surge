@@ -21,6 +21,9 @@ public class UiSprites : ScriptableObject
     [Tooltip("A triangle pointing up.")]
     public Sprite arrow;
 
+    [Tooltip("The gem of each pollution, shown beside its meter: Air, Water, Waste, Soil (in that order).")]
+    public Sprite[] pollutionGems;
+
     private static UiSprites instance;
 
     public static UiSprites Get

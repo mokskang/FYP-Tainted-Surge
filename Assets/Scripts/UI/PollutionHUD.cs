@@ -26,12 +26,13 @@ public class PollutionHUD : MonoBehaviour
     /// switched off and the panel of bars built here is used.
     public static bool UseJars = false;
 
-    private const float PanelWidth = 200f;
+    private const float PanelWidth = 216f;
     private const float PanelPadding = 9f;
     private const float HeaderHeight = 20f;
     private const float RowHeight = 20f;     // spacing between rows
     private const float RowBodyHeight = 16f; // the row's own height
-    private const float LabelWidth = 44f;
+    private const float LabelWidth = 60f;   // the gem and the name
+    private const float GemSize = 14f;
     private const float ValueWidth = 24f;
     private const float BarInset = 2.5f;     // gap above / below the bar inside its row
     private static readonly Vector2 PanelMargin = new Vector2(20f, 20f);
@@ -387,8 +388,24 @@ public class PollutionHUD : MonoBehaviour
             rowRt.anchoredPosition = new Vector2(0f, -(HeaderHeight + i * RowHeight));
             rowRt.sizeDelta = new Vector2(-2f * PanelPadding, RowBodyHeight);
 
+            // Its gem (the picture set in UiSprites), then its name.
+            Sprite[] gems = UiSprites.Get.pollutionGems;
+            float nameAt = 0f;
+            if (gems != null && i < gems.Length && gems[i] != null)
+            {
+                Image gem = HudBuilder.CreateImage("Gem", row.transform, Color.white);
+                gem.sprite = gems[i];
+                gem.preserveAspect = true;
+                gem.raycastTarget = false;
+                RectTransform gr = gem.rectTransform;
+                gr.anchorMin = gr.anchorMax = new Vector2(0f, 0.5f);
+                gr.pivot = new Vector2(0f, 0.5f);
+                gr.anchoredPosition = Vector2.zero;
+                gr.sizeDelta = new Vector2(GemSize, GemSize);
+                nameAt = GemSize + 3f;
+            }
             labels[i] = HudBuilder.CreateText("Label", row.transform, 9.5f, TextAlignmentOptions.Left, DimText);
-            HudBuilder.Stretch(labels[i].rectTransform, 0f, 0f, rowWidth - LabelWidth, 0f);
+            HudBuilder.Stretch(labels[i].rectTransform, nameAt, 0f, rowWidth - LabelWidth, 0f);
             labels[i].text = type.ToString().ToUpper();
             labels[i].fontStyle = FontStyles.Bold;
 
