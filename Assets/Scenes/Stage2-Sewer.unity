@@ -23254,6 +23254,7 @@ GameObject:
   m_Component:
   - component: {fileID: 992244060}
   - component: {fileID: 992244059}
+  - component: {fileID: 992244061}
   m_Layer: 0
   m_Name: NavMesh Surface
   m_TagString: Untagged
@@ -23307,6 +23308,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &992244061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 992244058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35e95dc5ff2b64380880dd7ac5922847, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Size: {x: 18.88099, y: 3.873127, z: 59.42746}
+  m_Center: {x: 30.70707, y: -4.8201714, z: 86.97302}
+  m_Area: 0
+  m_AffectedAgents: ffffffff
 --- !u!4 &1000081466
 Transform:
   m_ObjectHideFlags: 0
