@@ -5,7 +5,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// The card a character's first level opens on, once its title card has lifted: the weapon it was born with -
-/// its picture, its name and what it does. The game waits until the player clicks (or presses Space / Enter).
+/// its picture, its name and what it does. The level does not begin until the player clicks (or presses Space /
+/// Enter): from the moment it loads the game stands still - no weapon fires, no enemy comes.
 /// Shown once for each character each time the game is run.
 public class WeaponIntroCard : MonoBehaviour
 {
@@ -39,29 +40,34 @@ public class WeaponIntroCard : MonoBehaviour
         Weapon weapon = carried is PlayerBoomerang ? Leaf : carried is PlayerFlamethrower ? Flame : carried is PlayerShoot ? Blaster : null;
         if (weapon == null || !shown.Add(weapon.name)) return;
         var go = new GameObject("WeaponIntroCard");
+        // Nothing starts until the card has been clicked away: no weapon fires, no enemy comes.
+        Waiting = true;
+        Time.timeScale = 0f;
         var card = go.AddComponent<WeaponIntroCard>();
+        card.holding = true;
         card.StartCoroutine(Run(card, go, weapon, who.Current.name));
     }
+
+    /// A weapon card is still to be clicked away: the level has not begun (its title card leaves the game standing still).
+    public static bool Waiting { get; private set; }
 
     private bool holding;   // the game is standing still for this card
 
     private void OnDestroy()
     {
         // (the level left while the card was up: the game must not stay frozen)
+        if (holding) Waiting = false;
         if (holding && Time.timeScale == 0f) Time.timeScale = 1f;
     }
 
     private static IEnumerator Run(WeaponIntroCard self, GameObject go, Weapon weapon, string owner)
     {
         // After the level's title card (and whatever opens the first level) has gone.
-        yield return new WaitForSecondsRealtime(0.6f);
-        while (StageTitleCard.Showing || Time.timeScale <= 0f) yield return null;
-        yield return new WaitForSecondsRealtime(0.5f);
-        while (Time.timeScale <= 0f) yield return null;
-
-        float speed = Time.timeScale;
+        yield return null;
+        yield return null;   // (the level's title card, if it has one, is up by now)
+        while (StageTitleCard.Showing) { Time.timeScale = 0f; yield return null; }
+        yield return new WaitForSecondsRealtime(0.15f);
         Time.timeScale = 0f;
-        self.holding = true;
 
         Canvas canvas = HudBuilder.CreateCanvas(go.transform, "WeaponIntro", 70);
         var group = canvas.gameObject.AddComponent<CanvasGroup>();
@@ -137,7 +143,8 @@ public class WeaponIntroCard : MonoBehaviour
         }
 
         self.holding = false;
-        Time.timeScale = speed;
+        Waiting = false;
+        Time.timeScale = 1f;
         Destroy(go);
     }
 
