@@ -605,12 +605,29 @@ public class StoryDirector : MonoBehaviour
 
         CameraFollow.Shake(0.8f, 0.9f);
         Time.timeScale = 0.3f;
-        const float fall = 2.6f;
+        // First it only shakes where it is, harder and harder: something in it is giving way.
+        const float shake = 2.2f;
         float flick = 0f;
+        for (float t = 0f; t < shake; t += Time.unscaledDeltaTime)
+        {
+            float k = t / shake;
+            if (t > 0.9f) Time.timeScale = 1f;
+            if (husk != null)
+            {
+                float shudder = Mathf.Lerp(0.15f, 0.7f, k);
+                husk.transform.position = fell + new Vector3(Random.Range(-shudder, shudder), Random.Range(-shudder, shudder) * 0.3f, Random.Range(-shudder, shudder));
+            }
+            yield return null;
+        }
+        Time.timeScale = 1f;
+        CameraFollow.Shake(0.5f, 0.6f);
+
+        // Then it goes down, slowly, growing small - still trembling, less and less.
+        const float fall = 4.2f;
+        bool sung = false;
         for (float t = 0f; t < fall; t += Time.unscaledDeltaTime)
         {
             float k = t / fall;
-            if (t > 0.9f) Time.timeScale = 1f;
             // The static stutters, more off than on, and is gone by half-way.
             flick -= Time.unscaledDeltaTime;
             if (theVoid != null && flick <= 0f)
@@ -621,17 +638,21 @@ public class StoryDirector : MonoBehaviour
             if (husk != null)
             {
                 Transform h = husk.transform;
-                float shudder = 0.35f * (1f - k);
-                h.position = fell + new Vector3(Random.Range(-shudder, shudder), -6f * k * k, Random.Range(-shudder, shudder));
-                h.localScale = huskSize * Mathf.Lerp(1f, 0.45f, k * k);
+                float shudder = 0.6f * (1f - k);
+                float eased = k * k * (3f - 2f * k);
+                h.position = fell + new Vector3(Random.Range(-shudder, shudder), -6f * eased, Random.Range(-shudder, shudder));
+                h.localScale = huskSize * Mathf.Lerp(1f, 0.3f, eased);
             }
+            // Its last words' music comes in only as the light is about to take everything.
+            if (!sung && k > 0.85f) { sung = true; AudioManager.PlayMusic("JimDefeated"); }
             yield return null;
         }
-        Time.timeScale = 1f;
+        if (!sung) AudioManager.PlayMusic("JimDefeated");
         if (theVoid != null) theVoid.ShowFloor(false);
 
         // ---- 2. the spirit again ----
-        yield return ui.Fade(Color.white, 0f, 1f, 0.2f);
+        yield return ui.Fade(Color.white, 0f, 1f, 0.7f);
+        yield return new WaitForSecondsRealtime(1.3f);   // the white stays a while
         // The ending's first level starts loading now, behind the last words, so nothing waits for it later.
         EndingSequence.Warm();
         HideHud();   // (the hand's "has fallen" and the like, come up since)

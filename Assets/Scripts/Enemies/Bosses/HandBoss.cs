@@ -487,6 +487,10 @@ public class HandBoss : EliteMover
     {
         Vector3 to = Flat(player.position - pos);
         if (to.sqrMagnitude < 0.01f) return;
+        // Standing to one side of the player so that its palm (not its wrist) is on them, it faces straight
+        // past them, not at them: turning to look at them from there would only swing the palm off again, for ever.
+        if (aimSide != 0f && (phase == Phase.Approach || phase == Phase.Stalk || phase == Phase.Attack))
+            to = Quaternion.Euler(0f, -Mathf.Atan2(aimSide, Mathf.Max(0.1f, aimReach)) * Mathf.Rad2Deg, 0f) * to;
         Quaternion want = Quaternion.LookRotation(to, Vector3.up) * Quaternion.Euler(0f, faceYaw, 0f);
         transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnSpeed * dt);
     }
@@ -870,8 +874,7 @@ public class HandBoss : EliteMover
         Defeated = true;
         FourthWall.Mend();
         AudioManager.Play("HandDie", 1f, 0f);
-        AudioManager.StopMusic();
-        AudioManager.PlayMusic("JimDefeated");   // his last words; the ending's own music takes over after
+        AudioManager.StopMusic();   // silence while it shakes and goes down; the story brings its last words' music in as the white comes
         LastPosition = transform.position;
         LastRotation = transform.rotation;
         Release();
