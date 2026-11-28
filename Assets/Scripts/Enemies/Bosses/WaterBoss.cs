@@ -22,7 +22,9 @@ public class WaterBoss : BossBehaviour
 
     [Header("2. Water jet")]
     [Tooltip("Seconds the thin warning jet shows before the real one.")]
-    public float jetWarn = 0.7f;
+    public float jetWarn = 1.2f;
+    [Tooltip("Of that warning, the last this many seconds are the line swelling to the jet's full width - the time to get out of its way.")]
+    public float jetSwell = 0.7f;
     public float jetSeconds = 5f;
     public float jetWidth = 1.4f;
     [Tooltip("Degrees a second it can swing after the player.")]
@@ -40,6 +42,9 @@ public class WaterBoss : BossBehaviour
 
     public Material BubbleWater { get { return WaterFx.Water("bubble", Deep, 0.42f, Foam, new Vector2(0.15f, 0.5f), 5f, 1.6f, 0.07f); } }
     public Material DropWater { get { return WaterFx.Water("drop", Deep, 0.7f, Foam, new Vector2(0f, 1f), 3f, 1.2f); } }
+    /// Where a bubble is about to burst: red, so it can't be missed on the ground.
+    public static readonly Color Danger = new Color(1f, 0.25f, 0.2f);
+    public Material WarningPatch { get { return WaterFx.Water("bubblewarn", new Color(0.8f, 0.1f, 0.08f), 0.42f, new Color(1f, 0.55f, 0.45f), new Vector2(0.1f, 0.06f), 7f, 0f); } }
     public Material PuddleWater { get { return WaterFx.Water("puddle", Deep, 0.45f, Foam, new Vector2(0.12f, 0.08f), 7f, 0f); } }
     private Material JetWater { get { return WaterFx.Water("jet", Deep, 0.78f, Foam, new Vector2(0.2f, -3.2f), 6f, 0.9f, 0.015f, 0f, 0.12f); } }
     private Material JetWarning { get { return WaterFx.Water("jetwarn", Foam, 0.35f, Color.white, new Vector2(0f, -2f), 14f, 0f, 0f, 0f, 0.2f); } }
@@ -102,7 +107,7 @@ public class WaterBoss : BossBehaviour
         transform.rotation = Quaternion.Euler(0f, jetAngle, 0f);
         bool live = t >= jetWarn;
         // It swells from the thin warning line to its full width over the last moment before it starts to hurt.
-        float swell = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(jetWarn - 0.25f, jetWarn + 0.1f, t));
+        float swell = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(jetWarn - jetSwell, jetWarn, t));
         PlaceJet(Mathf.Lerp(0.15f, jetWidth, swell));
         if (live && !jetLive)
         {
@@ -264,11 +269,10 @@ public class WaterBubble : MonoBehaviour
         WaterFx.Wear(go, boss.BubbleWater);
         var b = go.AddComponent<WaterBubble>();
         b.boss = boss; b.fuse = boss.bubbleFuse; b.radius = boss.bubbleRadius;
-        // Where it will burst: a faint wet patch, and ripples running out to its edge, faster and faster.
-        b.ring = BossFx.Disc(at, boss.bubbleRadius, Color.Lerp(c, Color.black, 0.4f), "BubbleWarning", 0.03f);
-        WaterFx.Wear(b.ring, boss.PuddleWater);
-        WaterFx.Opacity(b.ring.GetComponent<Renderer>(), 0.55f);
-        b.ripples = WaterRipples.Create(at, boss.bubbleRadius, WaterBoss.Aqua);
+        // Where it will burst: a red patch, and red ripples running out to its edge, faster and faster.
+        b.ring = BossFx.Disc(at, boss.bubbleRadius, new Color(0.7f, 0.12f, 0.1f), "BubbleWarning", 0.03f);
+        WaterFx.Wear(b.ring, boss.WarningPatch);
+        b.ripples = WaterRipples.Create(at, boss.bubbleRadius, WaterBoss.Danger);
         return b;
     }
 
