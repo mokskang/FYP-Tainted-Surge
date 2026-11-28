@@ -295,6 +295,10 @@ public class SkillUpgradeUI : MonoBehaviour
     private const int KillsPerRecycle = 5;
     private bool recyclingKills;
     private int killsCounted;
+    // Tailwind Lv 5 (Fallen Leaves): every KillsPerLeaf kills lower every pollution by 1.
+    private const int KillsPerLeaf = 10;
+    private bool leafKills;
+    private int leavesCounted;
 
     private void Awake()
     {
@@ -811,6 +815,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Sustainable,
                 group = "Sapling Boomerang",
                 available = BoomerangOn,
+                maxOnly = true,
                 pollution = new[] { Soil(-2) },
                 apply = () =>
                 {
@@ -818,7 +823,17 @@ public class SkillUpgradeUI : MonoBehaviour
                     if (b == null) return;
                     b.damageMultiplier += 0.1f;
                     sproutPicks++;
-                    if (sproutPicks == 3 || sproutPicks == 5) b.count += 1;
+                    if (sproutPicks == 3) b.count += 1;
+                },
+                maxBonus = "Take Root: at its farthest a sapling stops and whirls on the spot for 2 s before it comes back. (Damage +10% and saplings +1 as well.)",
+                maxPollution = new[] { Soil(-2), Water(-2) },
+                applyMax = () =>
+                {
+                    var b = Boomerang();
+                    if (b == null) return;
+                    b.damageMultiplier += 0.1f;   // (the fifth level's own share, given here: this pick gives only what is written on it)
+                    b.count += 1;
+                    b.rootSeconds = 2f;
                 }
             },
             new SkillOption {
@@ -827,8 +842,12 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Sustainable,
                 group = "Sapling Boomerang",
                 available = BoomerangOn,
+                maxOnly = true,
                 pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
-                apply = () => { var b = Boomerang(); if (b != null) b.cooldownMultiplier *= 0.8f; }
+                apply = () => { var b = Boomerang(); if (b != null) b.cooldownMultiplier *= 0.8f; },
+                maxBonus = "Photosynthesis: every sapling caught gives 1 health back.",
+                maxPollution = new[] { Soil(-1), Water(-1), Waste(-1), Air(-3) },
+                applyMax = () => { var b = Boomerang(); if (b != null) b.healOnCatch = 1f; }
             },
             new SkillOption {
                 skillName = "Thorned Leaves",
@@ -836,8 +855,12 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Sustainable,
                 group = "Sapling Boomerang",
                 available = BoomerangOn,
-                pollution = NoPollution,
-                apply = () => { var b = Boomerang(); if (b != null) b.rehitMultiplier *= 0.75f; }
+                maxOnly = true,
+                pollution = new[] { Waste(-2) },
+                apply = () => { var b = Boomerang(); if (b != null) b.rehitMultiplier *= 0.75f; },
+                maxBonus = "Entangle: enemies a sapling hits are slowed by 35% for 3 s.",
+                maxPollution = new[] { Waste(-3) },
+                applyMax = () => { var b = Boomerang(); if (b != null) { b.slowFactor = 0.65f; b.slowSeconds = 3f; } }
             },
             new SkillOption {
                 skillName = "Tailwind",
@@ -845,8 +868,12 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Sustainable,
                 group = "Sapling Boomerang",
                 available = BoomerangOn,
-                pollution = NoPollution,
-                apply = () => { var b = Boomerang(); if (b != null) b.rangeMultiplier += 0.2f; }   // (20% further in the same time: 20% faster too)
+                maxOnly = true,
+                pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
+                apply = () => { var b = Boomerang(); if (b != null) b.rangeMultiplier += 0.2f; },   // (20% further in the same time: 20% faster too)
+                maxBonus = "Fallen Leaves: every 10 kills, all pollution -1.",
+                maxPollution = NoPollution,
+                applyMax = () => { leafKills = true; }
             },
         };
 
@@ -1085,6 +1112,13 @@ public class SkillUpgradeUI : MonoBehaviour
 
     private void OnEnemyKilled(EnemyChase enemy)
     {
+        if (leafKills && PollutionManager.Instance != null)
+        {
+            leavesCounted++;
+            if (leavesCounted % KillsPerLeaf == 0)
+                foreach (PollutionType type in System.Enum.GetValues(typeof(PollutionType)))
+                    PollutionManager.Instance.Add(type, -1f);
+        }
         if (!recyclingKills) return;
 
         killsCounted++;

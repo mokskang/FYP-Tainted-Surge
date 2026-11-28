@@ -56,6 +56,15 @@ public class PlayerBoomerang : MonoBehaviour
     // Thorned Leaves: the wait before the same sapling can hit the same enemy again, x this.
     public float rehitMultiplier = 1f;
 
+    [Header("Lv 5 (set by the skill cards)")]
+    // Take Root: at its farthest a sapling stops there, spinning, for this long before it comes back (0 = off).
+    public float rootSeconds;
+    // Photosynthesis: health given back every time a sapling is caught (0 = off).
+    public float healOnCatch;
+    // Entangle: an enemy hit moves at this share of its speed (1 = off) for slowSeconds.
+    public float slowFactor = 1f;
+    public float slowSeconds = 3f;
+
     public float Range => range * rangeMultiplier * PlayerStats.AreaOf(this);
     public float Cooldown => throwInterval * cooldownMultiplier * PlayerStats.CooldownOf(this);
     public float Damage => damage * damageMultiplier;
@@ -66,6 +75,9 @@ public class PlayerBoomerang : MonoBehaviour
         public Transform body, model;
         public Vector3 from, outDir, pull, last;
         public float t;
+        public bool rooted;        // it has taken root this flight already
+        public float rootLeft;     // seconds it still stands rooted
+        public Vector3 rootAt, rootSlip;   // where it stands; and how far that is from its path, to be made up on the way home
         public readonly Dictionary<EnemyChase, float> hitAt = new Dictionary<EnemyChase, float>();
     }
 
@@ -91,18 +103,43 @@ public class PlayerBoomerang : MonoBehaviour
         for (int i = flying.Count - 1; i >= 0; i--)
         {
             Flight f = flying[i];
+            if (f.rootLeft > 0f)
+            {
+                // Rooted at its farthest: it stays where it is, whirling, hurting what comes near.
+                f.rootLeft -= Time.deltaTime;
+                f.model.Rotate(Vector3.up, 360f * spin * 1.6f * Time.deltaTime, Space.World);
+                Hit(f, f.rootAt, f.rootAt);
+                if (f.rootLeft <= 0f) f.rootSlip = f.rootAt - PointOn(f);   // (the player has moved meanwhile: its way home starts from here)
+                continue;
+            }
+            float before = f.t;
             f.t += Time.deltaTime / Mathf.Max(0.2f, flightSeconds / Mathf.Max(0.1f, speedMultiplier));
+            if (rootSeconds > 0f && !f.rooted && before < 0.5f && f.t >= 0.5f)
+            {
+                f.t = 0.5f;
+                f.rooted = true;
+                f.rootLeft = rootSeconds;
+                f.rootAt = PointOn(f);
+                f.body.position = f.rootAt;
+                f.last = f.rootAt;
+                continue;
+            }
             // each sapling of several is pulled the same way round its own throw
             Vector3 want = flying.Count > 1 ? Quaternion.Euler(0f, 360f * i / flying.Count, 0f) * (pullTo - Hand) + Hand : pullTo;
             f.pull = Vector3.Lerp(f.pull, want, 1f - Mathf.Exp(-pullFollow * Time.deltaTime));
 
             if (f.t >= 1f)
             {
+                if (healOnCatch > 0f)
+                {
+                    var health = GetComponent<PlayerHealth>();
+                    if (health != null && !health.IsDead) health.Heal(healOnCatch);
+                }
                 Destroy(f.body.gameObject);
                 flying.RemoveAt(i);
                 continue;
             }
-            Vector3 at = PointOn(f);
+            Vector3 at = PointOn(f) + f.rootSlip * Mathf.Clamp01((1f - f.t) / 0.5f);
             f.body.position = at;
             f.model.Rotate(Vector3.up, 360f * spin * Time.deltaTime, Space.World);
             Hit(f, f.last, at);
@@ -236,6 +273,7 @@ public class PlayerBoomerang : MonoBehaviour
             if (f.hitAt.TryGetValue(chase, out float when) && Time.time - when < rehitSeconds * rehitMultiplier) continue;
             f.hitAt[chase] = Time.time;
             chase.TakeDamage(amount, knockback);
+            if (slowFactor < 1f && !chase.IsDead) chase.ApplySlow(slowFactor, slowSeconds);
         }
     }
 }
