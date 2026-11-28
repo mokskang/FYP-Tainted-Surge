@@ -32299,8 +32299,8 @@ MonoBehaviour:
   slamClipSeconds: 2.6
   swipeWindow: {x: 0.8, y: 1.25}
   swipeDamage: 22
-  swipeRange: 11
-  swipeHalfAngle: 75
+  swipeRange: 16
+  swipeHalfAngle: 85
   swipeKnockback: 22
   swipeKnockbackSeconds: 0.35
   swipeClipSeconds: 2.6

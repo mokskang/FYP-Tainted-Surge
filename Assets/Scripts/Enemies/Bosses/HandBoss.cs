@@ -98,6 +98,10 @@ public class HandBoss : EliteMover
     [Tooltip("How high the held player is lifted.")]
     public float holdLift = 2.5f;
     public float grabClipSeconds = 2.8f;
+    [Tooltip("For a grab the whole hand comes down, so that the fingers close at this height above the ground (the player's middle) and not over their head.")]
+    public float grabAtHeight = 1f;
+    [Tooltip("How fast it sinks for the grab and rises again, metres a second.")]
+    public float grabSinkSpeed = 14f;
 
     [Header("2 Slam")]
     [Tooltip("The moment the palm hits the ground (Hand_Slam: 0.9 s).")]
@@ -115,9 +119,9 @@ public class HandBoss : EliteMover
     [Tooltip("The sweep hurts between these moments (Hand_Swipe: 0.8 - 1.25 s).")]
     public Vector2 swipeWindow = new Vector2(0.8f, 1.25f);
     public float swipeDamage = 22f;
-    public float swipeRange = 11f;
+    public float swipeRange = 16f;
     [Tooltip("Half the angle of the sweep in front of the hand, degrees.")]
-    public float swipeHalfAngle = 75f;
+    public float swipeHalfAngle = 85f;
     public float swipeKnockback = 22f;
     public float swipeKnockbackSeconds = 0.35f;
     public float swipeClipSeconds = 2.6f;
@@ -144,7 +148,7 @@ public class HandBoss : EliteMover
     public float patchDamage = 9f;
     [Tooltip("Straight type: the orbs come out round the hand, this far from it and this high, then fly at the player one after another.")]
     public float orbRing = 7f;
-    public float orbHeight = 6f;
+    public float orbHeight = 9f;
     public float orbSize = 1.5f;
     [Tooltip("Seconds an orb takes to reach where the player stood when it set off.")]
     public float orbFlight = 0.45f;
@@ -173,6 +177,9 @@ public class HandBoss : EliteMover
     /// Below half its health: quicker, more orbs, and its slams send out a ring.
     public bool Enraged { get { return chase != null && chase.HpRatio <= rageBelow; } }
     private GameObject swipeMark;
+    private float baseY;         // the height it carries itself at
+    private float grabPalmY;     // how far above its root the palm is when the fingers close (measured from the clip)
+    private bool grabMeasured;
     private float orbsHeld;      // seconds the pointing clip has been held still for the orbs
     private UnityEngine.UI.Image holdShade;
     private Phase phase = Phase.Wait;
@@ -267,6 +274,13 @@ public class HandBoss : EliteMover
         grabReach = HandRig.ReachAt(animator, transform, wrist, knuckle, "Hand_Grab", grabCloseAt, Forward, reach);
         slamReach = HandRig.ReachAt(animator, transform, wrist, knuckle, "Hand_Slam", slamLandsAt, Forward, reach);
         aimReach = grabReach;
+        baseY = pos.y;
+        Vector3 palmFromRoot;
+        if (HandRig.PalmOffsetAt(animator, transform, wrist, knuckle, "Hand_Grab", grabCloseAt, out palmFromRoot))
+        {
+            grabMeasured = true;
+            grabPalmY = palmFromRoot.y;
+        }
 
         var p = GameObject.FindGameObjectWithTag("Player");
         if (p != null)
@@ -330,6 +344,12 @@ public class HandBoss : EliteMover
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
         if (playerHealth != null && playerHealth.IsDead) { Release(); return; }
+
+        // For a grab it comes down to the player's own height (and up again with them in its fist, or empty-handed after).
+        float wantY = baseY;
+        if (grabMeasured && attack == 1 && !holding && (phase == Phase.Stalk || (phase == Phase.Attack && t < grabCloseAt + 0.35f)))
+            wantY = Mathf.Min(baseY, GroundY + grabAtHeight - grabPalmY);
+        pos.y = Mathf.MoveTowards(pos.y, wantY, grabSinkSpeed * dt);
 
         t += dt;
         switch (phase)
