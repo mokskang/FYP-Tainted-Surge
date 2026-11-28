@@ -140,6 +140,11 @@ public class EnemyChase : MonoBehaviour
         mover = GetComponent<EliteMover>();
     }
 
+    // Every enemy there is at the moment (each puts itself on and takes itself off).
+    private static readonly System.Collections.Generic.List<EnemyChase> alive = new System.Collections.Generic.List<EnemyChase>();
+    private void OnEnable() { alive.Add(this); }
+    private void OnDisable() { alive.Remove(this); }
+
     private void OnDestroy()
     {
         // .materials below made copies just for this enemy - free them.
@@ -348,19 +353,22 @@ public class EnemyChase : MonoBehaviour
     /// stack into one point; same idea as the 2D project's ComputeSeparation.
     private Vector3 ComputeSeparation()
     {
+        // Every other enemy alive, from the list they keep themselves on (asking the scene for all of them, for
+        // every one of them, every frame, was the dearest thing in a crowded fight).
         Vector3 push = Vector3.zero;
-        var enemies = GameObject.FindGameObjectsWithTag("Enemy");
-
-        foreach (var other in enemies)
+        Vector3 here = transform.position;
+        float minDist = bodyRadius * 2f, minSqr = minDist * minDist;
+        for (int i = 0; i < alive.Count; i++)
         {
-            if (other == gameObject) continue;
-
-            Vector3 diff = transform.position - other.transform.position;
-            diff.y = 0f;
-            float d = diff.magnitude;
-            float minDist = bodyRadius * 2f;
-            if (d > 0.0001f && d < minDist)
-                push += diff.normalized * (minDist - d) * separationStrength;
+            EnemyChase other = alive[i];
+            if (other == this || other == null) continue;
+            Vector3 there = other.transform.position;
+            float dx = here.x - there.x, dz = here.z - there.z;
+            float sqr = dx * dx + dz * dz;
+            if (sqr >= minSqr || sqr <= 0.00000001f) continue;
+            if (!other.CompareTag("Enemy")) continue;   // (one that can't be touched just now: a boss under the ground)
+            float d = Mathf.Sqrt(sqr);
+            push += new Vector3(dx / d, 0f, dz / d) * (minDist - d) * separationStrength;
         }
         return push;
     }
