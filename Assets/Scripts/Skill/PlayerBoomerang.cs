@@ -45,6 +45,8 @@ public class PlayerBoomerang : MonoBehaviour
     public float spin = 3f;
     [Tooltip("Height above the player's feet it flies at.")]
     public float flyHeight = 1f;
+    [Tooltip("How loud its whirr is while it flies (0 = silent).")]
+    [Range(0f, 1f)] public float whirrVolume = 0.55f;
     public Color trailColor = new Color(0.45f, 0.9f, 0.3f, 0.7f);
     public float trailWidth = 0.5f;
 
@@ -84,14 +86,26 @@ public class PlayerBoomerang : MonoBehaviour
     private readonly List<Flight> flying = new List<Flight>();
     private float cooldown = 0.4f;
 
+    private bool whirring;
+
+    /// The leaf's whirr goes on for as long as one is in the air.
+    private void Whirr(bool on)
+    {
+        if (whirring == on) return;
+        whirring = on;
+        if (on) AudioManager.PlayLoop("LeafCopter", whirrVolume); else AudioManager.StopLoop("LeafCopter", 0.2f);
+    }
+
     private void OnDisable()
     {
+        Whirr(false);
         foreach (Flight f in flying) if (f.body != null) Destroy(f.body.gameObject);
         flying.Clear();
     }
 
     private void Update()
     {
+        Whirr(flying.Count > 0);
         if (flying.Count == 0)
         {
             cooldown -= Time.deltaTime;

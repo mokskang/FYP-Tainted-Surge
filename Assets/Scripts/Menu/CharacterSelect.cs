@@ -339,7 +339,7 @@ public class CharacterSelect : MonoBehaviour
     // ---- the entrances' sounds (Resources/Audio/Sfx; a missing one is simply silent) ----
     //   IntroFall    JIJI coming down out of the sky        IntroThud   it hits the ground (and GAGA's last little drop)
     //   IntroBonk    the gun landing on its head            IntroFlame  the flamethrower out of control (a loop)
-    //   IntroCopter  GAGA's leaf whirling (a loop)
+    //   LeafCopter   GAGA's leaf whirling (a loop; the same sound its boomerang makes in the game)
 
     private float heard = -1f;      // the entrance's clock when its sounds were last looked at
     private bool flameSound, copterSound;
@@ -357,7 +357,7 @@ public class CharacterSelect : MonoBehaviour
     private void QuietLoops()
     {
         Loop("IntroFlame", ref flameSound, false, 0f);
-        Loop("IntroCopter", ref copterSound, false, 0f);
+        Loop("LeafCopter", ref copterSound, false, 0f);
     }
 
     private void Animate()
@@ -645,7 +645,7 @@ public class CharacterSelect : MonoBehaviour
         const float drop = 0.16f;
         float hangAt = copterDescend, dropAt = hangAt + copterPause, landAt = dropAt + drop;
         // The leaf is heard for as long as it whirls: down, away and round again.
-        Loop("IntroCopter", ref copterSound, t < landAt + 0.25f + (copterReturns ? copterFly * 0.85f : copterFly * 0.5f), 0.8f);
+        Loop("LeafCopter", ref copterSound, t < landAt + 0.25f + (copterReturns ? copterFly * 0.85f : copterFly * 0.5f), 0.8f);
         if (Passing(landAt)) AudioManager.Play("IntroThud", 0.5f, 0.04f);
 
         // How high the feet are.
