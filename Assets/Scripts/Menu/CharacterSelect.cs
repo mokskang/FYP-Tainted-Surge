@@ -652,7 +652,7 @@ public class CharacterSelect : MonoBehaviour
         const float drop = 0.16f;
         float hangAt = copterDescend, dropAt = hangAt + copterPause, landAt = dropAt + drop;
         // The leaf is heard for as long as it whirls: down, away and round again.
-        Loop("LeafCopter", ref copterSound, t < landAt + 0.25f + (copterReturns ? copterFly * 0.85f : copterFly * 0.5f), 0.5f);
+        Loop("LeafCopter", ref copterSound, t < landAt + 0.25f + (copterReturns ? copterFly * 0.85f : copterFly * 0.5f), 0.4f);
         if (Passing(landAt)) AudioManager.Play("IntroThud", 0.5f, 0.04f);
 
         // How high the feet are.
