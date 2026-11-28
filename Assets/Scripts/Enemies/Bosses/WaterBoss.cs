@@ -31,8 +31,12 @@ public class WaterBoss : BossBehaviour
     public float jetDamageMult = 0.4f;
 
     // The colours everything of its is made in: its pollution's own, lightened; and a pale foam.
-    private Color Deep { get { return Color.Lerp(color, new Color(0.1f, 0.35f, 0.3f), 0.25f); } }
-    private Color Foam { get { return Color.Lerp(color, Color.white, 0.75f); } }
+    // (the boss's own blue-green: a deep teal body, pale aqua where the light catches it)
+    public static readonly Color Teal = new Color(0.07f, 0.45f, 0.44f);
+    public static readonly Color Aqua = new Color(0.62f, 0.95f, 0.88f);
+    public static readonly Color Mist = new Color(0.3f, 0.78f, 0.72f);
+    private Color Deep { get { return Teal; } }
+    private Color Foam { get { return Aqua; } }
 
     public Material BubbleWater { get { return WaterFx.Water("bubble", Deep, 0.42f, Foam, new Vector2(0.15f, 0.5f), 5f, 1.6f, 0.07f); } }
     public Material DropWater { get { return WaterFx.Water("drop", Deep, 0.7f, Foam, new Vector2(0f, 1f), 3f, 1.2f); } }
@@ -158,7 +162,7 @@ public class WaterBoss : BossBehaviour
         main.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, 0.7f);
         main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.5f, speed);
         main.startSize = new ParticleSystem.MinMaxCurve(0.2f, 0.5f);
-        main.startColor = new ParticleSystem.MinMaxGradient(Color.Lerp(color, Color.white, 0.4f), Foam);
+        main.startColor = new ParticleSystem.MinMaxGradient(Mist, Foam);
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.gravityModifier = 1.8f;
         main.maxParticles = 160;
@@ -211,7 +215,7 @@ public class WaterBoss : BossBehaviour
         BossFx.HurtPlayerWithin(player, at, bubbleRadius, Damage * bubbleDamageMult);
 
         // It bursts: a ring of spray along the ground, a spout straight up, and a puddle where it stood.
-        Color drop = Color.Lerp(color, Color.white, 0.45f);
+        Color drop = Mist;
         WaterFx.Splash(at + Vector3.up * 0.2f, drop, 46, 11f, 0f, 0.45f);
         WaterFx.Splash(at + Vector3.up * 0.3f, Foam, 26, 13f, 1f, 0.5f);
         WaterPuddle.Create(at, bubbleRadius * 1.05f, 2.6f, PuddleWater);
@@ -254,7 +258,7 @@ public class WaterBubble : MonoBehaviour
 
     public static WaterBubble Create(Vector3 at, WaterBoss boss)
     {
-        Color c = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Water), Color.white, 0.4f);
+        Color c = WaterBoss.Mist;
         GameObject go = BossFx.Ball(at, 0.2f, c, "WaterBubble");
         // A see-through ball of water whose surface wobbles, with a bright edge.
         WaterFx.Wear(go, boss.BubbleWater);
@@ -264,7 +268,7 @@ public class WaterBubble : MonoBehaviour
         b.ring = BossFx.Disc(at, boss.bubbleRadius, Color.Lerp(c, Color.black, 0.4f), "BubbleWarning", 0.03f);
         WaterFx.Wear(b.ring, boss.PuddleWater);
         WaterFx.Opacity(b.ring.GetComponent<Renderer>(), 0.55f);
-        b.ripples = WaterRipples.Create(at, boss.bubbleRadius, Color.Lerp(c, Color.white, 0.5f));
+        b.ripples = WaterRipples.Create(at, boss.bubbleRadius, WaterBoss.Aqua);
         return b;
     }
 
