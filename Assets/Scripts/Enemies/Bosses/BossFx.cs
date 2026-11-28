@@ -4,6 +4,9 @@ using UnityEngine;
 /// from plain primitives in the boss's pollution colour for now.
 public static class BossFx
 {
+    /// The colour of a plain warning on the ground: here something is about to hit.
+    public static readonly Color WarningRed = new Color(0.9f, 0.1f, 0.08f);
+
     /// A flat disc lying on the ground at 'at' (no collider).
     public static GameObject Disc(Vector3 at, float radius, Color color, string name = "BossDisc", float height = 0.06f)
     {

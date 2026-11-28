@@ -31,8 +31,8 @@ public class AirBoss : BossBehaviour
 
     [Header("Haze (how the two attacks look)")]
     [Tooltip("The spiral's fog: thin, so the lanes between its arms and what stands in it can still be seen.")]
-    public Color fogColorA = new Color(0.68f, 0.82f, 0.25f, 0.3f);
-    public Color fogColorB = new Color(0.8f, 0.72f, 0.32f, 0.22f);
+    public Color fogColorA = new Color(0.55f, 0.78f, 0.12f, 0.5f);
+    public Color fogColorB = new Color(0.74f, 0.62f, 0.16f, 0.4f);
     [Tooltip("The shots: thicker and brighter than the fog - they are what has to be dodged.")]
     public Color shotColorA = new Color(0.6f, 1f, 0.1f, 0.9f);
     public Color shotColorB = new Color(0.95f, 0.9f, 0.2f, 0.8f);

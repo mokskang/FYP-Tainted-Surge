@@ -68,7 +68,7 @@ public class SoilBoss : BossBehaviour
         {
             marked = true;
             spot = OnGround(player.position);
-            mark = BossFx.Disc(spot, eruptRadius, Color.Lerp(color, Color.black, 0.5f), "BurrowWarning");
+            mark = BossFx.Disc(spot, eruptRadius, BossFx.WarningRed, "BurrowWarning");
         }
         if (t < up) return false;
 
