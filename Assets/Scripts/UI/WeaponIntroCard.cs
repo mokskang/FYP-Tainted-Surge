@@ -26,7 +26,7 @@ public class WeaponIntroCard : MonoBehaviour
     private static readonly Weapon Leaf = new Weapon {
         name = "Sapling Boomerang",
         line = "Thrown out to its limit, then home from the side the pointer is on.",
-        note = "\"Come back safe, little one.\"",
+        note = "\"Don't get hurt, please....\"",
         color = new Color(0.6f, 1f, 0.5f) };
 
     private static readonly HashSet<string> shown = new HashSet<string>();
