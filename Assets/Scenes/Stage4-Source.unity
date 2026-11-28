@@ -46860,6 +46860,16 @@ PrefabInstance:
       propertyPath: m_Name
       value: SourceCoreBall
       objectReference: {fileID: 0}
+    - target: {fileID: 5989603893596376899, guid: 94bbe76dea437844e961bd01a6583490,
+        type: 3}
+      propertyPath: glowStrength
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5989603893596376899, guid: 94bbe76dea437844e961bd01a6583490,
+        type: 3}
+      propertyPath: lightStrength
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 6364863551075227014, guid: 94bbe76dea437844e961bd01a6583490,
         type: 3}
       propertyPath: m_LocalPosition.x
