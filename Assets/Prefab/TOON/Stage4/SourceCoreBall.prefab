@@ -94,8 +94,8 @@ MonoBehaviour:
   bobSeconds: 4
   spin: 12
   glow: {r: 0.75, g: 1, b: 0.15, a: 1}
-  glowStrength: 0.55
+  glowStrength: 0.35
   pulse: 0.3
   pulseSeconds: 2.6
-  lightStrength: 2.2
+  lightStrength: 1.1
   lightRange: 16

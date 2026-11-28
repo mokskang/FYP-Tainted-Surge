@@ -116,6 +116,7 @@ public class LevelPurify
                 case "PoolLight":
                 case "SourceCore":
                 case "SourceCoreBall":
+                case "SourceCoreBase":
                     p.AddHide(t.gameObject);
                     break;
             }

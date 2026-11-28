@@ -17,12 +17,12 @@ public class SourceBall : MonoBehaviour
     [Header("Glow")]
     [ColorUsage(false, true)] public Color glow = new Color(0.75f, 1f, 0.15f);
     [Tooltip("How strongly its surface shines (0 = not at all; above 1 the model's own texture starts to wash out).")]
-    public float glowStrength = 0.55f;
+    public float glowStrength = 0.35f;
     [Tooltip("It breathes: brighter and dimmer by this share, this many seconds a breath.")]
     [Range(0f, 0.9f)] public float pulse = 0.3f;
     public float pulseSeconds = 2.6f;
     [Tooltip("The light it throws on what is round it (0 = none), and how far that reaches.")]
-    public float lightStrength = 2.2f;
+    public float lightStrength = 1.1f;
     public float lightRange = 16f;
 
     private Vector3 home;
