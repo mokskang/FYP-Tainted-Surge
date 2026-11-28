@@ -142,10 +142,22 @@ public class HandBoss : EliteMover
     public float patchWarning = 0.9f;
     public float patchLife = 2.5f;
     public float patchDamage = 9f;
+    [Tooltip("Straight type: the orbs come out round the hand, this far from it and this high, then fly at the player one after another.")]
+    public float orbRing = 7f;
+    public float orbHeight = 6f;
+    public float orbSize = 1.5f;
+    [Tooltip("Seconds an orb takes to reach where the player stood when it set off.")]
+    public float orbFlight = 0.45f;
+    [Tooltip("How wide an orb bursts where it lands.")]
+    public float orbBurst = 2.2f;
     [Tooltip("The bone the orb gathers on (found by name anywhere under the hand).")]
     public string fingertipBone = "Index_Tip";
 
     public static readonly Color EnergyColor = new Color(0.85f, 0.55f, 1f);
+    public static readonly Color EnergyDeep = new Color(0.22f, 0.06f, 0.42f);
+    /// Dark energy: the water's own look, in purple.
+    public static Material EnergyLook { get { return WaterFx.Water("handorb", EnergyDeep, 0.8f, EnergyColor, new Vector2(0.25f, 0.6f), 5f, 1.8f, 0.06f); } }
+    private readonly System.Collections.Generic.List<HandOrb> waiting = new System.Collections.Generic.List<HandOrb>();
     private static readonly Color WarnColor = new Color(1f, 0.35f, 0.35f);
 
     private enum Phase { Wait, Approach, Stalk, Attack, Rest }
@@ -228,6 +240,7 @@ public class HandBoss : EliteMover
     {
         Release();
         ClearMarks();
+        DropOrbs();
         if (orb != null) Destroy(orb);
         if (promptCanvas != null) Destroy(promptCanvas.gameObject);
         if (Instance == this) Instance = null;
@@ -474,6 +487,7 @@ public class HandBoss : EliteMover
     {
         ClearMarks();
         if (orb != null) { Destroy(orb); orb = null; }
+        DropOrbs();
         Go(Phase.Rest);
         if (animator != null) animator.speed = 1.8f;   // the idle breathing, faster: panting
     }
@@ -616,18 +630,29 @@ public class HandBoss : EliteMover
         // The orb grows on the fingertip.
         if (t >= gatherWindow.x && t < fireWindow.y)
         {
-            if (orb == null) orb = BossFx.Ball(tip, 0.1f, EnergyColor, "EnergyOrb");
+            if (orb == null) { orb = BossFx.Ball(tip, 0.1f, EnergyColor, "EnergyOrb"); WaterFx.Wear(orb, EnergyLook); }
             float grown = Mathf.Clamp01((t - gatherWindow.x) / Mathf.Max(0.01f, gatherWindow.y - gatherWindow.x));
             orb.transform.position = tip;
             orb.transform.localScale = Vector3.one * Mathf.Lerp(0.2f, 2.2f, grown);
         }
         else if (orb != null) { Destroy(orb); orb = null; }
 
+        // Straight type: its orbs come out one by one in a ring round the hand while it gathers, and hang there.
+        int count = Mathf.Max(1, volleys * 2);
+        if (Enraged) count = Mathf.CeilToInt(count * rageOrbMult);
+        if (!groundType && t >= gatherWindow.x && t < fireWindow.x)
+        {
+            float grown = Mathf.Clamp01((t - gatherWindow.x) / Mathf.Max(0.01f, gatherWindow.y - gatherWindow.x));
+            int out_ = Mathf.Min(count, 1 + Mathf.FloorToInt(grown * count));
+            while (waiting.Count < out_)
+                waiting.Add(HandOrb.Create(this, 360f * waiting.Count / count, orbRing, orbHeight, orbSize));
+        }
+
         // Firing: the shots are shared out evenly over the fire window.
         if (t >= fireWindow.x)
         {
-            int total = groundType ? patches : volleys;
-            if (Enraged) total = Mathf.CeilToInt(total * rageOrbMult);
+            int total = groundType ? patches : count;
+            if (groundType && Enraged) total = Mathf.CeilToInt(total * rageOrbMult);
             float span = Mathf.Max(0.01f, fireWindow.y - fireWindow.x);
             int due = Mathf.Min(total, 1 + Mathf.FloorToInt((t - fireWindow.x) / span * total));
             while (fired < due)
@@ -645,6 +670,16 @@ public class HandBoss : EliteMover
     private void FireVolley(Vector3 tip)
     {
         AudioManager.Play("HandOrb", 0.8f);
+        // The next of the orbs hanging round it goes for where the player stands now.
+        if (waiting.Count > 0)
+        {
+            HandOrb next = waiting[0];
+            waiting.RemoveAt(0);
+            Vector3 to = player.position;
+            to.y = GroundY;
+            if (next != null) next.Launch(to, orbFlight, orbBurst, orbDamage + (Enraged ? 2f : 0f));
+            return;
+        }
         Vector3 from = tip;
         from.y = GroundY + 0.8f;
         Vector3 aim = Flat(player.position - from);
@@ -676,6 +711,16 @@ public class HandBoss : EliteMover
         animator.speed = 1f;
         animator.SetTrigger(trigger);
     }
+
+    /// Orbs that never set off go out.
+    private void DropOrbs()
+    {
+        foreach (HandOrb o in waiting) if (o != null) Destroy(o.gameObject);
+        waiting.Clear();
+    }
+
+    /// The middle of the ring its orbs hang in.
+    public Vector3 OrbCentre { get { Vector3 c = pos; c.y = GroundY; return c; } }
 
     private void ClearMarks()
     {
@@ -895,5 +940,83 @@ public class HandWave : MonoBehaviour
         mesh.SetTriangles(tris, 0);
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
+    }
+}
+
+/// One of the hand's orbs of dark energy: it comes out in the ring round the hand and hangs there, turning slowly
+/// with the others; sent off, it flies straight at a spot on the ground (marked while it flies) and bursts there.
+public class HandOrb : MonoBehaviour
+{
+    private HandBoss hand;
+    private float angle, ring, height, size, age;
+    private bool flying;
+    private Vector3 from, to;
+    private float flight, burst, damage, flown;
+    private GameObject mark;
+
+    public static HandOrb Create(HandBoss hand, float angle, float ring, float height, float size)
+    {
+        GameObject go = BossFx.Ball(hand.OrbCentre, 0.05f, HandBoss.EnergyColor, "DarkOrb");
+        WaterFx.Wear(go, HandBoss.EnergyLook);
+        var o = go.AddComponent<HandOrb>();
+        o.hand = hand; o.angle = angle; o.ring = ring; o.height = height; o.size = size;
+        o.Hang();
+        return o;
+    }
+
+    public void Launch(Vector3 at, float seconds, float radius, float hurt)
+    {
+        flying = true;
+        from = transform.position;
+        to = at;
+        flight = Mathf.Max(0.05f, seconds); burst = radius; damage = hurt; flown = 0f;
+        transform.localScale = Vector3.one * size;
+        mark = BossFx.Disc(to, burst, BossFx.WarningRed, "OrbMark", 0.04f);
+        // a streak behind it
+        var tail = gameObject.AddComponent<TrailRenderer>();
+        tail.time = 0.18f;
+        tail.startWidth = size * 0.7f;
+        tail.endWidth = 0f;
+        tail.startColor = new Color(HandBoss.EnergyColor.r, HandBoss.EnergyColor.g, HandBoss.EnergyColor.b, 0.8f);
+        tail.endColor = new Color(HandBoss.EnergyDeep.r, HandBoss.EnergyDeep.g, HandBoss.EnergyDeep.b, 0f);
+        tail.sharedMaterial = Resources.Load<Material>("ShardTrail");
+        tail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+    }
+
+    private void Hang()
+    {
+        if (hand == null) return;
+        Vector3 at = hand.OrbCentre + Quaternion.Euler(0f, angle + age * 25f, 0f) * Vector3.forward * ring;
+        at.y += height + Mathf.Sin(age * 2.2f + angle) * 0.35f;
+        transform.position = at;
+        // it swells out of nothing as it comes
+        transform.localScale = Vector3.one * size * Mathf.SmoothStep(0f, 1f, age / 0.3f);
+    }
+
+    private void Update()
+    {
+        age += Time.deltaTime;
+        if (!flying)
+        {
+            if (hand == null) { Destroy(gameObject); return; }
+            Hang();
+            return;
+        }
+
+        flown += Time.deltaTime / flight;
+        float k = Mathf.Clamp01(flown);
+        transform.position = Vector3.Lerp(from, to, k * k);   // gathering speed all the way down
+        if (k < 1f) return;
+
+        if (mark != null) Destroy(mark);
+        var p = GameObject.FindGameObjectWithTag("Player");
+        if (p != null) BossFx.HurtPlayerWithin(p.transform, to, burst, damage);
+        WaterFx.Splash(to + Vector3.up * 0.2f, HandBoss.EnergyColor, 14, 7f, 0.5f, 0.3f);
+        Destroy(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        if (mark != null) Destroy(mark);
     }
 }
