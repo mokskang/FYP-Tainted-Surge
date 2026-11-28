@@ -40,8 +40,6 @@ public class CharacterSelect : MonoBehaviour
         [Tooltip("The weapon, moved on its own.")]
         public Transform weapon;
         public Intro intro;
-        [Tooltip("Optional: different models for the weapon (children of Weapon), the first the one shown. V on the page swaps between them, to compare.")]
-        public Transform[] looks;
         [Tooltip("The glow coming off the weapon (the game's own aura effect). Empty: none.")]
         public GameObject glow;
         [Tooltip("The spotlight's colour while this character is on.")]
@@ -158,8 +156,8 @@ public class CharacterSelect : MonoBehaviour
     [Tooltip("How far off the ground it stops and hangs, and for how long.")]
     public float copterHover = 0.45f;
     public float copterPause = 0.7f;
-    [Tooltip("How far above the top of its head the sapling whirls.")]
-    public float copterGap = 0.1f;
+    [Tooltip("How far above the top of its head (Body Height) the leaf whirls; below 0 = lower.")]
+    public float copterGap = -0.3f;
     [Tooltip("Degrees a second the sapling whirls.")]
     public float copterSpin = 1300f;
     [Tooltip("Seconds the sapling takes to fly off (and round again).")]
@@ -290,8 +288,7 @@ public class CharacterSelect : MonoBehaviour
 
         Entry e = characters[index];
         if (nameLabel != null) nameLabel.text = e.name;
-        if (infoLabel != null) infoLabel.text = e.description + (e.looks != null && e.looks.Length > 1 ? "\n[V] compare weapon models" : "");
-        ShowLook(e);
+        if (infoLabel != null) infoLabel.text = e.description;
         AudioManager.Play("CharacterSwitch", 0.8f, 0f);
         clock = 0f;
         turned = 0f;
@@ -309,31 +306,10 @@ public class CharacterSelect : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Next();
         else if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Previous();
 
-        if (Input.GetKeyDown(KeyCode.V) && characters != null && index < characters.Length)
-        {
-            Entry now = characters[index];
-            if (now.looks != null && now.looks.Length > 1)
-            {
-                look = (look + 1) % now.looks.Length;
-                Play(index);   // (its entrance again, with the other model)
-                return;
-            }
-        }
-
         Drag();
         Spot(Time.unscaledDeltaTime * lightChange);
         clock += Time.unscaledDeltaTime;
         Animate();
-    }
-
-    private int look;
-
-    /// Of a weapon with several models, only the one picked is shown.
-    private void ShowLook(Entry e)
-    {
-        if (e.looks == null || e.looks.Length == 0) return;
-        for (int i = 0; i < e.looks.Length; i++)
-            if (e.looks[i] != null) e.looks[i].gameObject.SetActive(i == look % e.looks.Length);
     }
 
     /// Holding the mouse down on the picture and dragging turns the character.
@@ -835,7 +811,6 @@ public class CharacterSelect : MonoBehaviour
             bodyRest[i] = PoseOf(characters[i].body);
             weaponRest[i] = PoseOf(characters[i].weapon);
         }
-        foreach (Entry e in characters) ShowLook(e);
     }
 
     private static Pose PoseOf(Transform t)
