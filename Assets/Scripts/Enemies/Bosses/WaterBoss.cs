@@ -28,9 +28,9 @@ public class WaterBoss : BossBehaviour
     public float jetSeconds = 7f;
     public float jetWidth = 1.4f;
     [Tooltip("Degrees a second it swings after the player by the end of the jet. While it only warns it doesn't follow at all (it is aimed once, where the player stood); once it fires it starts to follow, slowly, and gets faster and faster up to this.")]
-    public float jetTurnSpeed = 70f;
+    public float jetTurnSpeed = 80f;
     [Tooltip("Share of that speed it has the moment it starts to fire.")]
-    [Range(0f, 1f)] public float jetTurnStart = 0.5714f;   // 40 degrees a second
+    [Range(0f, 1f)] public float jetTurnStart = 0.5f;   // 40 degrees a second
     [Tooltip("Damage per touch (four times a second), x its touch damage.")]
     public float jetDamageMult = 0.4f;
 

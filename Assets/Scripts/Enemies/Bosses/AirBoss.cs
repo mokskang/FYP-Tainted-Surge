@@ -24,6 +24,8 @@ public class AirBoss : BossBehaviour
     public int volleys = 3;
     public float volleyEvery = 1.5f;
     public int shotsPerVolley = 3;
+    [Tooltip("Shots added with every volley after the first (3, 4, 5).")]
+    public int shotsMorePerVolley = 1;
     public float fanAngle = 16f;
     public float shotSpeed = 8f;
     public float speedUpPerVolley = 1.5f;
@@ -111,9 +113,10 @@ public class AirBoss : BossBehaviour
         {
             Vector3 aim = toPlayer.sqrMagnitude > 0.0001f ? toPlayer.normalized : transform.forward;
             float speed = shotSpeed * Mathf.Pow(speedUpPerVolley, fired);
-            for (int i = 0; i < shotsPerVolley; i++)
+            int shots = shotsPerVolley + shotsMorePerVolley * fired;
+            for (int i = 0; i < shots; i++)
             {
-                float off = shotsPerVolley > 1 ? (i - (shotsPerVolley - 1) * 0.5f) * fanAngle : 0f;
+                float off = shots > 1 ? (i - (shots - 1) * 0.5f) * fanAngle : 0f;
                 // A knot of thick haze (it leaves its own wisp behind, so the shot's usual trail of puffs is off).
                 BossShot shot = BossShot.Fire(OnGround(transform.position) + Vector3.up * 0.8f, Turn(aim, off), speed, 0.45f, Damage * shotDamageMult, ArenaRadius * 2.2f, color, 0f, "ToxicShot");
                 HazeBall.Attach(shot.gameObject, 0.75f, shotColorA, shotColorB);

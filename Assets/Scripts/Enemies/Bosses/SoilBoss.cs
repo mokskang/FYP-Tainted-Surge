@@ -12,7 +12,7 @@ public class SoilBoss : BossBehaviour
     [Tooltip("Seconds under the ground before it comes up.")]
     public float underSeconds = 1.6f;
     [Tooltip("Seconds before coming up that the spot is fixed and marked.")]
-    public float warnSeconds = 1f;
+    public float warnSeconds = 0.7f;
     public float eruptRadius = 4f;
     public float eruptDamageMult = 1.5f;
     public float pitRadius = 3.2f;
@@ -22,8 +22,12 @@ public class SoilBoss : BossBehaviour
 
     [Header("2. Triple charge")]
     public int charges = 3;
-    public float chargeWindUp = 0.45f;
-    public float chargeSpeedMult = 7f;
+    public float chargeWindUp = 0.55f;
+    [Tooltip("For this long at the end of the wind-up its line is fixed: the warning stops following the player.")]
+    public float chargeAimLock = 0.25f;
+    [Tooltip("How wide the warning strip along its path is.")]
+    public float chargeWarnWidth = 3f;
+    public float chargeSpeedMult = 7.5f;
     public float chargeDistance = 24f;
     public float chargeRest = 0.3f;
     public float chargeDamageMult = 1.5f;
@@ -182,11 +186,15 @@ public class SoilBoss : BossBehaviour
         stageTime += Time.deltaTime;
         if (stage == 0)
         {
-            self.TurnToward(toPlayer);
+            // It takes aim, then its line is fixed for the last moment: the red strip shows where it will go.
+            if (stageTime < chargeWindUp - chargeAimLock || lane == null)
+                chargeDir = toPlayer.sqrMagnitude > 0.0001f ? toPlayer.normalized : Flat(transform.forward).normalized;
+            self.TurnToward(chargeDir);
             float k = Mathf.Clamp01(stageTime / chargeWindUp);
             transform.localScale = baseScale * Mathf.Lerp(1f, 1.2f, k);
+            ShowLane(Mathf.Clamp01(stageTime / Mathf.Max(0.05f, chargeWindUp - chargeAimLock)));
             if (stageTime < chargeWindUp) return false;
-            chargeDir = toPlayer.sqrMagnitude > 0.0001f ? toPlayer.normalized : transform.forward;
+            if (lane != null) Destroy(lane);
             travelled = 0f;
             self.contactDamage = baseDamage * chargeDamageMult;
             stage = 1;
@@ -214,8 +222,33 @@ public class SoilBoss : BossBehaviour
         return done >= charges;
     }
 
+    private GameObject lane;
+
+    /// The red strip along the charge's path, from the boss as far as it will go (or the fence), growing out to its length.
+    private void ShowLane(float grown)
+    {
+        if (lane == null)
+        {
+            lane = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            lane.name = "ChargeWarning";
+            var col = lane.GetComponent<Collider>();
+            if (col != null) Destroy(col);
+            BossFx.Paint(lane, BossFx.WarningRed);
+        }
+        Vector3 from = OnGround(transform.position);
+        // how far along this line the fence is
+        Vector3 rel = Flat(from - ArenaCenter);
+        float along = Vector3.Dot(rel, chargeDir);
+        float reach = -along + Mathf.Sqrt(Mathf.Max(0f, along * along - rel.sqrMagnitude + ArenaRadius * ArenaRadius));
+        float length = Mathf.Min(chargeDistance, reach) * Mathf.Lerp(0.15f, 1f, Mathf.SmoothStep(0f, 1f, grown));
+        lane.transform.position = from + chargeDir * (length * 0.5f) + Vector3.up * 0.04f;
+        lane.transform.rotation = Quaternion.LookRotation(chargeDir, Vector3.up);
+        lane.transform.localScale = new Vector3(chargeWarnWidth, 0.04f, length);
+    }
+
     protected override void End(int act)
     {
+        if (lane != null) Destroy(lane);
         Rolling = false;
         transform.localScale = baseScale;
         self.contactDamage = baseDamage;
@@ -224,6 +257,7 @@ public class SoilBoss : BossBehaviour
     private void OnDestroy()
     {
         if (mark != null) Destroy(mark);
+        if (lane != null) Destroy(lane);
     }
 }
 
