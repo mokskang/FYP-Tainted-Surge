@@ -19,7 +19,9 @@ public class WasteBoss : BossBehaviour
 
     [Header("2. Scrap burst")]
     public int directions = 8;
-    public float scrapSpeed = 16f;
+    public float scrapSpeed = 23f;
+    [Tooltip("The scrap's size: the mud ball's model, x this of the size it has in its prefab.")]
+    public float scrapSize = 0.45f;
     public float scrapDamageMult = 0.8f;
     [Tooltip("Seconds it gathers itself before the burst.")]
     public float burstWindUp = 0.6f;
@@ -41,7 +43,7 @@ public class WasteBoss : BossBehaviour
             if (thrown < heaps && t >= thrown * heapEvery + 0.3f && player != null)
             {
                 Vector3 to = OnGround(player.position);
-                GameObject warn = BossFx.Disc(to, heapRadius, Color.Lerp(color, Color.black, 0.45f), "HeapWarning");
+                GameObject warn = BossFx.Disc(to, heapRadius, BossFx.WarningRed, "HeapWarning");
                 Destroy(warn, heapFlight);
                 // What is thrown is the ball of mud (Resources/Boss/BossMudBall), tumbling; a plain blob without it.
                 GameObject ball = Resources.Load<GameObject>("Boss/BossMudBall");
@@ -63,8 +65,20 @@ public class WasteBoss : BossBehaviour
         {
             burst = true;
             float first = Random.Range(0f, 360f);
+            GameObject ball = Resources.Load<GameObject>("Boss/BossMudBall");
             for (int i = 0; i < directions; i++)
-                BossShot.Fire(OnGround(transform.position) + Vector3.up * 0.8f, Turn(Vector3.forward, first + 360f * i / directions), scrapSpeed, 0.4f, Damage * scrapDamageMult, ArenaRadius * 2.2f, Color.Lerp(color, Color.gray, 0.4f), 0f, "Scrap");
+            {
+                BossShot shot = BossShot.Fire(OnGround(transform.position) + Vector3.up * 0.8f, Turn(Vector3.forward, first + 360f * i / directions), scrapSpeed, 0.4f, Damage * scrapDamageMult, ArenaRadius * 2.2f, Color.Lerp(color, Color.gray, 0.4f), 0f, "Scrap");
+                if (ball == null) continue;
+                // The same ball of mud that is thrown, smaller, tumbling: carried by the shot in place of its plain sphere.
+                var plain = shot.GetComponent<Renderer>();
+                if (plain != null) plain.enabled = false;
+                GameObject look = Instantiate(ball, shot.transform.position, ball.transform.rotation);
+                look.name = "ScrapBall";
+                look.transform.localScale = ball.transform.localScale * scrapSize;
+                look.transform.SetParent(shot.transform, true);
+                look.AddComponent<Tumble>();
+            }
         }
         return t >= burstWindUp + 0.5f;
     }

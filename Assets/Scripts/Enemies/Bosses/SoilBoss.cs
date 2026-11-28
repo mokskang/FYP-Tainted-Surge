@@ -23,7 +23,7 @@ public class SoilBoss : BossBehaviour
     [Header("2. Triple charge")]
     public int charges = 3;
     public float chargeWindUp = 0.45f;
-    public float chargeSpeedMult = 6.5f;
+    public float chargeSpeedMult = 7f;
     public float chargeDistance = 24f;
     public float chargeRest = 0.3f;
     public float chargeDamageMult = 1.5f;
@@ -69,6 +69,14 @@ public class SoilBoss : BossBehaviour
             marked = true;
             spot = OnGround(player.position);
             mark = BossFx.Disc(spot, eruptRadius, BossFx.WarningRed, "BurrowWarning");
+            markFull = mark.transform.localScale;
+        }
+        // The warning grows from a spot to its full size as the moment comes: it is coming up, right there.
+        if (mark != null)
+        {
+            float grown = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(up - warnSeconds, up - 0.08f, t));
+            float wide = Mathf.Lerp(0.12f, 1f, grown);
+            mark.transform.localScale = new Vector3(markFull.x * wide, markFull.y, markFull.z * wide);
         }
         if (t < up) return false;
 
@@ -162,6 +170,8 @@ public class SoilBoss : BossBehaviour
         gameObject.tag = under ? "Untagged" : "Enemy";
         self.contactDamage = under ? 0f : baseDamage;
     }
+
+    private Vector3 markFull;
 
     /// It is charging right now: BossGait rolls the body like a boulder.
     public bool Rolling { get; private set; }

@@ -31,8 +31,8 @@ public class AirBoss : BossBehaviour
 
     [Header("Haze (how the two attacks look)")]
     [Tooltip("The spiral's fog: thin, so the lanes between its arms and what stands in it can still be seen.")]
-    public Color fogColorA = new Color(0.55f, 0.78f, 0.12f, 0.5f);
-    public Color fogColorB = new Color(0.74f, 0.62f, 0.16f, 0.4f);
+    public Color fogColorA = new Color(0.42f, 0.66f, 0.06f, 0.8f);
+    public Color fogColorB = new Color(0.62f, 0.5f, 0.08f, 0.7f);
     [Tooltip("The shots: thicker and brighter than the fog - they are what has to be dodged.")]
     public Color shotColorA = new Color(0.6f, 1f, 0.1f, 0.9f);
     public Color shotColorB = new Color(0.95f, 0.9f, 0.2f, 0.8f);
@@ -81,7 +81,14 @@ public class AirBoss : BossBehaviour
                     BossZone zone = BossZone.Create(at, puffRadius, spiralSeconds - t, Color.Lerp(color, new Color(0.6f, 0.9f, 0.2f), 0.5f), Damage * fogDamageMult, 1f, "AcidFog", 1.2f);
                     var solid = zone.GetComponent<Renderer>();
                     if (solid != null) solid.enabled = false;
-                    if (fog == null) fog = HazeField.Create("AcidSpiralHaze", fogColorA, fogColorB);
+                    if (fog == null)
+                    {
+                        fog = HazeField.Create("AcidSpiralHaze", fogColorA, fogColorB);
+                        // Thick and low, so where it lies reads as a shape on the ground.
+                        fog.puffsPerSpot = 4.5f;
+                        fog.height = new Vector2(0.3f, 1.1f);
+                        fog.puffSize = new Vector2(2f, 2.7f);
+                    }
                     fog.Add(at, puffRadius, spiralSeconds - t);
                 }
             holds = t < spiralGrowSeconds;       // stands still while the arms grow

@@ -22,15 +22,15 @@ public class WaterBoss : BossBehaviour
 
     [Header("2. Water jet")]
     [Tooltip("Seconds the thin warning jet shows before the real one.")]
-    public float jetWarn = 1.2f;
+    public float jetWarn = 0.8f;
     [Tooltip("Of that warning, the last this many seconds are the line swelling to the jet's full width - the time to get out of its way.")]
-    public float jetSwell = 0.7f;
+    public float jetSwell = 0.5f;
     public float jetSeconds = 5f;
     public float jetWidth = 1.4f;
     [Tooltip("Degrees a second it swings after the player by the end of the jet. While it only warns it doesn't follow at all (it is aimed once, where the player stood); once it fires it starts to follow, slowly, and gets faster and faster up to this.")]
     public float jetTurnSpeed = 60f;
     [Tooltip("Share of that speed it has the moment it starts to fire.")]
-    [Range(0f, 1f)] public float jetTurnStart = 0.1f;
+    [Range(0f, 1f)] public float jetTurnStart = 0.3334f;   // 20 degrees a second
     [Tooltip("Damage per touch (four times a second), x its touch damage.")]
     public float jetDamageMult = 0.4f;
 
