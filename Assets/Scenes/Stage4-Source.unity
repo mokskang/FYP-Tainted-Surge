@@ -27185,7 +27185,7 @@ MonoBehaviour:
   ambushCount: 40
   ambushTriggerDistance: 14
   ambushRing: {x: 6, y: 13}
-  testStartInVoid: 0
+  testStartInVoid: 1
   testStartAtAltar: 0
   testJimDefeated: 0
   testPlayEnding: 0
@@ -32278,6 +32278,19 @@ MonoBehaviour:
   moveSpeed: 9
   approachTime: 2.5
   turnSpeed: 220
+  catchUpSeconds: 0.9
+  stalkSeconds: 1.1
+  lockBefore: 0.75
+  rageBelow: 0.5
+  rageRestTime: 1.5
+  rageOrbMult: 1.5
+  rageMoreOrbs: 2
+  waveSpeed: 6
+  waveReach: 30
+  waveDamage: 16
+  waveGaps: 4
+  waveGapAngle: 45
+  waveHold: 0.6
   dashSpeed: 26
   grabTrackUntil: 0.8
   grabCloseAt: 1.05
@@ -32289,6 +32302,14 @@ MonoBehaviour:
   holdSeconds: 5
   holdLift: 2.5
   grabClipSeconds: 2.8
+  holdViewBack: 9
+  holdViewUp: 1.5
+  grabAtHeight: 1
+  grabRight: 0
+  grabMaxTilt: 50
+  grabMaxSink: 0.6
+  grabTiltSpeed: 110
+  grabSinkSpeed: 6
   slamLandsAt: 0.9
   slamDamage: 30
   slamInnerRadius: 4.5
@@ -32319,6 +32340,15 @@ MonoBehaviour:
   patchWarning: 0.9
   patchLife: 2.5
   patchDamage: 9
+  orbRing: 7
+  orbHeight: 9
+  orbSize: 1.5
+  orbFlight: 0.45
+  orbInterval: 0.3
+  orbCount: 12
+  orbScatter: 7
+  aimedEvery: 3
+  orbBurst: 2.2
   fingertipBone: Index_Tip
 --- !u!4 &1779000013 stripped
 Transform:
