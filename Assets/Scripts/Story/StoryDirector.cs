@@ -241,6 +241,9 @@ public class StoryDirector : MonoBehaviour
         // ... and the game's screens are put away until then.
         var screens = HideHud();
 
+        // Its own music from here to the fight (the level's fades out under it).
+        AudioManager.PlayMusic("JimAbsorb");
+
         yield return new WaitForSecondsRealtime(1.2f);
 
         // ---- 1. the altar's power ----
@@ -349,7 +352,7 @@ public class StoryDirector : MonoBehaviour
         // The hand that is fought waits (switched off) in the void: it must not begin before all this is over.
         HandBoss boss = FindObjectOfType<HandBoss>(true);
         if (boss != null) boss.gameObject.SetActive(false);
-        theVoid.Enter(player);
+        theVoid.Enter(player, false);   // (the scene's music carries on; the fight's comes when it begins)
         theVoid.ShowFloor(false);
         CameraFollow.Release();
 
@@ -493,6 +496,7 @@ public class StoryDirector : MonoBehaviour
         // In the dark: the player back on their feet, the floor of static on, the hand that is fought in its place.
         if (player != null) PlayerMove.Teleport(player, new Vector3(ground.x, restY, ground.z));
         theVoid.ShowFloor(true);
+        AudioManager.PlayMusic("FinalBoss");
         foreach (Renderer r in hidden)
             if (r != null) r.enabled = true;
         foreach (MonoBehaviour part in silenced)

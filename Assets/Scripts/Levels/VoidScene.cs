@@ -64,9 +64,10 @@ public class VoidScene : MonoBehaviour
     }
 
     /// Takes the player out of the map and into the void.
-    public void Enter(Transform who)
+    /// ('music' off: the fight's music is left to whoever calls - the story starts it when its scene there is over)
+    public void Enter(Transform who, bool music = true)
     {
-        AudioManager.PlayMusic("FinalBoss");
+        if (music) AudioManager.PlayMusic("FinalBoss");
         if (hideOnEnter != null)
             foreach (GameObject go in hideOnEnter)
                 if (go != null) go.SetActive(false);
