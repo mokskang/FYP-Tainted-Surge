@@ -396,7 +396,7 @@ public class PauseMenu : MonoBehaviour
         var taken = new List<SkillUpgradeUI.SkillOption>();
         if (ui != null && ui.AllSkills != null)
             foreach (var s in ui.AllSkills)
-                if (s.level > 0 && !(s.pair != null && s.pair.sustainable == s)) taken.Add(s);
+                if (s.level > 0 && !(IsPair(s) && s.pair.sustainable == s)) taken.Add(s);
 
         while (rows.Count < taken.Count)
         {
@@ -415,7 +415,7 @@ public class PauseMenu : MonoBehaviour
 
     private static void FillRow(PauseSkillRow row, SkillUpgradeUI.SkillOption s, SkillUpgradeUI ui)
     {
-        string name = s.pair != null ? s.pair.fast.skillName + " / " + s.pair.sustainable.skillName : s.skillName;
+        string name = IsPair(s) ? s.pair.fast.skillName + " / " + s.pair.sustainable.skillName : s.skillName;
         if (row.nameText != null) row.nameText.text = name;
         row.title = name + "  " + (s.IsMaxed ? "MAX" : "Lv " + s.level);
         row.description = Describe(s);
@@ -428,7 +428,7 @@ public class PauseMenu : MonoBehaviour
         if (row.icon != null)
         {
             Sprite icon = ui.IconFor(ui.IconNameAt(s, s.level));   // its diamond once it is at Lv 5
-            if (icon == null && s.pair != null) icon = ui.IconFor(s.pair.sustainable.skillName);
+            if (icon == null && IsPair(s)) icon = ui.IconFor(s.pair.sustainable.skillName);
             row.icon.sprite = icon;
             row.icon.enabled = icon != null;
         }
@@ -443,8 +443,8 @@ public class PauseMenu : MonoBehaviour
         foreach (var s in ui.AllSkills)
         {
             if (s.level <= 0) continue;
-            if (s.pair != null && s.pair.sustainable == s) continue; // the pair is listed once, under its Fast half
-            string name = s.pair != null ? s.pair.fast.skillName + " / " + s.pair.sustainable.skillName : s.skillName;
+            if (IsPair(s) && s.pair.sustainable == s) continue; // the pair is listed once, under its Fast half
+            string name = IsPair(s) ? s.pair.fast.skillName + " / " + s.pair.sustainable.skillName : s.skillName;
             string level = s.IsMaxed ? "MAX" : "Lv " + s.level;
             sb.Append(name).Append("  ").Append(level);
             if (s.chosenBranch != null) sb.Append(" > ").Append(s.chosenBranch.branchName);
@@ -458,7 +458,7 @@ public class PauseMenu : MonoBehaviour
     public static string Describe(SkillUpgradeUI.SkillOption s)
     {
         var sb = new StringBuilder();
-        if (s.pair != null)
+        if (IsPair(s))
         {
             sb.Append("<b>").Append(s.pair.fast.skillName).Append(":</b> ").AppendLine(s.pair.fast.description);
             sb.Append("<b>").Append(s.pair.sustainable.skillName).Append(":</b> ").Append(s.pair.sustainable.description);
@@ -470,10 +470,18 @@ public class PauseMenu : MonoBehaviour
         else if (s.IsMaxed)
         {
             // A pair's bonus comes from the half picked at Lv 5; both are listed.
-            string bonus = s.pair != null ? JoinBonus(s.pair.fast, s.pair.sustainable) : s.maxBonus;
+            string bonus = IsPair(s) ? JoinBonus(s.pair.fast, s.pair.sustainable) : s.maxBonus;
             if (!string.IsNullOrEmpty(bonus)) sb.Append("\n\n<b>MAX:</b> ").Append(bonus);
         }
         return sb.ToString();
+    }
+
+    /// A real Fast / Sustainable pair: two halves that level together and are listed as one. (The skills
+    /// of a weapon's group also carry a 'pair' - whichever two were last drawn onto one card - but each of
+    /// those is a skill of its own, with its own level, and is listed by itself.)
+    public static bool IsPair(SkillUpgradeUI.SkillOption s)
+    {
+        return s != null && s.pair != null && s.pair.sharedLevel;
     }
 
     private static string JoinBonus(SkillUpgradeUI.SkillOption a, SkillUpgradeUI.SkillOption b)

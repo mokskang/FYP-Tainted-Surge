@@ -41,7 +41,11 @@ public class PauseLook : MonoBehaviour
         public Image icon, edge;
         public Image[] pips;
         public PauseTile hover;
+        public TMP_Text halves;   // "1/2" on a pair: which of its two halves is showing
     }
+
+    // Which half of each pair is showing (the second when true); kept from one pause to the next.
+    private readonly Dictionary<SkillUpgradeUI.SkillOption, bool> second = new Dictionary<SkillUpgradeUI.SkillOption, bool>();
 
     public static PauseLook Build(PauseMenu menu)
     {
@@ -102,6 +106,11 @@ public class PauseLook : MonoBehaviour
         detailText = Text("Text", detail, 9.5f, TextAlignmentOptions.TopLeft, Soft, false);
         detailText.enableWordWrapping = true;
         detailText.overflowMode = TextOverflowModes.Ellipsis;
+        // A long description shrinks to fit the box rather than running out of it.
+        detailText.enableAutoSizing = true;
+        detailText.fontSizeMin = 6.5f;
+        detailText.fontSizeMax = 9.5f;
+        detailTitle.overflowMode = TextOverflowModes.Ellipsis;
         Place(detailText.rectTransform, 10f, -24f, wide - 20f, 42f);
 
         // Bottom: the buttons.
@@ -143,7 +152,7 @@ public class PauseLook : MonoBehaviour
         var taken = new List<SkillUpgradeUI.SkillOption>();
         if (ui != null && ui.AllSkills != null)
             foreach (var s in ui.AllSkills)
-                if (s.level > 0 && !(s.pair != null && s.pair.sustainable == s)) taken.Add(s);   // a pair once, under its Fast half
+                if (s.level > 0 && !(PauseMenu.IsPair(s) && s.pair.sustainable == s)) taken.Add(s);   // a pair once, under its Fast half
 
         skillsHeading.text = "SKILLS  <color=#B8C2C7>" + taken.Count + "</color>";
         while (tiles.Count < taken.Count) tiles.Add(MakeTile(tiles.Count));
@@ -218,6 +227,9 @@ public class PauseLook : MonoBehaviour
                 new Vector2((i - (tile.pips.Length - 1) * 0.5f) * 8f, 8f), new Vector2(5.5f, 5.5f));
         }
 
+        tile.halves = Text("Halves", box, 7f, TextAlignmentOptions.TopRight, Soft, true);
+        HudBuilder.Stretch(tile.halves.rectTransform, 0f, 0f, 4f, 2f);
+
         tile.hover = back.gameObject.AddComponent<PauseTile>();
         tile.hover.grows = box;
         return tile;
@@ -225,10 +237,18 @@ public class PauseLook : MonoBehaviour
 
     private void Fill(Tile tile, SkillUpgradeUI.SkillOption s, SkillUpgradeUI ui)
     {
+        // A pair shows one of its two halves at a time (both would not fit, and read as one muddle):
+        // clicking the tile switches to the other.
+        bool pair = PauseMenu.IsPair(s);
+        bool other = false;
+        if (pair) second.TryGetValue(s, out other);
+        SkillUpgradeUI.SkillOption shown = pair ? (other ? s.pair.sustainable : s.pair.fast) : s;
+
         // Its icon: the branch's once one was taken, its diamond at Lv 5, otherwise its own.
-        Sprite icon = s.chosenBranch != null ? ui.IconFor(s.chosenBranch.branchName) : null;
-        if (icon == null) icon = ui.IconFor(ui.IconNameAt(s, s.level));
-        if (icon == null && s.pair != null) icon = ui.IconFor(s.pair.sustainable.skillName);
+        Sprite icon = shown.chosenBranch != null ? ui.IconFor(shown.chosenBranch.branchName) : null;
+        if (icon == null) icon = ui.IconFor(ui.IconNameAt(shown, shown.level));
+        if (icon == null) icon = ui.IconFor(shown.skillName);
+        if (icon == null && pair) icon = ui.IconFor((other ? s.pair.fast : s.pair.sustainable).skillName);
         tile.icon.sprite = icon;
         tile.icon.enabled = icon != null;
 
@@ -237,10 +257,21 @@ public class PauseLook : MonoBehaviour
         tile.edge.color = maxed ? new Color(Gold.r, Gold.g, Gold.b, 0.85f) : new Color(1f, 1f, 1f, 0.16f);
         for (int i = 0; i < tile.pips.Length; i++)
             tile.pips[i].color = i < s.level ? lit : new Color(1f, 1f, 1f, 0.14f);
+        tile.halves.text = pair ? (other ? "2/2" : "1/2") : "";
 
-        string name = s.pair != null ? s.pair.fast.skillName + " / " + s.pair.sustainable.skillName : s.skillName;
-        string heading = name + "   " + (maxed ? "MAX" : "Lv " + s.level) + (s.chosenBranch != null ? "   >  " + s.chosenBranch.branchName : "");
-        string text = PauseMenu.Describe(s).Replace("\n\n", "   ").Replace("\n", "   ");
+        string heading = shown.skillName + "   " + (maxed ? "MAX" : "Lv " + s.level)
+                       + (shown.chosenBranch != null ? "   >  " + shown.chosenBranch.branchName : "")
+                       + (pair ? "      <color=#8FA0A6>click for " + (other ? s.pair.fast : s.pair.sustainable).skillName + "</color>" : "");
+        string text;
+        if (pair)
+        {
+            // This half only: what it does, and what it adds at the top level.
+            text = shown.description;
+            if (maxed && shown.chosenBranch != null) text += "   <b>" + shown.chosenBranch.branchName + ":</b> " + shown.chosenBranch.description;
+            else if (maxed && !string.IsNullOrEmpty(shown.maxBonus)) text += "   <b>MAX:</b> " + shown.maxBonus;
+        }
+        else text = PauseMenu.Describe(s).Replace("\n\n", "   ").Replace("\n", "   ");
+
         Color normal = tile.edge.color;
         tile.hover.enter = () =>
         {
@@ -254,6 +285,15 @@ public class PauseLook : MonoBehaviour
             tile.edge.color = normal;
             Idle();
         };
+        tile.hover.click = null;
+        if (pair)
+            tile.hover.click = () =>
+            {
+                second[s] = !other;
+                AudioManager.Click();
+                Fill(tile, s, ui);            // the other half, on the same tile...
+                tile.hover.enter();           // ... and in the box, since the mouse is on it
+            };
     }
 
     // ---------- pieces ----------
@@ -302,9 +342,15 @@ public class PauseLook : MonoBehaviour
 }
 
 /// A skill tile of the pause screen under the mouse: tells PauseLook, and swells a little.
-public class PauseTile : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class PauseTile : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
-    public System.Action enter, exit;
+    public System.Action enter, exit, click;
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (click != null) click();
+    }
+
     public RectTransform grows;
     private bool over;
 
