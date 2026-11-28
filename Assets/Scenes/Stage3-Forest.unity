@@ -4087,7 +4087,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4302602037421699682, guid: aa4f125b9e9e80c40a1f6e64bbfe9053, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1996200009}
   m_SourcePrefab: {fileID: 100100000, guid: aa4f125b9e9e80c40a1f6e64bbfe9053, type: 3}
 --- !u!1 &234978862
 GameObject:
@@ -20377,7 +20380,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1000000000000000001, guid: 62f4054fafcc49ceabc3ba9a6f3b0815, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1996200006}
   m_SourcePrefab: {fileID: 100100000, guid: 62f4054fafcc49ceabc3ba9a6f3b0815, type: 3}
 --- !u!1 &1026244352
 GameObject:
@@ -22125,6 +22131,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1746792937}
+  - component: {fileID: 1996200003}
   m_Layer: 0
   m_Name: Rocks
   m_TagString: Untagged
@@ -23517,6 +23524,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1999937112}
+  - component: {fileID: 1996200001}
   m_Layer: 0
   m_Name: PollutionSources
   m_TagString: Untagged
@@ -28333,6 +28341,7 @@ GameObject:
   - component: {fileID: 1303331954}
   - component: {fileID: 1303331959}
   - component: {fileID: 1303331960}
+  - component: {fileID: 1996200007}
   m_Layer: 0
   m_Name: River
   m_TagString: Untagged
@@ -42306,6 +42315,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1371261509}
+  - component: {fileID: 1996200002}
   m_Layer: 0
   m_Name: Trees
   m_TagString: Untagged
@@ -47007,6 +47017,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1791000060}
+  - component: {fileID: 1996200004}
   m_Layer: 0
   m_Name: Mountains
   m_TagString: Untagged
@@ -60715,3 +60726,146 @@ SceneRoots:
   - {fileID: 234148429}
   - {fileID: 1790000002}
   - {fileID: 1584384060}
+--- !u!114 &1996200001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1126671335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
+--- !u!114 &1996200002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1734526120}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
+--- !u!114 &1996200003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1099424179}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
+--- !u!114 &1996200004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1791000059}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
+--- !u!1 &1996200005 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1000000000000000001, guid: 62f4054fafcc49ceabc3ba9a6f3b0815, type: 3}
+  m_PrefabInstance: {fileID: 1025278989}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1996200006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1996200005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
+--- !u!114 &1996200007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1303331953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
+--- !u!1 &1996200008 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4302602037421699682, guid: aa4f125b9e9e80c40a1f6e64bbfe9053, type: 3}
+  m_PrefabInstance: {fileID: 234148429}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1996200009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1996200008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
