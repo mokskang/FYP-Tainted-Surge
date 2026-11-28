@@ -30,8 +30,19 @@ public class WaterBoss : BossBehaviour
     [Tooltip("Damage per touch (four times a second), x its touch damage.")]
     public float jetDamageMult = 0.4f;
 
+    // The colours everything of its is made in: its pollution's own, lightened; and a pale foam.
+    private Color Deep { get { return Color.Lerp(color, new Color(0.1f, 0.35f, 0.3f), 0.25f); } }
+    private Color Foam { get { return Color.Lerp(color, Color.white, 0.75f); } }
+
+    public Material BubbleWater { get { return WaterFx.Water("bubble", Deep, 0.42f, Foam, new Vector2(0.15f, 0.5f), 5f, 1.6f, 0.07f); } }
+    public Material DropWater { get { return WaterFx.Water("drop", Deep, 0.7f, Foam, new Vector2(0f, 1f), 3f, 1.2f); } }
+    public Material PuddleWater { get { return WaterFx.Water("puddle", Deep, 0.45f, Foam, new Vector2(0.12f, 0.08f), 7f, 0f); } }
+    private Material JetWater { get { return WaterFx.Water("jet", Deep, 0.78f, Foam, new Vector2(0.2f, -3.2f), 6f, 0.9f, 0.015f, 0f, 0.12f); } }
+    private Material JetWarning { get { return WaterFx.Water("jetwarn", Foam, 0.35f, Color.white, new Vector2(0f, -2f), 14f, 0f, 0f, 0f, 0.2f); } }
+
     private int made;
     private GameObject jet;
+    private ParticleSystem nozzle, impact;
     private float jetAngle, jetTick;
 
     protected override void Begin(int act)
@@ -39,11 +50,14 @@ public class WaterBoss : BossBehaviour
         if (act == 1) { made = 0; return; }
         Vector3 d = player != null ? Flat(player.position - transform.position) : transform.forward;
         jetAngle = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-        jet = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        // A round stream (a cylinder lying along its way) of flowing water; thin and pale while it only warns.
+        jet = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         jet.name = "WaterJet";
         var col = jet.GetComponent<Collider>();
         if (col != null) Destroy(col);
         BossFx.Paint(jet, Color.Lerp(color, Color.white, 0.5f));
+        WaterFx.Wear(jet, JetWarning);
+        jetLive = false;
         jetTick = 0f;
         PlaceJet(0.15f);
     }
@@ -55,8 +69,9 @@ public class WaterBoss : BossBehaviour
         Vector3 dir = Turn(Vector3.forward, jetAngle);
         Vector3 from = OnGround(transform.position) + Vector3.up * 0.7f;
         jet.transform.position = from + dir * (JetLength * 0.5f);
-        jet.transform.rotation = Quaternion.Euler(0f, jetAngle, 0f);
-        jet.transform.localScale = new Vector3(width, Mathf.Min(width, 0.6f), JetLength);
+        // (a cylinder stands along its own Y: laid down along the jet's way; its length is twice its Y scale)
+        jet.transform.rotation = Quaternion.Euler(0f, jetAngle, 0f) * Quaternion.Euler(90f, 0f, 0f);
+        jet.transform.localScale = new Vector3(width, JetLength * 0.5f, Mathf.Min(width, 0.9f));
     }
 
     protected override bool Tick(int act, Vector3 toPlayer, float distance, ref bool holds)
@@ -82,7 +97,16 @@ public class WaterBoss : BossBehaviour
         }
         transform.rotation = Quaternion.Euler(0f, jetAngle, 0f);
         bool live = t >= jetWarn;
-        PlaceJet(live ? jetWidth : 0.15f);
+        // It swells from the thin warning line to its full width over the last moment before it starts to hurt.
+        float swell = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(jetWarn - 0.25f, jetWarn + 0.1f, t));
+        PlaceJet(Mathf.Lerp(0.15f, jetWidth, swell));
+        if (live && !jetLive)
+        {
+            jetLive = true;
+            WaterFx.Wear(jet, JetWater);
+            CameraFollow.Shake(0.2f, 0.3f);
+        }
+        JetSpray(live);
 
         if (live && player != null)
         {
@@ -101,25 +125,120 @@ public class WaterBoss : BossBehaviour
         return t >= jetWarn + jetSeconds;
     }
 
-    protected override void End(int act)
+    private bool jetLive;
+
+    /// Water flying off where the jet leaves the boss, and where it breaks on the arena's fence.
+    private void JetSpray(bool live)
+    {
+        if (!live) return;
+        Vector3 dir = Turn(Vector3.forward, jetAngle);
+        Vector3 from = OnGround(transform.position) + Vector3.up * 0.7f;
+        if (nozzle == null) nozzle = Spray("JetNozzle", 60f, 9f);
+        if (impact == null) impact = Spray("JetImpact", 80f, 7f);
+        nozzle.transform.position = from + dir * 1.2f;
+        nozzle.transform.rotation = Quaternion.LookRotation(dir + Vector3.up * 0.25f);
+
+        // Where it ends: at the fence along its way (or at its full length).
+        Vector3 toCentre = Flat(ArenaCenter - from);
+        float along = Vector3.Dot(toCentre, dir);
+        float side = (toCentre - dir * along).sqrMagnitude;
+        float reach = ArenaRadius * ArenaRadius > side ? along + Mathf.Sqrt(ArenaRadius * ArenaRadius - side) : JetLength;
+        reach = Mathf.Clamp(reach, 2f, JetLength);
+        impact.transform.position = from + dir * reach;
+        impact.transform.rotation = Quaternion.LookRotation(Vector3.up - dir * 0.6f);
+    }
+
+    private ParticleSystem Spray(string sprayName, float perSecond, float speed)
+    {
+        var go = new GameObject(sprayName);
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = ps.main;
+        main.loop = true;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, 0.7f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.5f, speed);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.2f, 0.5f);
+        main.startColor = new ParticleSystem.MinMaxGradient(Color.Lerp(color, Color.white, 0.4f), Foam);
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.gravityModifier = 1.8f;
+        main.maxParticles = 160;
+        var emission = ps.emission;
+        emission.rateOverTime = perSecond;
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 32f;
+        shape.radius = jetWidth * 0.4f;
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var gradient = new Gradient();
+        gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                         new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+        fade.color = gradient;
+        var rend = go.GetComponent<ParticleSystemRenderer>();
+        Material drop = Resources.Load<Material>("PurifySparkle");
+        if (drop != null) rend.sharedMaterial = drop;
+        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        ps.Play();
+        return ps;
+    }
+
+    private void StopJet()
     {
         if (jet != null) Destroy(jet);
+        // (the sprays stop and their last drops fall)
+        foreach (ParticleSystem spray in new[] { nozzle, impact })
+        {
+            if (spray == null) continue;
+            spray.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            Destroy(spray.gameObject, 1f);
+        }
+        nozzle = impact = null;
+    }
+
+    protected override void End(int act)
+    {
+        StopJet();
     }
 
     private void OnDestroy()
     {
-        if (jet != null) Destroy(jet);
+        StopJet();
     }
 
     /// The bubble 'at' has burst.
     public void Burst(Vector3 at)
     {
         BossFx.HurtPlayerWithin(player, at, bubbleRadius, Damage * bubbleDamageMult);
+
+        // It bursts: a ring of spray along the ground, a spout straight up, and a puddle where it stood.
+        Color drop = Color.Lerp(color, Color.white, 0.45f);
+        WaterFx.Splash(at + Vector3.up * 0.2f, drop, 46, 11f, 0f, 0.45f);
+        WaterFx.Splash(at + Vector3.up * 0.3f, Foam, 26, 13f, 1f, 0.5f);
+        WaterPuddle.Create(at, bubbleRadius * 1.05f, 2.6f, PuddleWater);
+        CameraFollow.Shake(0.18f, 0.2f);
+
         float first = Random.Range(0f, 360f);
         for (int i = 0; i < droplets; i++)
         {
             Vector3 to = at + Turn(Vector3.forward, first + 360f * i / droplets) * dropletReach;
-            SludgeBlob.Launch(at + Vector3.up * 0.5f, to, 0.55f, 2f, dropletRadius, Damage * dropletDamageMult, null, Color.Lerp(color, Color.white, 0.4f), null);
+            SludgeBlob blob = SludgeBlob.Launch(at + Vector3.up * 0.5f, to, 0.55f, 2f, dropletRadius, Damage * dropletDamageMult, null, Color.Lerp(color, Color.white, 0.4f), null);
+            // Each drop: a bead of water with a thin tail, a little splash and a small puddle where it comes down.
+            WaterFx.Wear(blob.gameObject, DropWater);
+            var tail = blob.gameObject.AddComponent<TrailRenderer>();
+            tail.time = 0.22f;
+            tail.startWidth = 0.32f;
+            tail.endWidth = 0f;
+            tail.startColor = new Color(drop.r, drop.g, drop.b, 0.8f);
+            tail.endColor = new Color(drop.r, drop.g, drop.b, 0f);
+            tail.sharedMaterial = Resources.Load<Material>("ShardTrail");
+            tail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Material puddle = PuddleWater;
+            float small = dropletRadius;
+            blob.onLand = spot =>
+            {
+                WaterFx.Splash(spot + Vector3.up * 0.15f, drop, 12, 6f, 0.35f, 0.3f);
+                WaterPuddle.Create(spot, small, 1.6f, puddle);
+            };
         }
     }
 }
@@ -131,13 +250,21 @@ public class WaterBubble : MonoBehaviour
     private float age, fuse, radius;
     private GameObject ring;
 
+    private WaterRipples ripples;
+
     public static WaterBubble Create(Vector3 at, WaterBoss boss)
     {
         Color c = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Water), Color.white, 0.4f);
         GameObject go = BossFx.Ball(at, 0.2f, c, "WaterBubble");
+        // A see-through ball of water whose surface wobbles, with a bright edge.
+        WaterFx.Wear(go, boss.BubbleWater);
         var b = go.AddComponent<WaterBubble>();
         b.boss = boss; b.fuse = boss.bubbleFuse; b.radius = boss.bubbleRadius;
-        b.ring = BossFx.Disc(at, boss.bubbleRadius, Color.Lerp(c, Color.black, 0.4f), "BubbleWarning");
+        // Where it will burst: a faint wet patch, and ripples running out to its edge, faster and faster.
+        b.ring = BossFx.Disc(at, boss.bubbleRadius, Color.Lerp(c, Color.black, 0.4f), "BubbleWarning", 0.03f);
+        WaterFx.Wear(b.ring, boss.PuddleWater);
+        WaterFx.Opacity(b.ring.GetComponent<Renderer>(), 0.55f);
+        b.ripples = WaterRipples.Create(at, boss.bubbleRadius, Color.Lerp(c, Color.white, 0.5f));
         return b;
     }
 
@@ -145,9 +272,15 @@ public class WaterBubble : MonoBehaviour
     {
         age += Time.deltaTime;
         float k = Mathf.Clamp01(age / fuse);
-        transform.localScale = Vector3.one * Mathf.Lerp(0.4f, radius * 1.6f, k);
+        // It swells in fits rather than evenly, and strains just before it goes.
+        float fits = 1f + 0.06f * Mathf.Sin(age * 22f) * k;
+        float strain = k > 0.85f ? 1f + 0.12f * (k - 0.85f) / 0.15f : 1f;
+        float size = Mathf.Lerp(0.4f, radius * 1.6f, Mathf.SmoothStep(0f, 1f, k)) * fits * strain;
+        transform.localScale = new Vector3(size, size * (1f - 0.08f * Mathf.Sin(age * 15f) * k), size);
+        if (ripples != null) ripples.urgency = k;
         if (age < fuse) return;
         if (ring != null) Destroy(ring);
+        if (ripples != null) Destroy(ripples.gameObject);
         if (boss != null) boss.Burst(transform.position);
         Destroy(gameObject);
     }
@@ -155,5 +288,6 @@ public class WaterBubble : MonoBehaviour
     private void OnDestroy()
     {
         if (ring != null) Destroy(ring);
+        if (ripples != null) Destroy(ripples.gameObject);
     }
 }

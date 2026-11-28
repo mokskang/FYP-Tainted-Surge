@@ -10,7 +10,8 @@ public class WasteBoss : BossBehaviour
     public int heaps = 4;
     public float heapEvery = 0.5f;
     public float heapFlight = 0.9f;
-    public float heapRadius = 1.5f;
+    [Tooltip("How wide the landing's warning and its hit are, in metres - about the heap model's own half width.")]
+    public float heapRadius = 2.9f;
     public float heapDamageMult = 1.2f;
     public float heapSeconds = 6f;
     [Tooltip("The thrown ball's size, x the size it has in its prefab.")]
@@ -51,7 +52,8 @@ public class WasteBoss : BossBehaviour
                     blob.gameObject.AddComponent<Tumble>();
                 }
                 else blob.transform.localScale = Vector3.one * 1.4f;
-                blob.onLand = at => TrashHeap.Create(at, heapRadius * 0.8f, heapSeconds, color);
+                // The heap keeps the size it has in its prefab; the warning and the hit are as wide as it is (heapRadius).
+                blob.onLand = at => TrashHeap.Create(at, ball != null ? 0f : heapRadius * 0.8f, heapSeconds, color);
                 thrown++;
             }
             return thrown >= heaps && t >= (heaps - 1) * heapEvery + 0.8f;
@@ -94,7 +96,8 @@ public class TrashHeap : MonoBehaviour
                 low = any ? Mathf.Min(low, r.bounds.min.y) : r.bounds.min.y;
                 any = true;
             }
-            float fit = wide > 0.01f ? radius * 1.25f / wide : 1f;
+            // (radius 0 or less: the size it has in its prefab)
+            float fit = radius > 0f && wide > 0.01f ? radius * 1.25f / wide : 1f;
             go.transform.localScale *= fit;
             go.transform.position += Vector3.up * ((at.y - low) * fit);
         }
