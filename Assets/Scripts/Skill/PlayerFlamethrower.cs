@@ -255,7 +255,7 @@ public class PlayerFlamethrower : MonoBehaviour
         float back = Mathf.Max(0f, Vector3.Dot(ahead, dir)); // nozzle to player
 
         var hit = new List<EnemyChase>();
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             var chase = e.GetComponent<EnemyChase>();
             if (chase == null || chase.IsDead) continue;
@@ -316,7 +316,7 @@ public class PlayerFlamethrower : MonoBehaviour
         if (fx != null && vfxBlastRadius > 0f) fx.transform.localScale *= r / vfxBlastRadius;
 
         float damage = TickDamage * blastFraction;
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             Vector3 offset = e.transform.position - at;
             offset.y = 0f;

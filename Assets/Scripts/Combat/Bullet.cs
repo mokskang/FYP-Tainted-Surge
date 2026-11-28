@@ -177,7 +177,7 @@ public class Bullet : MonoBehaviour
         Vector3 at = center.transform.position;
         VfxSpawner.Spawn(explosionVfxPrefab, EnemyChase.AimPoint(center), Quaternion.identity);
 
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             if (e == center) continue;
 
@@ -213,7 +213,7 @@ public class Bullet : MonoBehaviour
 
     private GameObject FindNearestUnhitEnemy(Vector3 from)
     {
-        var enemies = GameObject.FindGameObjectsWithTag("Enemy");
+        var enemies = EnemyChase.Tagged();
         GameObject nearest = null;
         float nearestDist = chainRadius;
 

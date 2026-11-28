@@ -195,7 +195,7 @@ public class CorrosiveCloud : MonoBehaviour
         if (tickTimer > 0f) return;
         tickTimer = tickInterval;
 
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             if (GroundDistance(e.transform.position) > radius) continue;
 
@@ -248,7 +248,7 @@ public class CorrosiveCloud : MonoBehaviour
     private void PullEnemies()
     {
         float step = pullSpeed * Time.deltaTime;
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             Vector3 toMiddle = transform.position - e.transform.position;
             toMiddle.y = 0f;

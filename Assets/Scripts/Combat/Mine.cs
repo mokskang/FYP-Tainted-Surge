@@ -40,7 +40,7 @@ public class Mine : MonoBehaviour
             return;
         }
 
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             if (DistanceToBody(e) <= triggerRadius)
             {
@@ -64,7 +64,7 @@ public class Mine : MonoBehaviour
             }
         }
 
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             if (DistanceToBody(e) > explosionRadius) continue;
 

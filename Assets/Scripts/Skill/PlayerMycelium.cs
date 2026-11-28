@@ -89,7 +89,7 @@ public class PlayerMycelium : MonoBehaviour
 
     private void Tick(float r)
     {
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             var chase = e.GetComponent<EnemyChase>();
             if (chase == null || chase.IsDead) continue;

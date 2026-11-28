@@ -308,7 +308,7 @@ public class WaveDirector : MonoBehaviour
 
         // The altar's light drives every enemy off: gone, with their own
         // death effect, and nothing paid out.
-        foreach (var go in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var go in EnemyChase.Tagged())
         {
             var chase = go.GetComponent<EnemyChase>();
             if (chase != null && chase.deathVfx != null)

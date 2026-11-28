@@ -135,7 +135,7 @@ public class PlayerPulse : MonoBehaviour
             }
         }
 
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             Vector3 d = e.transform.position - transform.position;
             d.y = 0f;

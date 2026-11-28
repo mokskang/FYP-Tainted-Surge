@@ -265,7 +265,7 @@ public class PlayerOrbShield : MonoBehaviour
     private void CheckHits()
     {
         float reach = hitRadius * SizeFactor;
-        var enemies = GameObject.FindGameObjectsWithTag("Enemy");
+        var enemies = EnemyChase.Tagged();
         foreach (var orb in orbs)
         {
             foreach (var e in enemies)

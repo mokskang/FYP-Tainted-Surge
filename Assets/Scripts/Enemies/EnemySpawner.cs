@@ -223,7 +223,7 @@ public class EnemySpawner : MonoBehaviour
     public EnemyChase SpawnAt(PollutionType family, Vector3 at)
     {
         if (player == null || enemyTypes == null) return null;
-        if (GameObject.FindGameObjectsWithTag("Enemy").Length >= Mathf.CeilToInt(maxEnemies * spawnRateMultiplier)) return null;
+        if (EnemyChase.AliveCount >= Mathf.CeilToInt(maxEnemies * spawnRateMultiplier)) return null;
         foreach (EnemyType t in enemyTypes)
         {
             if (t == null || t.pollutionType != family) continue;
@@ -423,7 +423,7 @@ public class EnemySpawner : MonoBehaviour
 
     private void SpawnEnemy()
     {
-        if (GameObject.FindGameObjectsWithTag("Enemy").Length >= Mathf.CeilToInt(maxEnemies * spawnRateMultiplier)) return;
+        if (EnemyChase.AliveCount >= Mathf.CeilToInt(maxEnemies * spawnRateMultiplier)) return;
 
         EnemyType t = PickType();
         bool elite = Random.value < EliteChance(t.pollutionType);

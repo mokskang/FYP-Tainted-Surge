@@ -142,6 +142,28 @@ public class EnemyChase : MonoBehaviour
 
     // Every enemy there is at the moment (each puts itself on and takes itself off).
     private static readonly System.Collections.Generic.List<EnemyChase> alive = new System.Collections.Generic.List<EnemyChase>();
+    private static readonly System.Collections.Generic.List<GameObject> tagged = new System.Collections.Generic.List<GameObject>();
+    private static int taggedFrame = -1;
+
+    /// How many enemies there are right now.
+    public static int AliveCount { get { return alive.Count; } }
+
+    /// Every enemy that can be found and hit this frame (what a search for the tag "Enemy" used to give): worked out
+    /// once a frame from the enemies' own list and shared by everything that asks. Don't change it; one that appears
+    /// in the middle of a frame is on it from the next.
+    public static System.Collections.Generic.List<GameObject> Tagged()
+    {
+        if (taggedFrame == Time.frameCount) return tagged;
+        taggedFrame = Time.frameCount;
+        tagged.Clear();
+        for (int i = 0; i < alive.Count; i++)
+        {
+            EnemyChase e = alive[i];
+            if (e != null && e.CompareTag("Enemy")) tagged.Add(e.gameObject);
+        }
+        return tagged;
+    }
+
     private void OnEnable() { alive.Add(this); }
     private void OnDisable() { alive.Remove(this); }
 

@@ -285,7 +285,7 @@ public class PlayerBoomerang : MonoBehaviour
         float amount = Damage;
         Vector3 ab = b - a; ab.y = 0f;
         float len2 = ab.sqrMagnitude;
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             Vector3 p = e.transform.position - a; p.y = 0f;
             float along = len2 > 0.0001f ? Mathf.Clamp01(Vector3.Dot(p, ab) / len2) : 0f;

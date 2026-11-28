@@ -56,7 +56,7 @@ public class Drone : MonoBehaviour
         Vector3 travel = direction * (speed * Time.deltaTime) + Vector3.up * climb;
         if (travel.sqrMagnitude > 1e-8f) transform.rotation = Quaternion.LookRotation(travel.normalized, Vector3.up);
 
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             if (DistanceToBody(e) <= touchRadius) { Explode(); return; }
         }
@@ -77,7 +77,7 @@ public class Drone : MonoBehaviour
                 main.scalingMode = ParticleSystemScalingMode.Hierarchy;
             }
         }
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             if (DistanceToBody(e) > explosionRadius) continue;
             var chase = e.GetComponent<EnemyChase>();

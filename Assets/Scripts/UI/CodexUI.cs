@@ -154,7 +154,7 @@ public class CodexUI : MonoBehaviour
     private void EnterDemoMode()
     {
         hiddenEnemies.Clear();
-        foreach (var go in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var go in EnemyChase.Tagged())
         {
             go.SetActive(false);
             hiddenEnemies.Add(go);

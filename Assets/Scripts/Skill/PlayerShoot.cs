@@ -180,7 +180,7 @@ public class PlayerShoot : MonoBehaviour
 
         GameObject nearest = null;
         float best = float.MaxValue;
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             float d = (e.transform.position - transform.position).sqrMagnitude;
             if (d < best) { best = d; nearest = e; }
@@ -216,7 +216,7 @@ public class PlayerShoot : MonoBehaviour
 
     private List<Transform> FindNearestEnemies(int count)
     {
-        var enemies = new List<GameObject>(GameObject.FindGameObjectsWithTag("Enemy"));
+        var enemies = new List<GameObject>(EnemyChase.Tagged());
         enemies.Sort((a, b) =>
             (a.transform.position - transform.position).sqrMagnitude
             .CompareTo((b.transform.position - transform.position).sqrMagnitude));

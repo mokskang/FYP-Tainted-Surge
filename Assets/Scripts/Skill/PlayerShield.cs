@@ -173,7 +173,7 @@ public class PlayerShield : MonoBehaviour
         GameObject burstFx = VfxSpawner.Spawn(burstVfxPrefab, Feet, Quaternion.identity);
         Tint(burstFx, color);
         if (burstFx != null) burstFx.transform.localScale *= PlayerStats.AreaOf(this);
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             var chase = e.GetComponent<EnemyChase>();
             if (chase == null) continue;

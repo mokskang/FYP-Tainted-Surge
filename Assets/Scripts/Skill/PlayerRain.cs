@@ -421,7 +421,7 @@ public class PlayerRain : MonoBehaviour
     private void Rain()
     {
         float damage = Dps * tickInterval;
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             var chase = e.GetComponent<EnemyChase>();
             if (chase == null || chase.IsDead || !UnderACloud(e, chase.bodyRadius)) continue;

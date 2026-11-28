@@ -344,7 +344,7 @@ public class PollutionManager : MonoBehaviour
     private static List<EnemyChase> CollectLiveEnemies()
     {
         var found = new List<EnemyChase>();
-        foreach (var go in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var go in EnemyChase.Tagged())
         {
             var chase = go.GetComponent<EnemyChase>();
             if (go.GetComponent<PollutionSource>() != null) continue;   // a boss doesn't swallow the level's sources

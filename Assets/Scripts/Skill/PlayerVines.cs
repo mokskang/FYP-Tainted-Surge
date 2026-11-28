@@ -247,43 +247,10 @@ public class PlayerVines : MonoBehaviour
         if (pool != null) WaterPuddle.Create(ground, radius, 1.1f, pool);
     }
 
-    /// A one-off spray of glowing motes from 'at', within 'spread' degrees of 'dir'.
+    /// A one-off spray of glowing motes from 'at', within 'spread' degrees of 'dir' (out of the shared pool of sparks).
     private static void Sparks(Vector3 at, Vector3 dir, Color tint, int count, Vector2 speed, float spread, Vector2 size, Vector2 life, float gravity)
     {
-        var go = new GameObject("VineSparks");
-        go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(dir.sqrMagnitude > 0.0001f ? dir : Vector3.up));
-        var ps = go.AddComponent<ParticleSystem>();
-        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        ParticleSystem.MainModule main = ps.main;
-        main.loop = false;
-        main.playOnAwake = false;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(life.x, life.y);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(speed.x, speed.y);
-        main.startSize = new ParticleSystem.MinMaxCurve(size.x, size.y);
-        main.startColor = new ParticleSystem.MinMaxGradient(Color.white, tint);
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.gravityModifier = gravity;
-        main.maxParticles = count;
-        ParticleSystem.EmissionModule emission = ps.emission;
-        emission.enabled = false;
-        ParticleSystem.ShapeModule shape = ps.shape;
-        shape.shapeType = ParticleSystemShapeType.Cone;
-        shape.angle = spread;
-        shape.radius = 0.08f;
-        ParticleSystem.LimitVelocityOverLifetimeModule drag = ps.limitVelocityOverLifetime;
-        drag.enabled = true;
-        drag.drag = 2.2f;
-        drag.limit = 100f;
-        drag.dampen = 0f;
-        ParticleSystem.SizeOverLifetimeModule shrink = ps.sizeOverLifetime;
-        shrink.enabled = true;
-        shrink.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f)));
-        var pr = go.GetComponent<ParticleSystemRenderer>();
-        pr.sharedMaterial = Resources.Load<Material>("PurifySparkle");
-        pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        ps.Emit(count);
-        ps.Play();
-        Destroy(go, life.y + 0.2f);
+        SparkPool.Burst(at, dir, spread, count, speed, size, life, Color.white, tint, gravity, 2.2f);
     }
 
     /// Motes shed along a spike's flight: left where they fall, drifting a little, soon out.
@@ -608,7 +575,7 @@ public class PlayerVines : MonoBehaviour
     {
         var found = new List<GameObject>();
         var distances = new List<float>();
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             Vector3 offset = e.transform.position - transform.position;
             offset.y = 0f;

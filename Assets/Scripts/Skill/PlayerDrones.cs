@@ -275,7 +275,7 @@ public class PlayerDrones : MonoBehaviour
     {
         Transform nearest = null;
         float best = float.MaxValue;
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             float d = (e.transform.position - transform.position).sqrMagnitude;
             if (d < best) { best = d; nearest = e.transform; }

@@ -55,49 +55,9 @@ public static class WaterFx
     /// Drops of water thrown out from 'at': 'up' 0 = flat along the ground all round, 1 = a fountain.
     public static void Splash(Vector3 at, Color color, int count, float speed, float up, float size = 0.35f)
     {
-        var go = new GameObject("WaterSplash");
-        go.transform.position = at;
-        go.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);   // the cone opens upward
-        var ps = go.AddComponent<ParticleSystem>();
-        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-
-        var main = ps.main;
-        main.loop = false;
-        main.playOnAwake = false;
-        main.duration = 1f;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.95f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.5f, speed);
-        main.startSize = new ParticleSystem.MinMaxCurve(size * 0.5f, size);
-        main.startColor = new ParticleSystem.MinMaxGradient(color, Color.Lerp(color, Color.white, 0.6f));
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.gravityModifier = 2.2f;
-        main.maxParticles = count + 4;
-
-        var emission = ps.emission;
-        emission.enabled = false;
-        var shape = ps.shape;
-        shape.shapeType = ParticleSystemShapeType.Cone;
-        shape.angle = Mathf.Lerp(82f, 14f, Mathf.Clamp01(up));   // wide and flat, or narrow and high
-        shape.radius = 0.3f;
-
-        var fade = ps.colorOverLifetime;
-        fade.enabled = true;
-        var gradient = new Gradient();
-        gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                         new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.6f), new GradientAlphaKey(0f, 1f) });
-        fade.color = gradient;
-        var shrink = ps.sizeOverLifetime;
-        shrink.enabled = true;
-        shrink.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.3f));
-
-        var rend = go.GetComponent<ParticleSystemRenderer>();
-        Material drop = Resources.Load<Material>("PurifySparkle");
-        if (drop != null) rend.sharedMaterial = drop;
-        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-
-        ps.Emit(count);
-        ps.Play();
-        Object.Destroy(go, 1.6f);
+        // (wide and flat, or narrow and high; out of the shared pool of sparks)
+        SparkPool.Burst(at, Vector3.up, Mathf.Lerp(82f, 14f, Mathf.Clamp01(up)), count, new Vector2(speed * 0.5f, speed),
+                        new Vector2(size * 0.5f, size), new Vector2(0.45f, 0.95f), color, Color.Lerp(color, Color.white, 0.6f), 2.2f, 0f, 0.3f);
     }
 }
 

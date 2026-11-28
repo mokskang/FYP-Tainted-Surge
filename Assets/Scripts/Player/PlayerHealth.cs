@@ -146,7 +146,7 @@ public class PlayerHealth : MonoBehaviour
     {
         if (thornsFraction <= 0f || damage <= 0f) return;
         VfxSpawner.Spawn(thornsVfx, transform.position, Quaternion.identity);
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             Vector3 d = e.transform.position - transform.position;
             d.y = 0f;

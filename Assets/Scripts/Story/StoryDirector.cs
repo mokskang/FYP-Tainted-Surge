@@ -578,7 +578,7 @@ public class StoryDirector : MonoBehaviour
         // Nothing else is left to fight.
         var spawner = FindObjectOfType<EnemySpawner>();
         if (spawner != null) spawner.HaltSpawning();
-        foreach (var go in GameObject.FindGameObjectsWithTag("Enemy")) Destroy(go);
+        foreach (var go in EnemyChase.Tagged()) Destroy(go);
         EndingSequence.SilencePlayer();   // nothing fires from here on
         HideHud();   // the game's screens are done with: nothing but the scene from here
         // No experience from here on either: a level-up card would freeze the game over the scene.

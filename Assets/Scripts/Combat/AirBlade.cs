@@ -227,7 +227,7 @@ public class AirBlade : MonoBehaviour
         a.y = 0f; b.y = 0f;
         Vector3 ab = b - a;
         float len2 = ab.sqrMagnitude;
-        foreach (var e in GameObject.FindGameObjectsWithTag("Enemy"))
+        foreach (var e in EnemyChase.Tagged())
         {
             var chase = e.GetComponent<EnemyChase>();
             if (chase == null || hit.Contains(chase)) continue;
