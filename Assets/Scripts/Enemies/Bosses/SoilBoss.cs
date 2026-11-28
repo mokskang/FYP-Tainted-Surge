@@ -78,10 +78,80 @@ public class SoilBoss : BossBehaviour
         Vector3 p = spot; p.y = transform.position.y;
         transform.position = p;
         GoUnder(false);
-        transform.localScale = baseScale;
+        // It bursts out: small at first, swelling to its size (a touch past it, then settling), with earth thrown up round it.
+        transform.localScale = baseScale * 0.15f;
+        BurstOut.Begin(transform, baseScale, 0.45f);
+        Erupt(spot);
+        CameraFollow.Shake(0.45f, 0.35f);
         HurtPlayerWithin(spot, eruptRadius, baseDamage * eruptDamageMult);
         BossZone.Create(spot, pitRadius, pitSeconds, Color.Lerp(color, Color.black, 0.6f), 0f, pitSlow, "SoilPit");
         return true;
+    }
+
+    /// Earth thrown up where it breaks the ground: lumps of rock flung high and falling back, and a low ring of dust.
+    private void Erupt(Vector3 at)
+    {
+        // Lumps: small pieces wearing the boss's own rock.
+        Material rock = null;
+        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+            if (!(r is ParticleSystemRenderer) && r.sharedMaterial != null) { rock = r.sharedMaterial; break; }
+
+        var go = new GameObject("BurrowLumps");
+        go.transform.position = at + Vector3.up * 0.3f;
+        go.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);   // the cone opens upward
+        var lumps = go.AddComponent<ParticleSystem>();
+        lumps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = lumps.main;
+        main.loop = false;
+        main.playOnAwake = false;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.8f, 1.5f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(7f, 16f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.25f, 0.8f);
+        main.startRotation3D = true;
+        main.startRotationX = main.startRotationY = main.startRotationZ = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.gravityModifier = 2.6f;
+        main.maxParticles = 60;
+        var emission = lumps.emission;
+        emission.enabled = false;
+        var shape = lumps.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 38f;
+        shape.radius = eruptRadius * 0.6f;
+        var spin = lumps.rotationOverLifetime;
+        spin.enabled = true;
+        spin.separateAxes = true;
+        spin.x = spin.y = spin.z = new ParticleSystem.MinMaxCurve(-6f, 6f);
+        var shrink = lumps.sizeOverLifetime;
+        shrink.enabled = true;
+        shrink.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.4f));
+        var rend = go.GetComponent<ParticleSystemRenderer>();
+        GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        rend.renderMode = ParticleSystemRenderMode.Mesh;
+        rend.mesh = cube.GetComponent<MeshFilter>().sharedMesh;
+        Destroy(cube);
+        if (rock != null) rend.sharedMaterial = rock;
+        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        lumps.Emit(48);
+        lumps.Play();
+        Destroy(go, 2f);
+
+        // Dust: soft puffs rolling out low from where it came up.
+        ParticleSystem dust = BossHaze.Make(null, "BurrowDust", 60);
+        Color earth = Color.Lerp(color, new Color(0.45f, 0.36f, 0.26f), 0.6f);
+        for (int i = 0; i < 26; i++)
+        {
+            float a = i / 26f * Mathf.PI * 2f + Random.Range(-0.1f, 0.1f);
+            Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            var p = new ParticleSystem.EmitParams();
+            p.position = at + dir * (eruptRadius * Random.Range(0.3f, 0.7f)) + Vector3.up * Random.Range(0.3f, 1f);
+            p.velocity = dir * Random.Range(2.5f, 5.5f) + Vector3.up * Random.Range(0.3f, 1.2f);
+            p.startLifetime = Random.Range(0.9f, 1.6f);
+            p.startSize = Random.Range(2.2f, 4f);
+            p.startColor = new Color(earth.r, earth.g, earth.b, Random.Range(0.45f, 0.7f));
+            dust.Emit(p, 1);
+        }
+        Destroy(dust.gameObject, 2.2f);
     }
 
     /// Under the ground it can't be seen, hit or touched.
@@ -143,5 +213,37 @@ public class SoilBoss : BossBehaviour
     private void OnDestroy()
     {
         if (mark != null) Destroy(mark);
+    }
+}
+
+/// Something bursting out of the ground: from the small size it has now to 'full', a touch past it and back.
+public class BurstOut : MonoBehaviour
+{
+    private Vector3 from, full;
+    private float seconds, age;
+
+    public static void Begin(Transform what, Vector3 full, float seconds)
+    {
+        var pop = what.GetComponent<BurstOut>();
+        if (pop == null) pop = what.gameObject.AddComponent<BurstOut>();
+        pop.from = what.localScale;
+        pop.full = full;
+        pop.seconds = Mathf.Max(0.05f, seconds);
+        pop.age = 0f;
+        pop.enabled = true;
+    }
+
+    private void Update()
+    {
+        age += Time.deltaTime;
+        float k = Mathf.Clamp01(age / seconds);
+        // Fast out to 115%, then easing back to 100%.
+        float size = k < 0.6f ? Mathf.SmoothStep(0f, 1.15f, k / 0.6f) : Mathf.Lerp(1.15f, 1f, Mathf.SmoothStep(0f, 1f, (k - 0.6f) / 0.4f));
+        transform.localScale = Vector3.LerpUnclamped(from, full, size);
+        if (k >= 1f)
+        {
+            transform.localScale = full;
+            enabled = false;
+        }
     }
 }

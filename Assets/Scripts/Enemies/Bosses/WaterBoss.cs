@@ -27,8 +27,10 @@ public class WaterBoss : BossBehaviour
     public float jetSwell = 0.7f;
     public float jetSeconds = 5f;
     public float jetWidth = 1.4f;
-    [Tooltip("Degrees a second it can swing after the player.")]
-    public float jetTurnSpeed = 40f;
+    [Tooltip("Degrees a second it swings after the player by the end of the jet. While it only warns it doesn't follow at all (it is aimed once, where the player stood); once it fires it starts to follow, slowly, and gets faster and faster up to this.")]
+    public float jetTurnSpeed = 60f;
+    [Tooltip("Share of that speed it has the moment it starts to fire.")]
+    [Range(0f, 1f)] public float jetTurnStart = 0.1f;
     [Tooltip("Damage per touch (four times a second), x its touch damage.")]
     public float jetDamageMult = 0.4f;
 
@@ -98,7 +100,10 @@ public class WaterBoss : BossBehaviour
         {
             float want = Mathf.Atan2(toPlayer.x, toPlayer.z) * Mathf.Rad2Deg;
             float delta = Mathf.DeltaAngle(jetAngle, want);
-            float max = jetTurnSpeed * Time.deltaTime * (t < jetWarn ? 3f : 1f);   // the warning jet aims quickly
+            // Aimed once, at the start: the warning stays where it was put. Firing, it comes after the player -
+            // hardly at all at first, then quicker and quicker.
+            float firing = Mathf.Clamp01((t - jetWarn) / Mathf.Max(0.1f, jetSeconds));
+            float max = t < jetWarn ? 0f : jetTurnSpeed * Mathf.Lerp(jetTurnStart, 1f, firing * firing) * Time.deltaTime;
             jetAngle += Mathf.Clamp(delta, -max, max);
         }
         transform.rotation = Quaternion.Euler(0f, jetAngle, 0f);
