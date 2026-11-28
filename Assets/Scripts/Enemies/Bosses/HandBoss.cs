@@ -100,6 +100,8 @@ public class HandBoss : EliteMover
     public float grabClipSeconds = 2.8f;
     [Tooltip("For a grab the hand tips forward and down, so that the fingers close at this height above the ground (the player's middle) and not over their head.")]
     public float grabAtHeight = 1f;
+    [Tooltip("Moves where the fingers close to the hand's right (metres; below 0 = left), on top of what is measured from the clip - if the fist still closes beside the player.")]
+    public float grabRight = 0f;
     [Tooltip("The most it tips, in degrees.")]
     public float grabMaxTilt = 50f;
     [Tooltip("If tipping that far is not enough, the whole hand also comes down - by no more than this (metres), so it does not go into the ground.")]
@@ -186,6 +188,8 @@ public class HandBoss : EliteMover
     private float tilt;          // degrees it is tipped forward now
     private Quaternion level = Quaternion.identity;   // how it is turned, without the tip
     private bool levelKept;
+    private float grabSide;      // how far to its right of the root the palm closes (measured from the clip)
+    private float aimSide;       // the one the attack coming up uses
     private float grabPalmY;     // how far above its root the palm is when the fingers close (measured from the clip)
     private bool grabMeasured;
     private float orbsHeld;      // seconds the pointing clip has been held still for the orbs
@@ -231,9 +235,11 @@ public class HandBoss : EliteMover
 
     /// The way the palm faces, along the ground.
     private Vector3 Forward { get { return Quaternion.Euler(0f, transform.eulerAngles.y - faceYaw, 0f) * Vector3.forward; } }
+    /// To its right as it faces the player.
+    private Vector3 Right { get { return Vector3.Cross(Vector3.up, Forward); } }
     private float GroundY { get { return holding ? heldGroundY : player != null ? PlayerMove.FeetY(player) : transform.position.y; } }
     /// Where the palm comes down in the attack coming up: its reach in front of the root, on the ground.
-    private Vector3 PalmPoint { get { Vector3 p = pos + Forward * aimReach; p.y = GroundY; return p; } }
+    private Vector3 PalmPoint { get { Vector3 p = pos + Forward * aimReach + Right * aimSide; p.y = GroundY; return p; } }
 
     /// Where the palm is right now, on the ground (the model's own bones;
     /// the point above when they can't be found).
@@ -288,6 +294,7 @@ public class HandBoss : EliteMover
         {
             grabMeasured = true;
             grabPalmY = palmFromRoot.y;
+            grabSide = Vector3.Dot(palmFromRoot, Right);   // the fingers don't close dead ahead of the root, but a little to one side
         }
 
         var p = GameObject.FindGameObjectWithTag("Player");
@@ -378,7 +385,8 @@ public class HandBoss : EliteMover
             case Phase.Approach:
                 Face(dt);
                 aimReach = attack == 1 ? GrabReach : attack == 2 ? slamReach : reach;
-                Vector3 want = player.position - Forward * aimReach;
+                aimSide = attack == 1 ? grabSide + grabRight : 0f;
+                Vector3 want = player.position - Forward * aimReach - Right * aimSide;
                 want.y = pos.y;
                 // The further off the player is, the faster it comes: there is no running away from it.
                 float gap = Flat(want - pos).magnitude;
@@ -511,7 +519,7 @@ public class HandBoss : EliteMover
     private void Shadow(float dt)
     {
         Face(dt * 2f);
-        Vector3 want = player.position - Forward * aimReach;
+        Vector3 want = player.position - Forward * aimReach - Right * aimSide;
         want.y = pos.y;
         float gap = Flat(want - pos).magnitude;
         pos = Vector3.MoveTowards(pos, want, Mathf.Max(dashSpeed, gap / 0.12f) * dt);
@@ -551,7 +559,7 @@ public class HandBoss : EliteMover
                 Play("Swipe");
                 AudioManager.Play("HandSwipe");
                 // The warning: the stretch of ground the sweep will cross.
-                swipeMark = HandMesh.Fan(pos + Vector3.up * (GroundY - pos.y + 0.06f), Forward, swipeRange, swipeHalfAngle, WarnColor);
+                swipeMark = HandMesh.Fan(pos + Vector3.up * (GroundY - pos.y + 0.06f), Forward, swipeRange, swipeHalfAngle, BossFx.WarningRed);
                 break;
             case 4:
                 Play("Point");
@@ -955,17 +963,18 @@ public static class HandMesh
         verts[0] = Vector3.zero;
         for (int i = 0; i <= steps; i++)
             verts[i + 1] = Quaternion.Euler(0f, Mathf.Lerp(-halfAngle, halfAngle, i / (float)steps), 0f) * Vector3.forward * range;
-        var tris = new int[steps * 6];
+        var tris = new int[steps * 3];
+        var normals = new Vector3[verts.Length];
+        for (int i = 0; i < normals.Length; i++) normals[i] = Vector3.up;
         for (int i = 0; i < steps; i++)
         {
-            // (both ways up, so it shows whatever the material culls)
-            tris[i * 6] = 0; tris[i * 6 + 1] = i + 1; tris[i * 6 + 2] = i + 2;
-            tris[i * 6 + 3] = 0; tris[i * 6 + 4] = i + 2; tris[i * 6 + 5] = i + 1;
+            // (facing up: lit like the discs of the other warnings, so it is the same red)
+            tris[i * 3] = 0; tris[i * 3 + 1] = i + 1; tris[i * 3 + 2] = i + 2;
         }
         GameObject go = Flat("SwipeMark", color, out Mesh mesh);
         mesh.vertices = verts;
         mesh.triangles = tris;
-        mesh.RecalculateNormals();
+        mesh.normals = normals;
         mesh.RecalculateBounds();
         forward.y = 0f;
         go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(forward.sqrMagnitude > 0.001f ? forward : Vector3.forward, Vector3.up));
