@@ -53,6 +53,8 @@ public class PlayerBoomerang : MonoBehaviour
     public float rangeMultiplier = 1f;
     public float cooldownMultiplier = 1f;
     public float speedMultiplier = 1f;
+    // Thorned Leaves: the wait before the same sapling can hit the same enemy again, x this.
+    public float rehitMultiplier = 1f;
 
     public float Range => range * rangeMultiplier * PlayerStats.AreaOf(this);
     public float Cooldown => throwInterval * cooldownMultiplier * PlayerStats.CooldownOf(this);
@@ -231,7 +233,7 @@ public class PlayerBoomerang : MonoBehaviour
             var chase = e.GetComponentInParent<EnemyChase>();
             if (chase == null || chase.IsDead) continue;
             if (gap > hitRadius + chase.bodyRadius) continue;
-            if (f.hitAt.TryGetValue(chase, out float when) && Time.time - when < rehitSeconds) continue;
+            if (f.hitAt.TryGetValue(chase, out float when) && Time.time - when < rehitSeconds * rehitMultiplier) continue;
             f.hitAt[chase] = Time.time;
             chase.TakeDamage(amount, knockback);
         }

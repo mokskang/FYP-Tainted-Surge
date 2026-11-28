@@ -803,6 +803,44 @@ public class SkillUpgradeUI : MonoBehaviour
                 maxPollution = new[] { Air(2), Soil(2), Waste(2) },
                 applyMax = () => { var f = Flamethrower(); if (f != null) f.blastFraction = 0.5f; }
             },
+            // ---- Sapling Boomerang (the third character's weapon): all Sustainable; any two
+            //      of the four share a card, drawn at random ----
+            new SkillOption {
+                skillName = "Second Sprout",
+                description = "Saplings +1.",
+                category = Category.Sustainable,
+                group = "Sapling Boomerang",
+                available = BoomerangOn,
+                pollution = new[] { Soil(-2) },
+                apply = () => { var b = Boomerang(); if (b != null) b.count += 1; }
+            },
+            new SkillOption {
+                skillName = "Quick Regrowth",
+                description = "Sapling cooldown -20%.",
+                category = Category.Sustainable,
+                group = "Sapling Boomerang",
+                available = BoomerangOn,
+                pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
+                apply = () => { var b = Boomerang(); if (b != null) b.cooldownMultiplier *= 0.8f; }
+            },
+            new SkillOption {
+                skillName = "Thorned Leaves",
+                description = "Saplings can hit the same enemy again 25% sooner.",
+                category = Category.Sustainable,
+                group = "Sapling Boomerang",
+                available = BoomerangOn,
+                pollution = NoPollution,
+                apply = () => { var b = Boomerang(); if (b != null) b.rehitMultiplier *= 0.75f; }
+            },
+            new SkillOption {
+                skillName = "Tailwind",
+                description = "Sapling speed +20%, range +20%.",
+                category = Category.Sustainable,
+                group = "Sapling Boomerang",
+                available = BoomerangOn,
+                pollution = NoPollution,
+                apply = () => { var b = Boomerang(); if (b != null) b.rangeMultiplier += 0.2f; }   // (20% further in the same time: 20% faster too)
+            },
         };
 
         MakePair("Fire Rate", "Rapid Fire", "Efficient Loader");
@@ -946,6 +984,24 @@ public class SkillUpgradeUI : MonoBehaviour
 
     /// The player's PlayerFlamethrower. It is never added: a character
     /// either carries it or not.
+    /// The Sapling Boomerang is on this character (its skills are offered).
+    private bool BoomerangOn()
+    {
+        var b = Boomerang();
+        return b != null && b.enabled;
+    }
+
+    private PlayerBoomerang playerBoomerang;
+
+    private PlayerBoomerang Boomerang()
+    {
+        if (playerBoomerang != null) return playerBoomerang;
+        GameObject player = playerXP != null ? playerXP.gameObject : GameObject.FindGameObjectWithTag("Player");
+        if (player == null) return null;
+        playerBoomerang = player.GetComponent<PlayerBoomerang>();
+        return playerBoomerang;
+    }
+
     private PlayerFlamethrower Flamethrower()
     {
         if (playerFlamethrower != null) return playerFlamethrower;
