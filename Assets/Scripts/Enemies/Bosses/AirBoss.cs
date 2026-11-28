@@ -29,6 +29,15 @@ public class AirBoss : BossBehaviour
     public float speedUpPerVolley = 1.5f;
     public float shotDamageMult = 0.8f;
 
+    [Header("Haze (how the two attacks look)")]
+    [Tooltip("The spiral's fog: thin, so the lanes between its arms and what stands in it can still be seen.")]
+    public Color fogColorA = new Color(0.68f, 0.82f, 0.25f, 0.3f);
+    public Color fogColorB = new Color(0.8f, 0.72f, 0.32f, 0.22f);
+    [Tooltip("The shots: thicker and brighter than the fog - they are what has to be dodged.")]
+    public Color shotColorA = new Color(0.6f, 1f, 0.1f, 0.9f);
+    public Color shotColorB = new Color(0.95f, 0.9f, 0.2f, 0.8f);
+
+    private HazeField fog;
     private Vector3 origin;
     private float baseAngle;
     private int placed, fired;
@@ -41,6 +50,7 @@ public class AirBoss : BossBehaviour
             origin = OnGround(ArenaCenter);          // the arms start in the middle of the arena
             baseAngle = Random.Range(0f, 360f);
             placed = 0;
+            fog = null;   // (a spiral before this one fades out by itself)
             plan.Clear();
             float reach = Vector3.Distance(Flat(origin), Flat(ArenaCenter)) + ArenaRadius;
             float inner = 2.5f, step = puffRadius * 1.5f;
@@ -67,7 +77,12 @@ public class AirBoss : BossBehaviour
                 {
                     Vector3 at = origin + Turn(Vector3.forward, baseAngle + plan[placed].y + 360f * a / arms) * plan[placed].x;
                     if (Vector3.Distance(Flat(at), Flat(ArenaCenter)) > ArenaRadius) continue;   // nothing outside the fence
-                    BossZone.Create(at, puffRadius, spiralSeconds - t, Color.Lerp(color, new Color(0.6f, 0.9f, 0.2f), 0.5f), Damage * fogDamageMult, 1f, "AcidFog", 1.2f);
+                    // What hurts is a zone as before; what is seen is haze lying over it (the zone's own solid disc is hidden).
+                    BossZone zone = BossZone.Create(at, puffRadius, spiralSeconds - t, Color.Lerp(color, new Color(0.6f, 0.9f, 0.2f), 0.5f), Damage * fogDamageMult, 1f, "AcidFog", 1.2f);
+                    var solid = zone.GetComponent<Renderer>();
+                    if (solid != null) solid.enabled = false;
+                    if (fog == null) fog = HazeField.Create("AcidSpiralHaze", fogColorA, fogColorB);
+                    fog.Add(at, puffRadius, spiralSeconds - t);
                 }
             holds = t < spiralGrowSeconds;       // stands still while the arms grow
             return t >= spiralSeconds;
@@ -81,7 +96,9 @@ public class AirBoss : BossBehaviour
             for (int i = 0; i < shotsPerVolley; i++)
             {
                 float off = shotsPerVolley > 1 ? (i - (shotsPerVolley - 1) * 0.5f) * fanAngle : 0f;
-                BossShot.Fire(OnGround(transform.position) + Vector3.up * 0.8f, Turn(aim, off), speed, 0.45f, Damage * shotDamageMult, ArenaRadius * 2.2f, color, 1.2f, "ToxicShot");
+                // A knot of thick haze (it leaves its own wisp behind, so the shot's usual trail of puffs is off).
+                BossShot shot = BossShot.Fire(OnGround(transform.position) + Vector3.up * 0.8f, Turn(aim, off), speed, 0.45f, Damage * shotDamageMult, ArenaRadius * 2.2f, color, 0f, "ToxicShot");
+                HazeBall.Attach(shot.gameObject, 0.75f, shotColorA, shotColorB);
             }
             fired++;
         }
