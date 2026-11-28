@@ -64,13 +64,15 @@ public class CameraFollow : MonoBehaviour
 
     // A close-up (see CloseUp).
     private static Transform close;
-    private static Vector3 closePoint, closeOffset;
+    private static Vector3 closePoint, closeOffset, closeLook;
     private static float closeGoal, closeWeight, closeSeconds = 0.35f;
 
     /// The view comes right in on 'what' from 'from' (where the camera stands, measured from it - whichever way
     /// the view is turned), gliding there in 'seconds'; EndCloseUp sends it back. Runs on unscaled time.
-    public static void CloseUp(Transform what, Vector3 from, float seconds = 0.35f)
+    /// 'look': the view is aimed this far off 'what' (not straight at it).
+    public static void CloseUp(Transform what, Vector3 from, float seconds = 0.35f, Vector3 look = default(Vector3))
     {
+        closeLook = look;
         close = what;
         if (what != null) closePoint = what.position;
         closeOffset = from;
@@ -116,9 +118,14 @@ public class CameraFollow : MonoBehaviour
             float k = closeWeight * closeWeight * (3f - 2f * closeWeight);
             centre = Vector3.Lerp(centre, closePoint, k);
             from = Vector3.Slerp(from, closeOffset, k);
+            transform.position = centre + from;
+            transform.rotation = Quaternion.LookRotation(centre + closeLook * k - transform.position, Vector3.up);
         }
-        transform.position = centre + from;
-        transform.rotation = Quaternion.LookRotation(centre - transform.position, Vector3.up);
+        else
+        {
+            transform.position = centre + from;
+            transform.rotation = Quaternion.LookRotation(centre - transform.position, Vector3.up);
+        }
 
         if (shakeLeft > 0f)
         {

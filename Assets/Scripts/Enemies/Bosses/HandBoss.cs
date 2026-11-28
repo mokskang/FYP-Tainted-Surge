@@ -98,9 +98,10 @@ public class HandBoss : EliteMover
     [Tooltip("How high the held player is lifted.")]
     public float holdLift = 2.5f;
     public float grabClipSeconds = 2.8f;
-    [Tooltip("Held: the view comes in close and low. How far in front of the held player the camera stands, and how far above them (below 0 = looking up at them).")]
-    public float holdViewBack = 55f;
-    public float holdViewUp = 16f;
+    [Tooltip("Held: the view comes in low from one side. Where the camera stands, measured from the held player: x = to the hand's right (below 0 = its left), y = above, z = out in front of the palm.")]
+    public Vector3 holdViewFrom = new Vector3(-36.5f, 16f, 62f);
+    [Tooltip("... and what it is aimed at, measured from the held player the same way (0, 0, 0 = straight at them).")]
+    public Vector3 holdViewLook = new Vector3(10f, 4f, 6f);
     [Tooltip("For a grab the hand tips forward and down, so that the fingers close at this height above the ground (the player's middle) and not over their head.")]
     public float grabAtHeight = 1f;
     [Tooltip("Moves where the fingers close to the hand's right (metres; below 0 = left), on top of what is measured from the clip - if the fist still closes beside the player.")]
@@ -633,7 +634,8 @@ public class HandBoss : EliteMover
         if (animator != null) animator.speed = 0f;   // the fist stays shut
         ShowPrompt(true);
         // The view drops right down in front of the fist: the player in its grip, the hand filling everything behind.
-        CameraFollow.CloseUp(player, Forward * holdViewBack + Vector3.up * holdViewUp, 0.3f);
+        CameraFollow.CloseUp(player, Right * holdViewFrom.x + Vector3.up * holdViewFrom.y + Forward * holdViewFrom.z, 0.3f,
+                             Right * holdViewLook.x + Vector3.up * holdViewLook.y + Forward * holdViewLook.z);
     }
 
     private bool TickHold(float dt)
