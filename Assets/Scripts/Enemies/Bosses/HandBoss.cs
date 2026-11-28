@@ -98,10 +98,15 @@ public class HandBoss : EliteMover
     [Tooltip("How high the held player is lifted.")]
     public float holdLift = 2.5f;
     public float grabClipSeconds = 2.8f;
-    [Tooltip("For a grab the whole hand comes down, so that the fingers close at this height above the ground (the player's middle) and not over their head.")]
+    [Tooltip("For a grab the hand tips forward and down, so that the fingers close at this height above the ground (the player's middle) and not over their head.")]
     public float grabAtHeight = 1f;
-    [Tooltip("How fast it sinks for the grab and rises again, metres a second.")]
-    public float grabSinkSpeed = 14f;
+    [Tooltip("The most it tips, in degrees.")]
+    public float grabMaxTilt = 50f;
+    [Tooltip("If tipping that far is not enough, the whole hand also comes down - by no more than this (metres), so it does not go into the ground.")]
+    public float grabMaxSink = 0.6f;
+    [Tooltip("How fast it tips (degrees a second) and sinks (metres a second), and comes back.")]
+    public float grabTiltSpeed = 110f;
+    public float grabSinkSpeed = 6f;
 
     [Header("2 Slam")]
     [Tooltip("The moment the palm hits the ground (Hand_Slam: 0.9 s).")]
@@ -119,7 +124,7 @@ public class HandBoss : EliteMover
     [Tooltip("The sweep hurts between these moments (Hand_Swipe: 0.8 - 1.25 s).")]
     public Vector2 swipeWindow = new Vector2(0.8f, 1.25f);
     public float swipeDamage = 22f;
-    public float swipeRange = 16f;
+    public float swipeRange = 20f;
     [Tooltip("Half the angle of the sweep in front of the hand, degrees.")]
     public float swipeHalfAngle = 85f;
     public float swipeKnockback = 22f;
@@ -178,6 +183,9 @@ public class HandBoss : EliteMover
     public bool Enraged { get { return chase != null && chase.HpRatio <= rageBelow; } }
     private GameObject swipeMark;
     private float baseY;         // the height it carries itself at
+    private float tilt;          // degrees it is tipped forward now
+    private Quaternion level = Quaternion.identity;   // how it is turned, without the tip
+    private bool levelKept;
     private float grabPalmY;     // how far above its root the palm is when the fingers close (measured from the clip)
     private bool grabMeasured;
     private float orbsHeld;      // seconds the pointing clip has been held still for the orbs
@@ -340,15 +348,23 @@ public class HandBoss : EliteMover
 
     private void Update()
     {
+        // (the tip forward is put on after everything else each frame - see LateUpdate - and taken off again here)
+        Untip();
         if (player == null || chase == null || chase.IsDead) return;
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
         if (playerHealth != null && playerHealth.IsDead) { Release(); return; }
 
-        // For a grab it comes down to the player's own height (and up again with them in its fist, or empty-handed after).
-        float wantY = baseY;
+        // For a grab it tips forward until the fingers close at the player's own height (and comes up again with
+        // them in its fist, or empty-handed after).
+        float wantTilt = 0f, wantY = baseY;
         if (grabMeasured && attack == 1 && !holding && (phase == Phase.Stalk || (phase == Phase.Attack && t < grabCloseAt + 0.35f)))
-            wantY = Mathf.Min(baseY, GroundY + grabAtHeight - grabPalmY);
+        {
+            float sink;
+            GrabPose(out wantTilt, out sink);
+            wantY = baseY - sink;
+        }
+        tilt = Mathf.MoveTowards(tilt, wantTilt, grabTiltSpeed * dt);
         pos.y = Mathf.MoveTowards(pos.y, wantY, grabSinkSpeed * dt);
 
         t += dt;
@@ -361,7 +377,7 @@ public class HandBoss : EliteMover
 
             case Phase.Approach:
                 Face(dt);
-                aimReach = attack == 1 ? grabReach : attack == 2 ? slamReach : reach;
+                aimReach = attack == 1 ? GrabReach : attack == 2 ? slamReach : reach;
                 Vector3 want = player.position - Forward * aimReach;
                 want.y = pos.y;
                 // The further off the player is, the faster it comes: there is no running away from it.
@@ -396,9 +412,53 @@ public class HandBoss : EliteMover
     }
 
     // Nothing else moves it: not a pull, not the crowd.
+    /// How far it has to tip forward (and, past the most it may tip, sink) for the palm to close at grabAtHeight.
+    /// The palm closes grabReach in front of the root and grabPalmY above it; tipped by a, it is
+    /// grabPalmY cos a - grabReach sin a above.
+    private void GrabPose(out float degrees, out float sink)
+    {
+        float drop = (baseY - GroundY) - grabAtHeight;   // how far below the root's own height the palm has to end up, less grabPalmY
+        float far = Mathf.Sqrt(grabReach * grabReach + grabPalmY * grabPalmY);
+        float lean = Mathf.Atan2(grabPalmY, grabReach) * Mathf.Rad2Deg;
+        degrees = far > 0.01f ? lean + Mathf.Asin(Mathf.Clamp(drop / far, -1f, 1f)) * Mathf.Rad2Deg : 0f;
+        degrees = Mathf.Clamp(degrees, 0f, grabMaxTilt);
+        float a = degrees * Mathf.Deg2Rad;
+        float palmUp = (baseY - GroundY) + grabPalmY * Mathf.Cos(a) - grabReach * Mathf.Sin(a);
+        sink = Mathf.Clamp(palmUp - grabAtHeight, 0f, grabMaxSink);
+    }
+
+    /// How far in front of the root the palm closes once it has tipped for the grab.
+    private float GrabReach
+    {
+        get
+        {
+            if (!grabMeasured) return grabReach;
+            float degrees, sink;
+            GrabPose(out degrees, out sink);
+            float a = degrees * Mathf.Deg2Rad;
+            return grabReach * Mathf.Cos(a) + grabPalmY * Mathf.Sin(a);
+        }
+    }
+
+    /// Back to how it is turned without the tip (if the tip is on).
+    private void Untip()
+    {
+        if (!levelKept) return;
+        transform.rotation = level;
+        levelKept = false;
+    }
+
     private void LateUpdate()
     {
         transform.position = pos;
+        // Tipped forward (palm side down) for the grab, on top of the way it is turned.
+        Untip();
+        if (tilt > 0.01f)
+        {
+            level = transform.rotation;
+            levelKept = true;
+            transform.rotation = Quaternion.AngleAxis(tilt, Vector3.Cross(Vector3.up, Forward)) * level;
+        }
         if (holding && player != null)
         {
             // In the palm itself, wherever the animation carries it.
