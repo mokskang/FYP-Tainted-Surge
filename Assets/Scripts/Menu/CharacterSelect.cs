@@ -13,6 +13,9 @@ using UnityEngine.UI;
 ///  - Weapon First (GAGA): the flamethrower bursts in on its own, out of
 ///    control and spitting fire; the character hops in after it, wrestles
 ///    it still and the fire goes out.
+///  - Copter (GAGA): it comes down out of the air hanging under its sapling, which whirls on its head like
+///    a bamboo-copter; it hangs a moment just off the ground, drops the last of the way, and the sapling
+///    flies off (and, a boomerang, comes round again to float beside it).
 ///
 /// Once arrived a character breathes and its weapon floats a little and
 /// has a coloured line round it (and a faint glow). Dragging the mouse across the picture turns the character round.
@@ -23,7 +26,7 @@ using UnityEngine.UI;
 /// reframe the shot.
 public class CharacterSelect : MonoBehaviour
 {
-    public enum Intro { DropBounce, WeaponFirst }
+    public enum Intro { DropBounce, WeaponFirst, Copter }
 
     [System.Serializable]
     public class Entry
@@ -144,6 +147,23 @@ public class CharacterSelect : MonoBehaviour
     public float outlineWidth = 0.004f;
     [Tooltip("How bright the line is (above 1 it blooms).")]
     public float outlineBrightness = 1.4f;
+
+    [Header("Copter (GAGA)")]
+    [Tooltip("How high up it starts, in metres.")]
+    public float copterHeight = 4.5f;
+    [Tooltip("Seconds it takes to float down.")]
+    public float copterDescend = 2.8f;
+    [Tooltip("How far off the ground it stops and hangs, and for how long.")]
+    public float copterHover = 0.45f;
+    public float copterPause = 0.7f;
+    [Tooltip("How far above the top of its head the sapling whirls.")]
+    public float copterGap = 0.1f;
+    [Tooltip("Degrees a second the sapling whirls.")]
+    public float copterSpin = 1300f;
+    [Tooltip("Seconds the sapling takes to fly off (and round again).")]
+    public float copterFly = 1.5f;
+    [Tooltip("The sapling comes round again and floats where its Weapon object stands. Off: it flies off and is gone.")]
+    public bool copterReturns = true;
 
     [Header("Standing")]
     [Tooltip("How much the body swells and sinks as it breathes (0 = none).")]
@@ -316,6 +336,7 @@ public class CharacterSelect : MonoBehaviour
         if (characters == null || index < 0 || index >= characters.Length || bodyRest == null) return;
         Entry e = characters[index];
         if (e.intro == Intro.DropBounce) DropBounce(e, clock);
+        else if (e.intro == Intro.Copter) Copter(e, clock);
         else WeaponFirst(e, clock);
 
         // Turned by the mouse: round the spot the body stands on.
@@ -578,6 +599,80 @@ public class CharacterSelect : MonoBehaviour
         Vector3 stretch = Squash(sinceHit, b >= hopTime ? 0.8f : 0.4f);
         stretch.y *= Breath(calm);
         Place(e.body, rest, offset, Quaternion.identity, stretch);
+    }
+
+    /// Down out of the air under its whirling sapling, a moment hanging, the last drop, and the sapling flies off.
+    private void Copter(Entry e, float t)
+    {
+        Vector3 side = cameraPoint != null ? cameraPoint.right : Vector3.right;
+        Vector3 into = cameraPoint != null ? cameraPoint.forward : Vector3.forward;
+        Pose rest = bodyRest[index], gun = weaponRest[index];
+
+        const float drop = 0.16f;
+        float hangAt = copterDescend, dropAt = hangAt + copterPause, landAt = dropAt + drop;
+
+        // How high the feet are.
+        float height;
+        if (t < hangAt)
+        {
+            float u = t / Mathf.Max(0.01f, copterDescend);
+            height = Mathf.Lerp(copterHeight, copterHover, 1f - (1f - u) * (1f - u));   // slower and slower as it nears the ground
+        }
+        else if (t < dropAt) height = copterHover + Mathf.Sin((t - hangAt) * 7f) * 0.03f;
+        else if (t < landAt) { float u = (t - dropAt) / drop; height = copterHover * (1f - u * u); }
+        else height = 0f;
+
+        // Hanging, it swings a little from side to side; none of that once it stands.
+        float hung = t < dropAt ? 1f : 0f;
+        Vector3 sway = side * Mathf.Sin(t * 2.3f) * 0.14f * hung;
+        Quaternion swing = Quaternion.AngleAxis(Mathf.Sin(t * 2.3f + 0.6f) * 7f * hung, into);
+        Vector3 stretch = t < landAt ? new Vector3(0.97f, 1.05f, 0.97f) : Squash(t - landAt, 1f);
+        stretch.y *= Breath(t - landAt - 0.3f);
+        Place(e.body, rest, Vector3.up * height + sway, swing, stretch);
+
+        if (e.weapon == null) return;
+        // The sapling: on its head, whirling, until a moment after it has landed.
+        float leaveAt = landAt + 0.25f;
+        Vector3 head = rest.position + Vector3.up * (height + bodyHeight + copterGap) + sway;
+        float whirled = Mathf.Min(t, leaveAt) * copterSpin;
+        if (t < leaveAt)
+        {
+            e.weapon.position = head;
+            e.weapon.rotation = Quaternion.AngleAxis(whirled, Vector3.up) * gun.rotation;
+            e.weapon.localScale = gun.scale;
+            return;
+        }
+
+        float v = (t - leaveAt) / Mathf.Max(0.01f, copterFly);
+        if (!copterReturns)
+        {
+            // Up and away out of the picture.
+            if (v >= 1f) { Hide(e.weapon); return; }
+            e.weapon.position = head + (Vector3.up * 3.5f - side * (sideDistance + 2f)) * (v * v);
+            e.weapon.rotation = Quaternion.AngleAxis(whirled + (t - leaveAt) * copterSpin, Vector3.up) * gun.rotation;
+            e.weapon.localScale = gun.scale;
+            return;
+        }
+        if (v >= 1f)
+        {
+            float calm = t - leaveAt - copterFly;
+            e.weapon.position = gun.position + Vector3.up * Float(calm);
+            e.weapon.rotation = gun.rotation;
+            e.weapon.localScale = gun.scale;
+            return;
+        }
+        // Off one side and up, round behind, and home from the other side to where it floats: a boomerang's curve.
+        float k = v * v * (3f - 2f * v);
+        Vector3 a = head, d = gun.position;
+        Vector3 b = a + Vector3.up * 2.2f - side * (sideDistance * 0.9f) + into * 2f;
+        Vector3 c = d + Vector3.up * 1.2f + side * (sideDistance * 0.9f) + into * 2f;
+        float w = 1f - k;
+        e.weapon.position = w * w * w * a + 3f * w * w * k * b + 3f * w * k * k * c + k * k * k * d;
+        // Still whirling as it goes, winding down into how it rests.
+        float turning = whirled + (t - leaveAt) * copterSpin * (1f - 0.5f * v);
+        Quaternion spun = Quaternion.AngleAxis(turning, Vector3.up) * gun.rotation;
+        e.weapon.rotation = Quaternion.Slerp(spun, gun.rotation, Mathf.Clamp01((v - 0.75f) / 0.25f));
+        e.weapon.localScale = gun.scale;
     }
 
     /// Switches the weapon's fire on or off (made the first time it is needed).
