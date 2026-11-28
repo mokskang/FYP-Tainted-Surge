@@ -547,7 +547,7 @@ MonoBehaviour:
   characterLabel: {fileID: 0}
   characters:
   - JIJI
-  - GAGA
+  - MOMO
   backButton: {fileID: 1900000097}
 --- !u!1 &1900000006
 GameObject:
@@ -5582,7 +5582,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1950000069}
   m_Layer: 0
-  m_Name: GAGA
+  m_Name: MOMO
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5960,7 +5960,7 @@ MonoBehaviour:
     light: {r: 0.72, g: 0.95, b: 1, a: 1}
     outline: {r: 0.3, g: 0.65, b: 1, a: 1}
     glow: {fileID: 8645590371625438932, guid: 1753f6a90e581944889054ea15c7f81c, type: 3}
-  - name: GAGA
+  - name: MOMO
     description: 'Flamethrower: burns everything close in front of it.'
     root: {fileID: 1950000068}
     body: {fileID: 1950000071}
