@@ -345,6 +345,8 @@ public class CharacterSelect : MonoBehaviour
 
     [Tooltip("Seconds the stage stays empty when the page opens, before the first character makes its entrance.")]
     public float openDelay = 1f;
+    [Tooltip("JIJI's falling whistle on its way down (off: only the landing and the gun on its head are heard).")]
+    public bool fallSound = false;
     private bool opening;
     private float heard = -1f;      // the entrance's clock when its sounds were last looked at
     private bool flameSound, copterSound;
@@ -513,7 +515,7 @@ public class CharacterSelect : MonoBehaviour
 
         // When things happen, counted from the start.
         float bonkAt = landed + lieTime;                    // the weapon lands on it
-        if (Passing(0f)) AudioManager.Play("IntroFall", 0.9f, 0f);
+        if (fallSound && Passing(0f)) AudioManager.Play("IntroFall", 0.9f, 0f);
         if (Passing(fall)) AudioManager.Play("IntroThud", 1f, 0.04f);
         if (Passing(bonkAt)) AudioManager.Play("IntroBonk", 1f, 0f);
         float shiverAt = bonkAt + stunTime;                 // it starts to shiver
