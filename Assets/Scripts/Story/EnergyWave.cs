@@ -17,6 +17,8 @@ public class EnergyWave : MonoBehaviour
     [Tooltip("Height of the curtain of light on the front.")]
     public float height = 16f;
     public int segments = 96;
+    /// Stretches of the ring left out: asked for the middle of every piece (degrees, 0 = +X, turning toward +Z); true = not drawn.
+    public System.Func<float, bool> skip;
 
     [Header("Motes carried along by the front")]
     [Tooltip("Blue motes a second along the stretch of the front the camera sees (0 = none).")]
@@ -174,6 +176,7 @@ public class EnergyWave : MonoBehaviour
         }
         for (int i = 0; i < n; i++)
         {
+            if (skip != null && skip((i + 0.5f) * 360f / n)) continue;
             int p = i * 5, q = (i + 1) * 5;
             Quad(p, p + 1, q + 1, q);           // the trail
             Quad(p + 1, p + 2, q + 2, q + 1);   // the leading edge

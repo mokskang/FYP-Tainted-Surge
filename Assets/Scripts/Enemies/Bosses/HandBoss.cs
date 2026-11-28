@@ -868,26 +868,41 @@ public static class HandMesh
 /// player it passes over - except through its gaps, which are plain to see: stand in one as it goes by.
 public class HandWave : MonoBehaviour
 {
-    private const int Steps = 72;
     private const float Thick = 1.4f;
 
     private float radius, reach, speed, damage, gapAngle;
     private float[] gaps;
-    private Mesh mesh;
     private Transform player;
     private bool hit;
     private float hold;
 
+    private EnergyWave look;
+    private static Material red;
+
     public static void Create(Vector3 at, float from, float reach, float speed, float damage, int gapCount, float gapAngle, Color color, float hold = 0f)
     {
-        GameObject go = HandMesh.Flat("SlamWave", color, out Mesh m);
-        at.y += 0.07f;
-        go.transform.position = at;
-        var w = go.AddComponent<HandWave>();
-        w.mesh = m; w.radius = from; w.reach = reach; w.speed = speed; w.damage = damage; w.gapAngle = gapAngle; w.hold = hold;
+        // The purifying wave's own ring of light - a low front with a short trail - in red, with the gaps left out.
+        EnergyWave wave = EnergyWave.Create(at + Vector3.up * 0.07f);
+        wave.gameObject.name = "SlamWave";
+        wave.trail = 5f;
+        wave.height = 3f;
+        wave.segments = 120;
+        wave.motesPerSecond = 0f;
+        if (red == null)
+        {
+            Material source = Resources.Load<Material>("EndingWave");
+            if (source != null) { red = new Material(source); red.SetColor("_Color", new Color(2.4f, 0.22f, 0.12f, 1f)); }
+        }
+        if (red != null) wave.GetComponent<MeshRenderer>().sharedMaterial = red;
+
+        var w = wave.gameObject.AddComponent<HandWave>();
+        w.look = wave;
+        w.radius = from; w.reach = reach; w.speed = speed; w.damage = damage; w.gapAngle = gapAngle; w.hold = hold;
         float first = Random.Range(0f, 360f);
         w.gaps = new float[Mathf.Max(0, gapCount)];
         for (int i = 0; i < w.gaps.Length; i++) w.gaps[i] = first + 360f * i / w.gaps.Length;
+        // (the ring counts its angles from +X toward +Z; the gaps are kept from +Z toward +X)
+        wave.skip = a => w.InGap(90f - a);
         var p = GameObject.FindGameObjectWithTag("Player");
         if (p != null) w.player = p.transform;
         w.Draw();
@@ -920,26 +935,9 @@ public class HandWave : MonoBehaviour
         if (health != null) health.TakeDamage(damage);
     }
 
-    /// The ring at its size now: a band, left out where the gaps are.
     private void Draw()
     {
-        var verts = new System.Collections.Generic.List<Vector3>();
-        var tris = new System.Collections.Generic.List<int>();
-        float inner = radius - Thick * 0.5f, outer = radius + Thick * 0.5f;
-        for (int i = 0; i < Steps; i++)
-        {
-            float a0 = 360f * i / Steps, a1 = 360f * (i + 1) / Steps;
-            if (InGap((a0 + a1) * 0.5f)) continue;
-            Vector3 d0 = Quaternion.Euler(0f, a0, 0f) * Vector3.forward, d1 = Quaternion.Euler(0f, a1, 0f) * Vector3.forward;
-            int n = verts.Count;
-            verts.Add(d0 * inner); verts.Add(d0 * outer); verts.Add(d1 * inner); verts.Add(d1 * outer);
-            tris.AddRange(new[] { n, n + 1, n + 2, n + 2, n + 1, n + 3, n, n + 2, n + 1, n + 2, n + 3, n + 1 });
-        }
-        mesh.Clear();
-        mesh.SetVertices(verts);
-        mesh.SetTriangles(tris, 0);
-        mesh.RecalculateNormals();
-        mesh.RecalculateBounds();
+        if (look != null) look.radius = radius;
     }
 }
 
