@@ -38,7 +38,7 @@ public class PlayerBoomerang : MonoBehaviour
     [Tooltip("The sapling. Empty: a plain one is built.")]
     public GameObject saplingPrefab;
     [Tooltip("The sapling's size, x what it has in its prefab.")]
-    public float modelScale = 0.5f;
+    public float modelScale = 1f;
     [Tooltip("Turns the sapling from how it stands in its prefab (degrees). (0, 0, 0): upright, spinning on the spot like a top; (90, 0, 0): lying flat.")]
     public Vector3 modelTilt = Vector3.zero;
     [Tooltip("Turns a second.")]
