@@ -196,6 +196,106 @@ public class PlayerVines : MonoBehaviour
             spike.explosionRadius = splashRadius * PlayerStats.AreaOf(this);
         }
         if (healingBloom) spike.killed = DropBloom;
+
+        if (!glowLook) return;
+        Color tint = glowMaterial != null ? glowMaterial.GetColor("_BaseColor") : Color.green;
+        // The shot: a spray of sparks out of the ball the way the spike goes, motes shed along its flight,
+        // and a burst where it strikes.
+        Sparks(from, dir, tint, 16, new Vector2(3f, 8f), 24f, new Vector2(0.1f, 0.26f), new Vector2(0.25f, 0.5f), 0.4f);
+        SpikeMotes(spike, tint);
+        bool acid = splashFraction > 0f;
+        float splash = splashRadius * PlayerStats.AreaOf(this);
+        float groundY = PlayerMove.FeetY(transform);
+        spike.struckAt = (at, back) =>
+        {
+            Sparks(at, back, tint, 12, new Vector2(2f, 6f), 55f, new Vector2(0.08f, 0.22f), new Vector2(0.2f, 0.45f), 1.5f);
+            if (acid) AcidSplash(at, groundY, splash);
+        };
+    }
+
+    [Header("Acid Spikes: the liquid thrown about where a spike strikes")]
+    public Color acidColor = new Color(0.62f, 0.95f, 0.18f);
+    public Color acidDeep = new Color(0.2f, 0.42f, 0.04f);
+
+    /// Acid flung out of the hit - drops thrown up and outward - and a pool of it on the ground as wide as the splash reaches, soon gone.
+    private void AcidSplash(Vector3 at, float groundY, float radius)
+    {
+        WaterFx.Splash(at, acidColor, 16, 7f, 0.55f, 0.3f);
+        WaterFx.Splash(at, acidDeep, 8, 4.5f, 0.2f, 0.42f);
+        Vector3 ground = new Vector3(at.x, groundY, at.z);
+        Material pool = WaterFx.Water("acidpool", acidDeep, 0.5f, acidColor, new Vector2(0.1f, 0.07f), 7f, 0f);
+        if (pool != null) WaterPuddle.Create(ground, radius, 1.1f, pool);
+    }
+
+    /// A one-off spray of glowing motes from 'at', within 'spread' degrees of 'dir'.
+    private static void Sparks(Vector3 at, Vector3 dir, Color tint, int count, Vector2 speed, float spread, Vector2 size, Vector2 life, float gravity)
+    {
+        var go = new GameObject("VineSparks");
+        go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(dir.sqrMagnitude > 0.0001f ? dir : Vector3.up));
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        ParticleSystem.MainModule main = ps.main;
+        main.loop = false;
+        main.playOnAwake = false;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(life.x, life.y);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(speed.x, speed.y);
+        main.startSize = new ParticleSystem.MinMaxCurve(size.x, size.y);
+        main.startColor = new ParticleSystem.MinMaxGradient(Color.white, tint);
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.gravityModifier = gravity;
+        main.maxParticles = count;
+        ParticleSystem.EmissionModule emission = ps.emission;
+        emission.enabled = false;
+        ParticleSystem.ShapeModule shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = spread;
+        shape.radius = 0.08f;
+        ParticleSystem.LimitVelocityOverLifetimeModule drag = ps.limitVelocityOverLifetime;
+        drag.enabled = true;
+        drag.drag = 2.2f;
+        drag.limit = 100f;
+        drag.dampen = 0f;
+        ParticleSystem.SizeOverLifetimeModule shrink = ps.sizeOverLifetime;
+        shrink.enabled = true;
+        shrink.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f)));
+        var pr = go.GetComponent<ParticleSystemRenderer>();
+        pr.sharedMaterial = Resources.Load<Material>("PurifySparkle");
+        pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        ps.Emit(count);
+        ps.Play();
+        Destroy(go, life.y + 0.2f);
+    }
+
+    /// Motes shed along a spike's flight: left where they fall, drifting a little, soon out.
+    private static void SpikeMotes(Bullet spike, Color tint)
+    {
+        var go = new GameObject("Motes");
+        go.transform.SetParent(spike.transform, false);
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        ParticleSystem.MainModule main = ps.main;
+        main.loop = true;
+        main.playOnAwake = false;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.2f, 0.4f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0f, 0.6f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.18f);
+        main.startColor = new ParticleSystem.MinMaxGradient(Color.white, tint);
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.scalingMode = ParticleSystemScalingMode.Shape;
+        main.maxParticles = 40;
+        ParticleSystem.EmissionModule emission = ps.emission;
+        emission.rateOverTime = 0f;
+        emission.rateOverDistance = 5f;
+        ParticleSystem.ShapeModule shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = 0.05f;
+        ParticleSystem.SizeOverLifetimeModule shrink = ps.sizeOverLifetime;
+        shrink.enabled = true;
+        shrink.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f)));
+        var pr = go.GetComponent<ParticleSystemRenderer>();
+        pr.sharedMaterial = Resources.Load<Material>("PurifySparkle");
+        pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        ps.Play();
     }
 
     private Material glowMaterial, streakMaterial;

@@ -54,7 +54,7 @@ public class PlayerHealth : MonoBehaviour
             }
             float perSecond = regenPerSecond + maxHp * (regenPercentPerSecond + (lowRegenLeft > 0f ? lowHpRegenPercent : 0f));
             lowRegenLeft -= Time.deltaTime;
-            if (perSecond > 0f) hp = Mathf.Min(maxHp, hp + perSecond * Time.deltaTime);
+            if (perSecond > 0f) Gain(perSecond * Time.deltaTime);
         }
 
         // Kept alive (not disabled) after death specifically so this can
@@ -86,7 +86,23 @@ public class PlayerHealth : MonoBehaviour
 
     public void Heal(float amount)
     {
-        if (!isDead) hp = Mathf.Min(maxHp, hp + amount);
+        if (!isDead) Gain(amount);
+    }
+
+    private float gainShown;   // health won back and not yet shown as a number
+
+    /// Health comes back (never past full). What really came back is counted up, and every whole point of it is
+    /// shown as a number over the player: a slow trickle shows "+1" each time it has added up to one, never a fraction.
+    private void Gain(float amount)
+    {
+        float won = Mathf.Min(maxHp - hp, amount);
+        if (won <= 0f) return;
+        hp += won;
+        gainShown += won;
+        if (gainShown < 0.999f) return;
+        int whole = Mathf.FloorToInt(gainShown + 0.001f);
+        gainShown = Mathf.Max(0f, gainShown - whole);
+        DamageNumbers.ShowPlayerGain(transform.position + Vector3.up * 2.2f, whole);
     }
 
     /// Nothing can hurt the player for the next 'seconds' (e.g. while they

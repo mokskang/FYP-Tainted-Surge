@@ -21,6 +21,7 @@ public class DamageNumbers : MonoBehaviour
     private static readonly Color Light = new Color(1f, 0.97f, 0.85f);
     private static readonly Color Heavy = new Color(1f, 0.62f, 0.18f);
     private static readonly Color PlayerLoss = new Color(1f, 0.28f, 0.25f);
+    private static readonly Color PlayerGain = new Color(0.45f, 1f, 0.5f);
 
     private struct Entry
     {
@@ -48,6 +49,12 @@ public class DamageNumbers : MonoBehaviour
     public static void ShowPlayerLoss(Vector3 at, float amount)
     {
         Spawn(at, "-" + Mathf.Max(1, Mathf.RoundToInt(amount)), PlayerLoss, 22f);
+    }
+
+    /// Whole points of health the player just won back.
+    public static void ShowPlayerGain(Vector3 at, int amount)
+    {
+        if (amount > 0) Spawn(at, "+" + amount, PlayerGain, 18f);
     }
 
     private static void Spawn(Vector3 at, string words, Color color, float size)

@@ -36,6 +36,8 @@ public class Bullet : MonoBehaviour
     /// Called with the enemy's position when this bullet's direct hit kills
     /// it (not its splash). Vine Spirit's Healing Bloom listens for this.
     public System.Action<Vector3> killed;
+    /// Called at every hit: where it struck, and the way back along its flight (level with the ground).
+    public System.Action<Vector3, Vector3> struckAt;
 
     private const float FragmentSpread = 45f; // degrees either side of straight on
     private const float FragmentLife = 0.6f;
@@ -151,6 +153,8 @@ public class Bullet : MonoBehaviour
             VfxSpawner.Spawn(impactVfxPrefab, transform.position, Quaternion.LookRotation(back, Vector3.up));
         else
             VfxSpawner.Spawn(impactVfxPrefab, EnemyChase.AimPoint(enemyObj), Quaternion.identity);
+        if (struckAt != null)
+            struckAt(struck ? transform.position : EnemyChase.AimPoint(enemyObj), back.sqrMagnitude > 0.0001f ? back.normalized : Vector3.up);
         if (explosionFraction > 0f) Explode(enemyObj, hitDamage);
 
         if (chainsRemaining <= 0) return;
