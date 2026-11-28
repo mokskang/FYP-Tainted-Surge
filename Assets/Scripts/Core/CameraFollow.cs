@@ -62,6 +62,28 @@ public class CameraFollow : MonoBehaviour
         focusGoal = 0f;
     }
 
+    // A close-up (see CloseUp).
+    private static Transform close;
+    private static Vector3 closePoint, closeOffset;
+    private static float closeGoal, closeWeight, closeSeconds = 0.35f;
+
+    /// The view comes right in on 'what' from 'from' (where the camera stands, measured from it - whichever way
+    /// the view is turned), gliding there in 'seconds'; EndCloseUp sends it back. Runs on unscaled time.
+    public static void CloseUp(Transform what, Vector3 from, float seconds = 0.35f)
+    {
+        close = what;
+        if (what != null) closePoint = what.position;
+        closeOffset = from;
+        closeSeconds = Mathf.Max(0.05f, seconds);
+        closeGoal = 1f;
+    }
+
+    public static void EndCloseUp()
+    {
+        close = null;
+        closeGoal = 0f;
+    }
+
     private float yaw;                // how far the view is turned right now (degrees)
     private float targetYaw;          // how far the keys have asked it to turn
 
@@ -86,7 +108,16 @@ public class CameraFollow : MonoBehaviour
             centre = Vector3.Lerp(centre, focusPoint, k);
             zoom = Mathf.Lerp(1f, focusZoom, k);
         }
-        transform.position = centre + turn * offset * zoom;
+        Vector3 from = turn * offset * zoom;
+        if (closeGoal > 0f || closeWeight > 0f)
+        {
+            if (close != null) closePoint = close.position;
+            closeWeight = Mathf.MoveTowards(closeWeight, closeGoal, Time.unscaledDeltaTime / closeSeconds);
+            float k = closeWeight * closeWeight * (3f - 2f * closeWeight);
+            centre = Vector3.Lerp(centre, closePoint, k);
+            from = Vector3.Slerp(from, closeOffset, k);
+        }
+        transform.position = centre + from;
         transform.rotation = Quaternion.LookRotation(centre - transform.position, Vector3.up);
 
         if (shakeLeft > 0f)
