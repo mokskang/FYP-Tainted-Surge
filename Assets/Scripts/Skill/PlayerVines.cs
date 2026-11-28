@@ -41,6 +41,11 @@ public class PlayerVines : MonoBehaviour
     public float spikeLength = 1.5f;
     public float spikeThickness = 0.17f;
 
+    [Tooltip("Acid Spikes: the spirit and its spikes turn this colour, and round motes are drawn in toward the ball.")]
+    [ColorUsage(false, true)] public Color acidGlow = new Color(2.3f, 2.7f, 0.15f);
+    [Tooltip("Healing Bloom: the spirit and its spikes turn this colour, and bright points float up off the ball.")]
+    [ColorUsage(false, true)] public Color bloomGlow = new Color(0.45f, 2.6f, 1.75f);
+
     [Header("The old look (used while Glow Look is off)")]
     [Tooltip("Optional pod model; a plain sphere is used when empty. The model keeps its own prefab scale.")]
     public GameObject podModelPrefab;
@@ -56,7 +61,7 @@ public class PlayerVines : MonoBehaviour
     public Vector3 spikeModelRotationOffset;
     public GameObject fireVfxPrefab; // one-shot burst where a spike launches from
     public GameObject hitVfxPrefab;  // one-shot burst where a spike hits
-    [Tooltip("Optional flower model for Healing Bloom; a flat sphere is used when empty.")]
+    [Tooltip("Flower model for Healing Bloom, used at the size and standing the way it has in its prefab; a flat sphere (Flower Scale wide) when empty.")]
     public GameObject flowerPrefab;
     public float flowerScale = 0.5f;
 
@@ -86,8 +91,23 @@ public class PlayerVines : MonoBehaviour
     public float FireInterval => fireInterval * Mathf.Pow(1f - cooldownCutPerLevel, Mathf.Max(0, level - 1)) * PlayerStats.CooldownOf(this);
     public float Range => range * PlayerStats.AreaOf(this);
 
+    /// Which Lv 5 branch its look follows: 0 none, 1 Acid Spikes, 2 Healing Bloom.
+    private int Style { get { return splashFraction > 0f ? 1 : healingBloom ? 2 : 0; } }
+    private Color GlowNow { get { return Style == 1 ? acidGlow : Style == 2 ? bloomGlow : glowColor; } }
+    private int builtStyle;
+
     private void Update()
     {
+        // A branch taken: the spirit is made again in that branch's colour, with its own motes.
+        if (builtStyle != Style)
+        {
+            builtStyle = Style;
+            foreach (GameObject old in pods) if (old != null) Destroy(old);
+            pods.Clear();
+            glowMaterial = null;
+            streakMaterial = null;
+        }
+
         while (pods.Count < PodCount)
             SpawnPod();
 
@@ -299,6 +319,21 @@ public class PlayerVines : MonoBehaviour
     }
 
     private Material glowMaterial, streakMaterial;
+    private readonly Dictionary<Sprite, Material> dotMaterials = new Dictionary<Sprite, Material>();
+
+    /// The motes' material with another picture on it (a plain round dot, a soft point of light).
+    private Material Dots(Sprite picture)
+    {
+        Material source = Resources.Load<Material>("PurifySparkle");
+        if (source == null || picture == null) return source;
+        Material made;
+        if (dotMaterials.TryGetValue(picture, out made) && made != null) return made;
+        made = new Material(source);
+        if (made.HasProperty("_MainTex")) made.SetTexture("_MainTex", picture.texture);
+        if (made.HasProperty("_BaseMap")) made.SetTexture("_BaseMap", picture.texture);
+        dotMaterials[picture] = made;
+        return made;
+    }
 
     /// The glowing material in Glow Color (one copy for the ball and every spike).
     private Material GlowMaterial()
@@ -307,10 +342,11 @@ public class PlayerVines : MonoBehaviour
         Material look = Resources.Load<Material>("VineOrb");
         if (look == null) return null;
         glowMaterial = new Material(look);
-        float brightest = Mathf.Max(1f, glowColor.maxColorComponent);
-        Color flat = new Color(glowColor.r / brightest, glowColor.g / brightest, glowColor.b / brightest, 1f);
+        Color now = GlowNow;
+        float brightest = Mathf.Max(1f, now.maxColorComponent);
+        Color flat = new Color(now.r / brightest, now.g / brightest, now.b / brightest, 1f);
         glowMaterial.SetColor("_BaseColor", flat);
-        glowMaterial.SetColor("_EmissionColor", glowColor);
+        glowMaterial.SetColor("_EmissionColor", now);
         return glowMaterial;
     }
 
@@ -375,6 +411,44 @@ public class PlayerVines : MonoBehaviour
             var pr = go.GetComponent<ParticleSystemRenderer>();
             pr.sharedMaterial = Resources.Load<Material>("PurifySparkle");
             pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            float ballRadius = orbSize * 0.5f / Mathf.Max(0.0001f, podScale);
+            if (Style == 1)
+            {
+                // Acid Spikes: round motes appear a way off all round the ball and are drawn in to it, shrinking as they come.
+                pr.sharedMaterial = Dots(UiSprites.Get.disc);
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.75f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(-orbSize * 1.5f, -orbSize * 1.0f);   // inward
+                main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.26f);
+                main.startColor = new ParticleSystem.MinMaxGradient(tint, Color.Lerp(tint, Color.white, 0.5f));
+                emission.rateOverTime = orbSparks * 1.2f;
+                shape.radius = ballRadius * 2.4f;
+                ParticleSystem.VelocityOverLifetimeModule still = ps.velocityOverLifetime;
+                still.enabled = false;
+                var inFade = new Gradient();
+                inFade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                               new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.25f), new GradientAlphaKey(1f, 0.85f), new GradientAlphaKey(0f, 1f) });
+                fade.color = inFade;
+                size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0.25f)));
+            }
+            else if (Style == 2)
+            {
+                // Healing Bloom: small bright points float straight up off the ball, a long way, twinkling out.
+                pr.sharedMaterial = Dots(UiSprites.Get.glow);
+                main.startLifetime = new ParticleSystem.MinMaxCurve(1.1f, 2.1f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(0.05f, 0.3f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.14f, 0.34f);
+                main.startColor = new ParticleSystem.MinMaxGradient(Color.white, Color.Lerp(tint, Color.white, 0.35f));
+                emission.rateOverTime = orbSparks * 1.3f;
+                ParticleSystem.VelocityOverLifetimeModule up = ps.velocityOverLifetime;
+                up.enabled = true;
+                up.space = ParticleSystemSimulationSpace.World;
+                up.x = new ParticleSystem.MinMaxCurve(-0.15f, 0.15f);
+                up.y = new ParticleSystem.MinMaxCurve(sparkRise * 0.9f, sparkRise * 1.6f);
+                up.z = new ParticleSystem.MinMaxCurve(-0.15f, 0.15f);
+                size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                    new Keyframe(0f, 0.3f), new Keyframe(0.15f, 1f), new Keyframe(0.5f, 0.55f), new Keyframe(0.7f, 0.95f), new Keyframe(1f, 0f)));
+            }
             ps.Play();
         }
 
@@ -426,7 +500,7 @@ public class PlayerVines : MonoBehaviour
         if (streakMaterial == null)
         {
             streakMaterial = new Material(streak);
-            streakMaterial.SetColor("_Color", glowColor * 0.6f);
+            streakMaterial.SetColor("_Color", GlowNow * 0.6f);
         }
         trail.sharedMaterial = streakMaterial;
         trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -459,8 +533,8 @@ public class PlayerVines : MonoBehaviour
         GameObject go;
         if (flowerPrefab != null)
         {
-            go = Instantiate(flowerPrefab, at, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
-            go.transform.localScale = Vector3.one * flowerScale;
+            // The model as it is in its prefab - its own size, standing as it stands there - turned some way round.
+            go = Instantiate(flowerPrefab, at, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * flowerPrefab.transform.rotation);
         }
         else
         {

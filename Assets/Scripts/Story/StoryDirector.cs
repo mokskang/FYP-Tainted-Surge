@@ -123,6 +123,8 @@ public class StoryDirector : MonoBehaviour
         }
 
         if (card != null) yield return card.Run();
+        // (nothing is said until the weapon's card, if one came up, has been clicked away: the level has not begun before that)
+        while (WeaponIntroCard.Waiting) yield return null;
 
         yield return new WaitForSecondsRealtime(1.5f);
         if (skipToVoid && WaveDirector.Instance != null && WaveDirector.Instance.FellHand)

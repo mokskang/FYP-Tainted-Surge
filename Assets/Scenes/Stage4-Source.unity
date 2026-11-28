@@ -7588,7 +7588,7 @@ MonoBehaviour:
   spikeModelRotationOffset: {x: 0, y: -90, z: 0}
   fireVfxPrefab: {fileID: 0}
   hitVfxPrefab: {fileID: 0}
-  flowerPrefab: {fileID: 0}
+  flowerPrefab: {fileID: 8874717918583303214, guid: de5f37b4ea8e25f45a12abbed4f406dd, type: 3}
   flowerScale: 0.5
   extraPods: 0
   damageMultiplier: 1
