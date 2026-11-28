@@ -27189,7 +27189,7 @@ MonoBehaviour:
   surviveSeconds: 300
   nextSceneName: 
   waves: 20
-  waveSeconds: 30
+  waveSeconds: 20
   bossEveryWaves: 5
   elitesAfterWave: 10
   ambushCount: 40
