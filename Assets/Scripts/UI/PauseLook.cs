@@ -154,13 +154,20 @@ public class PauseLook : MonoBehaviour
             foreach (var s in ui.AllSkills)
                 if (s.level > 0 && !(PauseMenu.IsPair(s) && s.pair.sustainable == s)) taken.Add(s);   // a pair once, under its Fast half
 
+        // The character's own weapon always has the first tile; the skills taken follow it.
+        string weaponName, weaponLine, weaponNote;
+        Color weaponColor;
+        bool weapon = WeaponIntroCard.Describe(FindObjectOfType<PlayerCharacter>(), out weaponName, out weaponLine, out weaponNote, out weaponColor);
+        int first = weapon ? 1 : 0;
+
         skillsHeading.text = "SKILLS  <color=#B8C2C7>" + taken.Count + "</color>";
-        while (tiles.Count < taken.Count) tiles.Add(MakeTile(tiles.Count));
-        for (int i = 0; i < tiles.Count; i++)
+        while (tiles.Count < taken.Count + first) tiles.Add(MakeTile(tiles.Count));
+        if (weapon) FillWeapon(tiles[0], ui, weaponName, weaponLine, weaponNote, weaponColor);
+        for (int i = first; i < tiles.Count; i++)
         {
-            bool used = i < taken.Count;
+            bool used = i - first < taken.Count;
             tiles[i].root.SetActive(used);
-            if (used) Fill(tiles[i], taken[i], ui);
+            if (used) Fill(tiles[i], taken[i - first], ui);
         }
 
         // With nothing hovered the box lists the items.
@@ -178,7 +185,7 @@ public class PauseLook : MonoBehaviour
         }
         else
         {
-            idleTitle = taken.Count > 0 ? "Point at a skill to see what it does" : "No skills yet";
+            idleTitle = taken.Count > 0 ? "Point at a skill to see what it does" : weapon ? "No skills yet - point at your weapon to read about it" : "No skills yet";
             idleText = "No items yet. Elites sometimes drop one; pollution bosses always do.";
         }
         Idle();
@@ -233,6 +240,35 @@ public class PauseLook : MonoBehaviour
         tile.hover = back.gameObject.AddComponent<PauseTile>();
         tile.hover.grows = box;
         return tile;
+    }
+
+    /// The first tile: the weapon the character was born with - its picture, ringed in its colour, with no levels of its own.
+    private void FillWeapon(Tile tile, SkillUpgradeUI ui, string weaponName, string line, string note, Color color)
+    {
+        tile.root.SetActive(true);
+        Sprite icon = ui != null ? ui.IconFor(weaponName) : null;
+        tile.icon.sprite = icon;
+        tile.icon.enabled = icon != null;
+        Color ring = new Color(color.r, color.g, color.b, 0.8f);
+        tile.edge.color = ring;
+        foreach (Image pip in tile.pips) pip.color = Color.clear;
+        tile.halves.text = "";
+
+        string heading = weaponName + "   <color=#8FA0A6>COMPANION WEAPON</color>";
+        string text = line + "   <i>" + note + "</i>";
+        tile.hover.enter = () =>
+        {
+            detailTitle.text = heading;
+            detailTitle.color = color;
+            detailText.text = text;
+            tile.edge.color = color;
+        };
+        tile.hover.exit = () =>
+        {
+            tile.edge.color = ring;
+            Idle();
+        };
+        tile.hover.click = null;
     }
 
     private void Fill(Tile tile, SkillUpgradeUI.SkillOption s, SkillUpgradeUI ui)

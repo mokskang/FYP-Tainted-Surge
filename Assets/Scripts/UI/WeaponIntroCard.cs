@@ -32,6 +32,19 @@ public class WeaponIntroCard : MonoBehaviour
 
     private static readonly HashSet<string> shown = new HashSet<string>();
 
+    /// The weapon a character was born with, for whoever else wants to show it (the pause screen): its name (as
+    /// in the skills' icon list), what it does, its owner's words about it and its colour. False for a character without one.
+    public static bool Describe(PlayerCharacter who, out string name, out string line, out string note, out Color color)
+    {
+        name = line = note = "";
+        color = Color.white;
+        Behaviour carried = who != null && who.Current != null ? who.Current.weapon : null;
+        Weapon weapon = carried is PlayerBoomerang ? Leaf : carried is PlayerFlamethrower ? Flame : carried is PlayerShoot ? Blaster : null;
+        if (weapon == null) return false;
+        name = weapon.name; line = weapon.line; note = weapon.note; color = weapon.color;
+        return true;
+    }
+
     /// Called by PlayerCharacter once the character is chosen.
     public static void Offer(PlayerCharacter who)
     {
