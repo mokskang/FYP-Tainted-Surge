@@ -547,10 +547,52 @@ public class PlayerVines : MonoBehaviour
         go.name = "HealingBloom";
         go.transform.position = at;
 
+        BloomMotes(go.transform, at);
         var bloom = go.AddComponent<HealingBloom>();
         bloom.owner = this;
         bloom.heal = bloomHeal;
         bloom.lifetime = bloomLifetime;
+    }
+
+    /// Bright points drifting up off the ground round a flower, for as long as it lies there.
+    private void BloomMotes(Transform flower, Vector3 at)
+    {
+        var go = new GameObject("BloomMotes");
+        go.transform.position = at + Vector3.up * 0.1f;
+        go.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);   // (its circle lies flat; they leave it upward)
+        go.AddComponent<BloomMotesLife>().flower = flower;         // beside the flower, not inside its scale; gone when it goes
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        Color mint = bloomGlow / Mathf.Max(1f, bloomGlow.maxColorComponent);
+        mint.a = 1f;
+        ParticleSystem.MainModule main = ps.main;
+        main.loop = true;
+        main.playOnAwake = false;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(1f, 1.9f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 1.4f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.3f);
+        main.startColor = new ParticleSystem.MinMaxGradient(Color.white, Color.Lerp(mint, Color.white, 0.3f));
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 40;
+        ParticleSystem.EmissionModule emission = ps.emission;
+        emission.rateOverTime = 9f;
+        ParticleSystem.ShapeModule shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Circle;
+        shape.radius = 0.9f;
+        ParticleSystem.SizeOverLifetimeModule size = ps.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+            new Keyframe(0f, 0.2f), new Keyframe(0.15f, 1f), new Keyframe(0.5f, 0.55f), new Keyframe(0.7f, 0.9f), new Keyframe(1f, 0f)));
+        ParticleSystem.ColorOverLifetimeModule fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var gradient = new Gradient();
+        gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                         new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(1f, 0.7f), new GradientAlphaKey(0f, 1f) });
+        fade.color = gradient;
+        var pr = go.GetComponent<ParticleSystemRenderer>();
+        pr.sharedMaterial = Dots(UiSprites.Get.glow);
+        pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        ps.Play();
     }
 
     /// Top of the player's collider (about 1 m above its middle without one).
@@ -580,5 +622,21 @@ public class PlayerVines : MonoBehaviour
             distances.Insert(at, d);
         }
         return found;
+    }
+}
+
+/// The motes round a Healing Bloom flower: when the flower goes (picked or wilted) no more come, and the last float away.
+public class BloomMotesLife : MonoBehaviour
+{
+    public Transform flower;
+    private bool done;
+
+    private void Update()
+    {
+        if (done || flower != null) return;
+        done = true;
+        var ps = GetComponent<ParticleSystem>();
+        if (ps != null) ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        Destroy(gameObject, 2.2f);
     }
 }
