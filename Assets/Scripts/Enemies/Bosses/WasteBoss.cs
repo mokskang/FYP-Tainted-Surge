@@ -13,6 +13,8 @@ public class WasteBoss : BossBehaviour
     public float heapRadius = 1.5f;
     public float heapDamageMult = 1.2f;
     public float heapSeconds = 6f;
+    [Tooltip("The thrown ball's size, x the size it has in its prefab.")]
+    public float ballSize = 1f;
 
     [Header("2. Scrap burst")]
     public int directions = 8;
@@ -40,8 +42,15 @@ public class WasteBoss : BossBehaviour
                 Vector3 to = OnGround(player.position);
                 GameObject warn = BossFx.Disc(to, heapRadius, Color.Lerp(color, Color.black, 0.45f), "HeapWarning");
                 Destroy(warn, heapFlight);
-                SludgeBlob blob = SludgeBlob.Launch(OnGround(transform.position) + Vector3.up * 1.5f, to, heapFlight, 4f, heapRadius, Damage * heapDamageMult, null, color, null);
-                blob.transform.localScale = Vector3.one * 1.4f;
+                // What is thrown is the ball of mud (Resources/Boss/BossMudBall), tumbling; a plain blob without it.
+                GameObject ball = Resources.Load<GameObject>("Boss/BossMudBall");
+                SludgeBlob blob = SludgeBlob.Launch(OnGround(transform.position) + Vector3.up * 1.5f, to, heapFlight, 4f, heapRadius, Damage * heapDamageMult, ball, color, null);
+                if (ball != null)
+                {
+                    blob.transform.localScale = ball.transform.localScale * ballSize;
+                    blob.gameObject.AddComponent<Tumble>();
+                }
+                else blob.transform.localScale = Vector3.one * 1.4f;
                 blob.onLand = at => TrashHeap.Create(at, heapRadius * 0.8f, heapSeconds, color);
                 thrown++;
             }
@@ -65,16 +74,42 @@ public class TrashHeap : MonoBehaviour
 {
     private float life, age;
     private Vector3 full;
+    private bool model;
+    private float restY;
 
     public static TrashHeap Create(Vector3 at, float radius, float life, Color color)
     {
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);   // keeps its collider: it blocks the player
+        GameObject go;
+        GameObject cluster = Resources.Load<GameObject>("Boss/BossMudCluster");
+        if (cluster != null)
+        {
+            // The heap's own model (its collider is the one set on its prefab: it blocks the player), turned at
+            // random, sized so that it covers the circle it landed on, standing on the ground.
+            go = Instantiate(cluster, at, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * cluster.transform.rotation);
+            float wide = 0f, low = at.y;
+            bool any = false;
+            foreach (Renderer r in go.GetComponentsInChildren<Renderer>())
+            {
+                wide = Mathf.Max(wide, Mathf.Max(r.bounds.extents.x, r.bounds.extents.z));
+                low = any ? Mathf.Min(low, r.bounds.min.y) : r.bounds.min.y;
+                any = true;
+            }
+            float fit = wide > 0.01f ? radius * 1.25f / wide : 1f;
+            go.transform.localScale *= fit;
+            go.transform.position += Vector3.up * ((at.y - low) * fit);
+        }
+        else
+        {
+            go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);   // keeps its collider: it blocks the player
+            go.transform.position = at + Vector3.up * 0.7f;
+            go.transform.localScale = new Vector3(radius * 2f, 0.7f, radius * 2f);
+            BossFx.Paint(go, Color.Lerp(color, Color.black, 0.25f));
+        }
         go.name = "TrashHeap";
-        go.transform.position = at + Vector3.up * 0.7f;
-        go.transform.localScale = new Vector3(radius * 2f, 0.7f, radius * 2f);
-        BossFx.Paint(go, Color.Lerp(color, Color.black, 0.25f));
         var h = go.AddComponent<TrashHeap>();
         h.life = life; h.full = go.transform.localScale;
+        h.model = cluster != null;
+        h.restY = go.transform.position.y;
         return h;
     }
 
@@ -83,6 +118,37 @@ public class TrashHeap : MonoBehaviour
         age += Time.deltaTime;
         if (age >= life) { Destroy(gameObject); return; }
         float left = life - age;
-        if (left < 0.4f) transform.localScale = new Vector3(full.x, full.y * left / 0.4f, full.z);
+        if (!model)
+        {
+            if (left < 0.4f) transform.localScale = new Vector3(full.x, full.y * left / 0.4f, full.z);
+            return;
+        }
+        // The model: thuds down a little bigger and settles; at the end it sinks into the ground.
+        float pop = age < 0.25f ? Mathf.Lerp(1.18f, 1f, age / 0.25f) : 1f;
+        transform.localScale = full * pop;
+        if (left < 0.5f)
+        {
+            Vector3 p = transform.position;
+            p.y = restY - (1f - left / 0.5f) * 3f;
+            transform.position = p;
+        }
+    }
+}
+
+/// Something thrown, turning over and over as it flies.
+public class Tumble : MonoBehaviour
+{
+    private Vector3 axis;
+    private float speed;
+
+    private void Start()
+    {
+        axis = Random.onUnitSphere;
+        speed = Random.Range(260f, 420f);
+    }
+
+    private void Update()
+    {
+        transform.Rotate(axis, speed * Time.deltaTime, Space.World);
     }
 }
