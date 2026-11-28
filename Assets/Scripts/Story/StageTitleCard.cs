@@ -108,8 +108,8 @@ public class StageTitleCard : MonoBehaviour
             yield return null;
         }
 
-        // The level starts moving as the black lifts.
-        Time.timeScale = 1f;
+        // The level starts moving as the black lifts - unless a weapon card is still to come: then it waits for that.
+        Time.timeScale = WeaponIntroCard.Waiting ? 0f : 1f;
         for (float t = 0f; t < Lift; t += Time.unscaledDeltaTime)
         {
             float k = 1f - Ease(t / Lift);
