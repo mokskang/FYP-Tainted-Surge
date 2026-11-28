@@ -26118,6 +26118,10 @@ MonoBehaviour:
       type: 3}
   elitesAlways: 0
   minEliteChance: 0.15
+  wasteShards: 4
+  wasteShardSpeed: 9
+  wasteShardRange: 8
+  wasteShardDamage: 0.5
   popperSpread: 8
 --- !u!4 &1208519689
 Transform:
@@ -48778,7 +48782,7 @@ PrefabInstance:
     - target: {fileID: 5993504760871741418, guid: 4450008ceec44d9cba0418eaea63ad10,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 257.6622
+      value: 255.2
       objectReference: {fileID: 0}
     - target: {fileID: 5993504760871741418, guid: 4450008ceec44d9cba0418eaea63ad10,
         type: 3}
@@ -49114,7 +49118,7 @@ PrefabInstance:
     - target: {fileID: 5993504760871741418, guid: 4450008ceec44d9cba0418eaea63ad10,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -38.21959
+      value: -39.9
       objectReference: {fileID: 0}
     - target: {fileID: 5993504760871741418, guid: 4450008ceec44d9cba0418eaea63ad10,
         type: 3}
@@ -49679,7 +49683,7 @@ PrefabInstance:
     - target: {fileID: 5993504760871741418, guid: 4450008ceec44d9cba0418eaea63ad10,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 41.18712
+      value: 42.5
       objectReference: {fileID: 0}
     - target: {fileID: 5993504760871741418, guid: 4450008ceec44d9cba0418eaea63ad10,
         type: 3}
@@ -50127,7 +50131,7 @@ PrefabInstance:
     - target: {fileID: 5993504760871741418, guid: c68079af89d14d3f96c308c66ccd5f57,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 58.5397
+      value: 64.3
       objectReference: {fileID: 0}
     - target: {fileID: 5993504760871741418, guid: c68079af89d14d3f96c308c66ccd5f57,
         type: 3}
