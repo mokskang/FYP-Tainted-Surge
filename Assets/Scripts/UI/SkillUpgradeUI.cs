@@ -807,12 +807,19 @@ public class SkillUpgradeUI : MonoBehaviour
             //      of the four share a card, drawn at random ----
             new SkillOption {
                 skillName = "Second Sprout",
-                description = "Saplings +1.",
+                description = "Sapling damage +10%. At Lv 3 and Lv 5: saplings +1.",
                 category = Category.Sustainable,
                 group = "Sapling Boomerang",
                 available = BoomerangOn,
                 pollution = new[] { Soil(-2) },
-                apply = () => { var b = Boomerang(); if (b != null) b.count += 1; }
+                apply = () =>
+                {
+                    var b = Boomerang();
+                    if (b == null) return;
+                    b.damageMultiplier += 0.1f;
+                    sproutPicks++;
+                    if (sproutPicks == 3 || sproutPicks == 5) b.count += 1;
+                }
             },
             new SkillOption {
                 skillName = "Quick Regrowth",
@@ -992,6 +999,7 @@ public class SkillUpgradeUI : MonoBehaviour
     }
 
     private PlayerBoomerang playerBoomerang;
+    private int sproutPicks;   // times Second Sprout has been taken (one more sapling at the 3rd and the 5th)
 
     private PlayerBoomerang Boomerang()
     {
