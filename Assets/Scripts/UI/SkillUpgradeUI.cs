@@ -295,7 +295,7 @@ public class SkillUpgradeUI : MonoBehaviour
     private const int KillsPerRecycle = 5;
     private bool recyclingKills;
     private int killsCounted;
-    // Tailwind Lv 5 (Fallen Leaves): every KillsPerLeaf kills lower every pollution by 1.
+    // Gliding Leaf Lv 5 (Fallen Leaves): every KillsPerLeaf kills lower every pollution by 1.
     private const int KillsPerLeaf = 10;
     private bool leafKills;
     private int leavesCounted;
@@ -863,7 +863,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 applyMax = () => { var b = Boomerang(); if (b != null) { b.slowFactor = 0.65f; b.slowSeconds = 3f; } }
             },
             new SkillOption {
-                skillName = "Tailwind",
+                skillName = "Gliding Leaf",
                 description = "Sapling speed +20%, range +20%.",
                 category = Category.Sustainable,
                 group = "Sapling Boomerang",
