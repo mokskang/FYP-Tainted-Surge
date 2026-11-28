@@ -147,7 +147,9 @@ public class HandBoss : EliteMover
     public float orbHeight = 6f;
     public float orbSize = 1.5f;
     [Tooltip("Seconds an orb takes to reach where the player stood when it set off.")]
-    public float orbFlight = 0.3f;
+    public float orbFlight = 0.45f;
+    [Tooltip("Straight type: seconds between one orb setting off and the next. (It goes on pointing until the last has gone.)")]
+    public float orbInterval = 0.3f;
     [Tooltip("Straight type: how many orbs.")]
     public int orbCount = 12;
     [Tooltip("They come down anywhere within this far of the player...")]
@@ -171,6 +173,7 @@ public class HandBoss : EliteMover
     /// Below half its health: quicker, more orbs, and its slams send out a ring.
     public bool Enraged { get { return chase != null && chase.HpRatio <= rageBelow; } }
     private GameObject swipeMark;
+    private float orbsHeld;      // seconds the pointing clip has been held still for the orbs
     private UnityEngine.UI.Image holdShade;
     private Phase phase = Phase.Wait;
     private int attack;          // 1-4, the one running or coming next
@@ -473,6 +476,7 @@ public class HandBoss : EliteMover
             case 4:
                 Play("Point");
                 fired = 0;
+                orbsHeld = 0f;
                 break;
         }
     }
@@ -634,7 +638,8 @@ public class HandBoss : EliteMover
         Vector3 tip = fingertip != null ? fingertip.position : pos + Vector3.up * 8f;
 
         // The orb grows on the fingertip.
-        if (t >= gatherWindow.x && t < fireWindow.y)
+        bool volleying = !groundType && t >= fireWindow.x && waiting.Count > 0;
+        if (t >= gatherWindow.x && (t < fireWindow.y || volleying))
         {
             if (orb == null) { orb = BossFx.Ball(tip, 0.1f, EnergyColor, "EnergyOrb"); WaterFx.Wear(orb, EnergyLook); }
             float grown = Mathf.Clamp01((t - gatherWindow.x) / Mathf.Max(0.01f, gatherWindow.y - gatherWindow.x));
@@ -660,7 +665,9 @@ public class HandBoss : EliteMover
             int total = groundType ? patches : count;
             if (groundType && Enraged) total = Mathf.CeilToInt(total * rageOrbMult);
             float span = Mathf.Max(0.01f, fireWindow.y - fireWindow.x);
-            int due = Mathf.Min(total, 1 + Mathf.FloorToInt((t - fireWindow.x) / span * total));
+            // (the patches are shared out over the clip's firing; the orbs go at their own pace, however long that takes)
+            int due = groundType ? Mathf.Min(total, 1 + Mathf.FloorToInt((t - fireWindow.x) / span * total))
+                                 : Mathf.Min(total, 1 + Mathf.FloorToInt((t - fireWindow.x) / Mathf.Max(0.02f, orbInterval)));
             while (fired < due)
             {
                 if (groundType) FirePatch(); else FireVolley(tip);
@@ -668,7 +675,14 @@ public class HandBoss : EliteMover
             }
         }
 
-        if (t < pointClipSeconds) return false;
+        // While orbs are still waiting it holds the pose it fires in; the rest of the clip plays once the last has gone.
+        if (!groundType && animator != null)
+        {
+            bool hold = waiting.Count > 0 && t >= fireWindow.y - 0.1f;
+            if (hold) { animator.speed = 0f; orbsHeld += dt; }
+            else if (animator.speed == 0f) animator.speed = 1f;
+        }
+        if (t < pointClipSeconds + orbsHeld) return false;
         groundType = !groundType;   // the other kind next time
         return true;
     }
