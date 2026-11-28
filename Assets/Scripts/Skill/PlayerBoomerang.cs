@@ -46,7 +46,7 @@ public class PlayerBoomerang : MonoBehaviour
     [Tooltip("Height above the player's feet it flies at.")]
     public float flyHeight = 1f;
     [Tooltip("How loud its whirr is while it flies (0 = silent).")]
-    [Range(0f, 1f)] public float whirrVolume = 0.55f;
+    [Range(0f, 1f)] public float whirrVolume = 0.3f;
     public Color trailColor = new Color(0.45f, 0.9f, 0.3f, 0.7f);
     public float trailWidth = 0.5f;
 

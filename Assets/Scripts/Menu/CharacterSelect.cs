@@ -205,7 +205,9 @@ public class CharacterSelect : MonoBehaviour
         linedUp = false;        // this page stages the characters now
         PrepareStage();
         Film();
+        opening = true;         // (the first entrance waits a moment: the page has only just come up)
         Play(index);
+        opening = false;
         Spot(1f);
     }
 
@@ -291,8 +293,8 @@ public class CharacterSelect : MonoBehaviour
         if (nameLabel != null) nameLabel.text = e.name;
         if (infoLabel != null) infoLabel.text = e.description;
         AudioManager.Play("CharacterSwitch", 0.8f, 0f);
-        clock = 0f;
-        heard = -1f;
+        clock = opening ? -Mathf.Max(0f, openDelay) : 0f;
+        heard = clock - 1f;
         QuietLoops();
         turned = 0f;
         dragging = false;
@@ -341,6 +343,9 @@ public class CharacterSelect : MonoBehaviour
     //   IntroBonk    the gun landing on its head            IntroFlame  the flamethrower out of control (a loop)
     //   LeafCopter   GAGA's leaf whirling (a loop; the same sound its boomerang makes in the game)
 
+    [Tooltip("Seconds the stage stays empty when the page opens, before the first character makes its entrance.")]
+    public float openDelay = 1f;
+    private bool opening;
     private float heard = -1f;      // the entrance's clock when its sounds were last looked at
     private bool flameSound, copterSound;
 
@@ -364,6 +369,8 @@ public class CharacterSelect : MonoBehaviour
     {
         if (characters == null || index < 0 || index >= characters.Length || bodyRest == null) return;
         Entry e = characters[index];
+        // Not yet: the stage stands empty for the first moment after the page opens.
+        if (clock < 0f) { Hide(e.body); Hide(e.weapon); heard = clock; return; }
         if (e.intro == Intro.DropBounce) DropBounce(e, clock);
         else if (e.intro == Intro.Copter) Copter(e, clock);
         else WeaponFirst(e, clock);
@@ -645,7 +652,7 @@ public class CharacterSelect : MonoBehaviour
         const float drop = 0.16f;
         float hangAt = copterDescend, dropAt = hangAt + copterPause, landAt = dropAt + drop;
         // The leaf is heard for as long as it whirls: down, away and round again.
-        Loop("LeafCopter", ref copterSound, t < landAt + 0.25f + (copterReturns ? copterFly * 0.85f : copterFly * 0.5f), 0.8f);
+        Loop("LeafCopter", ref copterSound, t < landAt + 0.25f + (copterReturns ? copterFly * 0.85f : copterFly * 0.5f), 0.5f);
         if (Passing(landAt)) AudioManager.Play("IntroThud", 0.5f, 0.04f);
 
         // How high the feet are.
