@@ -9,23 +9,24 @@ using UnityEngine.UI;
 /// Shown once for each character each time the game is run.
 public class WeaponIntroCard : MonoBehaviour
 {
+    // (name: as in the skills' icon list; line: what it does; note: its owner's own words about it)
     private class Weapon { public string name, line, note; public Color color; }
 
     // ---------- the words (change them here) ----------
     private static readonly Weapon Blaster = new Weapon {
         name = "Green Blaster",
         line = "Shoots the nearest enemy from a distance.",
-        note = "Every upgrade is a choice: the Fast way, or the Sustainable way.",
+        note = "\"I totally meant to do that.\"",
         color = new Color(0.45f, 0.8f, 1f) };
     private static readonly Weapon Flame = new Weapon {
         name = "Flamethrower",
         line = "Sprays fire toward the pointer, burning everything in front of it.",
-        note = "All of its upgrades are Fast: strong, and they pollute.",
+        note = "\"Burns!!\"",
         color = new Color(1f, 0.55f, 0.85f) };
     private static readonly Weapon Leaf = new Weapon {
         name = "Sapling Boomerang",
         line = "Thrown out to its limit, then home from the side the pointer is on.",
-        note = "All of its upgrades are Sustainable: gentler, and they heal the land.",
+        note = "\"It always comes back to me.\"",
         color = new Color(0.6f, 1f, 0.5f) };
 
     private static readonly HashSet<string> shown = new HashSet<string>();
@@ -99,7 +100,9 @@ public class WeaponIntroCard : MonoBehaviour
         TMP_Text name = Line(card.transform, weapon.name.ToUpper(), 20f, weapon.color, -172f, 26f);
         name.fontStyle = FontStyles.Bold;
         Line(card.transform, weapon.line, 11.5f, Color.white, -200f, 34f);
-        Line(card.transform, weapon.note, 10f, new Color(1f, 1f, 1f, 0.65f), -236f, 30f);
+        // (what its owner has to say about it)
+        TMP_Text note = Line(card.transform, weapon.note, 11f, Color.Lerp(weapon.color, Color.white, 0.45f), -238f, 26f);
+        note.fontStyle = FontStyles.Italic;
         TMP_Text hint = Line(card.transform, "CLICK TO BEGIN", 9.5f, new Color(1f, 0.9f, 0.4f), -274f, 14f);
         hint.characterSpacing = 8f;
 
