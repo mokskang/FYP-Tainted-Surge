@@ -6,7 +6,9 @@ using UnityEngine;
 /// hurting the player if they are still within splashRadius.
 public class SludgeSpitter : EliteMover
 {
-    public float sightRange = 10f;
+    [Tooltip("Spits the Water boss's own beads of water (off: the blob prefab and effects below).")]
+    public bool bossWater = true;
+    public float sightRange = 18f;
     public float spitInterval = 3f;
     [Tooltip("Seconds after first seeing the player before the first spit.")]
     public float firstSpitDelay = 0.6f;
@@ -62,6 +64,13 @@ public class SludgeSpitter : EliteMover
         Vector3 from = EnemyChase.AimPoint(gameObject);
         Vector3 to = self.Target.position;
         to.y = PlayerMove.FeetY(self.Target);
+        if (bossWater)
+        {
+            // The same bead of water its boss's bubbles throw, bigger; where it will land is marked while it flies.
+            WaterBoss.Drop(from, to, flightTime, arcHeight, splashRadius, self.contactDamage * splashDamageMult, WaterBoss.Mist, 0.9f);
+            Destroy(BossFx.Disc(to, splashRadius, BossFx.WarningRed, "SpitWarning", 0.04f), flightTime);
+            return;
+        }
         SludgeBlob.Launch(from, to, flightTime, arcHeight, splashRadius, self.contactDamage * splashDamageMult,
                           blobPrefab, blobColor, splashVfxPrefab, blobTrailVfx, splashVfxRadius);
     }

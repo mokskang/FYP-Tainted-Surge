@@ -62,6 +62,30 @@ public class WaterBoss : BossBehaviour
     private int splits;
     private EnemySpawner spawner;
 
+    /// A bead of water lobbed from 'from' to 'to': a thin tail behind it, a little splash and a small puddle where it comes down.
+    /// (its own bubbles throw these; the Water elite spits the same)
+    public static SludgeBlob Drop(Vector3 from, Vector3 to, float flight, float arc, float radius, float damage, Color drop, float size = 0.6f)
+    {
+        SludgeBlob blob = SludgeBlob.Launch(from, to, flight, arc, radius, damage, null, drop, null);
+        blob.transform.localScale = Vector3.one * size;
+        WaterFx.Wear(blob.gameObject, WaterFx.Water("drop", Teal, 0.7f, Aqua, new Vector2(0f, 1f), 3f, 1.2f));
+        var tail = blob.gameObject.AddComponent<TrailRenderer>();
+        tail.time = 0.22f;
+        tail.startWidth = 0.32f * size / 0.6f;
+        tail.endWidth = 0f;
+        tail.startColor = new Color(drop.r, drop.g, drop.b, 0.8f);
+        tail.endColor = new Color(drop.r, drop.g, drop.b, 0f);
+        tail.sharedMaterial = Resources.Load<Material>("ShardTrail");
+        tail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        Material puddle = WaterFx.Water("puddle", Teal, 0.45f, Aqua, new Vector2(0.12f, 0.08f), 7f, 0f);
+        blob.onLand = spot =>
+        {
+            WaterFx.Splash(spot + Vector3.up * 0.15f, drop, 12, 6f, 0.35f, 0.3f);
+            WaterPuddle.Create(spot, radius, 1.6f, puddle);
+        };
+        return blob;
+    }
+
     protected override void Always()
     {
         if (self == null || self.CurrentHp <= 0f) return;
@@ -266,24 +290,7 @@ public class WaterBoss : BossBehaviour
         for (int i = 0; i < droplets; i++)
         {
             Vector3 to = at + Turn(Vector3.forward, first + 360f * i / droplets) * dropletReach;
-            SludgeBlob blob = SludgeBlob.Launch(at + Vector3.up * 0.5f, to, 0.55f, 2f, dropletRadius, Damage * dropletDamageMult, null, Color.Lerp(color, Color.white, 0.4f), null);
-            // Each drop: a bead of water with a thin tail, a little splash and a small puddle where it comes down.
-            WaterFx.Wear(blob.gameObject, DropWater);
-            var tail = blob.gameObject.AddComponent<TrailRenderer>();
-            tail.time = 0.22f;
-            tail.startWidth = 0.32f;
-            tail.endWidth = 0f;
-            tail.startColor = new Color(drop.r, drop.g, drop.b, 0.8f);
-            tail.endColor = new Color(drop.r, drop.g, drop.b, 0f);
-            tail.sharedMaterial = Resources.Load<Material>("ShardTrail");
-            tail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            Material puddle = PuddleWater;
-            float small = dropletRadius;
-            blob.onLand = spot =>
-            {
-                WaterFx.Splash(spot + Vector3.up * 0.15f, drop, 12, 6f, 0.35f, 0.3f);
-                WaterPuddle.Create(spot, small, 1.6f, puddle);
-            };
+            Drop(at + Vector3.up * 0.5f, to, 0.55f, 2f, dropletRadius, Damage * dropletDamageMult, drop);
         }
     }
 }

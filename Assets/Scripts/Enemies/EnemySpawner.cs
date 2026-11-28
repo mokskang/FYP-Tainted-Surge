@@ -626,6 +626,18 @@ public class EnemySpawner : MonoBehaviour
         }
 
         AddTrails(t, enemy, chase);
+        if (boss)
+        {
+            // The Soil boss's mud: wider than its followers' and lying far longer.
+            var mud = enemy.GetComponent<MudTrail>();
+            if (mud != null)
+            {
+                mud.patchSize = 3.5f;
+                mud.radius = Mathf.Max(3.2f, chase.bodyRadius * 1.5f);
+                mud.patchLife = 7f;
+                mud.spacing = 1.8f;
+            }
+        }
 
         return chase;
     }
