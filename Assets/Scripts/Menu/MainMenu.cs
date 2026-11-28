@@ -161,7 +161,7 @@ public class MainMenu : MonoBehaviour
     {
         PlayerCharacter.chosen = Character;
         Time.timeScale = 1f;
-        SceneManager.LoadScene(sceneName);
+        LoadingScreen.Load(sceneName);
     }
 
     public void AskExit()

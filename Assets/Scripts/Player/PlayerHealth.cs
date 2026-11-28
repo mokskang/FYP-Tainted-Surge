@@ -63,7 +63,7 @@ public class PlayerHealth : MonoBehaviour
         {
             // Killed by JIM: there is no starting over - he says so and throws the game back to the menu (FourthWall).
             if (FourthWall.TakeOverRestart()) return;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            LoadingScreen.Load(SceneManager.GetActiveScene().buildIndex);
         }
     }
 

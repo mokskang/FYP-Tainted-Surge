@@ -283,7 +283,7 @@ public class PauseMenu : MonoBehaviour
         if (FourthWall.TakeOverRestart()) { LeaveToJim(); return; }
         IsPaused = false;
         Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        LoadingScreen.Load(SceneManager.GetActiveScene().buildIndex);
     }
 
     public void Quit()
@@ -292,7 +292,7 @@ public class PauseMenu : MonoBehaviour
         IsPaused = false;
         Time.timeScale = 1f;
         string scene = QuitScene;
-        if (scene != null) { SceneManager.LoadScene(scene); return; }
+        if (scene != null) { LoadingScreen.Load(scene); return; }
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else

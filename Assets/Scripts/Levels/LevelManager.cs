@@ -303,7 +303,7 @@ public class LevelManager : MonoBehaviour
             {
                 if (FourthWall.TakeOverRestart()) return;
                 Time.timeScale = 1f;
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+                LoadingScreen.Load(SceneManager.GetActiveScene().buildIndex);
             }
             return;
         }
@@ -311,14 +311,14 @@ public class LevelManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.R))
         {
             Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            LoadingScreen.Load(SceneManager.GetActiveScene().buildIndex);
             return;
         }
 
         if (HasNextLevel && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)))
         {
             Time.timeScale = 1f;
-            SceneManager.LoadScene(Level.nextSceneName);
+            LoadingScreen.Load(Level.nextSceneName);
         }
     }
 }
