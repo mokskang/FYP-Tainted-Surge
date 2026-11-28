@@ -196,7 +196,11 @@ public class PlayerMineDropper : MonoBehaviour
 
         // A branch's mines are marked in its colour.
         Color marker = BranchColor;
-        if (marker.maxColorComponent > 0.001f)
+        if (marker.maxColorComponent <= 0.001f)
+            // Before any branch: just the ripples (the Modified Mine's), no line - so a laid mine can be seen for what it is.
+            MineBeacon.Create(go, pos, modifiedColor, 0f, 0f,
+                              rippleReach * mineSizeMultiplier, ripples, rippleSeconds, rippleWidth * mineSizeMultiplier);
+        else
             MineBeacon.Create(go, pos, marker, beaconHeight * Mathf.Sqrt(mineSizeMultiplier), beaconWidth * mineSizeMultiplier,
                               rippleReach * mineSizeMultiplier, ripples, rippleSeconds, rippleWidth * mineSizeMultiplier);
     }

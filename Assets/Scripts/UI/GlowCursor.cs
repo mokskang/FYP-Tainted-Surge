@@ -7,7 +7,7 @@ using UnityEngine.UI;
 public class GlowCursor : MonoBehaviour
 {
     [Tooltip("The dot's size, in pixels on a screen 1080 high.")]
-    public float size = 22f;
+    public float size = 19f;
     public Color core = Color.white;
     public Color glow = new Color(0.55f, 1f, 0.45f, 0.85f);
     public Color rim = new Color(0.05f, 0.18f, 0.1f, 0.9f);

@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// DUDU, the guide: a small glowing ball that floats beside the player,
-/// bobbing, with a trail of light sparks behind it when it moves. Built in
+/// bobbing, with a ribbon of light and a trail of sparks behind it when it moves. Built in
 /// code (a sphere, a light, a particle trail); its two materials are
 /// Resources/GuideOrb and Resources/GuideSpark.
 public class GuideSpirit : MonoBehaviour
@@ -64,9 +64,9 @@ public class GuideSpirit : MonoBehaviour
         var main = ps.main;
         main.loop = true;
         main.duration = 1f;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 1f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(0f, 0.3f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.2f);
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.7f, 1.4f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0f, 0.4f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.14f, 0.38f);
         main.startColor = new ParticleSystem.MinMaxGradient(glow, Color.white);
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.gravityModifier = -0.03f;
@@ -74,8 +74,8 @@ public class GuideSpirit : MonoBehaviour
         main.useUnscaledTime = false;
 
         var emission = ps.emission;
-        emission.rateOverTime = 4f;
-        emission.rateOverDistance = 9f;
+        emission.rateOverTime = 5f;
+        emission.rateOverDistance = 16f;
 
         var shape = ps.shape;
         shape.shapeType = ParticleSystemShapeType.Sphere;
@@ -98,6 +98,26 @@ public class GuideSpirit : MonoBehaviour
         psRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
         ps.Play();
+
+        // A ribbon of light behind it as it moves, thinning to nothing.
+        tail = sphere.AddComponent<TrailRenderer>();
+        tail.time = 0.6f;
+        tail.minVertexDistance = 0.08f;
+        tail.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f));
+        tail.widthMultiplier = size * 0.85f;
+        tail.numCapVertices = 4;
+        tail.sharedMaterial = spark != null ? spark : Resources.Load<Material>("ShardTrail");
+        tail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        TailColour(glow);
+    }
+
+    private TrailRenderer tail;
+
+    private void TailColour(Color color)
+    {
+        if (tail == null) return;
+        tail.startColor = new Color(color.r, color.g, color.b, 0.85f);
+        tail.endColor = new Color(color.r, color.g, color.b, 0f);
     }
 
     /// Its place beside the player (to the right of the screen).
@@ -138,6 +158,7 @@ public class GuideSpirit : MonoBehaviour
     public void Swell(float scale)
     {
         swell = scale;
+        if (tail != null) tail.widthMultiplier = size * 0.85f * scale;
         if (lamp != null)
         {
             lamp.intensity = 2.5f * scale;
@@ -149,6 +170,7 @@ public class GuideSpirit : MonoBehaviour
     public void Tint(Color color)
     {
         if (lamp != null) lamp.color = color;
+        TailColour(color);
         if (ball == null) return;
         var rend = ball.GetComponent<Renderer>();
         if (rend == null) return;
@@ -164,6 +186,7 @@ public class GuideSpirit : MonoBehaviour
         free = true;
         freeTarget = point;
         transform.position = point;
+        if (tail != null) tail.Clear();   // (no streak across the jump)
     }
 
     public void Vanish()
