@@ -632,10 +632,9 @@ public class EnemySpawner : MonoBehaviour
             var mud = enemy.GetComponent<MudTrail>();
             if (mud != null)
             {
-                mud.patchSize = 3.5f;
-                mud.radius = Mathf.Max(3.2f, chase.bodyRadius * 1.5f);
+                mud.radius = Mathf.Max(4.2f, chase.bodyRadius * 1.5f);
                 mud.patchLife = 7f;
-                mud.spacing = 1.8f;
+                mud.spacing = 2.4f;
             }
         }
 
@@ -684,7 +683,7 @@ public class EnemySpawner : MonoBehaviour
         {
             var mud = enemy.AddComponent<MudTrail>();
             mud.patchVfx = t.mudPatchVfx;
-            mud.radius = Mathf.Max(1f, chase.bodyRadius) * 1.5f;   // (the mud is drawn twice its prefab's size: MudTrail.patchSize)
+            mud.radius = Mathf.Max(1f, chase.bodyRadius) * 2f;   // (drawn as wide as it slows: MudPatch)
         }
     }
 

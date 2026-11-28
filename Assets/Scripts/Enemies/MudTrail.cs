@@ -10,8 +10,6 @@ public class MudTrail : MonoBehaviour
     public float patchLife = 3f;
     public float radius = 1.2f;
     [Range(0.1f, 1f)] public float slow = 0.6f;
-    [Tooltip("How much bigger than its prefab the mud is drawn.")]
-    public float patchSize = 2f;
 
     private Vector3 lastDrop;
     private bool started;
@@ -25,6 +23,6 @@ public class MudTrail : MonoBehaviour
         moved.y = 0f;
         if (moved.magnitude < spacing) return;
         lastDrop = here;
-        MudPatch.Create(here, patchLife, radius, slow, patchVfx, patchSize);
+        MudPatch.Create(here, patchLife, radius, slow, patchVfx);
     }
 }
