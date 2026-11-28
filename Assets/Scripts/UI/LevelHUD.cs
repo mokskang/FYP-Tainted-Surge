@@ -54,7 +54,6 @@ public class LevelHUD : MonoBehaviour
     private static readonly Color DimOverlay = new Color(0.03f, 0.04f, 0.03f, 0.72f);
     private static readonly Color ExitColor = new Color(0.55f, 0.95f, 0.60f);
 
-    private static Sprite arrowSprite;
 
     private enum RowState { Locked, Active, Done }
 
@@ -486,30 +485,6 @@ public class LevelHUD : MonoBehaviour
     /// A white triangle pointing up; the Image colour tints it.
     private static Sprite GetArrowSprite()
     {
-        if (arrowSprite != null) return arrowSprite;
-
-        const int size = 64;
-        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-        tex.wrapMode = TextureWrapMode.Clamp;
-        tex.filterMode = FilterMode.Bilinear;
-
-        var pixels = new Color32[size * size];
-        for (int y = 0; y < size; y++)
-        {
-            // Row 0 is the bottom edge: the triangle is widest there and
-            // narrows to a point at the top.
-            float halfWidth = (1f - (y + 0.5f) / size) * size * 0.5f;
-            for (int x = 0; x < size; x++)
-            {
-                float dx = Mathf.Abs(x + 0.5f - size * 0.5f);
-                float a = Mathf.Clamp01(halfWidth - dx + 0.5f); // 1px soft edge
-                pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
-            }
-        }
-        tex.SetPixels32(pixels);
-        tex.Apply();
-
-        arrowSprite = Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
-        return arrowSprite;
+        return UiSprites.Get.arrow;
     }
 }

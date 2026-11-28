@@ -53,7 +53,6 @@ public class PollutionHUD : MonoBehaviour
     private static readonly Color IncreaseText = new Color(1f, 0.45f, 0.40f);
     private static readonly Color DecreaseText = new Color(0.50f, 1f, 0.55f);
 
-    private static Sprite vignetteSprite;
 
     private PollutionManager manager;
 
@@ -502,30 +501,6 @@ public class PollutionHUD : MonoBehaviour
     /// Image colour decides the actual tint.
     private static Sprite GetVignetteSprite()
     {
-        if (vignetteSprite != null) return vignetteSprite;
-
-        const int size = 128;
-        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-        tex.wrapMode = TextureWrapMode.Clamp;
-        tex.filterMode = FilterMode.Bilinear;
-
-        var pixels = new Color32[size * size];
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                float nx = (x + 0.5f) / size * 2f - 1f;
-                float ny = (y + 0.5f) / size * 2f - 1f;
-                float d = Mathf.Sqrt(nx * nx + ny * ny) / 1.4142f; // 0 centre -> 1 corner
-                float t = Mathf.Clamp01((d - 0.35f) / (1f - 0.35f));
-                float a = t * t * (3f - 2f * t);                    // smoothstep
-                pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
-            }
-        }
-        tex.SetPixels32(pixels);
-        tex.Apply();
-
-        vignetteSprite = Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
-        return vignetteSprite;
+        return UiSprites.Get.vignette;
     }
 }
