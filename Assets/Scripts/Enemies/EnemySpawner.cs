@@ -468,6 +468,19 @@ public class EnemySpawner : MonoBehaviour
         return spot;
     }
 
+    private UnityEngine.AI.NavMeshPath reachPath;
+
+    /// Can something standing at 'spot' walk all the way to the player? (True where there is no NavMesh to ask.)
+    private bool Reachable(Vector3 spot)
+    {
+        if (player == null) return true;
+        if (!UnityEngine.AI.NavMesh.SamplePosition(spot, out UnityEngine.AI.NavMeshHit from, 6f, UnityEngine.AI.NavMesh.AllAreas)) return true;
+        if (!UnityEngine.AI.NavMesh.SamplePosition(player.position, out UnityEngine.AI.NavMeshHit to, 6f, UnityEngine.AI.NavMesh.AllAreas)) return true;
+        if (reachPath == null) reachPath = new UnityEngine.AI.NavMeshPath();
+        return UnityEngine.AI.NavMesh.CalculatePath(from.position, to.position, UnityEngine.AI.NavMesh.AllAreas, reachPath)
+               && reachPath.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
+    }
+
     private EnemyChase Spawn(EnemyType t, bool elite, bool boss, float distance,
                              float absorbedHp = 0f, int absorbedCount = 0)
     {
@@ -487,6 +500,19 @@ public class EnemySpawner : MonoBehaviour
 
         spawnPos.y = GroundY; // stands on the player's ground
         if (!t.flying) spawnPos = OnWalkableGround(spawnPos);
+        // A walker must be able to walk to the player from there: the NavMesh also covers ground nobody can get to
+        // (behind walls, outside the map) - a spot on one of those is thrown again, a few times.
+        if (!t.flying && !boss && distance > 0f)
+        {
+            for (int tries = 0; tries < 8 && !Reachable(spawnPos); tries++)
+            {
+                float again = Random.Range(0f, Mathf.PI * 2f);
+                spawnPos = player.position + new Vector3(Mathf.Cos(again), 0f, Mathf.Sin(again)) * distance;
+                if (SpawnGate.TryPick(player.position, out gateSpot)) spawnPos = gateSpot;
+                spawnPos.y = GroundY;
+                spawnPos = OnWalkableGround(spawnPos);
+            }
+        }
 
         GameObject bossModel = null;
         if (boss && bossPrefabs != null && (int)t.pollutionType < bossPrefabs.Length) bossModel = bossPrefabs[(int)t.pollutionType];
