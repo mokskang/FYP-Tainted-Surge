@@ -33679,6 +33679,22 @@ MonoBehaviour:
   severeBonus: 0.3
   maxEnemies: 120
   spawnRateMultiplier: 1
+  bossPrefabs:
+  - {fileID: 3259647487165119875, guid: ec89392471f14244193fa1a110efd74a, type: 3}
+  - {fileID: 6997229167829731319, guid: c1fe41c32576f3243986c9fb5555510f, type: 3}
+  - {fileID: 8672273356563916419, guid: d011a7f9279a71e4e9e8713d739e9bfe, type: 3}
+  - {fileID: 225774645117924044, guid: aa084f4ab6ebb664496e72782880e507, type: 3}
+  bossModelScale: 1
+  bossHover:
+  - 4.5
+  - 0
+  - 0
+  - 0
+  bossYaw:
+  - 0
+  - 0
+  - 0
+  - 0
   bossHp: 800
   bossHpPerKill: 400
   bossAbsorbFraction: 0.6

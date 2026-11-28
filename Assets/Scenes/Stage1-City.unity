@@ -44433,6 +44433,22 @@ MonoBehaviour:
   severeBonus: 0.3
   maxEnemies: 120
   spawnRateMultiplier: 1
+  bossPrefabs:
+  - {fileID: 3259647487165119875, guid: ec89392471f14244193fa1a110efd74a, type: 3}
+  - {fileID: 6997229167829731319, guid: c1fe41c32576f3243986c9fb5555510f, type: 3}
+  - {fileID: 8672273356563916419, guid: d011a7f9279a71e4e9e8713d739e9bfe, type: 3}
+  - {fileID: 225774645117924044, guid: aa084f4ab6ebb664496e72782880e507, type: 3}
+  bossModelScale: 1
+  bossHover:
+  - 4.5
+  - 0
+  - 0
+  - 0
+  bossYaw:
+  - 0
+  - 0
+  - 0
+  - 0
   bossHp: 800
   bossHpPerKill: 400
   bossAbsorbFraction: 0.6
@@ -83694,6 +83710,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 3259647487165119875, guid: ec89392471f14244193fa1a110efd74a, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2771764025544468281, guid: ec89392471f14244193fa1a110efd74a,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -85313,10 +85333,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 225774645117924044, guid: aa084f4ab6ebb664496e72782880e507, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 225774645117924044, guid: aa084f4ab6ebb664496e72782880e507,
         type: 3}
       propertyPath: m_Name
-      value: RockBoss
+      value: SoilBoss
       objectReference: {fileID: 0}
     - target: {fileID: 606240455310141558, guid: aa084f4ab6ebb664496e72782880e507,
         type: 3}
@@ -86092,6 +86116,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 6997229167829731319, guid: c1fe41c32576f3243986c9fb5555510f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6997229167829731319, guid: c1fe41c32576f3243986c9fb5555510f,
         type: 3}
       propertyPath: m_Name
@@ -86856,6 +86884,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 8672273356563916419, guid: d011a7f9279a71e4e9e8713d739e9bfe, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8291630520775998521, guid: d011a7f9279a71e4e9e8713d739e9bfe,
         type: 3}
       propertyPath: m_LocalPosition.x

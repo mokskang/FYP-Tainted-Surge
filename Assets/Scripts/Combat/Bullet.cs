@@ -102,9 +102,18 @@ public class Bullet : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!other.CompareTag("Enemy") || hitSet.Contains(other.gameObject)) return;
+        // What was touched is the enemy itself, or part of one: a boss's collider sits on its model, under the
+        // object that is the enemy.
+        GameObject enemy = other.gameObject;
+        if (!enemy.CompareTag("Enemy"))
+        {
+            var owner = other.GetComponentInParent<EnemyChase>();
+            if (owner == null || !owner.CompareTag("Enemy")) return;
+            enemy = owner.gameObject;
+        }
+        if (hitSet.Contains(enemy)) return;
 
-        HitEnemy(other.gameObject, true);
+        HitEnemy(enemy, true);
 
         if (splitInto > 0)
         {

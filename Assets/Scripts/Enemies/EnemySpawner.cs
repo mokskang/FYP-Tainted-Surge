@@ -95,6 +95,16 @@ public class EnemySpawner : MonoBehaviour
 
     // Pollution boss health = bossHp + bossHpPerKill * bosses already beaten,
     // then scaled up by how polluted that meter is.
+    [Header("Boss models")]
+    [Tooltip("The pollution bosses' own models, in this order: Air, Water, Waste, Soil. An empty one falls back to that family's enemy model, made bigger.")]
+    public GameObject[] bossPrefabs = new GameObject[4];
+    [Tooltip("Their size, x the size they have in their prefab.")]
+    public float bossModelScale = 1f;
+    [Tooltip("How high above the ground each carries itself (Air, Water, Waste, Soil), in metres. The air boss hangs out of reach and fights with its attacks alone.")]
+    public float[] bossHover = { 4.5f, 0f, 0f, 0f };
+    [Tooltip("Degrees each model is turned so that its face looks where it goes (Air, Water, Waste, Soil).")]
+    public float[] bossYaw = { 0f, 0f, 0f, 0f };
+
     public float bossHp = 800f;
     public float bossHpPerKill = 400f;
 
@@ -464,8 +474,13 @@ public class EnemySpawner : MonoBehaviour
         spawnPos.y = GroundY; // stands on the player's ground
         if (!t.flying) spawnPos = OnWalkableGround(spawnPos);
 
+        GameObject bossModel = null;
+        if (boss && bossPrefabs != null && (int)t.pollutionType < bossPrefabs.Length) bossModel = bossPrefabs[(int)t.pollutionType];
+
         GameObject enemy;
-        if (t.prefab != null)
+        BossGait gait = null;
+        if (bossModel != null) enemy = BuildBoss(bossModel, t.pollutionType, spawnPos, out gait);
+        else if (t.prefab != null)
         {
             // A model's pivot is at its feet, so it goes straight on the
             // ground. Its own size in the prefab is kept and scaled up from.
@@ -485,11 +500,16 @@ public class EnemySpawner : MonoBehaviour
         // Enemies hurt the player by distance (EnemyChase), not by physics;
         // a solid collider would make the player's Character Controller
         // bump into them and get boxed in. Bullets still hit triggers.
-        var body = enemy.GetComponentInChildren<Collider>();
-        if (body != null) body.isTrigger = true;
+        // (every collider of it; a mesh collider has to be made convex to be a trigger at all)
+        foreach (Collider body in enemy.GetComponentsInChildren<Collider>())
+        {
+            var mesh = body as MeshCollider;
+            if (mesh != null) mesh.convex = true;
+            body.isTrigger = true;
+        }
 
         // Only the plain spheres are coloured - a model keeps its texture.
-        if (t.prefab == null)
+        if (t.prefab == null && bossModel == null)
         {
             // Elites and bosses are their family colour washed toward white.
             Color color = t.color;
@@ -566,7 +586,7 @@ public class EnemySpawner : MonoBehaviour
         // from being elite / a boss only adds the extra sphere radius.
         chase.contactRange = chase.contactRange * t.scale + (scale - t.scale) * 0.5f;
 
-        if (t.prefab != null)
+        if (t.prefab != null || bossModel != null)
         {
             // The sums above assume a 1-wide sphere; a model is measured
             // instead. Same margin as the sphere: 0.7 beyond its edge.
@@ -574,6 +594,9 @@ public class EnemySpawner : MonoBehaviour
             chase.bodyRadius = radius;
             chase.contactRange = radius + 0.7f;
         }
+
+        // A boss that hangs out of reach doesn't hurt by touch: only its attacks do.
+        if (gait != null && gait.hover > 2f) chase.contactRange = 0f;
 
         if (!boss && t.splitInto > 0) chase.onKilled += () => Split(t, chase);
 
@@ -645,6 +668,47 @@ public class EnemySpawner : MonoBehaviour
 
     /// Half the width of a model seen from above, measured from its
     /// renderers.
+    /// A boss with a model of its own: an object that is the enemy (it stands on the ground and turns to face
+    /// the player), a pivot at the model's middle for BossGait to move, squash and turn, and under that the
+    /// model as its prefab has it - turned, sized and with its collider.
+    private GameObject BuildBoss(GameObject prefab, PollutionType type, Vector3 at, out BossGait gait)
+    {
+        int i = (int)type;
+        float hover = bossHover != null && i < bossHover.Length ? bossHover[i] : 0f;
+        float yaw = bossYaw != null && i < bossYaw.Length ? bossYaw[i] : 0f;
+
+        var root = new GameObject("Boss");
+        root.transform.position = at;
+
+        var pivot = new GameObject("Pivot").transform;
+        pivot.SetParent(root.transform, false);
+
+        GameObject model = Instantiate(prefab, pivot);
+        model.name = "Model";
+        model.transform.localPosition = Vector3.zero;
+        model.transform.localRotation = Quaternion.Euler(0f, yaw, 0f) * prefab.transform.rotation;
+        model.transform.localScale = prefab.transform.localScale * Mathf.Max(0.01f, bossModelScale);
+
+        // Where the model's middle is, and how far that is above its lowest point: the pivot goes to its middle.
+        bool any = false;
+        Bounds b = new Bounds(at, Vector3.zero);
+        foreach (Renderer r in model.GetComponentsInChildren<Renderer>())
+        {
+            if (!any) { b = r.bounds; any = true; }
+            else b.Encapsulate(r.bounds);
+        }
+        float middle = any ? b.extents.y : 1f;
+        if (any) model.transform.position += pivot.position - b.center;   // its middle on the pivot
+        pivot.localPosition = new Vector3(0f, hover + middle, 0f);
+
+        gait = root.AddComponent<BossGait>();
+        gait.pivot = pivot;
+        gait.middle = middle;
+        gait.hover = hover;
+        gait.Set(type);
+        return root;
+    }
+
     private static float FootprintRadius(GameObject model)
     {
         float radius = 0f;

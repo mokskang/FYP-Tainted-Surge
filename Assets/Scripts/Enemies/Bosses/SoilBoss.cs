@@ -93,6 +93,9 @@ public class SoilBoss : BossBehaviour
         self.contactDamage = under ? 0f : baseDamage;
     }
 
+    /// It is charging right now: BossGait rolls the body like a boulder.
+    public bool Rolling { get; private set; }
+
     private bool Charge(Vector3 toPlayer)
     {
         stageTime += Time.deltaTime;
@@ -106,6 +109,7 @@ public class SoilBoss : BossBehaviour
             travelled = 0f;
             self.contactDamage = baseDamage * chargeDamageMult;
             stage = 1;
+            Rolling = true;
             return false;
         }
         if (stage == 1)
@@ -119,6 +123,7 @@ public class SoilBoss : BossBehaviour
             if (travelled < chargeDistance && moved.sqrMagnitude > 0f && !atFence) return false;
             self.contactDamage = baseDamage;
             transform.localScale = baseScale;
+            Rolling = false;
             stage = 2; stageTime = 0f;
             return false;
         }
@@ -130,6 +135,7 @@ public class SoilBoss : BossBehaviour
 
     protected override void End(int act)
     {
+        Rolling = false;
         transform.localScale = baseScale;
         self.contactDamage = baseDamage;
     }
