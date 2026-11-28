@@ -13,7 +13,7 @@ using UnityEngine;
 public class PollutionSource : EliteMover
 {
     public PollutionType type = PollutionType.Soil;
-    public float hp = 600f;
+    public float hp = 200f;
     [Tooltip("How big it is for hits (metres).")]
     public float bodyRadius = 2.5f;
     public float xp = 30f;

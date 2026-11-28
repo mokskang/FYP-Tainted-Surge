@@ -55818,7 +55818,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   levelName: Level 1
-  surviveSeconds: 300
+  surviveSeconds: 180
   nextSceneName: Stage2-Sewer
   waves: 0
   waveSeconds: 20

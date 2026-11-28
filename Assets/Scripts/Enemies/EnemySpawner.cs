@@ -161,6 +161,12 @@ public class EnemySpawner : MonoBehaviour
         halted = true;
     }
 
+    /// Regular spawning goes on again (after the pause between two waves).
+    public void ResumeSpawning()
+    {
+        halted = false;
+    }
+
     private void Awake()
     {
         if (enemyTypes == null || enemyTypes.Length == 0) FillDefaultEnemyTypes();

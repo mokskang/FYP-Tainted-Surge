@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// Runs the final level (the pollution source): 'totalWaves' waves of
-/// 'waveSeconds' each, counted on the HUD.
+/// 'waveSeconds' each, counted on the HUD. When a wave's time is up every enemy left is gone at once, and
+/// 'waveBreak' seconds later the next begins - unless a boss is still standing: then the wave goes on, its
+/// enemies with it, until the boss is down.
 ///
 ///  - At every 'bossEvery'-th wave a pollution boss of a random kind rises,
 ///    with no fence and without swallowing anything - the waves go on
@@ -69,6 +71,9 @@ public class WaveDirector : MonoBehaviour
         }
     }
 
+    [Tooltip("Seconds of quiet between one wave ending (its enemies gone) and the next beginning.")]
+    public float waveBreak = 5f;
+    private float breakLeft;
     private float waveTimer;
     private int bossesDue;
     private readonly List<PollutionType> bossPool = new List<PollutionType>();
@@ -189,18 +194,36 @@ public class WaveDirector : MonoBehaviour
     {
         if (Wave == 0) BeginWave(1);
 
-        if (!LastWaveOver)
-        {
-            waveTimer -= dt;
-            if (waveTimer <= 0f)
-            {
-                if (Wave < totalWaves) BeginWave(Wave + 1);
-                else LastWaveOver = true;
-            }
-        }
-
         var pollution = PollutionManager.Instance;
         bool bossUp = pollution != null && pollution.BossActive;
+
+        if (!LastWaveOver)
+        {
+            if (breakLeft > 0f)
+            {
+                // The quiet between two waves: nothing on the field, nothing coming.
+                breakLeft -= dt;
+                if (breakLeft <= 0f)
+                {
+                    if (Wave < totalWaves)
+                    {
+                        if (spawner != null) spawner.ResumeSpawning();
+                        BeginWave(Wave + 1);
+                    }
+                    else LastWaveOver = true;   // (nothing more comes: the altar is next)
+                }
+            }
+            else
+            {
+                waveTimer -= dt;
+                if (waveTimer <= 0f)
+                {
+                    // A wave with its boss still standing (or still to rise) does not end: it goes on, enemies and all, until the boss is down.
+                    if (bossUp || bossesDue > 0) waveTimer = 0f;
+                    else EndWave();
+                }
+            }
+        }
 
         if (bossesDue > 0 && !bossUp)
         {
@@ -218,6 +241,29 @@ public class WaveDirector : MonoBehaviour
         }
 
         if (LastWaveOver && bossesDue == 0 && !bossUp) WavesCleared = true;
+    }
+
+    /// The wave's time is up: every enemy left on the field is gone on the spot (with its own death effect; nothing
+    /// is paid out for it), no more come, and after 'waveBreak' seconds the next wave begins.
+    private void EndWave()
+    {
+        breakLeft = Mathf.Max(0.01f, waveBreak);
+        if (spawner != null) spawner.HaltSpawning();
+        foreach (var go in EnemyChase.Tagged())
+        {
+            if (go == null) continue;
+            if (go.GetComponent<PollutionSource>() != null || go.GetComponent<HandBoss>() != null) continue;
+            var chase = go.GetComponent<EnemyChase>();
+            if (chase == null || chase.IsDead) continue;
+            if (chase.deathVfx != null)
+            {
+                var vfx = VfxSpawner.Spawn(chase.deathVfx, EnemyChase.AimPoint(go), chase.deathVfx.transform.rotation);
+                if (vfx != null) vfx.transform.localScale *= chase.deathVfxScale;
+            }
+            Destroy(go);
+        }
+        var pollution = PollutionManager.Instance;
+        if (pollution != null && Wave < totalWaves) pollution.Announce("WAVE " + Wave + " CLEARED", WaveColor);
     }
 
     private void BeginWave(int wave)
