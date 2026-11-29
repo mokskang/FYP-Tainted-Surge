@@ -231,6 +231,7 @@ public class PauseMenu : MonoBehaviour
     private bool CanPause()
     {
         if (Time.timeScale <= 0f) return false;
+        if (EndingSequence.Active || LoadingScreen.Busy) return false;   // nothing to pause in the ending, or between scenes
         var player = GameObject.FindGameObjectWithTag("Player");
         var health = player != null ? player.GetComponent<PlayerHealth>() : null;
         return health == null || !health.IsDead;
