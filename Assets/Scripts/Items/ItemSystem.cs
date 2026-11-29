@@ -90,8 +90,8 @@ public class ItemSystem : MonoBehaviour
         Instance = this;
         items = new Item[]
         {
-            new Item { name = "Vacuum Cleaner", description = "Waste enemies take +15% damage.", pollution = new[] { P(PollutionType.Air, 5) },
-                       apply = () => { var st = Stats(); if (st != null) st.bonusVsWaste += 0.15f; } },
+            new Item { name = "Vacuum Cleaner", description = "All damage +7%.", pollution = new[] { P(PollutionType.Air, 5) },
+                       apply = () => { var st = Stats(); if (st != null) st.damageBonus += 0.07f; } },
             new Item { name = "Fuel Bottle", description = "Every 5 s, throws a fuel bottle at an enemy: the spot burns for 3 s, 20 damage a second.",
                        pollution = new[] { P(PollutionType.Air, 2), P(PollutionType.Waste, 1) },
                        apply = () => { var p = Player(); if (p == null) return; var t = p.GetComponent<FuelBottleThrower>() ?? p.AddComponent<FuelBottleThrower>(); t.fireVfxPrefab = fireVfxPrefab; t.bottlePrefab = bottlePrefab; t.bottleScale = bottleScale; } },
@@ -134,6 +134,17 @@ public class ItemSystem : MonoBehaviour
     private PlayerHealth Health() => Player() != null ? Player().GetComponent<PlayerHealth>() : null;
 
     public bool Has(string itemName) => owned.Exists(i => i.name == itemName);
+
+    [Tooltip("How many times in a level the player may turn down the item on a card for another one (R on the card).")]
+    public int itemSwaps = 1;
+
+    /// One item the player doesn't own yet other than 'not', at random (null when there is none).
+    public Item AnotherUnowned(Item not)
+    {
+        var left = new List<Item>();
+        foreach (var i in items) if (i != not && !owned.Contains(i)) left.Add(i);
+        return left.Count > 0 ? left[Random.Range(0, left.Count)] : null;
+    }
 
     /// One item the player doesn't own yet, at random (null when they own them all).
     public Item RandomUnowned()

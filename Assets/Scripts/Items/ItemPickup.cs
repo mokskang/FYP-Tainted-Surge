@@ -79,11 +79,7 @@ public class ItemPickup : MonoBehaviour
 
         var items = ItemSystem.Instance;
         ItemSystem.Item got = items == null ? null : item != null && !items.Has(item.name) ? item : items.RandomUnowned();
-        if (got != null)
-        {
-            items.Grant(got);
-            ItemRewardCard.Show(got, "Item found");   // (the card has the sound)
-        }
+        if (got != null) ItemRewardCard.Show(got, "Item found");   // (the card gives it, and has the sound)
         else AudioManager.Play("ItemPickup");
         Destroy(gameObject);
     }

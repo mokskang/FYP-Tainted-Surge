@@ -89,7 +89,6 @@ public class LevelRewards : MonoBehaviour
         if (items == null) return;
         ItemSystem.Item item = items.RandomUnowned();
         if (item == null) return;
-        items.Grant(item);
-        ItemRewardCard.Show(item, reason);
+        ItemRewardCard.Show(item, reason);   // (the card gives it)
     }
 }
