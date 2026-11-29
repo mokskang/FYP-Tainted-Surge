@@ -221,12 +221,17 @@ public class LevelPurify
             if (t.name.StartsWith("HealthTree") && !t.gameObject.activeSelf && (t.parent == null || !t.parent.name.StartsWith("HealthTree"))) livingTrees.Add(t);
             else if (t.name.StartsWith("DeadTree") && t.gameObject.activeInHierarchy && (t.parent == null || !t.parent.name.StartsWith("DeadTree"))) deadTrees.Add(t);
         }
+        // First every living tree takes the dead tree nearest to it; then any dead tree of the same name still
+        // without one gets a copy.
+        var taken = new Dictionary<Transform, GameObject>();   // dead tree -> the living one that takes its place
+        var firstOf = new Dictionary<string, Transform>();      // a dead tree's name -> the first of that name with a living tree of its own
         foreach (Transform living in livingTrees)
         {
             Transform own = null;
             float nearest = float.MaxValue;
             foreach (Transform dead in deadTrees)
             {
+                if (taken.ContainsKey(dead)) continue;
                 // (by where the trees are seen to stand, not by their pivots: a model's pivot can be well off its trunk)
                 Vector3 apart = MiddleOf(dead) - MiddleOf(living);
                 apart.y = 0f;
@@ -234,33 +239,37 @@ public class LevelPurify
                 if (d < nearest) { nearest = d; own = dead; }
             }
             if (own == null) continue;
-            foreach (Transform dead in deadTrees)
+            taken[own] = living.gameObject;
+            if (!firstOf.ContainsKey(own.name)) firstOf[own.name] = own;
+        }
+        foreach (Transform dead in deadTrees)
+        {
+            Transform own;
+            if (taken.ContainsKey(dead) || !firstOf.TryGetValue(dead.name, out own)) continue;
+            // As far from this tree as the first stands from its own, turned the same way.
+            GameObject living = taken[own];
+            Vector3 shift = MiddleOf(dead) - MiddleOf(own);
+            shift.y = dead.position.y - own.position.y;
+            GameObject copy = Object.Instantiate(living, living.transform.position + shift, living.transform.rotation);
+            copy.name = living.name;
+            copy.SetActive(false);
+            taken[dead] = copy;
+        }
+        foreach (var pair in taken)
+        {
+            GameObject was = pair.Key.gameObject, now = pair.Value;
+            p.waiting.Add(new Target
             {
-                if (dead.name != own.name) continue;
-                GameObject healed = living.gameObject;
-                if (dead != own)
+                at = was.transform.position,
+                purify = dir =>
                 {
-                    // As far from this tree as the first stands from its own, turned the same way.
-                    Vector3 shift = MiddleOf(dead) - MiddleOf(own);
-                    shift.y = dead.position.y - own.position.y;
-                    healed = Object.Instantiate(living.gameObject, living.position + shift, living.rotation);
-                    healed.name = living.name;
-                    healed.SetActive(false);
+                    if (was == null || now == null) return;
+                    PurifySparkle.Over(was);
+                    was.SetActive(false);
+                    now.SetActive(true);
+                    PurifyPop.Begin(now.transform);
                 }
-                GameObject was = dead.gameObject, now = healed;
-                p.waiting.Add(new Target
-                {
-                    at = dead.position,
-                    purify = dir =>
-                    {
-                        if (was == null || now == null) return;
-                        PurifySparkle.Over(was);
-                        was.SetActive(false);
-                        now.SetActive(true);
-                        PurifyPop.Begin(now.transform);
-                    }
-                });
-            }
+            });
         }
 
         // The forest: withered to begin with, healed tree by tree.
