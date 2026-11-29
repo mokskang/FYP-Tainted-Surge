@@ -529,5 +529,10 @@ public class EndingSequence : MonoBehaviour
         foreach (Canvas c in hidden)
             if (c != null) c.enabled = true;
         hidden.Clear();
+        // The pointer above all: the scene before the ending (the hand's fall) had hidden it already, so it was
+        // never on this list - and it is the one screen that outlives the level.
+        GlowCursor pointer = FindObjectOfType<GlowCursor>(true);
+        Canvas pointerCanvas = pointer != null ? pointer.GetComponent<Canvas>() : null;
+        if (pointerCanvas != null) pointerCanvas.enabled = true;
     }
 }
