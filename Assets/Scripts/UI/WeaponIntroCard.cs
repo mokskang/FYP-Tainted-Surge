@@ -49,6 +49,8 @@ public class WeaponIntroCard : MonoBehaviour
     public static void Offer(PlayerCharacter who)
     {
         if (who == null || who.Current == null) return;
+        // (the ending flies over the levels with nobody playing them: no card)
+        if (EndingSequence.Active) return;
         Behaviour carried = who.Current.weapon;
         Weapon weapon = carried is PlayerBoomerang ? Leaf : carried is PlayerFlamethrower ? Flame : carried is PlayerShoot ? Blaster : null;
         if (weapon == null || !shown.Add(weapon.name)) return;

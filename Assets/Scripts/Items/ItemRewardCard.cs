@@ -12,7 +12,7 @@ public class ItemRewardCard : MonoBehaviour
 
     public static void Show(ItemSystem.Item item, string reason)
     {
-        if (item == null) return;
+        if (item == null || EndingSequence.Active) return;   // (nobody is playing during the ending)
         var go = new GameObject("ItemRewardCard");
         var card = go.AddComponent<ItemRewardCard>();
         card.StartCoroutine(card.Run(item, reason));

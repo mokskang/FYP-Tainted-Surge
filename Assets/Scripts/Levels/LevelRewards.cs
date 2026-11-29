@@ -45,6 +45,7 @@ public class LevelRewards : MonoBehaviour
 
     private void Update()
     {
+        if (EndingSequence.Active) return;   // the ending cleans the levels itself: nothing is earned by it
         LevelObjective mission = FirstMission();
         if (mission == null) return;
         altarLevel = mission is RepairAltarsObjective;

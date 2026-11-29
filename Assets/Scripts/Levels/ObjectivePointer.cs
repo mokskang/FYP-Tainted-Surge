@@ -46,6 +46,7 @@ public class ObjectivePointer : MonoBehaviour
     {
         wanted.Clear();
         var level = LevelManager.Instance;
+        if (EndingSequence.Active) return;   // no arrows in the ending's flights
         if (level == null || level.Finished || WaveDirector.Instance != null) return;
 
         if (level.Exit != null && level.Exit.IsOpen)
