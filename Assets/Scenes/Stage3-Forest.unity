@@ -4218,6 +4218,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91b972bd328c0d643b0aa7d8c709eb51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  skillCardsUntilLevel: 30
+  ownedSkillWeight: 2
   testSkills: 0
   testBranchSkill: 
   testPollution: 0
@@ -25989,6 +25991,7 @@ MonoBehaviour:
   spawnInterval: 3
   minSpawnInterval: 3
   spawnDistance: 60
+  spawnAtSources: 1
   enemySpeed: 5
   difficultyPerSecond: 0.02
   maxDifficultyScale: 5
@@ -26700,7 +26703,9 @@ MonoBehaviour:
   nearDistance: 28
   spawnCount: 2
   spawnRadius: 8
+  wakeDistance: 60
   pollutionDrop: 10
+  healAmount: 20
 --- !u!1001 &1231102319
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -30601,7 +30606,9 @@ MonoBehaviour:
   nearDistance: 28
   spawnCount: 2
   spawnRadius: 8
+  wakeDistance: 60
   pollutionDrop: 10
+  healAmount: 20
 --- !u!4 &1371261509
 Transform:
   m_ObjectHideFlags: 0
@@ -32197,7 +32204,9 @@ MonoBehaviour:
   nearDistance: 28
   spawnCount: 2
   spawnRadius: 8
+  wakeDistance: 60
   pollutionDrop: 10
+  healAmount: 20
 --- !u!1 &1413894362
 GameObject:
   m_ObjectHideFlags: 0
@@ -34993,7 +35002,9 @@ MonoBehaviour:
   nearDistance: 28
   spawnCount: 2
   spawnRadius: 8
+  wakeDistance: 60
   pollutionDrop: 10
+  healAmount: 20
 --- !u!4 &1487208068 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1000000000000000002, guid: 62f4054fafcc49ceabc3ba9a6f3b0815,
