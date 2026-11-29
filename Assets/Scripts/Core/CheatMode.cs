@@ -136,6 +136,7 @@ public class CheatMode : MonoBehaviour
         Image back = Box("Panel", canvas.transform, PanelColor);
         HudBuilder.Pin(back.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(784f, 436f));
         panel = back.gameObject;
+        back.raycastTarget = true;   // a click on the screen itself goes no further (to whatever menu is under it)
 
         MakeLabel(panel.transform, "CHEAT MODE     <size=70%>F3 closes it</size>", 12f, Gold, 10f, 6f, 400f, 16f);
 
@@ -347,6 +348,7 @@ public class CheatMode : MonoBehaviour
     {
         Image back = Box("Button", parent, ButtonColor);
         HudBuilder.Pin(back.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, -y), new Vector2(w, h));
+        back.raycastTarget = true;   // (HudBuilder's pictures let clicks through unless told otherwise)
         Button button = back.gameObject.AddComponent<Button>();
         button.targetGraphic = back;
         button.navigation = new Navigation { mode = Navigation.Mode.None };
