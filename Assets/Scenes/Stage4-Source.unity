@@ -22373,8 +22373,8 @@ MonoBehaviour:
   startDelay: 3
   spawnInterval: 2
   minSpawnInterval: 2
-  spawnDistance: 30
-  enemySpeed: 3
+  spawnDistance: 40
+  enemySpeed: 5
   difficultyPerSecond: 0.02
   maxDifficultyScale: 5
   maxDamageScale: 2.5

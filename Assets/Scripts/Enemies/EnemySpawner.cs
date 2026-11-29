@@ -108,6 +108,9 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("How many enemies come, x this (items lower it: Sample Tube 0.95 = 5% fewer). Stretches the time between spawns and the live-enemy cap alike.")]
     public float spawnRateMultiplier = 1f;
 
+    [Tooltip("How many enemies come each time one is due. (The level of waves raises it as the waves go on: see WaveDirector.)")]
+    public int spawnsAtOnce = 1;
+
     // Pollution boss health = bossHp + bossHpPerKill * bosses already beaten,
     // then scaled up by how polluted that meter is.
     [Header("Boss models")]
@@ -388,7 +391,7 @@ public class EnemySpawner : MonoBehaviour
 
         if (bossUp) return;
 
-        SpawnEnemy();
+        for (int i = 0; i < Mathf.Max(1, spawnsAtOnce); i++) SpawnEnemy();
     }
 
     // ---------- pollution -> difficulty ----------
