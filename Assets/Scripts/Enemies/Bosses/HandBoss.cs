@@ -516,13 +516,13 @@ public class HandBoss : EliteMover
         if (attack == 1 && grabMark == null)
         {
             grabAt = PalmPoint;
-            grabMark = BossFx.WarningDisc(grabAt, grabRadius, WarnColor, "GrabMark", 0.08f);
+            grabMark = BossFx.Disc(grabAt, grabRadius, WarnColor, "GrabMark", 0.08f);
         }
         if (attack == 2 && slamInnerMark == null)
         {
             slamAt = PalmPoint;
-            slamOuterMark = BossFx.WarningDisc(slamAt, slamOuterRadius, new Color(0.55f, 0.2f, 0.2f), "SlamOuterMark", 0.04f);
-            slamInnerMark = BossFx.WarningDisc(slamAt, slamInnerRadius, WarnColor, "SlamInnerMark", 0.08f);
+            slamOuterMark = BossFx.Disc(slamAt, slamOuterRadius, new Color(0.55f, 0.2f, 0.2f), "SlamOuterMark", 0.04f);
+            slamInnerMark = BossFx.Disc(slamAt, slamInnerRadius, WarnColor, "SlamInnerMark", 0.08f);
         }
     }
 
@@ -951,7 +951,7 @@ public class HandPatch : MonoBehaviour
 
     public static void Create(Vector3 at, float radius, float warning, float life, float damage, Color warnColor, Color burnColor)
     {
-        GameObject mark = BossFx.WarningDisc(at, radius, warnColor, "OrbPatchMark", 0.04f);
+        GameObject mark = BossFx.Disc(at, radius, warnColor, "OrbPatchMark", 0.04f);
         var p = mark.AddComponent<HandPatch>();
         p.warning = warning; p.life = life; p.damage = damage; p.radius = radius; p.burnColor = burnColor;
     }
