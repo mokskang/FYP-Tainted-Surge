@@ -490,7 +490,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 available = BlasterOn,
                 description = "Auto-shot fire rate +25%.",
                 category = Category.Fast,
-                pollution = new[] { Waste(8) },
+                pollution = new[] { Waste(2f) },                // x Pollution Rise Scale (3): the card says +6
                 apply = () => { if (playerShoot != null) playerShoot.fireRateMultiplier += 0.25f; },
                 maxBonus = "Every shot fires twice.",
                 applyMax = () => { if (playerShoot != null) playerShoot.burstCount = 2; }
@@ -562,7 +562,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 available = BlasterOn,
                 description = "Auto-shot fires at +1 more enemy per shot.",
                 category = Category.Fast,
-                pollution = new[] { Waste(10) },
+                pollution = new[] { Waste(7f / 3f) },           // x3: the card says +7
                 apply = () => { if (playerShoot != null) playerShoot.extraTargets += 1; },
                 maxBonus = "Bullets burst into 3 fragments on hit.",
                 applyMax = () => { if (playerShoot != null) playerShoot.fragmentCount = 3; }
