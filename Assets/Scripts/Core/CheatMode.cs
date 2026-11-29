@@ -7,7 +7,8 @@ using UnityEngine.UI;
 /// The cheat screen, for showing the game: F3 (Fn + F3 on a laptop) asks for the password - DOI, typed on the
 /// keyboard - and from then on, until the game is closed, F3 opens and closes the screen:
 ///   - god mode, damage x10, a level-up, full health, every enemy dead, every item, the pollution cleared,
-///     the level won, the ending played, and a jump to any level or to the menu;
+///     the level won (its result screen at once), Level 1's clock run to its end (the manhole appears), the
+///     ending played, and a jump to any level or to the menu;
 ///   - every skill of the character being played, straight to Lv 5 at a click - and, for a skill with branches,
 ///     Lv 5 with the branch clicked (what the Skill test box does in the Inspector).
 /// It makes itself when the game starts and lives through every scene; nothing has to be placed.
@@ -161,6 +162,7 @@ public class CheatMode : MonoBehaviour
         MakeButton(panel.transform, "Every item", x, y, w, h, AllItems); y += step;
         MakeButton(panel.transform, "Clear the pollution", x, y, w, h, ClearPollution); y += step;
         MakeButton(panel.transform, "Win this level", x, y, w, h, () => { if (LevelManager.Instance != null) LevelManager.Instance.CheatWin(); }); y += step;
+        MakeButton(panel.transform, "Level 1: to the manhole", x, y, w, h, SurviveAlmostOver); y += step;
         MakeButton(panel.transform, "Play the ending", x, y, w, h, PlayEnding); y += step + 6f;
 
         MakeLabel(panel.transform, "GO TO", 8f, Gold, x, y, w, 12f); y += 14f;
@@ -283,6 +285,16 @@ public class CheatMode : MonoBehaviour
         if (pollution == null) return;
         foreach (PollutionType type in System.Enum.GetValues(typeof(PollutionType)))
             pollution.Add(type, -pollution.Get(type));
+    }
+
+    /// A level to survive (Level 1): its clock jumps to two seconds before the end, so the way out - the manhole -
+    /// is about to appear and can be walked to. (What Test Survive Almost Over does in the Inspector.)
+    private static void SurviveAlmostOver()
+    {
+        LevelSettings settings = FindObjectOfType<LevelSettings>();
+        EnemySpawner spawner = FindObjectOfType<EnemySpawner>();
+        if (settings == null || spawner == null || settings.surviveSeconds <= 0f) return;
+        spawner.SkipTo(settings.surviveSeconds - 2f);
     }
 
     private void PlayEnding()
