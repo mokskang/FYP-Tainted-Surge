@@ -58,6 +58,8 @@ public class EnemySpawner : MonoBehaviour
     }
 
     public Transform player;
+    [Tooltip("Seconds of play before the first enemy comes (the level's clock runs from the start all the same).")]
+    public float startDelay = 3f;
     public float spawnInterval = 2f;
     public float minSpawnInterval = 0.5f;
     public float spawnDistance = 15f;
@@ -341,6 +343,7 @@ public class EnemySpawner : MonoBehaviour
 
         runTime += Time.deltaTime;
         if (halted) return;
+        if (runTime < startDelay) return;   // a breath at the start of the level: nothing comes yet
 
         // A pollution boss is the whole encounter: regular waves and elites
         // (Can Poppers included) hold off until it is dead.

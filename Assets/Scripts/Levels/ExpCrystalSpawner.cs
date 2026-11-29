@@ -24,8 +24,8 @@ public class ExpCrystalSpawner : MonoBehaviour
     [Tooltip("No new crystals while this many are already lying around.")]
     public int maxCrystals = 6;
 
-    [Tooltip("Each crystal is worth this share of the XP the player needs for their next level, so it is worth picking up at every level.")]
-    [Range(0f, 1f)] public float shareOfNextLevel = 0.15f;
+    [Tooltip("XP each crystal gives: the same at every level.")]
+    public float crystalXp = 10f;
 
     [Tooltip("Free space a crystal needs around it (metres); spots closer than this to a collider are skipped.")]
     public float clearance = 0.5f;
@@ -33,7 +33,6 @@ public class ExpCrystalSpawner : MonoBehaviour
     private const int SpotTries = 10;
 
     private Transform player;
-    private PlayerXP playerXP;
     private float timer;
     private readonly List<GameObject> crystals = new List<GameObject>();
 
@@ -50,7 +49,6 @@ public class ExpCrystalSpawner : MonoBehaviour
             GameObject p = GameObject.FindGameObjectWithTag("Player");
             if (p == null) return;
             player = p.transform;
-            playerXP = p.GetComponent<PlayerXP>();
         }
 
         timer -= Time.deltaTime;
@@ -78,7 +76,7 @@ public class ExpCrystalSpawner : MonoBehaviour
         crystals.Add(crystal);
 
         var gem = crystal.GetComponent<ExpGem>();
-        if (gem != null && playerXP != null) gem.Setup(playerXP.XpToNextLevel * shareOfNextLevel);
+        if (gem != null) gem.Setup(crystalXp);
     }
 
     /// A free spot on the ground around the player. Gives up after a few
