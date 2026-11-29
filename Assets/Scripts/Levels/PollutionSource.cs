@@ -33,6 +33,25 @@ public class PollutionSource : EliteMover
     public int spawnCount = 2;
     [Tooltip("How far from the source they appear.")]
     public float spawnRadius = 6f;
+    [Tooltip("Nothing comes out of it while the player is further away than this (metres): it wakes when they come near. 0 = always awake.")]
+    public float wakeDistance = 60f;
+
+    /// Is the player near enough for enemies to come out of this one?
+    public bool AwakeFor(Vector3 playerAt)
+    {
+        if (wakeDistance <= 0f) return true;
+        Vector3 d = playerAt - transform.position;
+        d.y = 0f;
+        return d.sqrMagnitude <= wakeDistance * wakeDistance;
+    }
+
+    /// Is the player near enough to any source still standing?
+    public static bool AnyAwake(Vector3 playerAt)
+    {
+        for (int i = 0; i < All.Count; i++)
+            if (All[i] != null && All[i].AwakeFor(playerAt)) return true;
+        return false;
+    }
 
     [Header("When purified")]
     [Tooltip("How much its pollution meter drops.")]
@@ -106,6 +125,13 @@ public class PollutionSource : EliteMover
         if (spawner == null) spawner = FindObjectOfType<EnemySpawner>();
         var pollution = PollutionManager.Instance;
         bool bossUp = pollution != null && pollution.BossActive;
+
+        // Asleep while the player is far away (and the first group comes a moment after they arrive, not at once).
+        if (wakeDistance > 0f && distance > wakeDistance)
+        {
+            timer = Mathf.Max(timer, spawnEvery * 0.3f);
+            return true;
+        }
 
         timer -= Time.deltaTime;
         if (timer <= 0f)

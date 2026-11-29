@@ -32,10 +32,42 @@ public static class BossFx
         return go;
     }
 
+    /// Drawn after the pollution's own effects on the scene (PollutionAmbience: the fog, the cracks on the ground)
+    /// and before every other see-through effect: what must be seen through the fog - a warning, the arena's
+    /// fence - is drawn at this place in the order.
+    public const int OverAmbience = 2700;
+    /// ...and those effects themselves at this one.
+    public const int AmbienceQueue = 2600;
+
+    private static Material warningLook;
+
+    /// The warnings' own material: plain red whatever the level's lights are (green and purple ones, in the last
+    /// level, turned it brown), with no fog on it, drawn over the pollution's fog and cracks. Null if it can't be made.
+    private static Material WarningLook()
+    {
+        if (warningLook != null) return warningLook;
+        Material plain = Resources.Load<Material>("LoadingUnlit");
+        if (plain == null) return null;
+        warningLook = new Material(plain);
+        warningLook.name = "BossWarning";
+        warningLook.SetTexture("_BaseMap", null);
+        warningLook.SetColor("_BaseColor", WarningRed);
+        warningLook.renderQueue = OverAmbience;
+        return warningLook;
+    }
+
     public static void Paint(GameObject go, Color color)
     {
         var rend = go.GetComponent<Renderer>();
-        if (rend != null) rend.material.color = color;
+        if (rend == null) return;
+        if (color == WarningRed && WarningLook() != null)
+        {
+            rend.sharedMaterial = WarningLook();
+            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            rend.receiveShadows = false;
+            return;
+        }
+        rend.material.color = color;
     }
 
     public static bool HurtPlayerWithin(Transform player, Vector3 at, float radius, float damage)

@@ -6092,7 +6092,7 @@ PrefabInstance:
     - target: {fileID: 1000000000000000002, guid: 318493e7b63e434f87aa0ba079a0f037,
         type: 3}
       propertyPath: m_LocalScale.z
-      value: 1
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 1000000000000000002, guid: 318493e7b63e434f87aa0ba079a0f037,
         type: 3}
@@ -20685,7 +20685,7 @@ PrefabInstance:
     - target: {fileID: 1000000000000000002, guid: 318493e7b63e434f87aa0ba079a0f037,
         type: 3}
       propertyPath: m_LocalScale.z
-      value: 1
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 1000000000000000002, guid: 318493e7b63e434f87aa0ba079a0f037,
         type: 3}
@@ -25986,8 +25986,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 379315888}
   startDelay: 3
-  spawnInterval: 2
-  minSpawnInterval: 2
+  spawnInterval: 3
+  minSpawnInterval: 3
   spawnDistance: 60
   enemySpeed: 5
   difficultyPerSecond: 0.02
@@ -26695,8 +26695,8 @@ MonoBehaviour:
   purifiedLook: {fileID: 1837235846}
   purifiedVfx: {fileID: 6685354085814781517, guid: f069a725bc38488aa40432b9d6394efb,
     type: 3}
-  spawnEvery: 7
-  nearSpawnEvery: 3.5
+  spawnEvery: 10
+  nearSpawnEvery: 5
   nearDistance: 28
   spawnCount: 2
   spawnRadius: 8
@@ -29191,7 +29191,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   crossings: {fileID: 1329804461}
-  crossingWidth: 7
+  crossingWidth: 11.4
   crossingReach: 14
   below: 1
   above: 5
@@ -30596,8 +30596,8 @@ MonoBehaviour:
   purifiedLook: {fileID: 1074002756}
   purifiedVfx: {fileID: 6685354085814781517, guid: f069a725bc38488aa40432b9d6394efb,
     type: 3}
-  spawnEvery: 7
-  nearSpawnEvery: 3.5
+  spawnEvery: 10
+  nearSpawnEvery: 5
   nearDistance: 28
   spawnCount: 2
   spawnRadius: 8
@@ -32192,8 +32192,8 @@ MonoBehaviour:
   purifiedLook: {fileID: 1354705336}
   purifiedVfx: {fileID: 6685354085814781517, guid: f069a725bc38488aa40432b9d6394efb,
     type: 3}
-  spawnEvery: 7
-  nearSpawnEvery: 3.5
+  spawnEvery: 10
+  nearSpawnEvery: 5
   nearDistance: 28
   spawnCount: 2
   spawnRadius: 8
@@ -34988,8 +34988,8 @@ MonoBehaviour:
   purifiedLook: {fileID: 1429791970}
   purifiedVfx: {fileID: 6685354085814781517, guid: f069a725bc38488aa40432b9d6394efb,
     type: 3}
-  spawnEvery: 7
-  nearSpawnEvery: 3.5
+  spawnEvery: 10
+  nearSpawnEvery: 5
   nearDistance: 28
   spawnCount: 2
   spawnRadius: 8
@@ -43059,7 +43059,7 @@ PrefabInstance:
     - target: {fileID: 1000000000000000002, guid: 318493e7b63e434f87aa0ba079a0f037,
         type: 3}
       propertyPath: m_LocalScale.z
-      value: 1
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 1000000000000000002, guid: 318493e7b63e434f87aa0ba079a0f037,
         type: 3}
@@ -53908,7 +53908,7 @@ PrefabInstance:
     - target: {fileID: 1000000000000000002, guid: 318493e7b63e434f87aa0ba079a0f037,
         type: 3}
       propertyPath: m_LocalScale.z
-      value: 1
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 1000000000000000002, guid: 318493e7b63e434f87aa0ba079a0f037,
         type: 3}
@@ -54866,7 +54866,7 @@ PrefabInstance:
     - target: {fileID: 1000000000000000002, guid: 318493e7b63e434f87aa0ba079a0f037,
         type: 3}
       propertyPath: m_LocalScale.z
-      value: 1
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 1000000000000000002, guid: 318493e7b63e434f87aa0ba079a0f037,
         type: 3}

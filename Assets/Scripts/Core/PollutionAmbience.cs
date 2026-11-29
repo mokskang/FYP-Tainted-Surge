@@ -38,6 +38,14 @@ public class PollutionAmbience : MonoBehaviour
 
     private void Start()
     {
+        // Drawn before every other see-through thing, so that what has to show through the fog (a boss's warnings,
+        // its arena's fence) can be drawn right after it and still under the fight's own effects.
+        foreach (ParticleSystemRenderer rend in GetComponentsInChildren<ParticleSystemRenderer>(true))
+        {
+            if (rend.sharedMaterial != null) rend.material.renderQueue = BossFx.AmbienceQueue;
+            if (rend.trailMaterial != null) rend.trailMaterial = new Material(rend.trailMaterial) { renderQueue = BossFx.AmbienceQueue };
+        }
+
         // The bubbles, fainter than they were made.
         if (water != null && waterAlpha < 1f)
             foreach (ParticleSystem bubbles in water)

@@ -63,7 +63,7 @@ public class EnemySpawner : MonoBehaviour
     public float spawnInterval = 2f;
     public float minSpawnInterval = 0.5f;
     public float spawnDistance = 15f;
-    [Tooltip("A level with pollution sources still standing: enemies come out by one of them (picked at random, wherever the player is) and set off to find the player. Spawn Distance is used once no source is left.")]
+    [Tooltip("A level with pollution sources still standing: enemies come out by one of the sources the player has come near enough to wake (its Wake Distance), and set off to find the player; none come while every source is asleep. Spawn Distance is used once no source is left.")]
     public bool spawnAtSources = true;
     public float enemySpeed = 3f;
 
@@ -460,6 +460,8 @@ public class EnemySpawner : MonoBehaviour
     private void SpawnEnemy()
     {
         if (EnemyChase.AliveCount >= Mathf.CeilToInt(maxEnemies * spawnRateMultiplier)) return;
+        // A level whose enemies come out of the pollution sources: none while the player is far from all of them.
+        if (spawnAtSources && PollutionSource.All.Count > 0 && player != null && !PollutionSource.AnyAwake(player.position)) return;
 
         EnemyType t = PickType();
         bool elite = Random.value < EliteChance(t.pollutionType);
@@ -525,7 +527,15 @@ public class EnemySpawner : MonoBehaviour
         Vector3 away = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
         if (spawnAtSources && PollutionSource.All.Count > 0)
         {
-            PollutionSource source = PollutionSource.All[Random.Range(0, PollutionSource.All.Count)];
+            // One of the sources the player is near enough to have woken, at random.
+            PollutionSource source = null;
+            int awake = 0;
+            foreach (PollutionSource each in PollutionSource.All)
+            {
+                if (each == null || !each.AwakeFor(player.position)) continue;
+                awake++;
+                if (Random.Range(0, awake) == 0) source = each;
+            }
             if (source != null) return source.transform.position + away * Mathf.Max(1f, source.spawnRadius);
         }
         return player.position + away * distance;
@@ -538,9 +548,11 @@ public class EnemySpawner : MonoBehaviour
         if (boss) scale = Mathf.Max(BossMinScale, t.scale * BossScaleMult);
         else if (elite) scale *= EliteScaleMult;
 
-        // (A boss rises by the player; split copies - distance 0 - appear where their parent died.)
+        // (A boss rises 'distance' from the player, on any side; split copies - distance 0 - appear where their parent died.)
         bool comesIn = !boss && distance > 0f;
-        Vector3 spawnPos = comesIn ? ComingInSpot(distance) : player.position;
+        float side = Random.Range(0f, Mathf.PI * 2f);
+        Vector3 spawnPos = comesIn ? ComingInSpot(distance)
+                                   : player.position + new Vector3(Mathf.Cos(side), 0f, Mathf.Sin(side)) * distance;
         spawnPos.y = GroundY; // stands on the player's ground
         if (!t.flying) spawnPos = OnWalkableGround(spawnPos);
         // A walker must be able to walk to the player from there: the NavMesh also covers ground nobody can get to

@@ -111,6 +111,9 @@ public class BossArena : MonoBehaviour
         wallMaterial.color = Color.Lerp(color, Color.black, 0.15f);
         postMaterial = new Material(baseMaterial);
         postMaterial.color = Color.Lerp(color, Color.white, 0.4f);
+        // (seen through the pollution's fog, which would otherwise hide a fence this low)
+        wallMaterial.renderQueue = BossFx.OverAmbience;
+        postMaterial.renderQueue = BossFx.OverAmbience;
         Destroy(probe);
 
         float arc = 2f * Mathf.PI * radius / Segments;
