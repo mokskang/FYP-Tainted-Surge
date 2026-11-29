@@ -67,6 +67,9 @@ public class SurviveObjective : LevelObjective
 {
     private readonly float seconds;
 
+    /// How long there is to survive.
+    public float Seconds { get { return seconds; } }
+
     public SurviveObjective(float seconds)
     {
         this.seconds = seconds;

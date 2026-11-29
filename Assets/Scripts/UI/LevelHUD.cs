@@ -88,10 +88,18 @@ public class LevelHUD : MonoBehaviour
     private GameObject resultRoot;
     private CanvasGroup resultGroup;
     private TMP_Text resultTitle;
+    private TMP_Text resultLevel;
     private TMP_Text resultSub;
-    private TMP_Text resultStats;
+    private TMP_Text resultReason;
     private TMP_Text resultVerdict;
     private TMP_Text resultPrompt;
+    private Image resultEdge, resultLine;
+    private RectTransform resultWindow;
+    private readonly TMP_Text[] statValues = new TMP_Text[3];
+    private readonly TMP_Text[] meterValues = new TMP_Text[PollutionManager.TypeCount];
+    private readonly Image[] meterFills = new Image[PollutionManager.TypeCount];
+    private readonly float[] meterShown = new float[PollutionManager.TypeCount];
+    private GameObject meterCard;
     private float resultFade;
 
     public void Init(LevelManager owner)
@@ -131,6 +139,11 @@ public class LevelHUD : MonoBehaviour
         {
             resultFade = Mathf.Min(1f, resultFade + dt / ResultFadeTime);
             resultGroup.alpha = resultFade;
+            // The window settles into place as it comes, and the four meters fill to where the run left them.
+            float k = 1f - (1f - resultFade) * (1f - resultFade);
+            if (resultWindow != null) resultWindow.localScale = Vector3.one * Mathf.Lerp(0.92f, 1f, k);
+            for (int i = 0; i < meterFills.Length; i++)
+                if (meterFills[i] != null) meterFills[i].rectTransform.anchorMax = new Vector2(Mathf.Clamp01(meterShown[i] / PollutionManager.MaxValue) * k, 1f);
         }
     }
 
@@ -259,49 +272,52 @@ public class LevelHUD : MonoBehaviour
         LevelStats stats = level.FinalStats;
         LevelObjective[] missions = level.Level.objectives;
         bool won = state == LevelState.Won;
+        Color tone = won ? WinColor : LoseColor;
 
         resultTitle.text = won ? "LEVEL COMPLETE" : "GAME OVER";
-        resultTitle.color = won ? WinColor : LoseColor;
+        resultTitle.color = tone;
+        resultEdge.color = new Color(tone.r, tone.g, tone.b, 0.55f);
+        resultLine.color = new Color(tone.r, tone.g, tone.b, 0.8f);
+        resultLevel.text = level.Level.name.ToUpper();
 
         // Won: everything that was asked. Lost: the mission the player was on.
-        string goal;
         if (won)
         {
             var goals = new string[missions.Length];
             for (int i = 0; i < missions.Length; i++) goals[i] = missions[i].Describe();
-            goal = string.Join("  +  ", goals);
+            resultSub.text = string.Join("   +   ", goals);
+            resultReason.text = "";
         }
         else
         {
             LevelObjective failed = missions[Mathf.Min(level.FinalObjectiveIndex, missions.Length - 1)];
-            goal = failed.Describe() + "   (" + failed.ProgressText(stats) + ")";
+            resultSub.text = failed.Describe() + "   (" + failed.ProgressText(stats) + ")";
+            resultReason.text = string.IsNullOrEmpty(level.LossReason) ? "" : level.LossReason;
         }
-        resultSub.text = level.Level.name + "  -  " + goal;
-        if (!won && !string.IsNullOrEmpty(level.LossReason)) resultSub.text += "\n" + level.LossReason;
 
-        string line = string.Format("Time survived {0}      Level reached {1}      Kills {2}      Bosses defeated {3}",
-            FormatClock(stats.time), stats.playerLevel, stats.kills, stats.bossesDefeated);
+        // (a level to survive: the time stops at what had to be survived)
+        statValues[0].text = FormatClock(level.ClockTime(stats.time));
+        statValues[1].text = stats.kills.ToString();
+        statValues[2].text = stats.bossesDefeated.ToString();
 
-        if (PollutionManager.Instance != null)
+        bool meters = PollutionManager.Instance != null;
+        meterCard.SetActive(meters);
+        if (meters)
         {
             float[] p = level.FinalPollution;
-            line += string.Format("\nFinal pollution    Air {0}   /   Water {1}   /   Waste {2}   /   Soil {3}      (run average {4})",
-                Mathf.FloorToInt(p[(int)PollutionType.Air]),
-                Mathf.FloorToInt(p[(int)PollutionType.Water]),
-                Mathf.FloorToInt(p[(int)PollutionType.Waste]),
-                Mathf.FloorToInt(p[(int)PollutionType.Soil]),
-                Mathf.RoundToInt(stats.averagePollution));
+            for (int i = 0; i < meterValues.Length; i++)
+            {
+                meterShown[i] = p[i];
+                meterValues[i].text = Mathf.FloorToInt(p[i]).ToString();
+                meterFills[i].rectTransform.anchorMax = new Vector2(0f, 1f);
+            }
             resultVerdict.text = Verdict(stats.averagePollution);
         }
-        else
-        {
-            resultVerdict.text = "";
-        }
-        resultStats.text = line;
+        else resultVerdict.text = "";
 
-        string prompt = won ? "Press R to play again" : "Press R to retry";
-        if (won && level.HasNextLevel) prompt += "          Press Enter for the next level";
-        if (MainMenu.Available) prompt += "          Press M for the main menu";
+        string prompt = "<b>[R]</b>  " + (won ? "Play again" : "Retry");
+        if (won && level.HasNextLevel) prompt += "          <b>[Enter]</b>  Next level";
+        if (MainMenu.Available) prompt += "          <b>[M]</b>  Main menu";
         resultPrompt.text = prompt;
 
         resultFade = 0f;
@@ -313,10 +329,10 @@ public class LevelHUD : MonoBehaviour
     private static string Verdict(float averagePollution)
     {
         if (averagePollution < RestorerBelow)
-            return "Restorer path.\nYou chose restraint at the edge of ruin - the world remembers every act of purification.";
+            return "<b>RESTORER PATH</b>\nYou chose restraint at the edge of ruin - the world remembers every act of purification.";
         if (averagePollution < BalancerBelow)
-            return "Balancer path.\nYou swung between power and cost, just as we did before the collapse.";
-        return "Scorched Earth path.\nYou lasted longer, but the world coughs harder. Power is never free.";
+            return "<b>BALANCER PATH</b>\nYou swung between power and cost, just as we did before the collapse.";
+        return "<b>SCORCHED EARTH PATH</b>\nYou lasted longer, but the world coughs harder. Power is never free.";
     }
 
     private static string FormatClock(float seconds)
@@ -463,23 +479,107 @@ public class LevelHUD : MonoBehaviour
 
         HudBuilder.CreateFullscreenImage("Dim", resultRoot.transform, DimOverlay, null);
 
-        resultTitle = HudBuilder.CreateText("Title", resultRoot.transform, 40f, TextAlignmentOptions.Center, WinColor);
+        // One window in the middle (as the pause screen has): a shadow, the body, an edge in the result's colour.
+        const float W = 540f, H = 338f, side = 30f, inner = W - side * 2f;
+        var box = new GameObject("Window", typeof(RectTransform));
+        box.transform.SetParent(resultRoot.transform, false);
+        resultWindow = (RectTransform)box.transform;
+        HudBuilder.Pin(resultWindow, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(W, H));
+        Image shadow = Sliced("Shadow", resultWindow, FlatCardArt.Panel, new Color(0f, 0f, 0f, 0.5f), 1f);
+        HudBuilder.Stretch(shadow.rectTransform, -8f, -12f, -8f, -4f);
+        Image body = Sliced("Body", resultWindow, FlatCardArt.Panel, new Color(0.06f, 0.07f, 0.09f, 0.97f), 1f);
+        HudBuilder.Stretch(body.rectTransform, 0f, 0f, 0f, 0f);
+        resultEdge = Sliced("Edge", resultWindow, FlatCardArt.Outline, Color.white, 1f);
+        HudBuilder.Stretch(resultEdge.rectTransform, 0f, 0f, 0f, 0f);
+
+        // The level, the verdict in big letters, a line under it, then what was asked (and what went wrong).
+        resultLevel = Words("Level", resultWindow, 10f, TextAlignmentOptions.Center, DimText, side, -16f, inner, 14f);
+        resultLevel.characterSpacing = 10f;
+        resultTitle = Words("Title", resultWindow, 34f, TextAlignmentOptions.Center, WinColor, side, -30f, inner, 42f);
         resultTitle.fontStyle = FontStyles.Bold;
-        HudBuilder.StretchFraction(resultTitle.rectTransform, 0.05f, 0.66f, 0.95f, 0.82f);
+        resultTitle.characterSpacing = 4f;
+        resultLine = HudBuilder.CreateImage("Line", resultWindow, Color.white);
+        resultLine.raycastTarget = false;
+        Put(resultLine.rectTransform, W * 0.5f - 110f, -76f, 220f, 1.5f);
+        resultSub = Words("Subtitle", resultWindow, 12f, TextAlignmentOptions.Center, TitleText, side, -84f, inner, 16f);
+        resultReason = Words("Reason", resultWindow, 11f, TextAlignmentOptions.Center, LoseColor, side, -101f, inner, 14f);
 
-        resultSub = HudBuilder.CreateText("Subtitle", resultRoot.transform, 15f, TextAlignmentOptions.Center, DimText);
-        HudBuilder.StretchFraction(resultSub.rectTransform, 0.05f, 0.60f, 0.95f, 0.66f);
+        // Three numbers of the run, each on its own card.
+        string[] names = { "TIME SURVIVED", "KILLS", "BOSSES DEFEATED" };
+        const float gap = 12f;
+        float cardW = (inner - gap * 2f) / 3f;
+        for (int i = 0; i < names.Length; i++)
+        {
+            RectTransform card = Card("Stat" + i, resultWindow, side + i * (cardW + gap), -122f, cardW, 54f);
+            statValues[i] = Words("Value", card, 22f, TextAlignmentOptions.Center, Color.white, 0f, -7f, cardW, 28f);
+            statValues[i].fontStyle = FontStyles.Bold;
+            TMP_Text label = Words("Name", card, 8.5f, TextAlignmentOptions.Center, DimText, 0f, -36f, cardW, 12f);
+            label.text = names[i];
+            label.characterSpacing = 8f;
+        }
 
-        resultStats = HudBuilder.CreateText("Stats", resultRoot.transform, 12f, TextAlignmentOptions.Center, TitleText);
-        HudBuilder.StretchFraction(resultStats.rectTransform, 0.03f, 0.46f, 0.97f, 0.58f);
+        // Where the four meters stood at the end: a bar each, in its own colour.
+        RectTransform meters = Card("Pollution", resultWindow, side, -186f, inner, 58f);
+        meterCard = meters.gameObject;
+        TMP_Text heading = Words("Heading", meters, 8.5f, TextAlignmentOptions.TopLeft, DimText, 12f, -8f, 200f, 12f);
+        heading.text = "FINAL POLLUTION";
+        heading.characterSpacing = 8f;
+        float colW = (inner - 24f - 10f * 3f) / 4f;
+        for (int i = 0; i < PollutionManager.TypeCount; i++)
+        {
+            var type = (PollutionType)i;
+            Color c = PollutionPalette.ColorOf(type);
+            float x = 12f + i * (colW + 10f);
+            TMP_Text name = Words("Name" + i, meters, 10f, TextAlignmentOptions.TopLeft, c, x, -24f, colW, 13f);
+            name.text = type.ToString().ToUpper();
+            name.fontStyle = FontStyles.Bold;
+            meterValues[i] = Words("Value" + i, meters, 10f, TextAlignmentOptions.TopRight, Color.white, x, -24f, colW, 13f);
+            Image back = HudBuilder.CreateImage("Bar" + i, meters, BarBg);
+            back.raycastTarget = false;
+            Put(back.rectTransform, x, -41f, colW, 6f);
+            meterFills[i] = HudBuilder.CreateImage("Fill", back.transform, c);
+            meterFills[i].raycastTarget = false;
+            HudBuilder.StretchFraction(meterFills[i].rectTransform, 0f, 0f, 0f, 1f);
+        }
 
-        resultVerdict = HudBuilder.CreateText("Verdict", resultRoot.transform, 13f, TextAlignmentOptions.Center, BarFill);
-        HudBuilder.StretchFraction(resultVerdict.rectTransform, 0.1f, 0.32f, 0.9f, 0.45f);
-
-        resultPrompt = HudBuilder.CreateText("Prompt", resultRoot.transform, 13f, TextAlignmentOptions.Center, DimText);
-        HudBuilder.StretchFraction(resultPrompt.rectTransform, 0.05f, 0.20f, 0.95f, 0.28f);
+        // How the run treated the world, and what to press next.
+        resultVerdict = Words("Verdict", resultWindow, 10.5f, TextAlignmentOptions.Center, BarFill, side, -254f, inner, 36f);
+        resultVerdict.enableWordWrapping = true;
+        resultPrompt = Words("Prompt", resultWindow, 11.5f, TextAlignmentOptions.Center, TitleText, side, -304f, inner, 18f);
 
         resultRoot.SetActive(false);
+    }
+
+    // (pieces of the result window; positions are from its top-left corner, y going down as a negative number)
+    private static void Put(RectTransform rt, float x, float y, float w, float h)
+    {
+        HudBuilder.Pin(rt, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, y), new Vector2(w, h));
+    }
+
+    private static Image Sliced(string name, Transform parent, Sprite sprite, Color color, float corners)
+    {
+        Image image = HudBuilder.CreateImage(name, parent, color);
+        image.sprite = sprite;
+        image.type = Image.Type.Sliced;
+        image.pixelsPerUnitMultiplier = corners;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    private static RectTransform Card(string name, Transform parent, float x, float y, float w, float h)
+    {
+        Image card = Sliced(name, parent, FlatCardArt.Panel, new Color(1f, 1f, 1f, 0.045f), 1.6f);
+        Put(card.rectTransform, x, y, w, h);
+        return card.rectTransform;
+    }
+
+    private static TMP_Text Words(string name, Transform parent, float size, TextAlignmentOptions align, Color color, float x, float y, float w, float h)
+    {
+        TMP_Text text = HudBuilder.CreateText(name, parent, size, align, color);
+        text.enableWordWrapping = false;
+        text.raycastTarget = false;
+        Put(text.rectTransform, x, y, w, h);
+        return text;
     }
 
     /// A white triangle pointing up; the Image colour tints it.

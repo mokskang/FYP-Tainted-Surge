@@ -20,8 +20,10 @@ public class TimerUI : MonoBehaviour
             return;
         }
 
-        int minutes = Mathf.FloorToInt(spawner.RunTime / 60f);
-        int seconds = Mathf.FloorToInt(spawner.RunTime % 60f);
+        // (a level to survive: the clock stops when the time is up)
+        float time = LevelManager.Instance != null ? LevelManager.Instance.ClockTime(spawner.RunTime) : spawner.RunTime;
+        int minutes = Mathf.FloorToInt(time / 60f);
+        int seconds = Mathf.FloorToInt(time % 60f);
         text.text = string.Format("{0:00}:{1:00}", minutes, seconds);
     }
 }

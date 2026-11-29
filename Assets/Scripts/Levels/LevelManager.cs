@@ -215,6 +215,19 @@ public class LevelManager : MonoBehaviour
         if (ActiveObjectiveIndex >= missions.Length) Finish(LevelState.Won);
     }
 
+    /// The time to show for 'seconds' on the level's clock: in a level to survive it stops at the time that had to
+    /// be survived (what comes after - the way out - is not more of it).
+    public float ClockTime(float seconds)
+    {
+        if (Level != null && Level.objectives != null)
+            foreach (LevelObjective mission in Level.objectives)
+            {
+                var survive = mission as SurviveObjective;
+                if (survive != null) return Mathf.Min(seconds, survive.Seconds);
+            }
+        return seconds;
+    }
+
     // ---------- finale ----------
 
     /// The survive time is up: regular waves stop, a living boss loses its

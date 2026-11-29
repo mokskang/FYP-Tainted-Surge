@@ -1,4 +1,6 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// The way out of a level - in Level 1, the manhole.
 ///
@@ -53,6 +55,9 @@ public class LevelExit : MonoBehaviour
     private Vector3 playerScale;
     private float descentProgress;
 
+    private RectTransform promptRoot;      // "Going down... 60%" and a bar, over the exit while the player is on or near it
+    private TMP_Text promptText;
+    private Image promptFill;
     private float entering;        // 0-1: how long the player has stood on it, of enterSeconds
     private bool ambushed;
     private GameObject progressDisc;
@@ -178,7 +183,8 @@ public class LevelExit : MonoBehaviour
         if (enterSeconds <= 0f) entering = on ? 1f : 0f;
         else entering = Mathf.Clamp01(entering + (on ? Time.deltaTime / enterSeconds : -2f * Time.deltaTime / enterSeconds));
         ShowEntering();
-        if (entering >= 1f) StartDescent();
+        ShowPrompt(on, away <= triggerRadius + 4f);
+        if (entering >= 1f) { if (promptRoot != null) promptRoot.gameObject.SetActive(false); StartDescent(); }
     }
 
     private void OnDestroy()
@@ -254,6 +260,39 @@ public class LevelExit : MonoBehaviour
         // ...and a tall thin column so it can be seen from across the map.
         beaconBeam = CreatePart("ExitBeam", origin + new Vector3(0f, 4f, 0f),
                                 new Vector3(0.4f, 4f, 0.4f));
+    }
+
+    /// Over the exit, as over an altar: what to do, and a bar filling while the player stands on it.
+    private void ShowPrompt(bool on, bool near)
+    {
+        bool show = enterSeconds > 0f && (on || near || entering > 0f);
+        Camera cam = show ? Camera.main : null;
+        Vector3 sp = cam != null ? cam.WorldToScreenPoint(transform.position + Vector3.up * 3f) : Vector3.zero;
+        if (cam == null || sp.z < 0f) { if (promptRoot != null) promptRoot.gameObject.SetActive(false); return; }
+
+        if (promptRoot == null)
+        {
+            Canvas canvas = HudBuilder.CreateCanvas(transform, "ExitPrompt", 5);
+            var root = new GameObject("Prompt", typeof(RectTransform));
+            root.transform.SetParent(canvas.transform, false);
+            promptRoot = (RectTransform)root.transform;
+            HudBuilder.Pin(promptRoot, Vector2.zero, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(170f, 34f));
+            promptText = HudBuilder.CreateText("Text", promptRoot, 14f, TextAlignmentOptions.Center, Color.white);
+            HudBuilder.StretchFraction(promptText.rectTransform, 0f, 0.4f, 1f, 1f);
+            promptText.enableWordWrapping = false;
+            Image back = HudBuilder.CreateImage("Bar", promptRoot, new Color(0f, 0f, 0f, 0.6f));
+            HudBuilder.StretchFraction(back.rectTransform, 0.1f, 0.05f, 0.9f, 0.3f);
+            promptFill = HudBuilder.CreateImage("Fill", back.transform, BeaconColor);
+            HudBuilder.StretchFraction(promptFill.rectTransform, 0f, 0f, 0f, 1f);
+        }
+        promptRoot.gameObject.SetActive(true);
+        Canvas own = promptRoot.GetComponentInParent<Canvas>();
+        float scale = own != null && own.scaleFactor > 0f ? own.scaleFactor : 1f;
+        promptRoot.anchoredPosition = new Vector2(sp.x / scale, sp.y / scale);
+        promptText.text = on ? "Going down... " + Mathf.FloorToInt(entering * 100f) + "%"
+                        : entering > 0f ? "Stand on the " + label + "  " + Mathf.FloorToInt(entering * 100f) + "%"
+                        : "Stand on the " + label;
+        promptFill.rectTransform.anchorMax = new Vector2(entering, 1f);
     }
 
     /// A disc growing from the middle of the ring to its edge as the player stands there.
