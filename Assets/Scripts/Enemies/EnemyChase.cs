@@ -234,6 +234,15 @@ public class EnemyChase : MonoBehaviour
             modelMaterials[i].SetColor("_EmissionColor", on ? Color.white : modelEmission[i]);
     }
 
+    // Nothing that moved it this frame leaves it inside something solid (see EnemyBarrier).
+    private void LateUpdate()
+    {
+        if (EnemyBarrier.All.Count == 0 || moveSpeed <= 0f) return;
+        Vector3 now = transform.position;
+        Vector3 kept = EnemyBarrier.KeepOut(now, target != null ? target.position : now);
+        if (kept.x != now.x || kept.z != now.z) transform.position = kept;
+    }
+
     private void Update()
     {
         frameStart = transform.position;

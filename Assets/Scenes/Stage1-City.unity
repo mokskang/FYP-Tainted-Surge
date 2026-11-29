@@ -13997,7 +13997,7 @@ MonoBehaviour:
   level: 0
   orbitDistance: 13
   rotSpeed: 3.5
-  damage: 6
+  damage: 15
   hitCooldown: 0.3
   hitRadius: 0.5
   shardSize: 1

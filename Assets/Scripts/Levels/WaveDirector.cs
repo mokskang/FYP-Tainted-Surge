@@ -73,6 +73,9 @@ public class WaveDirector : MonoBehaviour
 
     [Tooltip("Seconds of quiet between one wave ending (its enemies gone) and the next beginning.")]
     public float waveBreak = 5f;
+    [Tooltip("The player gets Heal Amount health back when every this-many-th wave is over (5 = after waves 5, 10, 15, 20). 0 = never.")]
+    public int healEveryWaves = 5;
+    public float healAmount = 30f;
     private float breakLeft;
     private float waveTimer;
     private int bossesDue;
@@ -262,8 +265,16 @@ public class WaveDirector : MonoBehaviour
             }
             Destroy(go);
         }
+        bool heals = healEveryWaves > 0 && healAmount > 0f && Wave % healEveryWaves == 0;
+        if (heals)
+        {
+            var p = GameObject.FindGameObjectWithTag("Player");
+            var health = p != null ? p.GetComponent<PlayerHealth>() : null;
+            if (health != null) health.Heal(healAmount);
+        }
         var pollution = PollutionManager.Instance;
-        if (pollution != null && Wave < totalWaves) pollution.Announce("WAVE " + Wave + " CLEARED", WaveColor);
+        if (pollution != null && Wave < totalWaves)
+            pollution.Announce("WAVE " + Wave + " CLEARED" + (heals ? "  -  +" + Mathf.RoundToInt(healAmount) + " HP" : ""), WaveColor);
     }
 
     private void BeginWave(int wave)

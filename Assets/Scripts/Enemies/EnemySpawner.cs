@@ -63,6 +63,8 @@ public class EnemySpawner : MonoBehaviour
     public float spawnInterval = 2f;
     public float minSpawnInterval = 0.5f;
     public float spawnDistance = 15f;
+    [Tooltip("A level with pollution sources still standing: enemies come out by one of them (picked at random, wherever the player is) and set off to find the player. Spawn Distance is used once no source is left.")]
+    public bool spawnAtSources = true;
     public float enemySpeed = 3f;
 
     // How much harder the run gets per second survived, and a cap so it
@@ -512,6 +514,23 @@ public class EnemySpawner : MonoBehaviour
                && reachPath.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
     }
 
+    /// Where an enemy coming in from outside appears: out of a spawn gate where the scene has them; by a pollution
+    /// source while any stands (Spawn At Sources); otherwise 'distance' from the player, on any side.
+    private Vector3 ComingInSpot(float distance)
+    {
+        Vector3 gateSpot;
+        if (SpawnGate.TryPick(player.position, out gateSpot)) return gateSpot;
+
+        float angle = Random.Range(0f, Mathf.PI * 2f);
+        Vector3 away = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+        if (spawnAtSources && PollutionSource.All.Count > 0)
+        {
+            PollutionSource source = PollutionSource.All[Random.Range(0, PollutionSource.All.Count)];
+            if (source != null) return source.transform.position + away * Mathf.Max(1f, source.spawnRadius);
+        }
+        return player.position + away * distance;
+    }
+
     private EnemyChase Spawn(EnemyType t, bool elite, bool boss, float distance,
                              float absorbedHp = 0f, int absorbedCount = 0)
     {
@@ -519,16 +538,9 @@ public class EnemySpawner : MonoBehaviour
         if (boss) scale = Mathf.Max(BossMinScale, t.scale * BossScaleMult);
         else if (elite) scale *= EliteScaleMult;
 
-        float angle = Random.Range(0f, Mathf.PI * 2f);
-        Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
-        Vector3 spawnPos = player.position + offset;
-
-        // A scene with spawn gates: regular enemies and elites come out of
-        // one of those. (A boss rises by the player; split copies - distance
-        // 0 - appear where their parent died.)
-        Vector3 gateSpot;
-        if (!boss && distance > 0f && SpawnGate.TryPick(player.position, out gateSpot)) spawnPos = gateSpot;
-
+        // (A boss rises by the player; split copies - distance 0 - appear where their parent died.)
+        bool comesIn = !boss && distance > 0f;
+        Vector3 spawnPos = comesIn ? ComingInSpot(distance) : player.position;
         spawnPos.y = GroundY; // stands on the player's ground
         if (!t.flying) spawnPos = OnWalkableGround(spawnPos);
         // A walker must be able to walk to the player from there: the NavMesh also covers ground nobody can get to
@@ -537,9 +549,7 @@ public class EnemySpawner : MonoBehaviour
         {
             for (int tries = 0; tries < 8 && !Reachable(spawnPos); tries++)
             {
-                float again = Random.Range(0f, Mathf.PI * 2f);
-                spawnPos = player.position + new Vector3(Mathf.Cos(again), 0f, Mathf.Sin(again)) * distance;
-                if (SpawnGate.TryPick(player.position, out gateSpot)) spawnPos = gateSpot;
+                spawnPos = ComingInSpot(distance);
                 spawnPos.y = GroundY;
                 spawnPos = OnWalkableGround(spawnPos);
             }

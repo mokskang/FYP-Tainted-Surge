@@ -7551,7 +7551,7 @@ MonoBehaviour:
   level: 0
   orbitDistance: 13
   rotSpeed: 3.5
-  damage: 6
+  damage: 15
   hitCooldown: 0.3
   hitRadius: 0.5
   shardSize: 1
@@ -25988,7 +25988,7 @@ MonoBehaviour:
   startDelay: 3
   spawnInterval: 2
   minSpawnInterval: 2
-  spawnDistance: 20
+  spawnDistance: 60
   enemySpeed: 3
   difficultyPerSecond: 0.02
   maxDifficultyScale: 5

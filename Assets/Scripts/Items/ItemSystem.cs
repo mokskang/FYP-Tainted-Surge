@@ -143,16 +143,14 @@ public class ItemSystem : MonoBehaviour
         return left.Count > 0 ? left[Random.Range(0, left.Count)] : null;
     }
 
-    /// The player gets 'item': its effect, its pollution, and a banner.
+    /// The player gets 'item': its effect and its pollution. (What it is, is shown by ItemRewardCard.)
     public void Grant(Item item)
     {
         if (item == null || owned.Contains(item)) return;
         owned.Add(item);
         item.apply?.Invoke();
         var pollution = PollutionManager.Instance;
-        if (pollution == null) return;
-        pollution.Apply(item.pollution);
-        pollution.Announce("ITEM: " + item.name.ToUpper() + " - " + item.description, new Color(1f, 0.85f, 0.4f));
+        if (pollution != null) pollution.Apply(item.pollution);
     }
 
     // ---- testing (while playing: right-click the component's title in the Inspector) ----

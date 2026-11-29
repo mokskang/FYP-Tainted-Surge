@@ -7446,7 +7446,7 @@ MonoBehaviour:
   level: 0
   orbitDistance: 13
   rotSpeed: 3.5
-  damage: 6
+  damage: 15
   hitCooldown: 0.3
   hitRadius: 0.5
   shardSize: 1
@@ -22373,7 +22373,7 @@ MonoBehaviour:
   startDelay: 3
   spawnInterval: 2
   minSpawnInterval: 2
-  spawnDistance: 20
+  spawnDistance: 30
   enemySpeed: 3
   difficultyPerSecond: 0.02
   maxDifficultyScale: 5
@@ -44871,6 +44871,20 @@ MonoBehaviour:
   m_IgnoreFromBuild: 0
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
+--- !u!114 &1996277431
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1996200005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c1e5a90b3d24f6e8a2f4d1c9b0e6a37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  radius: 0
+  margin: 0
 --- !u!1 &1996200007 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5989603893596376892, guid: 94bbe76dea437844e961bd01a6583490,
@@ -47695,6 +47709,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 1996200006}
+    - targetCorrespondingSourceObject: {fileID: 6079315482457999105, guid: d880953a5320bd9418e09c66d6f4c94e,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1996277431}
   m_SourcePrefab: {fileID: 100100000, guid: d880953a5320bd9418e09c66d6f4c94e, type: 3}
 --- !u!1001 &7508751655097151821
 PrefabInstance:

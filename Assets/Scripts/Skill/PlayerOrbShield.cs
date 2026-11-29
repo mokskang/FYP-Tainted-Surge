@@ -33,7 +33,7 @@ public class PlayerOrbShield : MonoBehaviour
     public float orbitDistance = 3.5f;
     [Tooltip("How fast the shards circle, in radians a second.")]
     public float rotSpeed = 2f;
-    public float damage = 6f;
+    public float damage = 15f;
     public float hitCooldown = 0.3f;
     [Tooltip("How close a shard has to get to an enemy's body to hit it, in metres.")]
     public float hitRadius = 0.5f;
