@@ -13319,8 +13319,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   level: 1
   xp: 0
-  firstLevelXp: 10
-  xpIncreasePerLevel: 20
+  firstLevelXp: 20
+  xpIncreasePerLevel: 15
   skillUpgradeUI: {fileID: 242504845}
   xpGainMultiplier: 1
   pickupRadius: 3
