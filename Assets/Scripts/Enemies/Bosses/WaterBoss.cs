@@ -29,6 +29,8 @@ public class WaterBoss : BossBehaviour
     public float jetWidth = 1.4f;
     [Tooltip("Degrees a second it swings after the player by the end of the jet. While it only warns it doesn't follow at all (it is aimed once, where the player stood); once it fires it starts to follow, slowly, and gets faster and faster up to this.")]
     public float jetTurnSpeed = 70f;
+    [Tooltip("...but where the player stands the jet never sweeps sideways faster than this (metres a second, by the end of the jet). Turning at a fixed rate, a jet is slow next to the boss and impossibly fast far from it (70 degrees a second is 30 m/s at 25 m): with this, running across it gets the player clear at any distance. The player runs at 15. 0 = no such limit.")]
+    public float jetSweepSpeed = 11f;
     [Tooltip("Share of that speed it has the moment it starts to fire.")]
     [Range(0f, 1f)] public float jetTurnStart = 0.5f;   // 35 degrees a second
     [Tooltip("Damage per touch (four times a second), x its touch damage.")]
@@ -161,7 +163,9 @@ public class WaterBoss : BossBehaviour
             // Aimed once, at the start: the warning stays where it was put. Firing, it comes after the player -
             // hardly at all at first, then quicker and quicker.
             float firing = Mathf.Clamp01((t - jetWarn) / Mathf.Max(0.1f, jetSeconds));
-            float max = t < jetWarn ? 0f : jetTurnSpeed * Mathf.Lerp(jetTurnStart, 1f, firing * firing) * Time.deltaTime;
+            float turn = jetTurnSpeed;
+            if (jetSweepSpeed > 0f) turn = Mathf.Min(turn, jetSweepSpeed / Mathf.Max(1f, distance) * Mathf.Rad2Deg);
+            float max = t < jetWarn ? 0f : turn * Mathf.Lerp(jetTurnStart, 1f, firing * firing) * Time.deltaTime;
             jetAngle += Mathf.Clamp(delta, -max, max);
         }
         transform.rotation = Quaternion.Euler(0f, jetAngle, 0f);
