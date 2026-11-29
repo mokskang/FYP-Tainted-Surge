@@ -60,6 +60,15 @@ public class ForestTree : MonoBehaviour
         Show(dead);
     }
 
+    /// Hands a forced tree back to the pollution (after a picture was taken of the forest withered).
+    public void Release()
+    {
+        if (!forced) return;
+        forced = false;
+        Show(alwaysDead);
+        timer = 0f;
+    }
+
     private void Show(bool dead)
     {
         Withered = dead;
