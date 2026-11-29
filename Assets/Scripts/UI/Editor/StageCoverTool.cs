@@ -8,7 +8,8 @@ using UnityEngine.SceneManagement;
 /// Tools > Tainted Surge: the level's picture for the stage-select page (Assets/Resources/Covers/<scene name>.png).
 ///   Save Level Cover From Scene View   what the Scene window is looking at, drawn the way the game draws it (no
 ///                                      gizmos, no grid, no UI) - frame the shot in the Scene window, then use this.
-///                                      Works without pressing Play. The forest's trees are shown withered.
+///                                      Works without pressing Play. The forest's trees are shown withered; the
+///                                      player and the pools on the ground (oil slicks, toxic puddles) are left out.
 ///   Save Level Cover (F10)             while playing: what the game view shows, without the HUD (StageCoverShot).
 public static class StageCoverTool
 {
@@ -37,6 +38,14 @@ public static class StageCoverTool
                 if (tree.healthyLook != null) { changed.Add(new KeyValuePair<GameObject, bool>(tree.healthyLook, tree.healthyLook.activeSelf)); tree.healthyLook.SetActive(false); }
                 if (tree.deadLook != null) { changed.Add(new KeyValuePair<GameObject, bool>(tree.deadLook, tree.deadLook.activeSelf)); tree.deadLook.SetActive(true); }
             }
+
+        // Not in the picture: the player, and the pools lying about the level (oil slicks, toxic puddles).
+        var hidden = new List<GameObject>();
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null) hidden.Add(player);
+        foreach (ToxicPuddle pool in Object.FindObjectsOfType<ToxicPuddle>()) hidden.Add(pool.gameObject);
+        hidden.RemoveAll(g => g == null || !g.activeSelf);
+        foreach (GameObject g in hidden) g.SetActive(false);
 
         // A camera of the game's kind standing where the Scene window's eye is.
         var go = new GameObject("CoverCamera") { hideFlags = HideFlags.HideAndDontSave };
@@ -78,6 +87,7 @@ public static class StageCoverTool
         target.Release();
         Object.DestroyImmediate(target);
         foreach (var pair in changed) if (pair.Key != null) pair.Key.SetActive(pair.Value);
+        foreach (GameObject g in hidden) if (g != null) g.SetActive(true);
 
         string folder = Path.Combine(Application.dataPath, "Resources/Covers");
         Directory.CreateDirectory(folder);
