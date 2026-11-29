@@ -55,6 +55,14 @@ public class VoidScene : MonoBehaviour
     private Camera cam;
     private float timer;
 
+    /// The player has been taken into the void (in this level, until it is left).
+    public static bool Entered { get; private set; }
+
+    private void OnDestroy()
+    {
+        Entered = false;
+    }
+
     private void Start()
     {
         var p = GameObject.FindGameObjectWithTag("Player");
@@ -67,6 +75,7 @@ public class VoidScene : MonoBehaviour
     /// ('music' off: the fight's music is left to whoever calls - the story starts it when its scene there is over)
     public void Enter(Transform who, bool music = true)
     {
+        Entered = true;
         if (music) AudioManager.PlayMusic("FinalBoss");
         if (hideOnEnter != null)
             foreach (GameObject go in hideOnEnter)

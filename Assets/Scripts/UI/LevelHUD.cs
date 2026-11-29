@@ -76,6 +76,8 @@ public class LevelHUD : MonoBehaviour
     private float[] rowBottom;   // how far below the first row's top each row ends
 
     private TMP_Text introTitle;
+    private TMP_Text trackerHeading;   // the level's name over the missions
+    private bool headingBroken;
     private TMP_Text introObjective;
     private float introTimer;
     private bool introRetitled;
@@ -133,6 +135,16 @@ public class LevelHUD : MonoBehaviour
         float dt = Time.unscaledDeltaTime;
         UpdateTracker();
         UpdateIntro(dt);
+        // In the void nothing is whole any more - the level's name over the missions least of all: it breaks up into
+        // junk and jumps about, as the menu does once JIM has had his hands on it.
+        if (!headingBroken && VoidScene.Entered && trackerHeading != null)
+        {
+            headingBroken = true;
+            var broken = trackerHeading.gameObject.AddComponent<GlitchText>();
+            broken.jump = 1.5f;
+            broken.junk = 0.75f;
+            broken.settles = 0.08f;
+        }
         UpdateMarker();
 
         if (level.Finished && resultFade < 1f)
@@ -364,6 +376,7 @@ public class LevelHUD : MonoBehaviour
         heading.overflowMode = TextOverflowModes.Ellipsis;
         heading.text = level.Level.name.ToUpper();
         HudBuilder.Stretch(heading.rectTransform, PanelPad, 0f, PanelPad, PanelPad - 2f);
+        trackerHeading = heading;
 
         rowBottom = new float[missions.Length];
         float top = 0f;
