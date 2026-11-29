@@ -46464,8 +46464,8 @@ MonoBehaviour:
       type: 3}
     mudPatchVfx: {fileID: 0}
     kind: 1
-    packSize: 5
-    packInterval: 3
+    packSize: 4
+    packInterval: 6
     projectilePrefab: {fileID: 0}
     projectileTrailVfx: {fileID: 0}
     attackVfx: {fileID: 0}
@@ -58030,6 +58030,8 @@ MonoBehaviour:
   ambushCount: 40
   ambushTriggerDistance: 14
   ambushRing: {x: 6, y: 13}
+  exitAppears: 1
+  exitPrefab: {fileID: 3347564062705164861, guid: 4a4d986c388a45d4baa80f074bfa5e0f, type: 3}
   testStartInVoid: 0
   testStartAtAltar: 0
   testJimDefeated: 0

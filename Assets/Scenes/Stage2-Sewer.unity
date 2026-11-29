@@ -33864,7 +33864,7 @@ MonoBehaviour:
     mudPatchVfx: {fileID: 0}
     kind: 1
     packSize: 3
-    packInterval: 3
+    packInterval: 6
     projectilePrefab: {fileID: 0}
     projectileTrailVfx: {fileID: 0}
     attackVfx: {fileID: 0}

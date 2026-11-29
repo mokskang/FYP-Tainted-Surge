@@ -38,8 +38,22 @@ public class LevelSettings : MonoBehaviour
     public int ambushCount = 40;
     [Tooltip("The ambush springs when the player is this close to the altar.")]
     public float ambushTriggerDistance = 14f;
-    [Tooltip("The ambush appears between these distances from the altar.")]
+    [Tooltip("No longer used: the ambush comes from where the level's enemies come from (the spawner's Spawn Distance).")]
     public Vector2 ambushRing = new Vector2(6f, 13f);
+
+    [Header("The way out (a level to survive)")]
+    [Tooltip("When the survive time is up, the way out appears on open ground Exit Distance from the player and has to be reached. (A scene with a LevelExit of its own keeps that one.)")]
+    public bool exitAppears;
+    [Tooltip("What appears (the manhole). Empty: a plain glowing marker.")]
+    public GameObject exitPrefab;
+    public string exitLabel = "manhole";
+    [Tooltip("How far from the player it appears, in metres.")]
+    public float exitDistance = 20f;
+    [Tooltip("Seconds the player has to stand on it to go down.")]
+    public float exitEnterSeconds = 3f;
+    [Tooltip("Coming this close to it springs an ambush of this many enemies, from where the level's enemies come from.")]
+    public float exitAmbushDistance = 5f;
+    public int exitAmbushCount = 30;
 
     [Tooltip("TESTING (Editor and development builds only): skip the waves, the altar and the cutscene and start straight in the void against the hand. Tick skills in SkillUpgradeUI's Skill test box to arrive with them.")]
     public bool testStartInVoid;

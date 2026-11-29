@@ -124,7 +124,10 @@ public class LevelManager : MonoBehaviour
         Time.timeScale = 1f;
 
         Exit = FindObjectOfType<LevelExit>();
-        Level = LevelSettings.BuildDefinition(FindObjectOfType<LevelSettings>(), Exit);
+        var settings = FindObjectOfType<LevelSettings>();
+        // A level whose way out only appears once it is survived: it waits, unseen, to be put down then.
+        if (Exit == null && settings != null && settings.exitAppears && settings.waves <= 0) Exit = LevelExit.CreateWaiting(settings);
+        Level = LevelSettings.BuildDefinition(settings, Exit);
         HasNextLevel = CheckNextScene();
 
         EnemyChase.Killed += OnEnemyKilled;

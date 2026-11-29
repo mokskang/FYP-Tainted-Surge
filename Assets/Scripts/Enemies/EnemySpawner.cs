@@ -195,7 +195,7 @@ public class EnemySpawner : MonoBehaviour
         eliteTypes = new EliteType[]
         {
             new EliteType { name = "Boulder Rusher", kind = EliteKind.BoulderRusher, pollutionType = PollutionType.Soil,  hpMult = 4f,   speedMult = 0.9f, damageMult = 2f,   scale = 1.6f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Soil), Color.white, 0.3f) },
-            new EliteType { name = "Can Popper",     kind = EliteKind.CanPopper,     pollutionType = PollutionType.Waste, hpMult = 0.2f, speedMult = 4f,   damageMult = 0.8f, scale = 0.5f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Waste), Color.white, 0.3f), packSize = 5, packInterval = 3f },
+            new EliteType { name = "Can Popper",     kind = EliteKind.CanPopper,     pollutionType = PollutionType.Waste, hpMult = 0.2f, speedMult = 4f,   damageMult = 0.8f, scale = 0.5f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Waste), Color.white, 0.3f), packSize = 4, packInterval = 6f },
             new EliteType { name = "Sludge Spitter", kind = EliteKind.SludgeSpitter, pollutionType = PollutionType.Water, hpMult = 2.5f, speedMult = 0.8f, damageMult = 1.5f, scale = 1.3f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Water), Color.white, 0.3f) },
             new EliteType { name = "Fume Spirit",    kind = EliteKind.FumeSpirit,    pollutionType = PollutionType.Air,   hpMult = 1.5f, speedMult = 1.3f, damageMult = 1.2f, scale = 1f,   color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Air), Color.white, 0.3f), flying = true },
         };
@@ -251,6 +251,17 @@ public class EnemySpawner : MonoBehaviour
             c.PlaceAt(at);
             return c;
         }
+        return null;
+    }
+
+    /// One regular enemy of 'family', appearing where this level's enemies come from (Spawn Distance from the
+    /// player, on ground it can walk in from) - whether or not the field is full or the waves have stopped.
+    /// An ambush is made of these. Null when no enemy type has that family.
+    public EnemyChase SpawnOutside(PollutionType family)
+    {
+        if (player == null || enemyTypes == null) return null;
+        foreach (EnemyType t in enemyTypes)
+            if (t != null && t.pollutionType == family) return Spawn(t, false, false, spawnDistance);
         return null;
     }
 

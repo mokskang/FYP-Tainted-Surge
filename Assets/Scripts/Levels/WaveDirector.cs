@@ -328,21 +328,14 @@ public class WaveDirector : MonoBehaviour
         }
     }
 
-    /// 'ambushCount' enemies of every family, all at once, in a ring round the altar.
+    /// 'ambushCount' enemies of every family, all at once - from where the level's enemies always come (the spawner's
+    /// distance from the player), not out of the ground at the player's feet.
     private void SpringAmbush(Vector3 center)
     {
         AmbushSprung = true;
 
-        float inner = Mathf.Min(ambushRing.x, ambushRing.y);
-        float outer = Mathf.Max(ambushRing.x, ambushRing.y);
-        float first = Random.Range(0f, Mathf.PI * 2f);
         for (int i = 0; i < ambushCount; i++)
-        {
-            float angle = first + Mathf.PI * 2f * i / Mathf.Max(1, ambushCount) + Random.Range(-0.08f, 0.08f);
-            float r = Random.Range(inner, outer);
-            Vector3 at = center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * r;
-            spawner.SpawnAt((PollutionType)(i % PollutionManager.TypeCount), at);
-        }
+            spawner.SpawnOutside((PollutionType)(i % PollutionManager.TypeCount));
 
         var pollution = PollutionManager.Instance;
         if (pollution != null) pollution.Announce("AMBUSH! THE SOURCE GUARDS ITS ALTAR", new Color(1f, 0.35f, 0.45f));

@@ -18,6 +18,19 @@ public class LevelExit : MonoBehaviour
     [Tooltip("How close (measured along the ground) the player has to get.")]
     public float triggerRadius = 1.5f;
 
+    [Tooltip("Seconds the player has to stand on it before going down (0 = at once).")]
+    public float enterSeconds;
+
+    [Header("Appearing when it opens (set by LevelSettings: Exit Appears)")]
+    [Tooltip("It is put down on open ground this far from the player the moment it opens.")]
+    public bool appears;
+    public float appearDistance = 20f;
+    [Tooltip("Its model, stood on the ground there (empty: only the marker).")]
+    public GameObject modelPrefab;
+    [Tooltip("Coming this close springs an ambush of Ambush Count enemies from where the level's enemies come from (0 = none).")]
+    public float ambushDistance;
+    public int ambushCount = 30;
+
     [Header("Optional visuals")]
     [Tooltip("Hidden when the exit opens, e.g. the closed cover. Leave empty to keep the model as it is.")]
     public GameObject closedVisual;
@@ -40,6 +53,78 @@ public class LevelExit : MonoBehaviour
     private Vector3 playerScale;
     private float descentProgress;
 
+    private float entering;        // 0-1: how long the player has stood on it, of enterSeconds
+    private bool ambushed;
+    private GameObject progressDisc;
+
+    /// The way out of a level that has none in its scene: made at the start, put down and shown when it opens.
+    public static LevelExit CreateWaiting(LevelSettings settings)
+    {
+        var exit = new GameObject("LevelExit").AddComponent<LevelExit>();
+        exit.appears = true;
+        exit.label = string.IsNullOrEmpty(settings.exitLabel) ? "exit" : settings.exitLabel;
+        exit.appearDistance = settings.exitDistance;
+        exit.modelPrefab = settings.exitPrefab;
+        exit.enterSeconds = settings.exitEnterSeconds;
+        exit.ambushDistance = settings.exitAmbushDistance;
+        exit.ambushCount = settings.exitAmbushCount;
+        return exit;
+    }
+
+    /// Finds open ground 'appearDistance' from the player - walkable, reachable on foot, with room round it and
+    /// nothing standing over it - and puts the exit (and its model) there. The guide is already waiting over it.
+    private void PutDown()
+    {
+        GameObject p = GameObject.FindGameObjectWithTag("Player");
+        if (p == null) return;
+        Vector3 feet = p.transform.position;
+        feet.y = PlayerMove.FeetY(p.transform);
+
+        Vector3 best = feet + Vector3.forward * appearDistance;
+        float bestRoom = -1f;
+        var path = new UnityEngine.AI.NavMeshPath();
+        UnityEngine.AI.NavMeshHit from;
+        bool onGround = UnityEngine.AI.NavMesh.SamplePosition(feet, out from, 3f, UnityEngine.AI.NavMesh.AllAreas);
+        float first = Random.Range(0f, Mathf.PI * 2f);
+        const int tries = 24;
+        for (int i = 0; i < tries; i++)
+        {
+            float a = first + Mathf.PI * 2f * i / tries;
+            Vector3 spot = feet + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * appearDistance;
+            UnityEngine.AI.NavMeshHit hit, edge;
+            if (!UnityEngine.AI.NavMesh.SamplePosition(spot, out hit, 4f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+            if (onGround && !(UnityEngine.AI.NavMesh.CalculatePath(from.position, hit.position, UnityEngine.AI.NavMesh.AllAreas, path)
+                              && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete)) continue;
+            // (how far it is from the nearest wall, kerb or parked car; and whether anything hangs over it)
+            float room = UnityEngine.AI.NavMesh.FindClosestEdge(hit.position, out edge, UnityEngine.AI.NavMesh.AllAreas) ? edge.distance : 0f;
+            if (Physics.CheckSphere(hit.position + Vector3.up * 2.4f, 1.6f, ~0, QueryTriggerInteraction.Ignore)) room *= 0.2f;
+            if (room > bestRoom) { bestRoom = room; best = hit.position; }
+            if (room >= 3.5f) break;
+        }
+        transform.position = best;
+
+        if (modelPrefab != null)
+        {
+            // Its model as its prefab has it (turned, sized), its lowest point on the ground and its middle on the spot.
+            GameObject model = Instantiate(modelPrefab, best, modelPrefab.transform.rotation, transform);
+            foreach (Collider c in model.GetComponentsInChildren<Collider>()) c.enabled = false;   // (walked onto, not into)
+            bool any = false;
+            Bounds b = new Bounds(best, Vector3.zero);
+            foreach (Renderer r in model.GetComponentsInChildren<Renderer>())
+            {
+                if (!any) { b = r.bounds; any = true; }
+                else b.Encapsulate(r.bounds);
+            }
+            if (any)
+            {
+                model.transform.position += new Vector3(best.x - b.center.x, best.y + 0.02f - b.min.y, best.z - b.center.z);
+                triggerRadius = Mathf.Max(1f, Mathf.Min(b.extents.x, b.extents.z) * 0.75f);
+            }
+        }
+
+        if (StoryDirector.Instance != null) StoryDirector.Instance.GuideWaitsAt(best + Vector3.up * 2.6f);
+    }
+
     private GameObject beaconRing;
     private GameObject beaconBeam;
     private Material beaconMaterial;
@@ -49,6 +134,7 @@ public class LevelExit : MonoBehaviour
     {
         if (IsOpen) return;
         IsOpen = true;
+        if (appears) PutDown();
 
         if (closedVisual != null) closedVisual.SetActive(false);
         if (openVisual != null) openVisual.SetActive(true);
@@ -74,12 +160,30 @@ public class LevelExit : MonoBehaviour
         var level = LevelManager.Instance;
         if (level != null && level.Finished) return;
 
-        if (GroundDistance(player.position, transform.position) <= triggerRadius)
-            StartDescent();
+        float away = GroundDistance(player.position, transform.position);
+
+        // Coming near springs the ambush: enemies from every side, from where this level's enemies always come.
+        if (!ambushed && ambushDistance > 0f && ambushCount > 0 && away <= ambushDistance)
+        {
+            ambushed = true;
+            var spawner = FindObjectOfType<EnemySpawner>();
+            if (spawner != null)
+                for (int i = 0; i < ambushCount; i++) spawner.SpawnOutside((PollutionType)(i % PollutionManager.TypeCount));
+            var pollution = PollutionManager.Instance;
+            if (pollution != null) pollution.Announce("AMBUSH! HOLD THE " + label.ToUpper() + " FOR " + Mathf.CeilToInt(enterSeconds) + " SECONDS", new Color(1f, 0.35f, 0.45f));
+        }
+
+        // Standing on it: down after enterSeconds (stepping off loses the time twice as fast as it came).
+        bool on = away <= triggerRadius;
+        if (enterSeconds <= 0f) entering = on ? 1f : 0f;
+        else entering = Mathf.Clamp01(entering + (on ? Time.deltaTime / enterSeconds : -2f * Time.deltaTime / enterSeconds));
+        ShowEntering();
+        if (entering >= 1f) StartDescent();
     }
 
     private void OnDestroy()
     {
+        if (progressDisc != null) Destroy(progressDisc);
         if (beaconRing != null) Destroy(beaconRing);
         if (beaconBeam != null) Destroy(beaconBeam);
         if (beaconMaterial != null) Destroy(beaconMaterial);
@@ -150,6 +254,22 @@ public class LevelExit : MonoBehaviour
         // ...and a tall thin column so it can be seen from across the map.
         beaconBeam = CreatePart("ExitBeam", origin + new Vector3(0f, 4f, 0f),
                                 new Vector3(0.4f, 4f, 0.4f));
+    }
+
+    /// A disc growing from the middle of the ring to its edge as the player stands there.
+    private void ShowEntering()
+    {
+        if (beaconMaterial == null || enterSeconds <= 0f) return;
+        if (progressDisc == null)
+        {
+            progressDisc = CreatePart("ExitEntering", transform.position + new Vector3(0f, 0.06f, 0f), Vector3.zero);
+            var own = new Material(beaconMaterial);
+            own.color = Color.white;
+            progressDisc.GetComponent<Renderer>().sharedMaterial = own;
+        }
+        float wide = triggerRadius * 2f * entering;
+        progressDisc.transform.localScale = new Vector3(wide, 0.02f, wide);
+        progressDisc.SetActive(entering > 0.001f);
     }
 
     private GameObject CreatePart(string partName, Vector3 position, Vector3 scale)

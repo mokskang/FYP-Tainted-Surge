@@ -34,6 +34,8 @@ public class PauseLook : MonoBehaviour
     private RectTransform grid;
     private readonly List<Tile> tiles = new List<Tile>();
     private string idleTitle = "", idleText = "";
+    private bool showItems;                 // the grid shows the items owned (false: the weapon and the skills)
+    private Button skillsTab, itemsTab;
 
     private class Tile
     {
@@ -97,7 +99,25 @@ public class PauseLook : MonoBehaviour
         float left = Pad + 210f + 14f, wide = Width - Pad - left;
         skillsHeading = Text("SkillsHeading", window, 10f, TextAlignmentOptions.TopLeft, Accent, true);
         skillsHeading.characterSpacing = 8f;
-        Place(skillsHeading.rectTransform, left + 2f, -56f, wide, 14f);
+        Place(skillsHeading.rectTransform, left + 2f, -56f, wide - 170f, 14f);
+        // Two pages for the grid: the skills, the items.
+        var tabStyle = new MenuBuilder.Style
+        {
+            buttonSprite = FlatCardArt.Panel,
+            buttonColor = new Color(0.14f, 0.17f, 0.2f, 1f),
+            buttonHover = new Color(0.2f, 0.42f, 0.32f, 1f),
+            buttonPressed = new Color(0.3f, 0.6f, 0.44f, 1f),
+        };
+        skillsTab = MenuBuilder.Button(window, "Skills", () => Page(false), new Vector2(78f, 18f), tabStyle);
+        itemsTab = MenuBuilder.Button(window, "Items", () => Page(true), new Vector2(78f, 18f), tabStyle);
+        Place((RectTransform)skillsTab.transform, left + wide - 162f, -52f, 78f, 18f);
+        Place((RectTransform)itemsTab.transform, left + wide - 78f, -52f, 78f, 18f);
+        foreach (Button tab in new[] { skillsTab, itemsTab })
+        {
+            ((Image)tab.targetGraphic).pixelsPerUnitMultiplier = 2.4f;
+            var words = tab.GetComponentInChildren<TMP_Text>(true);
+            if (words != null) { words.enableAutoSizing = false; words.fontSize = 9.5f; }
+        }
         grid = Box("Grid", window, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(left, -74f), new Vector2(wide, TileRows * 3f));
 
         RectTransform detail = Card("Detail", window, left, -270f, wide, 70f);
@@ -147,6 +167,20 @@ public class PauseLook : MonoBehaviour
         statValues.text = values;
         var level = LevelManager.Instance;
         levelText.text = level != null && level.Level != null ? level.Level.name.ToUpper() : "";
+        FillGrid();
+    }
+
+    /// The other page of the grid.
+    private void Page(bool items)
+    {
+        if (showItems == items) return;
+        showItems = items;
+        FillGrid();
+    }
+
+    /// The grid: the weapon and the skills taken, or (the Items page) the items owned.
+    private void FillGrid()
+    {
 
         var ui = FindObjectOfType<SkillUpgradeUI>();
         var taken = new List<SkillUpgradeUI.SkillOption>();
@@ -160,39 +194,47 @@ public class PauseLook : MonoBehaviour
         bool weapon = WeaponIntroCard.Describe(FindObjectOfType<PlayerCharacter>(), out weaponName, out weaponLine, out weaponNote, out weaponColor);
         int first = weapon ? 1 : 0;
 
-        skillsHeading.text = "SKILLS  <color=#B8C2C7>" + taken.Count + "</color>";
-        // After the skills, a tile for every item owned.
         var items = ItemSystem.Instance;
         int itemCount = items != null ? items.Owned.Count : 0;
-        while (tiles.Count < taken.Count + first + itemCount) tiles.Add(MakeTile(tiles.Count));
-        if (weapon) FillWeapon(tiles[0], ui, weaponName, weaponLine, weaponNote, weaponColor);
-        for (int i = first; i < tiles.Count; i++)
-        {
-            int k = i - first;
-            bool used = k < taken.Count + itemCount;
-            tiles[i].root.SetActive(used);
-            if (k < taken.Count) Fill(tiles[i], taken[k], ui);
-            else if (used) FillItem(tiles[i], items.Owned[k - taken.Count], items);
-        }
+        // (the page that is open is the tab that is lit)
+        LightTab(skillsTab, !showItems);
+        LightTab(itemsTab, showItems);
 
-        // With nothing hovered the box lists the items.
-        if (items != null && items.Owned.Count > 0)
+        if (showItems)
         {
-            var sb = new System.Text.StringBuilder();
-            foreach (var item in items.Owned)
+            skillsHeading.text = "ITEMS  <color=#B8C2C7>" + itemCount + "</color>";
+            while (tiles.Count < itemCount) tiles.Add(MakeTile(tiles.Count));
+            for (int i = 0; i < tiles.Count; i++)
             {
-                if (sb.Length > 0) sb.Append("   ");
-                sb.Append("<color=#FFFFFF>").Append(item.name).Append("</color> ").Append(item.description);
+                tiles[i].root.SetActive(i < itemCount);
+                if (i < itemCount) FillItem(tiles[i], items.Owned[i], items);
             }
-            idleTitle = "ITEMS  " + items.Owned.Count;
-            idleText = sb.ToString();
+            idleTitle = itemCount > 0 ? "Point at an item to see what it does" : "No items yet";
+            idleText = itemCount > 0 ? "" : "Elites sometimes drop one; pollution bosses always do; so does getting on with the mission.";
         }
         else
         {
+            skillsHeading.text = "SKILLS  <color=#B8C2C7>" + taken.Count + "</color>";
+            while (tiles.Count < taken.Count + first) tiles.Add(MakeTile(tiles.Count));
+            if (weapon) FillWeapon(tiles[0], ui, weaponName, weaponLine, weaponNote, weaponColor);
+            for (int i = first; i < tiles.Count; i++)
+            {
+                bool used = i - first < taken.Count;
+                tiles[i].root.SetActive(used);
+                if (used) Fill(tiles[i], taken[i - first], ui);
+            }
             idleTitle = taken.Count > 0 ? "Point at a skill to see what it does" : weapon ? "No skills yet - point at your weapon to read about it" : "No skills yet";
-            idleText = "No items yet. Elites sometimes drop one; pollution bosses always do.";
+            idleText = itemCount > 0 ? itemCount + (itemCount == 1 ? " item" : " items") + " owned - see the Items page." : "";
         }
         Idle();
+    }
+
+    /// A tab, lit when its page is the one open.
+    private static void LightTab(Button tab, bool on)
+    {
+        if (tab == null) return;
+        var words = tab.GetComponentInChildren<TMP_Text>(true);
+        if (words != null) words.color = on ? Accent : Soft;
     }
 
     public void Hide()

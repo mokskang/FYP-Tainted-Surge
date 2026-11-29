@@ -30,6 +30,12 @@ public class StoryDirector : MonoBehaviour
     private StoryScript.Level story;
     private StoryUI ui;
     private GuideSpirit guide;
+
+    /// The guide leaves the player's side and waits, floating, at 'point' (over the way out of a level).
+    public void GuideWaitsAt(Vector3 point)
+    {
+        if (guide != null) guide.Place(point);
+    }
     private Transform player;
     private PlayerMove playerMove;
     private PlayerHealth playerHealth;

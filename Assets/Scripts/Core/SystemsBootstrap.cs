@@ -32,6 +32,7 @@ public static class SystemsBootstrap
         LevelManager.EnsureExists();
         ItemSystem.EnsureExists();
         LevelRewards.EnsureExists();
+        ObjectivePointer.EnsureExists();
         PollutionAmbience.EnsureExists();
         StoryDirector.EnsureExists();
     }
