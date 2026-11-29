@@ -7721,7 +7721,7 @@ MonoBehaviour:
   tickInterval: 1.2
   baseDamage: 20
   damagePerLevel: 4
-  baseRadius: 10
+  baseRadius: 4
   radiusPerLevel: 0.4
   zoneMaterial: {fileID: 2100000, guid: 292306930b800b347809b60f2c0774ce, type: 2}
   vfxPrefab: {fileID: 6777044345727039488, guid: e48d1f2921556fe43a37b92f408d5dc7,

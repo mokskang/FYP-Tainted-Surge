@@ -20,8 +20,8 @@ public class PlayerCloud : MonoBehaviour
     [Tooltip("A level that adds no cloud adds this share of the base damage instead (0.2 = +20%).")]
     public float damageStep = 0.2f;
     [Tooltip("Clouds of one drop settle at least this far from each other, in metres.")]
-    public float cloudSpacing = 12f;
-    public float baseRadius = 10f;
+    public float cloudSpacing = 15f;
+    public float baseRadius = 4f;
     public float radiusPerLevel = 0.4f;
 
     public Material zoneMaterial;

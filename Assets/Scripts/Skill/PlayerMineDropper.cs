@@ -27,6 +27,8 @@ public class PlayerMineDropper : MonoBehaviour
     [Tooltip("Nuclear Blast's explosion (the mushroom cloud), built for a blast of Nuclear Vfx Radius and scaled to the real one. Empty: the usual explosion.")]
     public GameObject nuclearVfxPrefab;
     public float nuclearVfxRadius = 21f;
+    [Tooltip("The mushroom cloud is drawn this many times bigger than the blast it stands for (the look only: damage and area stay).")]
+    public float nuclearVfxScale = 1.3f;
     [Tooltip("Kept on Nuclear Blast's radiation area while it lasts (haze, rising radiation signs), built for the same radius.")]
     public GameObject radiationVfxPrefab;
     [Tooltip("Purifying Mine's explosion (the usual one in greens), same size as the usual one. Empty: the usual explosion.")]
@@ -181,7 +183,7 @@ public class PlayerMineDropper : MonoBehaviour
         if (radiationSeconds > 0f && nuclearVfxPrefab != null && nuclearVfxRadius > 0f)
         {
             mine.explosionVfxPrefab = nuclearVfxPrefab;
-            mine.vfxScale = BlastRadius / nuclearVfxRadius;
+            mine.vfxScale = BlastRadius / nuclearVfxRadius * nuclearVfxScale;
         }
         else if (stunSeconds > 0f && purifyVfxPrefab != null)
         {
