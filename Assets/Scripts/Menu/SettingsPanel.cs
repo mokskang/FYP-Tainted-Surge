@@ -3,7 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// The settings page, opened from the main menu and from the pause screen:
-/// music and sound volume, graphics quality, fullscreen, and the controls.
+/// music and sound volume, fullscreen, and the controls. (Graphics quality is not offered: the game runs at the
+/// quality it is built with.)
 /// Every change is applied and saved at once (GameSettings). Works while
 /// the game is paused.
 public static class SettingsPanel
@@ -36,18 +37,6 @@ public static class SettingsPanel
             Slider s = MenuBuilder.Slider(r, GameSettings.SfxVolume, GameSettings.SetSfxVolume, new Vector2(200f, 22f), style);
             s.gameObject.name = "SfxSlider";
             return (RectTransform)s.transform;
-        });
-        Row(box, "Graphics", ref y, style, r =>
-        {
-            Button b = null;
-            b = MenuBuilder.Button(r, GameSettings.QualityName, () =>
-            {
-                int count = Mathf.Max(1, QualitySettings.names.Length);
-                GameSettings.SetQuality((GameSettings.Quality + 1) % count);
-                MenuBuilder.SetLabel(b, GameSettings.QualityName);
-            }, new Vector2(200f, 30f), style);
-            b.gameObject.name = "QualityButton";
-            return (RectTransform)b.transform;
         });
         Row(box, "Fullscreen", ref y, style, r =>
         {

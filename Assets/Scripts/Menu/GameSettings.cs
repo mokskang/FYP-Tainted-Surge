@@ -27,7 +27,7 @@ public static class GameSettings
     {
         MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicKey, 0.8f));
         SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxKey, 0.8f));
-        Quality = Mathf.Clamp(PlayerPrefs.GetInt(QualityKey, QualitySettings.GetQualityLevel()), 0, Mathf.Max(0, QualitySettings.names.Length - 1));
+        Quality = QualitySettings.GetQualityLevel();   // (no longer a setting: whatever the game is built with, not a choice saved earlier)
         Fullscreen = PlayerPrefs.GetInt(FullscreenKey, Screen.fullScreen ? 1 : 0) != 0;
         FourthWall = PlayerPrefs.GetInt(FourthWallKey, 1) != 0;
         Apply();
