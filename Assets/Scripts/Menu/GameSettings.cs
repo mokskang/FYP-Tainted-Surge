@@ -29,7 +29,7 @@ public static class GameSettings
         SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxKey, 0.8f));
         Quality = QualitySettings.GetQualityLevel();   // (no longer a setting: whatever the game is built with, not a choice saved earlier)
         Fullscreen = PlayerPrefs.GetInt(FullscreenKey, Screen.fullScreen ? 1 : 0) != 0;
-        FourthWall = PlayerPrefs.GetInt(FourthWallKey, 1) != 0;
+        FourthWall = true;   // (no longer a setting: always on, whatever was saved earlier)
         Apply();
     }
 

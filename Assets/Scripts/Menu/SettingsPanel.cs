@@ -50,18 +50,6 @@ public static class SettingsPanel
             return (RectTransform)b.transform;
         });
 
-        Row(box, "Fourth-wall effects", ref y, style, r =>
-        {
-            Button b = null;
-            b = MenuBuilder.Button(r, GameSettings.FourthWall ? "On" : "Off", () =>
-            {
-                GameSettings.SetFourthWall(!GameSettings.FourthWall);
-                MenuBuilder.SetLabel(b, GameSettings.FourthWall ? "On" : "Off");
-            }, new Vector2(200f, 30f), style);
-            b.gameObject.name = "FourthWallButton";
-            return (RectTransform)b.transform;
-        });
-
         TMP_Text head = MenuBuilder.Label(box, "Controls", 14f, TextAlignmentOptions.Left, style);
         head.color = style.accent;
         HudBuilder.Pin(head.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y - 4f), new Vector2(370f, 20f));
