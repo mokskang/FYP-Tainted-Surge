@@ -19,7 +19,7 @@ public class EnergyWave : MonoBehaviour
     [Tooltip("Height of the curtain of light on the front.")]
     public float height = 16f;
     [Tooltip("How bright the glow lying on the ground is, next to the curtain (1 = as bright; lower lets what the wave changes underneath - the water turning clean - be seen).")]
-    [Range(0f, 1f)] public float groundGlow = 0.5f;
+    [Range(0f, 1f)] public float groundGlow = 1f;
     public int segments = 96;
     /// Stretches of the ring left out: asked for the middle of every piece (degrees, 0 = +X, turning toward +Z); true = not drawn.
     public System.Func<float, bool> skip;

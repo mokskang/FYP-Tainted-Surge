@@ -455,13 +455,25 @@ public class LevelPurify
 
     // ---------- the wave ----------
 
+    private static float Flat(Vector3 v) { return Mathf.Sqrt(v.x * v.x + v.z * v.z); }
+
     /// The wave's front is 'radius' out from 'origin': everything it has reached is purified.
     public void Sweep(Vector3 origin, float radius)
     {
-        if (bigWaters.Count > 0 && radius > 0f)
+        // A big body of water turns clean as the wave crosses it: still as it was when the front reaches its near
+        // shore, clean when the front has passed its far one (so it is seen changing, whenever the wave gets there).
+        foreach (Renderer water in bigWaters)
         {
-            foreach (Renderer water in bigWaters) WaterClear.Begin(water, RiverSeconds);
-            bigWaters.Clear();
+            if (water == null) continue;
+            Bounds b = water.bounds;
+            Vector3 nearest = b.ClosestPoint(new Vector3(origin.x, b.center.y, origin.z));
+            float near = Flat(nearest - origin), far = near;
+            for (int c = 0; c < 4; c++)
+            {
+                var corner = new Vector3((c & 1) == 0 ? b.min.x : b.max.x, b.center.y, (c & 2) == 0 ? b.min.z : b.max.z);
+                far = Mathf.Max(far, Flat(corner - origin));
+            }
+            WaterClear.Follow(water).Set(Mathf.InverseLerp(near, Mathf.Max(near + 1f, far), radius));
         }
         if (rivers.Count > 0 && radius > 0f)
         {
@@ -574,6 +586,30 @@ public class WaterClear : MonoBehaviour
     private Material look;
     private Color bodyFrom, lightFrom;
     private float seconds, t;
+
+    private bool led;   // its change is set from outside (Set), not run on the clock
+
+    /// The water's change, to be set step by step with Set (0 = as it was, 1 = clean).
+    public static WaterClear Follow(Renderer water)
+    {
+        var clear = water.GetComponent<WaterClear>();
+        if (clear != null) return clear;
+        clear = water.gameObject.AddComponent<WaterClear>();
+        clear.look = water.material;
+        clear.bodyFrom = clear.look.GetColor("_Color");
+        clear.lightFrom = clear.look.GetColor("_Highight");
+        clear.led = true;
+        clear.enabled = false;
+        return clear;
+    }
+
+    public void Set(float k)
+    {
+        if (look == null) return;
+        k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(k));
+        look.SetColor("_Color", Color.Lerp(bodyFrom, CleanBody, k));
+        look.SetColor("_Highight", Color.Lerp(lightFrom, CleanLight, k));
+    }
 
     public static void Begin(Renderer water, float seconds)
     {
