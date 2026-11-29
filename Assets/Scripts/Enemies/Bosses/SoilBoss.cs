@@ -88,8 +88,7 @@ public class SoilBoss : BossBehaviour
         // out it comes
         if (!marked) spot = player != null ? OnGround(player.position) : OnGround(transform.position);
         if (mark != null) Destroy(mark);
-        Vector3 p = spot; p.y = transform.position.y;
-        transform.position = p;
+        self.PlaceAt(spot, true);   // (on the ground the player stands on: up on a bridge, if that is where they are)
         GoUnder(false);
         // It bursts out: small at first, swelling to its size (a touch past it, then settling), with earth thrown up round it.
         transform.localScale = baseScale * 0.15f;

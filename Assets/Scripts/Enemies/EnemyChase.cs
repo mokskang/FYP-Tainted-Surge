@@ -64,6 +64,13 @@ public class EnemyChase : MonoBehaviour
     /// a weapon with a reach of its own aims at it all the same.
     [HideInInspector] public bool reachableFromAnywhere;
 
+    /// Set by EnemySpawner for the enemies it makes: they keep to the ground. A walker goes up and down with the
+    /// walkable ground under it (up a bridge and down the other side); a flier - and a walker on its way through a
+    /// wall - keeps level with the player's feet. groundOffset is how far its own position is above the ground it
+    /// stands on (a model: 0, its feet; a ball: half its size).
+    [HideInInspector] public bool followsGround;
+    [HideInInspector] public float groundOffset;
+
     // The player's stats: damage bonuses against this enemy, and Glue Trap's slow.
     private PlayerStats playerStats;
 
@@ -95,7 +102,11 @@ public class EnemyChase : MonoBehaviour
     private float slowTimer;
     private float stunTimer;
 
-    private const float CornerReached = 0.4f; // metres from a route corner that count as there
+    private const float CornerReached = 0.4f; // metres from a route corner that count as near it
+    private const float CornerTouched = 0.05f; // ... and as on it
+    private const float SlideStep = 0.12f;    // metres a frame it is carried along an edge it ran into (less than half the gap a bake leaves across the thinnest wall)
+    private const float HeightSpeed = 12f;    // metres a second it rises or sinks to the ground's height
+    private const float GhostRecheck = 0.3f;  // seconds between looks at whether a ghost can walk on from where it is
     private const float NavSearch = 2f;       // how far off the NavMesh a point may be and still count
     private NavMeshPath path;
     private readonly Vector3[] corners = new Vector3[32];
@@ -103,6 +114,11 @@ public class EnemyChase : MonoBehaviour
     private int cornerIndex;
     private float repathTimer = -1f;
     private Vector3 frameStart;               // where it stood when this frame began
+    private bool headingForCorner;            // its waypoint this frame is a corner of its route with more to come
+    private Vector3 groundPoint, groundPointFor; // the walkable ground under it after its last move, and where it stood then
+    private bool groundPointKnown;
+    private static int playerFeetFrame = -1;  // the height of the player's feet, worked out once a frame for all of them
+    private static float playerFeetY;
 
     private const float StuckWatchFrom = 2f;  // metres beyond its reach of the player: nearer than that it isn't stuck, it is there
     private Vector3 stuckWalked;              // its own steps added up over this spell of watching (a knockback isn't one)
@@ -235,7 +251,13 @@ public class EnemyChase : MonoBehaviour
         if (ghostTimer > 0f)
         {
             ghostTimer -= Time.deltaTime;
-            if (ghostTimer <= 0f) repathTimer = 0f;   // back to finding its way, from here
+            if (ghostTimer <= 0f)
+            {
+                // Back to finding its way - but only from somewhere it can walk on from: not inside a wall, and not
+                // on a patch of ground cut off from the player. Until then it keeps going straight.
+                if (CanWalkOnFromHere()) repathTimer = 0f;
+                else ghostTimer = GhostRecheck;
+            }
         }
 
         if (knockbackTimer > 0f)
@@ -278,17 +300,23 @@ public class EnemyChase : MonoBehaviour
         // edge rather than walking through their body. On the way it
         // heads for the next corner of its route round the buildings.
         Vector3 moveDir = Vector3.zero;
+        float step = moveSpeed * slowMultiplier * GlueSlow * Time.deltaTime;
+        headingForCorner = false;
         if (dist > contactRange)
         {
             Vector3 toWaypoint = NextWaypoint() - transform.position;
             toWaypoint.y = 0f;
             moveDir = toWaypoint.sqrMagnitude > 0.0001f ? toWaypoint.normalized : toTarget.normalized;
+            Vector3 push = ComputeSeparation();
+            // Nothing pushing it: it steps onto a corner of its route, not past it.
+            if (headingForCorner && push == Vector3.zero) step = Mathf.Min(step, toWaypoint.magnitude);
+            moveDir += push;
         }
-        moveDir += ComputeSeparation();
+        else moveDir += ComputeSeparation();
 
         Vector3 before = transform.position;
         if (moveDir.sqrMagnitude > 0.0001f)
-            transform.position += moveDir.normalized * moveSpeed * slowMultiplier * GlueSlow * Time.deltaTime;
+            transform.position += moveDir.normalized * step;
         StayOnNavMesh();
         WatchForStuck(dist, transform.position - before);
 
@@ -340,9 +368,73 @@ public class EnemyChase : MonoBehaviour
         }
 
         if (cornerCount < 2) return target.position;
-        while (cornerIndex < cornerCount - 1 && FlatDistance(transform.position, corners[cornerIndex]) < CornerReached)
+        while (cornerIndex < cornerCount - 1)
+        {
+            float d = FlatDistance(transform.position, corners[cornerIndex]);
+            if (d >= CornerReached) break;
+            // Near a corner. Turning for the next one before this one is rounded would run it into the very thing the
+            // corner goes round, so it turns only once it is on the corner or the way to the next one is clear.
+            if (d > CornerTouched && GroundUnder(transform.position, out Vector3 here) &&
+                NavMesh.Raycast(here, corners[cornerIndex + 1], out NavMeshHit wall, NavMesh.AllAreas)) break;
             cornerIndex++;
+        }
+        headingForCorner = cornerIndex < cornerCount - 1;
         return corners[cornerIndex];
+    }
+
+    /// The player's feet: the ground the fight is on.
+    private float PlayerFeetY()
+    {
+        if (playerFeetFrame != Time.frameCount && target != null)
+        {
+            playerFeetFrame = Time.frameCount;
+            playerFeetY = PlayerMove.FeetY(target);
+        }
+        return playerFeetY;
+    }
+
+    /// 'at' (a position of this enemy) brought down to its feet.
+    private Vector3 Feet(Vector3 at)
+    {
+        if (followsGround) at.y -= groundOffset;
+        return at;
+    }
+
+    /// The walkable ground under it when it stands at 'at' (remembered from its last move while it hasn't been moved since).
+    private bool GroundUnder(Vector3 at, out Vector3 ground)
+    {
+        if (groundPointKnown && at == groundPointFor) { ground = groundPoint; return true; }
+        if (NavMesh.SamplePosition(Feet(at), out NavMeshHit hit, NavSearch, NavMesh.AllAreas)) { ground = hit.position; return true; }
+        ground = at;
+        return false;
+    }
+
+    /// Is it standing on walkable ground that leads all the way to the player? (A ghost stops being one only there.)
+    private bool CanWalkOnFromHere()
+    {
+        if (target == null) return true;
+        if (!NavMesh.SamplePosition(Feet(transform.position), out NavMeshHit from, 0.5f, NavMesh.AllAreas)) return false;
+        Vector3 feet = target.position;
+        feet.y = PlayerFeetY();
+        if (!NavMesh.SamplePosition(feet, out NavMeshHit to, NavSearch + 1f, NavMesh.AllAreas)) return true;
+        if (path == null) path = new NavMeshPath();
+        return NavMesh.CalculatePath(from.position, to.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
+    }
+
+    /// Puts it at 'spot' (sideways), on the walkable ground there if there is any near. 'heightKnown': the spot's
+    /// own height is the ground's (the player's feet, say); otherwise the ground is looked for from the height it has.
+    public void PlaceAt(Vector3 spot, bool heightKnown = false)
+    {
+        Vector3 p = transform.position;
+        p.x = spot.x;
+        p.z = spot.z;
+        if (followsGround)
+        {
+            if (heightKnown) p.y = spot.y + groundOffset;
+            if (!flying && NavMesh.SamplePosition(Feet(p), out NavMeshHit hit, 6f, NavMesh.AllAreas)) p.y = hit.position.y + groundOffset;
+        }
+        transform.position = p;
+        groundPointKnown = false;
     }
 
     /// Has it got anywhere lately? Counted only while it is walking after the player and still some way off:
@@ -371,9 +463,11 @@ public class EnemyChase : MonoBehaviour
     {
         if (path == null) path = new NavMeshPath();
         cornerCount = 0;
-        if (NavMesh.SamplePosition(transform.position, out NavMeshHit from, NavSearch, NavMesh.AllAreas) &&
-            NavMesh.SamplePosition(target.position, out NavMeshHit to, NavSearch + 1f, NavMesh.AllAreas) &&
-            NavMesh.CalculatePath(from.position, to.position, NavMesh.AllAreas, path) &&
+        Vector3 feet = target.position;
+        feet.y = PlayerFeetY();   // (the ground they stand on, not their middle: under a bridge and on it are different places)
+        if (GroundUnder(transform.position, out Vector3 from) &&
+            NavMesh.SamplePosition(feet, out NavMeshHit to, NavSearch + 1f, NavMesh.AllAreas) &&
+            NavMesh.CalculatePath(from, to.position, NavMesh.AllAreas, path) &&
             path.status != NavMeshPathStatus.PathInvalid)
         {
             cornerCount = path.GetCornersNonAlloc(corners);
@@ -381,37 +475,65 @@ public class EnemyChase : MonoBehaviour
         }
     }
 
-    /// A walker pushed off the walkable area (into a building, by a
-    /// knockback, a pull or the crowd) is put back on its nearest edge.
-    /// Only sideways: its height stays its own.
+    /// Keeps a walker on the walkable ground: sideways (it can't be carried across an edge of it - through a wall or
+    /// a fence - by its own steps, the crowd, a knockback or a pull; pushed off it, it is put back on the nearest
+    /// edge) and in height (it goes up and down with the ground). A flier, and a walker going through a wall,
+    /// keeps level with the player's feet instead.
     private void StayOnNavMesh()
     {
-        if (flying || ghostTimer > 0f) return;
-
-        // First: whatever moved it this frame (its own steps, the crowd
-        // pushing, a knockback, a pull) may not carry it across an edge of
-        // the walkable area - through a wall or a fence. It stops at the edge.
-        Vector3 now = transform.position;
-        if (FlatDistance(frameStart, now) > 0.0005f &&
-            NavMesh.SamplePosition(frameStart, out NavMeshHit start, NavSearch, NavMesh.AllAreas))
+        if (flying || ghostTimer > 0f)
         {
-            Vector3 goal = new Vector3(now.x, start.position.y, now.z);
-            if (NavMesh.Raycast(start.position, goal, out NavMeshHit edge, NavMesh.AllAreas))
+            groundPointKnown = false;
+            if (followsGround && target != null)
             {
-                now.x = edge.position.x;
-                now.z = edge.position.z;
-                transform.position = now;
-                return;
+                Vector3 f = transform.position;
+                f.y = Mathf.MoveTowards(f.y, PlayerFeetY() + groundOffset, HeightSpeed * Time.deltaTime);
+                transform.position = f;
+            }
+            return;
+        }
+
+        Vector3 now = transform.position;
+        bool moved = FlatDistance(frameStart, now) > 0.0005f;
+        if (!moved && groundPointKnown && now == groundPointFor) return;   // stood still on ground it knows
+
+        // Whatever moved it this frame may not carry it across an edge of the walkable ground. It doesn't stop dead
+        // at the edge either (heading even slightly into a wall, it would stay pinned to it): a little of what was
+        // left of the step carries it along the edge, to the nearest walkable spot - which, that near, is always on
+        // its own side of the wall.
+        Vector3 want = now;
+        float search = NavSearch;
+        bool blocked = false;
+        Vector3 stop = now;
+        if (moved && GroundUnder(frameStart, out Vector3 start))
+        {
+            Vector3 goal = new Vector3(now.x, start.y, now.z);
+            if (NavMesh.Raycast(start, goal, out NavMeshHit edge, NavMesh.AllAreas))
+            {
+                blocked = true;
+                stop = edge.position;
+                Vector3 rest = goal - stop;
+                rest.y = 0f;
+                want = stop + Vector3.ClampMagnitude(rest, SlideStep);
+                search = 0.5f;
             }
         }
 
-        if (!NavMesh.SamplePosition(transform.position, out NavMeshHit hit, NavSearch, NavMesh.AllAreas)) return;
+        Vector3 probe = new Vector3(want.x, Feet(now).y, want.z);
+        if (!NavMesh.SamplePosition(probe, out NavMeshHit hit, search, NavMesh.AllAreas))
+        {
+            groundPointKnown = false;
+            if (blocked) { now.x = stop.x; now.z = stop.z; transform.position = now; }
+            return;   // (no walkable ground near: it stays as it is)
+        }
 
-        Vector3 p = transform.position;
-        if (FlatDistance(p, hit.position) < 0.01f) return;
-        p.x = hit.position.x;
-        p.z = hit.position.z;
+        Vector3 p = now;
+        if (blocked || FlatDistance(p, hit.position) >= 0.01f) { p.x = hit.position.x; p.z = hit.position.z; }
+        if (followsGround) p.y = Mathf.MoveTowards(p.y, hit.position.y + groundOffset, HeightSpeed * Time.deltaTime);
         transform.position = p;
+        groundPoint = hit.position;
+        groundPointFor = p;
+        groundPointKnown = true;
     }
 
     private static float FlatDistance(Vector3 a, Vector3 b)

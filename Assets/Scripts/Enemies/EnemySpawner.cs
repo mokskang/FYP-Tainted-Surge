@@ -248,8 +248,7 @@ public class EnemySpawner : MonoBehaviour
             if (t == null || t.pollutionType != family) continue;
             EnemyChase c = Spawn(t, false, false, spawnDistance);
             if (c == null) return null;
-            at.y = c.transform.position.y;
-            c.transform.position = at;
+            c.PlaceAt(at);
             return c;
         }
         return null;
@@ -298,9 +297,7 @@ public class EnemySpawner : MonoBehaviour
         if (c == null) return null;
         if (at.HasValue)
         {
-            Vector3 p = at.Value;
-            p.y = c.transform.position.y;
-            c.transform.position = p;
+            c.PlaceAt(at.Value);
         }
         c.xpValue *= EliteXpMult;
         c.gameObject.name = e.name;
@@ -475,16 +472,13 @@ public class EnemySpawner : MonoBehaviour
         return Spawn(t, false, true, distance, absorbedHp, absorbedCount);
     }
 
-    /// A walker mustn't appear inside a building: move the spot to the
-    /// nearest walkable ground on the NavMesh (sideways only). Without a
+    /// A walker mustn't appear inside a building, or in the air: move the spot to the
+    /// nearest walkable ground on the NavMesh, at that ground's own height. Without a
     /// NavMesh, or with nothing walkable near, the spot stays as it is.
     private static Vector3 OnWalkableGround(Vector3 spot)
     {
         if (UnityEngine.AI.NavMesh.SamplePosition(spot, out UnityEngine.AI.NavMeshHit hit, 6f, UnityEngine.AI.NavMesh.AllAreas))
-        {
-            spot.x = hit.position.x;
-            spot.z = hit.position.z;
-        }
+            spot = hit.position;
         return spot;
     }
 
@@ -585,6 +579,8 @@ public class EnemySpawner : MonoBehaviour
 
         var chase = enemy.AddComponent<EnemyChase>();
         chase.flying = t.flying;
+        chase.followsGround = true;
+        chase.groundOffset = t.prefab == null && bossModel == null ? scale * 0.5f : 0f;   // (a ball's position is its middle)
         chase.stuckSeconds = stuckSeconds;
         chase.stuckDistance = stuckDistance;
         chase.ghostSeconds = ghostSeconds;
@@ -706,6 +702,7 @@ public class EnemySpawner : MonoBehaviour
             piece.onKilled = null; // the copies don't split again
 
             piece.transform.localScale = parent.transform.localScale * 0.5f;
+            piece.groundOffset = parent.groundOffset * 0.5f;
             piece.bodyRadius = parent.bodyRadius * 0.5f;
             piece.contactRange = parent.contactRange - piece.bodyRadius;
 
