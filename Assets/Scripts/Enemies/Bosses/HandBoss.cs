@@ -37,7 +37,7 @@ public class HandBoss : EliteMover
     public static Quaternion LastRotation { get; private set; }
 
     [Header("Body")]
-    public float hp = 5000f;
+    public float hp = 6500f;
     [Tooltip("How big it is for the player's hits (metres).")]
     public float bodyRadius = 3.5f;
     [Tooltip("The height shots are aimed at and fly in at, in metres above the ground.")]
