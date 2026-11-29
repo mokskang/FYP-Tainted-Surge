@@ -450,6 +450,10 @@ public class EnemyChase : MonoBehaviour
         }
         transform.position = p;
         groundPointKnown = false;
+        // Put there, not walked there: this frame's check that nothing carried it across an edge of the walkable
+        // ground must not see the jump as a step (a wall between where it was and where it is now would send it
+        // straight back - a boss coming up out of the ground stayed where it went under).
+        frameStart = p;
     }
 
     /// Has it got anywhere lately? Counted only while it is walking after the player and still some way off:

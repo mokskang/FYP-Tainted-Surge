@@ -286,6 +286,12 @@ public class LevelManager : MonoBehaviour
     }
 
 
+    /// Cheat mode: the level is won on the spot.
+    public void CheatWin()
+    {
+        if (State == LevelState.Playing) Finish(LevelState.Won);
+    }
+
     private void Finish(LevelState result)
     {
         FinalStats = CurrentStats;

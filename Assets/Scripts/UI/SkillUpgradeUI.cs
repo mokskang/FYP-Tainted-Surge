@@ -1006,6 +1006,27 @@ public class SkillUpgradeUI : MonoBehaviour
 #endif
     }
 
+    /// Cheat mode (CheatMode, in a build too): 'skill' goes straight to Lv 5 - each level's effect, then its max
+    /// bonus - and 'branch', if one is given and the skill has none yet, is chosen. No pollution comes of it.
+    /// False if it can't be done (not this character's skill, or it has another branch already).
+    public bool CheatGive(SkillOption skill, SkillBranch branch)
+    {
+        if (skill == null) return false;
+        if (skill.available != null && !skill.available()) return false;
+        if (branch != null && skill.chosenBranch != null && skill.chosenBranch != branch) return false;
+
+        bool pollutes = testPollution;
+        testPollution = false;
+        TestRaiseToMax(skill);
+        testPollution = pollutes;
+        if (branch != null && skill.chosenBranch == null)
+        {
+            skill.chosenBranch = branch;
+            branch.apply?.Invoke();
+        }
+        return true;
+    }
+
     /// The same as picking 'skill' until it is maxed, without the panel.
     private void TestRaiseToMax(SkillOption skill)
     {
