@@ -704,7 +704,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 skillName = "Guardian Drone",
                 description = "Builds a suicide drone every 4 s (up to 4 stored) and launches one every 2 s at the nearest enemy. Pick up the scrap it leaves to build faster.",
                 category = Category.Fast,
-                pollution = new[] { Waste(4) },
+                pollution = new[] { Waste(1f), Water(4f / 3f) },   // x Pollution Rise Scale (3): the card says +3 and +4
                 apply = () => { var d = Drones(); if (d != null) d.level += 1; },
                 branches = new[]
                 {
