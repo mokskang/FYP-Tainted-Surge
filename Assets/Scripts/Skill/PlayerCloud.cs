@@ -20,8 +20,8 @@ public class PlayerCloud : MonoBehaviour
     [Tooltip("A level that adds no cloud adds this share of the base damage instead (0.2 = +20%).")]
     public float damageStep = 0.2f;
     [Tooltip("Clouds of one drop settle at least this far from each other, in metres: picked anew for every drop, between these two.")]
-    public float cloudSpacing = 25f;
-    public float cloudSpacingMax = 35f;
+    public float cloudSpacing = 14f;
+    public float cloudSpacingMax = 18f;
     public float baseRadius = 6f;
     public float radiusPerLevel = 0.4f;
 
@@ -30,8 +30,8 @@ public class PlayerCloud : MonoBehaviour
     [Tooltip("Cloud radius the effect prefab was built for (its Shape radius); it is scaled to fit every other size.")]
     public float vfxRadius = 4.5f;
     [Tooltip("Clouds settle anywhere around the player from Min Spawn Distance out to this far (metres), not on the player.")]
-    public float spawnRange = 25f;
-    public float minSpawnDistance = 2f;
+    public float spawnRange = 18f;
+    public float minSpawnDistance = 14f;
     [Tooltip("Raises the effect a little above the ground, so low bubbles aren't hidden by uneven tiles.")]
     public float vfxLift = 0.1f;
     [Tooltip("Corrosion Fog (Lv 5): the one big merged cloud uses this effect instead. Empty: the usual effect, scaled up.")]

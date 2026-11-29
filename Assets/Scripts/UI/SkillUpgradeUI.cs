@@ -568,10 +568,10 @@ public class SkillUpgradeUI : MonoBehaviour
                     },
                     new SkillBranch {
                         branchName = "Miasma Zone",
-                        description = "+2 clouds.",
+                        description = "+1 cloud.",
                         category = Category.Neutral,
                         pollution = new[] { Air(1) },
-                        apply = () => { if (playerCloud != null) playerCloud.extraClouds += 2; }
+                        apply = () => { if (playerCloud != null) playerCloud.extraClouds += 1; }
                     },
                     new SkillBranch {
                         branchName = "Carbon Capture",
