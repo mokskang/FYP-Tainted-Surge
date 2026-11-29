@@ -433,6 +433,13 @@ public class EndingSequence : MonoBehaviour
         // The flight: from where the level starts, across its middle and on.
         Vector3 start = player != null ? player.position : Vector3.zero;
         if (player != null) start.y = PlayerMove.FeetY(player);
+        // (a level may give the flight a start of its own, apart from where the player starts it)
+        LevelSettings flightSettings = FindObjectOfType<LevelSettings>();
+        if (flightSettings != null && flightSettings.endingFlightStartSet)
+        {
+            start.x = flightSettings.endingFlightStart.x;
+            start.z = flightSettings.endingFlightStart.y;
+        }
         Vector3 way = MiddleOfLevel(start) - start;
         way.y = 0f;
         float length = Mathf.Clamp(way.magnitude * 2f, travel.x, travel.y);

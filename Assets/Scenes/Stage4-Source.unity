@@ -27240,6 +27240,8 @@ MonoBehaviour:
   exitAmbushDistance: 5
   exitAmbushCount: 30
   testStartInVoid: 0
+  endingFlightStartSet: 1
+  endingFlightStart: {x: 142.6, y: 57.4}
   testSurviveAlmostOver: 0
   testStartAtAltar: 0
   testJimDefeated: 0

@@ -80,6 +80,12 @@ public class LevelSettings : MonoBehaviour
     [Tooltip("How much room each extra plant keeps round itself, x the usual (1 = bushes on open ground; lower lets small plants stand between trees).")]
     public float extraPlantSpacing = 1f;
 
+    [Header("The ending's flight over this level")]
+    [Tooltip("Off: the flight starts where the player starts the level, and heads for the middle of the map. On: it starts at Ending Flight Start instead (the player's own start is left alone).")]
+    public bool endingFlightStartSet;
+    [Tooltip("Where the flight starts, on the map: X and Z in the world.")]
+    public Vector2 endingFlightStart;
+
     [Header("Pollution of this level")]
     public PollutionProfile pollution = new PollutionProfile();
 
