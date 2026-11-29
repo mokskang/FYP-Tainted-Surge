@@ -39,6 +39,45 @@ public class LoadingScreen : MonoBehaviour
         Begin().StartCoroutine(Begin_(null, buildIndex));
     }
 
+    private const float OpeningSeconds = 1.6f;
+
+    /// When the game is started, the menu comes up from behind the same screen - without a tip under the bar,
+    /// since nobody has played yet. (Only when the game starts on the menu: a level played straight from the
+    /// Editor starts at once.)
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Opening()
+    {
+        if (busy || SceneManager.GetActiveScene().buildIndex != 0) return;
+        busy = true;
+        var go = new GameObject("LoadingScreen");
+        DontDestroyOnLoad(go);
+        made = go.AddComponent<LoadingScreen>();
+        made.Build(false);
+        made.group.alpha = 1f;
+        made.StartCoroutine(Opening_());
+    }
+
+    private static IEnumerator Opening_()
+    {
+        LoadingScreen self = made;
+        // (the first frames of a game are long ones: each counts for little, so the bar is seen filling)
+        for (float t = 0f; t < OpeningSeconds; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+        {
+            self.wanted = t / OpeningSeconds;
+            self.Turn();
+            yield return null;
+        }
+        self.wanted = 1f;
+        for (float t = 0f; t < FadeOut; t += Time.unscaledDeltaTime)
+        {
+            self.group.alpha = 1f - t / FadeOut;
+            self.Turn();
+            yield return null;
+        }
+        busy = false;
+        Destroy(self.gameObject);
+    }
+
     private static LoadingScreen made;
     private CanvasGroup group;
     private TMP_Text words;
@@ -58,7 +97,7 @@ public class LoadingScreen : MonoBehaviour
         var go = new GameObject("LoadingScreen");
         DontDestroyOnLoad(go);
         made = go.AddComponent<LoadingScreen>();
-        made.Build();
+        made.Build(true);
         return made;
     }
 
@@ -105,7 +144,7 @@ public class LoadingScreen : MonoBehaviour
         if (made == this) { made = null; busy = false; }
     }
 
-    private void Build()
+    private void Build(bool withTip)
     {
         Canvas canvas = HudBuilder.CreateCanvas(transform, "LoadingCanvas", 31000);   // over everything but the pointer
         group = canvas.gameObject.AddComponent<CanvasGroup>();
@@ -156,6 +195,7 @@ public class LoadingScreen : MonoBehaviour
         words.text = "LOADING";
         HudBuilder.Pin(words.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -66f), new Vector2(400f, 22f));
 
+        if (!withTip) return;
         TMP_Text tip = HudBuilder.CreateText("Tip", canvas.transform, 11f, TextAlignmentOptions.Center, new Color(1f, 1f, 1f, 0.5f));
         tip.fontStyle = FontStyles.Italic;
         tip.text = Tips[Random.Range(0, Tips.Length)];
