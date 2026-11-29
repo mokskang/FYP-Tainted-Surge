@@ -4525,6 +4525,8 @@ MonoBehaviour:
   playerRain: {fileID: 0}
   playerShield: {fileID: 0}
   playerFlamethrower: {fileID: 379315909}
+  pollutionRiseScale: 3
+  pollutionDropScale: 2
   fusionsOn: 1
   fusionColor: {r: 1, g: 0.8, b: 0.22, a: 1}
   testFusions: 0
@@ -7447,6 +7449,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   fireRate: 2
+  aimRange: 25
   bulletSpeed: 30
   bulletLife: 3
   bulletDamage: 18
@@ -7616,6 +7619,7 @@ MonoBehaviour:
   nuclearVfxPrefab: {fileID: 8852380287587554198, guid: 08f4307096fa448293dc094eb5776377,
     type: 3}
   nuclearVfxRadius: 21
+  nuclearVfxScale: 1.3
   radiationVfxPrefab: {fileID: 5700353355093606767, guid: 52a16fea6d3d4d6b93ed2f94a88f5355,
     type: 3}
   purifyVfxPrefab: {fileID: 6685354085814781517, guid: f069a725bc38488aa40432b9d6394efb,
@@ -7682,6 +7686,8 @@ MonoBehaviour:
   orbLight: 1.4
   spikeLength: 1.5
   spikeThickness: 0.17
+  acidGlow: {r: 2.3, g: 2.7, b: 0.15, a: 1}
+  bloomGlow: {r: 0.45, g: 2.6, b: 1.75, a: 1}
   podModelPrefab: {fileID: 4822257425346321333, guid: 6d795cf489a0e9c4bb439cf4e1febe8e,
     type: 3}
   podScale: 1
@@ -7693,7 +7699,8 @@ MonoBehaviour:
   spikeModelRotationOffset: {x: 0, y: -90, z: 0}
   fireVfxPrefab: {fileID: 0}
   hitVfxPrefab: {fileID: 0}
-  flowerPrefab: {fileID: 8874717918583303214, guid: de5f37b4ea8e25f45a12abbed4f406dd, type: 3}
+  flowerPrefab: {fileID: 8874717918583303214, guid: de5f37b4ea8e25f45a12abbed4f406dd,
+    type: 3}
   flowerScale: 0.5
   extraPods: 0
   damageMultiplier: 1
@@ -7703,6 +7710,8 @@ MonoBehaviour:
   bloomHeal: 3
   bloomLifetime: 6
   bloomsPerSoil: 5
+  acidColor: {r: 0.62, g: 0.95, b: 0.18, a: 1}
+  acidDeep: {r: 0.2, g: 0.42, b: 0.04, a: 1}
 --- !u!114 &379315902
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7717,10 +7726,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   level: 0
   dropInterval: 3
+  restAfterClouds: 1.5
   cloudDuration: 4
   tickInterval: 1.2
   baseDamage: 20
-  damagePerLevel: 4
+  cloudsByLevel: 0100000001000000020000000200000003000000
+  damageStep: 0.2
+  cloudSpacing: 14
+  cloudSpacingMax: 18
   baseRadius: 6
   radiusPerLevel: 0.4
   zoneMaterial: {fileID: 2100000, guid: 292306930b800b347809b60f2c0774ce, type: 2}
@@ -7772,6 +7785,7 @@ MonoBehaviour:
   vfxRadius: 5
   blades: 0
   bladeCount: 12
+  bladeRangeMultiplier: 1.25
   bladeDamageMultiplier: 3
   bladeSpeed: 20
   bladeWidth: 1.4
@@ -7959,6 +7973,7 @@ MonoBehaviour:
   damageMultiplier: 1
   burnFraction: 0
   burnSeconds: 3
+  noSlow: 0
   extraClouds: 0
   blessingBonus: 0
   wavesPerRecovery: 0
@@ -18988,8 +19003,14 @@ MonoBehaviour:
   deathVfxScale: 1
   flying: 0
   repathInterval: 0.3
+  stuckSeconds: 3
+  stuckDistance: 3
+  ghostSeconds: 2
   family: 0
   HasFamily: 0
+  reachableFromAnywhere: 0
+  followsGround: 0
+  groundOffset: 0
 --- !u!135 &967878774
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -25954,12 +25975,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 379315888}
+  startDelay: 3
   spawnInterval: 2
   minSpawnInterval: 2
   spawnDistance: 20
   enemySpeed: 3
   difficultyPerSecond: 0.02
   maxDifficultyScale: 5
+  maxDamageScale: 2.5
+  bossMaxDamageScale: 1.5
+  stuckSeconds: 3
+  stuckDistance: 3
+  ghostSeconds: 2
   pollutionDifficulty: 1
   moderateFrom: 30
   highFrom: 60
@@ -55724,7 +55751,7 @@ MonoBehaviour:
   minDistance: 4
   maxDistance: 12
   maxCrystals: 10
-  shareOfNextLevel: 0.15
+  crystalXp: 10
   clearance: 0.5
 --- !u!4 &1949267377
 Transform:
@@ -57871,12 +57898,18 @@ MonoBehaviour:
   modelTilt: {x: 0, y: 0, z: 0}
   spin: 3
   flyHeight: 1
+  whirrVolume: 0.3
   trailColor: {r: 0.45, g: 0.9, b: 0.3, a: 0.7}
   trailWidth: 0.5
   damageMultiplier: 1
   rangeMultiplier: 1
   cooldownMultiplier: 1
   speedMultiplier: 1
+  rehitMultiplier: 1
+  rootSeconds: 0
+  healOnCatch: 0
+  slowFactor: 1
+  slowSeconds: 3
 --- !u!1 &1991327003
 GameObject:
   m_ObjectHideFlags: 0
@@ -60696,6 +60729,74 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 494b9a186bf10b44bbbd8a8670eafca2, type: 3}
+--- !u!1001 &5741804817547126012
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 7258388522492300863, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
+        type: 3}
+      propertyPath: m_Name
+      value: FuelPotion
+      objectReference: {fileID: 0}
+    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 151.19
+      objectReference: {fileID: 0}
+    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 13.42
+      objectReference: {fileID: 0}
+    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 168.78
+      objectReference: {fileID: 0}
+    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 14fc70e71f1f04240a9d8f325e7ae18e, type: 3}
 --- !u!1001 &8030243701033875169
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -60884,3 +60985,4 @@ SceneRoots:
   - {fileID: 234148429}
   - {fileID: 1790000002}
   - {fileID: 1584384060}
+  - {fileID: 5741804817547126012}
