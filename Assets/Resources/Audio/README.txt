@@ -67,6 +67,8 @@ Enemies and bosses
   HandSwipe         JIM swipes
   HandOrb           JIM fires an orb
   Glitch            the picture breaks up into television snow (JIM kills the player; bursts on the broken menu)
+  TvStatic          television snow, looping: as JIM throws the game out, and low over the broken menu
+  PowerOff          the screen goes out (white, to a line, to a point, to black) as the game is thrown back to the menu
   HandDie           JIM is beaten
 
 Levels

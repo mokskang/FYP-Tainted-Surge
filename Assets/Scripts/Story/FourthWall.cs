@@ -7,9 +7,10 @@ using UnityEngine.UI;
 /// about at random, and so does the clock. And there is no way out of his
 /// fight but through it: try to start over (R after dying, or Restart on the
 /// pause screen) or to leave for the menu, and he answers - one line for each -
-/// then the picture breaks up into television snow and the game is thrown
-/// back to the main menu, which is now broken too: no music, snow
-/// flickers over it, and every stage's cover is nothing but snow. It stays
+/// then the picture breaks up into television snow, the screen goes out like
+/// a set that has had its plug pulled (white, drawn in to a line, to a point,
+/// to black) and the game is thrown back to the main menu, which is now broken
+/// too: no music, only the hiss of the snow that flickers over it, and every stage's cover is nothing but snow. It stays
 /// that way until JIM is beaten (or the game is restarted).
 ///
 /// All of it is one setting (Settings > Fourth-wall effects); with it off
@@ -118,6 +119,7 @@ public static class FourthWall
             yield return new WaitForSecondsRealtime(0.9f);
 
             // In stutters, not smoothly: a few flashes of snow, then all of it (his words go under with the picture).
+            AudioManager.PlayLoop("TvStatic", 0.8f);
             float[] flashes = { 0.5f, 0f, 0.8f, 0.15f, 1f, 0.4f, 1f };
             foreach (float strength in flashes)
             {
@@ -128,6 +130,34 @@ public static class FourthWall
             band.gameObject.SetActive(false);
             snow.strength = 1f;
             yield return new WaitForSecondsRealtime(1.1f);
+
+            // The plug is pulled: the whole picture white, drawn in to a line, the line to a point, the point out.
+            AudioManager.StopLoop("TvStatic");
+            AudioManager.Play("PowerOff", 1f, 0f);
+            Image dark = HudBuilder.CreateImage("Off", canvas.transform, Color.black);
+            dark.raycastTarget = false;
+            HudBuilder.Stretch(dark.rectTransform, 0f, 0f, 0f, 0f);
+            Image glow = HudBuilder.CreateImage("Picture", canvas.transform, Color.white);
+            glow.raycastTarget = false;
+            const float white = 0.1f, toLine = 0.38f, toPoint = 0.3f, out_ = 0.22f;
+            float thin = 0.006f, dot = 0.008f;
+            for (float t = 0f; t < white + toLine + toPoint + out_; t += Time.unscaledDeltaTime)
+            {
+                float wide = 1f, tall = 1f, bright = 1f;
+                if (t >= white)
+                {
+                    float k = Mathf.Clamp01((t - white) / toLine);
+                    tall = Mathf.Lerp(1f, thin, 1f - (1f - k) * (1f - k) * (1f - k));     // fast at first, settling into the line
+                    float m = Mathf.Clamp01((t - white - toLine) / toPoint);
+                    wide = Mathf.Lerp(1f, dot, m * m);
+                    bright = 1f - Mathf.Clamp01((t - white - toLine - toPoint) / out_);
+                }
+                HudBuilder.StretchFraction(glow.rectTransform, 0.5f - wide * 0.5f, 0.5f - tall * 0.5f, 0.5f + wide * 0.5f, 0.5f + tall * 0.5f);
+                glow.color = new Color(1f, 1f, 1f, bright);
+                yield return null;
+            }
+            glow.gameObject.SetActive(false);
+            yield return new WaitForSecondsRealtime(0.4f);
             MainMenu.Load();
         }
     }

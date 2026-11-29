@@ -112,6 +112,7 @@ public class MainMenu : MonoBehaviour
             Canvas top = HudBuilder.CreateCanvas(null, "BrokenMenuCanvas", 90);
             StaticScreen snow = StaticScreen.Cover(top.transform, 170f, 24f);
             snow.flicker = true;
+            AudioManager.PlayLoop("TvStatic", 0.22f);   // its hiss, low, for as long as the menu stays broken
         }
 
         RefreshCharacter();
