@@ -44,6 +44,7 @@ public class ExpCrystalSpawner : MonoBehaviour
     private void Update()
     {
         if (crystalPrefab == null) return;
+        if (EndingSequence.Active) return;   // nobody is playing while the ending flies over: nothing new to pick up
         if (player == null)
         {
             GameObject p = GameObject.FindGameObjectWithTag("Player");

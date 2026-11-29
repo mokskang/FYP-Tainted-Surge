@@ -120,6 +120,7 @@ public class EndingSequence : MonoBehaviour
         Active = false;
         onlyScene = "";
         FarShadows(false);
+        ShowHiddenCanvases();
     }
 
     // In play the shadows reach only as far as the game's camera sees (cheap). The ending flies high over the
@@ -505,9 +506,21 @@ public class EndingSequence : MonoBehaviour
     }
 
     /// Every canvas but the ending's own goes dark (HUDs are built as their levels start).
+    private readonly System.Collections.Generic.List<Canvas> hidden = new System.Collections.Generic.List<Canvas>();
+
     private void HideOtherCanvases()
     {
         foreach (Canvas c in FindObjectsOfType<Canvas>())
-            if (c != canvas && c.enabled) c.enabled = false;
+            if (c != canvas && c.enabled) { c.enabled = false; hidden.Add(c); }
+    }
+
+    /// What was hidden and is still there when the ending is over comes back: the levels' own screens went with
+    /// their levels, but the mouse pointer (GlowCursor) lives through every scene - left hidden, the menu the
+    /// ending returns to had no pointer to be seen.
+    private void ShowHiddenCanvases()
+    {
+        foreach (Canvas c in hidden)
+            if (c != null) c.enabled = true;
+        hidden.Clear();
     }
 }
