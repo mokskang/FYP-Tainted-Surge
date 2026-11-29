@@ -18977,7 +18977,7 @@ MonoBehaviour:
   maxHp: 30
   contactDamage: 10
   contactRange: 1.2
-  xpValue: 5
+  xpValue: 10
   bodyRadius: 0.6
   separationStrength: 3
   knockbackForce: 6
