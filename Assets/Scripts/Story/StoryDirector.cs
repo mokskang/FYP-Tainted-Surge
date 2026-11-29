@@ -576,6 +576,24 @@ public class StoryDirector : MonoBehaviour
     ///    key; with each, a wisp of what it took leaves it and it fades.
     /// 4. It gathers the last of its own power, rises, and lets it go:
     ///    the burst that washes over the world (EndingSequence).
+    /// The player's model turns, over 'seconds' (of real time: the scene may be running slow), to face 'point'.
+    private IEnumerator TurnPlayerTo(Vector3 point, float seconds)
+    {
+        Transform model = playerMove != null ? playerMove.model : null;
+        if (model == null) yield break;
+        Vector3 way = point - model.position;
+        way.y = 0f;
+        if (way.sqrMagnitude < 0.01f) yield break;
+        Quaternion from = model.rotation, to = Quaternion.LookRotation(way.normalized, Vector3.up);
+        for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+        {
+            if (model == null) yield break;
+            model.rotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds));
+            yield return null;
+        }
+        if (model != null) model.rotation = to;
+    }
+
     private IEnumerator FinalEnding()
     {
         if (playerHealth != null) playerHealth.GrantInvincibility(600f);
@@ -592,6 +610,8 @@ public class StoryDirector : MonoBehaviour
         ui.Hush();
 
         Vector3 fell = HandBoss.LastPosition;
+        // The player turns to watch it go, whichever way they were running when it fell.
+        StartCoroutine(TurnPlayerTo(fell, 0.45f));
         VoidScene theVoid = FindObjectOfType<VoidScene>();
         Camera cam = Camera.main;
         CameraFollow follow = cam != null ? cam.GetComponent<CameraFollow>() : null;
