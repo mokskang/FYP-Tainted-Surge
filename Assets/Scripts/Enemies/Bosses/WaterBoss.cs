@@ -26,6 +26,8 @@ public class WaterBoss : BossBehaviour
     [Tooltip("Of that warning, the last this many seconds are the line swelling to the jet's full width - the time to get out of its way.")]
     public float jetSwell = 0.5f;
     public float jetSeconds = 7f;
+    [Tooltip("The jet stops at once when it has hurt the player this many times (it lasts Jet Seconds at most). 0 = it always runs its full time.")]
+    public int jetHits = 2;
     public float jetWidth = 1.4f;
     [Tooltip("Degrees a second it swings after the player by the end of the jet. While it only warns it doesn't follow at all (it is aimed once, where the player stood); once it fires it starts to follow, slowly, and gets faster and faster up to this.")]
     public float jetTurnSpeed = 70f;
@@ -126,6 +128,7 @@ public class WaterBoss : BossBehaviour
         BossFx.Paint(jet, Color.Lerp(color, Color.white, 0.5f));
         WaterFx.Wear(jet, JetWarning);
         jetLive = false;
+        jetHurt = 0;
         jetTick = 0f;
         PlaceJet(0.15f);
     }
@@ -192,13 +195,21 @@ public class WaterBoss : BossBehaviour
             {
                 jetTick = 0.25f;
                 var health = player.GetComponent<PlayerHealth>();
-                if (health != null) health.TakeDamage(Damage * jetDamageMult);
+                if (health != null)
+                {
+                    float before = health.Hp;
+                    health.TakeDamage(Damage * jetDamageMult);
+                    // (only a hit that took health counts: not one dodged, shielded or landing in the moment after another)
+                    if (health.Hp < before) jetHurt++;
+                }
             }
         }
+        if (jetHits > 0 && jetHurt >= jetHits) return true;
         return t >= jetWarn + jetSeconds;
     }
 
     private bool jetLive;
+    private int jetHurt;   // times this jet has hurt the player
 
     /// Water flying off where the jet leaves the boss, and where it breaks on the arena's fence.
     private void JetSpray(bool live)
