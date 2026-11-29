@@ -586,7 +586,7 @@ public class EnemySpawner : MonoBehaviour
         else
         {
             // A sphere's pivot is its middle: lift it by half its size.
-            enemy = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            enemy = Primitives.Create(PrimitiveType.Sphere);
             enemy.transform.position = spawnPos + Vector3.up * (scale * 0.5f);
             enemy.transform.localScale = Vector3.one * scale;
         }

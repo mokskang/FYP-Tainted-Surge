@@ -105,7 +105,7 @@ public class BossArena : MonoBehaviour
     {
         // Borrow the engine's default primitive material, then make two
         // tinted copies: a darker one for the walls, a brighter one for posts.
-        GameObject probe = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        GameObject probe = Primitives.Create(PrimitiveType.Cube);
         Material baseMaterial = probe.GetComponent<Renderer>().sharedMaterial;
         wallMaterial = new Material(baseMaterial);
         wallMaterial.color = Color.Lerp(color, Color.black, 0.15f);
@@ -139,7 +139,7 @@ public class BossArena : MonoBehaviour
 
     private void AddPart(Vector3 position, Quaternion rotation, Vector3 size, Material material)
     {
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        GameObject go = Primitives.Create(PrimitiveType.Cube);
         go.name = "ArenaPart";
         Destroy(go.GetComponent<Collider>());
 

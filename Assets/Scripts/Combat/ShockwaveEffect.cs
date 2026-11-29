@@ -8,7 +8,7 @@ public class ShockwaveEffect : MonoBehaviour
 {
     public static void Spawn(Vector3 pos, float maxRadius, float duration, Material material)
     {
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        GameObject go = Primitives.Create(PrimitiveType.Quad);
         go.name = "Shockwave";
         Destroy(go.GetComponent<Collider>());
 

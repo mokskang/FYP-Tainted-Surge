@@ -51,7 +51,7 @@ public class Bullet : MonoBehaviour
     /// hand in Update) for 'life' seconds. Set its extras on what this returns.
     public static Bullet Spawn(Vector3 position, Vector3 velocity, float damage, float life, float size)
     {
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        GameObject go = Primitives.Create(PrimitiveType.Sphere);
         go.name = "Bullet";
         go.transform.position = position;
         go.transform.localScale = Vector3.one * size;

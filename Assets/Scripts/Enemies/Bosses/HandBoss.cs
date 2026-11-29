@@ -1001,7 +1001,7 @@ public static class HandMesh
     /// An object with an empty mesh of its own, painted 'color', no collider, no shadow.
     public static GameObject Flat(string name, Color color, out Mesh mesh)
     {
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        GameObject go = Primitives.Create(PrimitiveType.Quad);
         go.name = name;
         var col = go.GetComponent<Collider>();
         if (col != null) Object.Destroy(col);

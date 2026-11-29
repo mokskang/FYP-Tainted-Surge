@@ -30,7 +30,7 @@ public class FuelBottle : MonoBehaviour
         }
         else
         {
-            GameObject ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            GameObject ball = Primitives.Create(PrimitiveType.Sphere);
             ball.transform.SetParent(spin, false);
             ball.transform.localScale = Vector3.one * 0.35f;
             var col = ball.GetComponent<Collider>();

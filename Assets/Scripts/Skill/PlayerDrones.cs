@@ -200,7 +200,7 @@ public class PlayerDrones : MonoBehaviour
         }
         else
         {
-            go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go = Primitives.Create(PrimitiveType.Sphere);
             Destroy(go.GetComponent<Collider>());
             var rend = go.GetComponent<Renderer>();
             if (rend != null) rend.material.color = new Color(0.55f, 0.75f, 0.95f);
@@ -258,7 +258,7 @@ public class PlayerDrones : MonoBehaviour
         }
         else
         {
-            go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go = Primitives.Create(PrimitiveType.Cube);
             Destroy(go.GetComponent<Collider>());
             var rend = go.GetComponent<Renderer>();
             if (rend != null) rend.material.color = new Color(0.35f, 0.4f, 0.45f);

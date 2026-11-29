@@ -35,7 +35,7 @@ public class GuideSpirit : MonoBehaviour
 
     private void Build()
     {
-        GameObject sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        GameObject sphere = Primitives.Create(PrimitiveType.Sphere);
         sphere.name = "Orb";
         var col = sphere.GetComponent<Collider>();
         if (col != null) Destroy(col);

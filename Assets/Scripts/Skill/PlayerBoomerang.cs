@@ -268,7 +268,7 @@ public class PlayerBoomerang : MonoBehaviour
 
     private static void Part(PrimitiveType type, Transform parent, Vector3 at, Vector3 size, Vector3 turn, Color color)
     {
-        GameObject go = GameObject.CreatePrimitive(type);
+        GameObject go = Primitives.Create(type);
         var col = go.GetComponent<Collider>();
         if (col != null) Destroy(col);
         go.transform.SetParent(parent, false);

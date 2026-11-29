@@ -182,7 +182,7 @@ public class PlayerRain : MonoBehaviour
             }
             else
             {
-                model = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                model = Primitives.Create(PrimitiveType.Sphere);
                 Destroy(model.GetComponent<Collider>());
                 var rend = model.GetComponent<Renderer>();
                 if (rend != null) rend.material.color = new Color(0.35f, 0.37f, 0.42f);

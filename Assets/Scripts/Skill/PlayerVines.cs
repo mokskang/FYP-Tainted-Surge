@@ -176,7 +176,7 @@ public class PlayerVines : MonoBehaviour
         }
         else
         {
-            model = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            model = Primitives.Create(PrimitiveType.Sphere);
             Destroy(model.GetComponent<Collider>());
             var rend = model.GetComponent<Renderer>();
             if (podMaterial != null) rend.material = podMaterial;
@@ -321,7 +321,7 @@ public class PlayerVines : MonoBehaviour
     /// it every way, and a little light of its colour.
     private GameObject GlowOrb(Transform pod)
     {
-        GameObject ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        GameObject ball = Primitives.Create(PrimitiveType.Sphere);
         ball.name = "Orb";
         Destroy(ball.GetComponent<Collider>());
         ball.transform.SetParent(pod, false);
@@ -441,7 +441,7 @@ public class PlayerVines : MonoBehaviour
 
         // A capsule stands upright and is 2 high: laid along the flight and sized in metres.
         float unit = 1f / Mathf.Max(0.0001f, spikeSize);
-        GameObject rod = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        GameObject rod = Primitives.Create(PrimitiveType.Capsule);
         rod.name = "Rod";
         Destroy(rod.GetComponent<Collider>());
         rod.transform.SetParent(spike.transform, false);
@@ -505,7 +505,7 @@ public class PlayerVines : MonoBehaviour
         }
         else
         {
-            go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go = Primitives.Create(PrimitiveType.Sphere);
             Destroy(go.GetComponent<Collider>());
             var rend = go.GetComponent<Renderer>();
             if (rend != null) rend.material.color = new Color(1f, 0.55f, 0.75f);

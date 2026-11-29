@@ -27,7 +27,7 @@ public class SludgeBlob : MonoBehaviour
         if (prefab != null) go = Instantiate(prefab, from, Quaternion.identity);
         else
         {
-            go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go = Primitives.Create(PrimitiveType.Sphere);
             go.transform.localScale = Vector3.one * 0.6f;
             var col = go.GetComponent<Collider>();
             if (col != null) Destroy(col);

@@ -117,7 +117,7 @@ public class TrashHeap : MonoBehaviour
         }
         else
         {
-            go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);   // keeps its collider: it blocks the player
+            go = Primitives.Create(PrimitiveType.Cylinder);   // keeps its collider: it blocks the player
             go.transform.position = at + Vector3.up * 0.7f;
             go.transform.localScale = new Vector3(radius * 2f, 0.7f, radius * 2f);
             BossFx.Paint(go, Color.Lerp(color, Color.black, 0.25f));

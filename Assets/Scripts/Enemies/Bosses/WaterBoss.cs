@@ -121,7 +121,7 @@ public class WaterBoss : BossBehaviour
         Vector3 d = player != null ? Flat(player.position - transform.position) : transform.forward;
         jetAngle = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
         // A round stream (a cylinder lying along its way) of flowing water; thin and pale while it only warns.
-        jet = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        jet = Primitives.Create(PrimitiveType.Cylinder);
         jet.name = "WaterJet";
         var col = jet.GetComponent<Collider>();
         if (col != null) Destroy(col);

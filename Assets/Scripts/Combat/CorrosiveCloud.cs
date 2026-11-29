@@ -68,7 +68,7 @@ public class CorrosiveCloud : MonoBehaviour
         }
         else
         {
-            GameObject disc = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            GameObject disc = Primitives.Create(PrimitiveType.Quad);
             disc.name = "Area";
             Destroy(disc.GetComponent<Collider>());
             disc.transform.SetParent(go.transform, false);

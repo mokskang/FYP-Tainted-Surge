@@ -191,7 +191,7 @@ public class PlayerMycelium : MonoBehaviour
     {
         web = new GameObject("MyceliumWeb");
 
-        GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        GameObject quad = Primitives.Create(PrimitiveType.Quad);
         quad.name = "Ground";
         Destroy(quad.GetComponent<Collider>());
         quad.transform.SetParent(web.transform, false);

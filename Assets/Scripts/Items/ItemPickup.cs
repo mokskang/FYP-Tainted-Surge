@@ -43,7 +43,7 @@ public class ItemPickup : MonoBehaviour
         else if (lookPrefab != null) l = Instantiate(lookPrefab, go.transform);
         else
         {
-            l = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            l = Primitives.Create(PrimitiveType.Cube);
             var col = l.GetComponent<Collider>();
             if (col != null) Destroy(col);
             var rend = l.GetComponent<Renderer>();

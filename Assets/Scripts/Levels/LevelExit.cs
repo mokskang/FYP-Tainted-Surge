@@ -246,7 +246,7 @@ public class LevelExit : MonoBehaviour
     private void BuildBeacon()
     {
         // Borrow the default primitive material and tint a copy of it.
-        GameObject probe = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        GameObject probe = Primitives.Create(PrimitiveType.Cylinder);
         beaconMaterial = new Material(probe.GetComponent<Renderer>().sharedMaterial);
         beaconMaterial.color = BeaconColor;
         Destroy(probe);
@@ -313,7 +313,7 @@ public class LevelExit : MonoBehaviour
 
     private GameObject CreatePart(string partName, Vector3 position, Vector3 scale)
     {
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        GameObject go = Primitives.Create(PrimitiveType.Cylinder);
         go.name = partName;
         Destroy(go.GetComponent<Collider>());
         go.transform.position = position;

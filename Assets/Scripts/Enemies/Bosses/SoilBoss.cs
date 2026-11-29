@@ -138,7 +138,7 @@ public class SoilBoss : BossBehaviour
         shrink.enabled = true;
         shrink.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.4f));
         var rend = go.GetComponent<ParticleSystemRenderer>();
-        GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        GameObject cube = Primitives.Create(PrimitiveType.Cube);
         rend.renderMode = ParticleSystemRenderMode.Mesh;
         rend.mesh = cube.GetComponent<MeshFilter>().sharedMesh;
         Destroy(cube);
@@ -228,7 +228,7 @@ public class SoilBoss : BossBehaviour
     {
         if (lane == null)
         {
-            lane = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            lane = Primitives.Create(PrimitiveType.Cube);
             lane.name = "ChargeWarning";
             var col = lane.GetComponent<Collider>();
             if (col != null) Destroy(col);

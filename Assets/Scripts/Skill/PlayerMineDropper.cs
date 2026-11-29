@@ -162,7 +162,7 @@ public class PlayerMineDropper : MonoBehaviour
         }
         else
         {
-            go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go = Primitives.Create(PrimitiveType.Cube);
             var rend = go.GetComponent<Renderer>();
             if (rend != null) rend.material.color = new Color(0.9f, 0.6f, 0.1f);
         }

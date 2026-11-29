@@ -10,7 +10,7 @@ public static class BossFx
     /// A flat disc lying on the ground at 'at' (no collider).
     public static GameObject Disc(Vector3 at, float radius, Color color, string name = "BossDisc", float height = 0.06f)
     {
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        GameObject go = Primitives.Create(PrimitiveType.Cylinder);
         go.name = name;
         var col = go.GetComponent<Collider>();
         if (col != null) Object.Destroy(col);
@@ -22,7 +22,7 @@ public static class BossFx
 
     public static GameObject Ball(Vector3 at, float radius, Color color, string name = "BossBall")
     {
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        GameObject go = Primitives.Create(PrimitiveType.Sphere);
         go.name = name;
         var col = go.GetComponent<Collider>();
         if (col != null) Object.Destroy(col);
