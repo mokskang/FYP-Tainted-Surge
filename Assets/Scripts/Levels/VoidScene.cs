@@ -58,11 +58,6 @@ public class VoidScene : MonoBehaviour
     /// The player has been taken into the void (in this level, until it is left).
     public static bool Entered { get; private set; }
 
-    private void OnDestroy()
-    {
-        Entered = false;
-    }
-
     private void Start()
     {
         var p = GameObject.FindGameObjectWithTag("Player");
@@ -122,6 +117,7 @@ public class VoidScene : MonoBehaviour
 
     private void OnDestroy()
     {
+        Entered = false;
         if (material != null) Destroy(material);
         if (noise != null) Destroy(noise);
     }
