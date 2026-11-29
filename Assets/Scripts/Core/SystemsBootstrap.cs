@@ -18,6 +18,10 @@ public static class SystemsBootstrap
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        // A scene lit by its sky, with no lighting baked for it, only gets that light worked out when it is the
+        // scene open in the Editor: loaded from another scene (from the menu, and always in a build) it has none,
+        // and whatever faces away from the sun is black. Work it out now.
+        DynamicGI.UpdateEnvironment();
         CreateSystems();
     }
 

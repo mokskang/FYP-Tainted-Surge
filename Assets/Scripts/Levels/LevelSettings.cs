@@ -57,6 +57,8 @@ public class LevelSettings : MonoBehaviour
 
     [Tooltip("TESTING (Editor and development builds only): skip the waves, the altar and the cutscene and start straight in the void against the hand. Tick skills in SkillUpgradeUI's Skill test box to arrive with them.")]
     public bool testStartInVoid;
+    [Tooltip("TESTING (Editor and development builds only): a level to survive starts with its time all but up (2 seconds left) - straight to the way out appearing. Tick skills in SkillUpgradeUI's Skill test box to have something to fight the ambush with.")]
+    public bool testSurviveAlmostOver;
     [Tooltip("TESTING (Editor and development builds only): the waves count as survived and the player starts inside the cave, a few steps from the unsealed altar - walk up, repair it and the ending plays.")]
     public bool testStartAtAltar;
     [Tooltip("TESTING (Editor and development builds only): start in the void and the hand falls at once - straight to the scene that plays when JIM is beaten (his last words, the burst, the ending).")]

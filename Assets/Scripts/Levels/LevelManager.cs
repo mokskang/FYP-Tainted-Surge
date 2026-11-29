@@ -142,6 +142,12 @@ public class LevelManager : MonoBehaviour
         playerHealth = FindObjectOfType<PlayerHealth>();
         playerXp = FindObjectOfType<PlayerXP>();
         if (playerHealth != null) playerTransform = playerHealth.transform;
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // Testing (LevelSettings' Test Survive Almost Over): straight to the end of the survive time.
+        var settings = FindObjectOfType<LevelSettings>();
+        if (settings != null && settings.testSurviveAlmostOver && spawner != null) spawner.SkipTo(settings.surviveSeconds - 2f);
+#endif
     }
 
     private void OnDestroy()

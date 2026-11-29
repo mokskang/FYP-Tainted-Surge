@@ -159,6 +159,12 @@ public class EnemySpawner : MonoBehaviour
 
     public float RunTime => runTime;
 
+    /// Testing: the level's clock jumps to 'seconds' (enemies as strong as they are by then).
+    public void SkipTo(float seconds)
+    {
+        runTime = Mathf.Max(runTime, seconds);
+    }
+
     /// Height of the player's feet - the ground the fight happens on. Enemies
     /// spawn standing on it and the boss arena is built on it, so the scene's
     /// ground doesn't have to sit at Y = 0.
