@@ -155,6 +155,26 @@ public class ItemSystem : MonoBehaviour
         pollution.Announce("ITEM: " + item.name.ToUpper() + " - " + item.description, new Color(1f, 0.85f, 0.4f));
     }
 
+    // ---- testing (while playing: right-click the component's title in the Inspector) ----
+
+    [ContextMenu("Test: give Fuel Bottle")]
+    private void TestGiveFuelBottle()
+    {
+        foreach (Item i in items) if (i.name == "Fuel Bottle") Grant(i);
+    }
+
+    [ContextMenu("Test: give every item")]
+    private void TestGiveAll()
+    {
+        foreach (Item i in items) Grant(i);
+    }
+
+    [ContextMenu("Test: drop an item by the player")]
+    private void TestDrop()
+    {
+        if (Player() != null) DropAt(Player().transform.position + Vector3.forward * 4f, true);
+    }
+
     /// An elite fell at 'at': maybe an item. A boss: always (while any are left).
     public void DropAt(Vector3 at, bool always)
     {
