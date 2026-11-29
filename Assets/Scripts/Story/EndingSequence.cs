@@ -119,6 +119,36 @@ public class EndingSequence : MonoBehaviour
     {
         Active = false;
         onlyScene = "";
+        FarShadows(false);
+    }
+
+    // In play the shadows reach only as far as the game's camera sees (cheap). The ending flies high over the
+    // levels: for as long as it lasts they reach as far as it sees, and are put back as they were when it is over.
+    [Tooltip("How far shadows are drawn while the ending flies over the levels (metres), and in how many steps of sharpness (1-4).")]
+    public float endingShadowDistance = 150f;
+    public int endingShadowCascades = 4;
+    private UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset shadowsOf;
+    private float shadowsWere;
+    private int cascadesWere;
+
+    private void FarShadows(bool far)
+    {
+        if (far)
+        {
+            if (shadowsOf != null) return;
+            shadowsOf = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+            if (shadowsOf == null) return;
+            shadowsWere = shadowsOf.shadowDistance;
+            cascadesWere = shadowsOf.shadowCascadeCount;
+            shadowsOf.shadowDistance = Mathf.Max(shadowsWere, endingShadowDistance);
+            shadowsOf.shadowCascadeCount = Mathf.Clamp(Mathf.Max(cascadesWere, endingShadowCascades), 1, 4);
+        }
+        else if (shadowsOf != null)
+        {
+            shadowsOf.shadowDistance = shadowsWere;
+            shadowsOf.shadowCascadeCount = cascadesWere;
+            shadowsOf = null;
+        }
     }
 
     private void SetFade(Color color, float alpha)
@@ -205,6 +235,7 @@ public class EndingSequence : MonoBehaviour
         SetFade(Color.white, 1f);
 
         // 2. Level by level. The credits roll through all of it.
+        FarShadows(true);
         float total = scenes.Count * ShotLength(scenes.Count) + TitleHold();
         credits.gameObject.SetActive(true);
         StartCoroutine(RollCredits(total));
@@ -235,6 +266,7 @@ public class EndingSequence : MonoBehaviour
             yield return null;
         }
         fade.color = Color.black;
+        FarShadows(false);   // (nothing of the level is seen any more)
         for (float t = 0f; t < 1.5f; t += Time.unscaledDeltaTime)
         {
             theEnd.color = new Color(1f, 1f, 1f, t / 1.5f);
