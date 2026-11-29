@@ -91,6 +91,10 @@ public class WaveDirector : MonoBehaviour
     private EnemySpawner spawner;
     private Transform player;
 
+    /// Set by the cheat screen just before it loads the level of waves: 1 = start at the altar (the waves done),
+    /// 2 = start in the void (the hand's fight), 3 = the hand already beaten. Used once, then 0 again.
+    public static int CheatStart;
+
     public static WaveDirector Create(LevelSettings settings)
     {
         if (Instance != null) return Instance;
@@ -111,6 +115,15 @@ public class WaveDirector : MonoBehaviour
             d.StartAtAltar = settings.testStartAtAltar && !d.StartInVoid;
         }
 #endif
+        // Cheat mode (in a build too): the same three starts, asked for once, for the level about to begin.
+        int from = CheatStart;
+        CheatStart = 0;
+        if (from != 0 && !EndingSequence.Active)
+        {
+            d.StartInVoid = from >= 2;
+            d.FellHand = from == 3;
+            d.StartAtAltar = from == 1;
+        }
         return d;
     }
 

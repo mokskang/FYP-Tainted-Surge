@@ -189,7 +189,22 @@ public class CheatMode : MonoBehaviour
             string scene = scenes[i];
             MakeButton(panel.transform, "Level " + (i + 1), x, y, w, h, () => GoTo(scene)); y += step;
         }
-        MakeButton(panel.transform, "Main menu", x, y, w, h, () => GoTo(null));
+        MakeButton(panel.transform, "Main menu", x, y, w, h, () => GoTo(null)); y += step + 6f;
+
+        // Level 4 from one of its later stages (the Inspector's Test Start At Altar / In Void / JIM Defeated).
+        MakeLabel(panel.transform, "LEVEL 4 FROM", 8f, Gold, x, y, w, 12f); y += 14f;
+        string[] stages = { "Altar", "Void", "JIM down" };
+        float third = (w - 3f * (stages.Length - 1)) / stages.Length;
+        for (int i = 0; i < stages.Length; i++)
+        {
+            int from = i + 1;
+            MakeButton(panel.transform, stages[i], x + i * (third + 3f), y, third, h, () =>
+            {
+                if (LoadingScreen.Busy || EndingSequence.Active) return;
+                WaveDirector.CheatStart = from;
+                GoTo("Stage4-Source");
+            });
+        }
 
         // The skills, on the right: built again every time (another level, another character, what is maxed by now).
         var area = new GameObject("Skills", typeof(RectTransform));
