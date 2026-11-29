@@ -48,5 +48,26 @@ MonoBehaviour:
   pickupPrefab: {fileID: 0}
   pickupGlowVfx: {fileID: 137301444518487914, guid: e896d0f680cf4d418e84af81a5c73b9e, type: 3}
   pickupRadius: 1.8
+  pictures:
+  - item: Vacuum Cleaner
+    picture: {fileID: 2800000, guid: 70abd9dd9006df34b9ca5dab64009192, type: 3}
+  - item: Fuel Bottle
+    picture: {fileID: 2800000, guid: 77257283abe90b4449c5d9150538e94e, type: 3}
+  - item: Face Mask
+    picture: {fileID: 2800000, guid: 9eb04e2038e94494f977a37bbd403489, type: 3}
+  - item: Antibiotics
+    picture: {fileID: 2800000, guid: 0b88c9994acf25c4496ad60df20f69b0, type: 3}
+  - item: Adrenaline
+    picture: {fileID: 2800000, guid: c4759269b9de764418d27fceb3a1fbe1, type: 3}
+  - item: Energy Drink
+    picture: {fileID: 2800000, guid: dadadcd3ac84cb44abcfcdbff3935059, type: 3}
+  - item: Sample Tube
+    picture: {fileID: 2800000, guid: 8f1064423e77eb5458669d8c60f17ec1, type: 3}
+  - item: Glue Trap
+    picture: {fileID: 2800000, guid: e4d94301b1e6e0e4ab9a588476155832, type: 3}
+  - item: Eco Poster
+    picture: {fileID: 2800000, guid: 242bd3e93b115234ca6c9151b937083a, type: 3}
+  pickupPictureSize: 1.7
   fireVfxPrefab: {fileID: 8852380287587554198, guid: 81a49288c24c456fbf00398e85271e52, type: 3}
-  bottlePrefab: {fileID: 0}
+  bottlePrefab: {fileID: 7258388522492300863, guid: 14fc70e71f1f04240a9d8f325e7ae18e, type: 3}
+  bottleScale: 0.5

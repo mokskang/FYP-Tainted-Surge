@@ -6,15 +6,15 @@ public class PlayerXP : MonoBehaviour
     public float xp;
 
     // XP needed for each level-up: firstLevelXp for the first one, then
-    // xpIncreasePerLevel more for every level after it (20, 35, 50, 65...).
+    // xpIncreasePerLevel more for every level after it (40, 52, 64, 76...).
     // Growing by a fixed amount keeps level-ups coming at a steady pace as
     // the waves get bigger; growing by a percentage (the old x1.4) gave a
     // burst of level-ups at the start and almost none late in a run.
     [Tooltip("XP needed to go from level 1 to level 2.")]
-    public float firstLevelXp = 20f;
+    public float firstLevelXp = 40f;
 
     [Tooltip("How much more XP each following level needs than the one before.")]
-    public float xpIncreasePerLevel = 15f;
+    public float xpIncreasePerLevel = 12f;
 
     public SkillUpgradeUI skillUpgradeUI;
     public float xpGainMultiplier = 1f;

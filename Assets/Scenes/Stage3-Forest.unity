@@ -7528,8 +7528,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   level: 1
   xp: 0
-  firstLevelXp: 20
-  xpIncreasePerLevel: 15
+  firstLevelXp: 40
+  xpIncreasePerLevel: 12
   skillUpgradeUI: {fileID: 242504845}
   xpGainMultiplier: 1
   pickupRadius: 3
@@ -11020,7 +11020,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &571296744
 Transform:
   m_ObjectHideFlags: 0
@@ -13120,6 +13120,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 6067765506817696417, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6067765506817696417, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
         type: 3}
       propertyPath: m_Name
@@ -15874,6 +15879,11 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
         type: 3}
       propertyPath: m_ConstrainProportionsScale
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
+        type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
@@ -38300,6 +38310,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 05d84d0e8a35e934f9446b7869553cc2,
         type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 05d84d0e8a35e934f9446b7869553cc2,
+        type: 3}
       propertyPath: m_Name
       value: LeafBoomerang
       objectReference: {fileID: 0}
@@ -60092,6 +60107,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1234574704666873627, guid: 838932a500876dc4ba3da073d8a87f78,
         type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1234574704666873627, guid: 838932a500876dc4ba3da073d8a87f78,
+        type: 3}
       propertyPath: m_Name
       value: TrashMudEnemy
       objectReference: {fileID: 0}
@@ -60210,6 +60230,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7139276418091416186, guid: 83b4773f62a54ac9a5cb113091b3efbc,
         type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7139276418091416186, guid: 83b4773f62a54ac9a5cb113091b3efbc,
+        type: 3}
       propertyPath: m_Name
       value: CanPopperEnemy
       objectReference: {fileID: 0}
@@ -60278,6 +60303,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4768681487261891140, guid: ba994cf7a7f24c1fbb05b38e2677bce7,
         type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4768681487261891140, guid: ba994cf7a7f24c1fbb05b38e2677bce7,
+        type: 3}
       propertyPath: m_Name
       value: FumeSpiritEnemy
       objectReference: {fileID: 0}
@@ -60294,6 +60324,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2083676808452202251, guid: 6179a867d61e443fb00a260269220777,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2083676808452202251, guid: 6179a867d61e443fb00a260269220777,
         type: 3}
       propertyPath: m_Name
@@ -60603,6 +60638,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2462491118071194633, guid: a3a95e91de5cd2f47a94460878a7a002,
         type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2462491118071194633, guid: a3a95e91de5cd2f47a94460878a7a002,
+        type: 3}
       propertyPath: m_Name
       value: RockMudEnemy
       objectReference: {fileID: 0}
@@ -60671,6 +60711,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5352756032848403614, guid: 494b9a186bf10b44bbbd8a8670eafca2,
         type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5352756032848403614, guid: 494b9a186bf10b44bbbd8a8670eafca2,
+        type: 3}
       propertyPath: m_Name
       value: ToxicCloudEnemy
       objectReference: {fileID: 0}
@@ -60729,74 +60774,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 494b9a186bf10b44bbbd8a8670eafca2, type: 3}
---- !u!1001 &5741804817547126012
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 7258388522492300863, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
-        type: 3}
-      propertyPath: m_Name
-      value: FuelPotion
-      objectReference: {fileID: 0}
-    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
-        type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 151.19
-      objectReference: {fileID: 0}
-    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
-        type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 13.42
-      objectReference: {fileID: 0}
-    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
-        type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 168.78
-      objectReference: {fileID: 0}
-    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
-        type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
-        type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
-        type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
-        type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8066273809937552517, guid: 14fc70e71f1f04240a9d8f325e7ae18e,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 14fc70e71f1f04240a9d8f325e7ae18e, type: 3}
 --- !u!1001 &8030243701033875169
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -60888,6 +60865,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 757894547466727414, guid: 2567afffd1ce4768a63fa97a9bc29243,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 757894547466727414, guid: 2567afffd1ce4768a63fa97a9bc29243,
         type: 3}
       propertyPath: m_Name
@@ -60985,4 +60967,3 @@ SceneRoots:
   - {fileID: 234148429}
   - {fileID: 1790000002}
   - {fileID: 1584384060}
-  - {fileID: 5741804817547126012}

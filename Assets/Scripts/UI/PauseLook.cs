@@ -161,17 +161,21 @@ public class PauseLook : MonoBehaviour
         int first = weapon ? 1 : 0;
 
         skillsHeading.text = "SKILLS  <color=#B8C2C7>" + taken.Count + "</color>";
-        while (tiles.Count < taken.Count + first) tiles.Add(MakeTile(tiles.Count));
+        // After the skills, a tile for every item owned.
+        var items = ItemSystem.Instance;
+        int itemCount = items != null ? items.Owned.Count : 0;
+        while (tiles.Count < taken.Count + first + itemCount) tiles.Add(MakeTile(tiles.Count));
         if (weapon) FillWeapon(tiles[0], ui, weaponName, weaponLine, weaponNote, weaponColor);
         for (int i = first; i < tiles.Count; i++)
         {
-            bool used = i - first < taken.Count;
+            int k = i - first;
+            bool used = k < taken.Count + itemCount;
             tiles[i].root.SetActive(used);
-            if (used) Fill(tiles[i], taken[i - first], ui);
+            if (k < taken.Count) Fill(tiles[i], taken[k], ui);
+            else if (used) FillItem(tiles[i], items.Owned[k - taken.Count], items);
         }
 
         // With nothing hovered the box lists the items.
-        var items = ItemSystem.Instance;
         if (items != null && items.Owned.Count > 0)
         {
             var sb = new System.Text.StringBuilder();
@@ -240,6 +244,34 @@ public class PauseLook : MonoBehaviour
         tile.hover = back.gameObject.AddComponent<PauseTile>();
         tile.hover.grows = box;
         return tile;
+    }
+
+    /// An item's tile: its picture, ringed in gold, with no levels.
+    private void FillItem(Tile tile, ItemSystem.Item item, ItemSystem items)
+    {
+        Sprite icon = items.PictureOf(item.name);
+        tile.icon.sprite = icon;
+        tile.icon.enabled = icon != null;
+        Color ring = new Color(Gold.r, Gold.g, Gold.b, 0.55f);
+        tile.edge.color = ring;
+        foreach (Image pip in tile.pips) pip.color = Color.clear;
+        tile.halves.text = "";
+
+        string heading = item.name + "   <color=#8FA0A6>ITEM</color>";
+        string text = item.description + (item.pollution != null && item.pollution.Length > 0 ? "   <i>" + item.pollutionText + "</i>" : "");
+        tile.hover.enter = () =>
+        {
+            detailTitle.text = heading;
+            detailTitle.color = Gold;
+            detailText.text = text;
+            tile.edge.color = Gold;
+        };
+        tile.hover.exit = () =>
+        {
+            tile.edge.color = ring;
+            Idle();
+        };
+        tile.hover.click = null;
     }
 
     /// The first tile: the weapon the character was born with - its picture, ringed in its colour, with no levels of its own.

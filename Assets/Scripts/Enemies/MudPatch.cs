@@ -12,6 +12,8 @@ public class MudPatch : MonoBehaviour
     private const float VfxRadius = 1.3f;
     /// The share of its life it lies at full size; after that it draws in to nothing.
     private const float HoldUntil = 0.75f;
+    /// How far above the enemy's feet the mud is drawn: over a road lying a little above the ground it walks on.
+    private const float Lift = 0.12f;
 
     private float age;
     private Transform player;
@@ -27,7 +29,7 @@ public class MudPatch : MonoBehaviour
         {
             // The mud is drawn as wide as it slows, and for as long: the effect is built VfxRadius wide and a few
             // seconds long, shrinking all the while - here it holds its size and only draws in at the end, as the slow does.
-            GameObject look = Instantiate(vfxPrefab, at, Quaternion.identity, go.transform);
+            GameObject look = Instantiate(vfxPrefab, at + Vector3.up * Lift, Quaternion.identity, go.transform);
             look.transform.localScale *= radius / VfxRadius;
             foreach (var ps in look.GetComponentsInChildren<ParticleSystem>(true))
             {

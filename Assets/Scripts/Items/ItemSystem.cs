@@ -32,11 +32,48 @@ public class ItemSystem : MonoBehaviour
     [Tooltip("How close the player has to come to pick an item up.")]
     public float pickupRadius = 1.8f;
 
+    [System.Serializable]
+    public class ItemPicture
+    {
+        [Tooltip("The item's name, as in the list (\"Fuel Bottle\").")]
+        public string item;
+        public Texture2D picture;
+    }
+
+    [Header("Pictures")]
+    [Tooltip("Each item's picture: shown on the item lying on the ground and on the pause screen.")]
+    public ItemPicture[] pictures;
+    [Tooltip("How tall an item's picture is as it lies waiting to be picked up, in metres.")]
+    public float pickupPictureSize = 1.7f;
+
     [Header("Fuel Bottle")]
     [Tooltip("The burning patch a bottle leaves, built for Fire Radius.")]
     public GameObject fireVfxPrefab;
     [Tooltip("The bottle while it flies (empty: a small sphere).")]
     public GameObject bottlePrefab;
+    [Tooltip("The flying bottle's size, x the size it has in its prefab.")]
+    public float bottleScale = 0.5f;
+
+    private readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
+
+    /// An item's picture (null when it has none). Its longer side is one unit long.
+    public Sprite PictureOf(string itemName)
+    {
+        Sprite made;
+        if (sprites.TryGetValue(itemName, out made)) return made;
+        made = null;
+        if (pictures != null)
+            foreach (ItemPicture p in pictures)
+                if (p != null && p.picture != null && p.item == itemName)
+                {
+                    Texture2D t = p.picture;
+                    made = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), Mathf.Max(t.width, t.height));
+                    made.name = itemName;
+                    break;
+                }
+        sprites[itemName] = made;
+        return made;
+    }
 
     private readonly List<Item> owned = new List<Item>();
     private Item[] items;
@@ -57,7 +94,7 @@ public class ItemSystem : MonoBehaviour
                        apply = () => { var st = Stats(); if (st != null) st.bonusVsWaste += 0.15f; } },
             new Item { name = "Fuel Bottle", description = "Every 5 s, throws a fuel bottle at an enemy: the spot burns for 3 s, 20 damage a second.",
                        pollution = new[] { P(PollutionType.Air, 2), P(PollutionType.Waste, 1) },
-                       apply = () => { var p = Player(); if (p == null) return; var t = p.GetComponent<FuelBottleThrower>() ?? p.AddComponent<FuelBottleThrower>(); t.fireVfxPrefab = fireVfxPrefab; t.bottlePrefab = bottlePrefab; } },
+                       apply = () => { var p = Player(); if (p == null) return; var t = p.GetComponent<FuelBottleThrower>() ?? p.AddComponent<FuelBottleThrower>(); t.fireVfxPrefab = fireVfxPrefab; t.bottlePrefab = bottlePrefab; t.bottleScale = bottleScale; } },
             new Item { name = "Face Mask", description = "Pollution creeps up 5% slower.", pollution = new PollutionChange[0],
                        apply = () => { if (PollutionManager.Instance != null) PollutionManager.Instance.riseRateMultiplier *= 0.95f; } },
             new Item { name = "Antibiotics", description = "Damage taken -5%.", pollution = new PollutionChange[0],
@@ -124,6 +161,10 @@ public class ItemSystem : MonoBehaviour
         if (AllOwned) return;
         if (!always && Random.value >= eliteDropChance) return;
         if (Player() != null) at.y = PlayerMove.FeetY(Player().transform); // on the floor, even under a flying boss
-        ItemPickup.Create(at, pickupPrefab, pickupGlowVfx, pickupRadius);
+        // Which item it is is settled as it falls, so that it can lie there as its own picture.
+        Item item = RandomUnowned();
+        Sprite picture = item != null ? PictureOf(item.name) : null;
+        ItemPickup p = ItemPickup.Create(at, pickupPrefab, pickupGlowVfx, pickupRadius, picture, pickupPictureSize);
+        p.item = item;
     }
 }
