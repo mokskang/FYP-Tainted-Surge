@@ -73,6 +73,22 @@ public class LevelPurify
     private readonly List<Renderer> bigWaters = new List<Renderer>();
     private const float RiverSeconds = 7f;
 
+    /// The middle of what is drawn under 'root', worked out from its meshes (so it is right for an object that is
+    /// switched off, too); its own position if it has none.
+    private static Vector3 MiddleOf(Transform root)
+    {
+        bool any = false;
+        var all = new Bounds(root.position, Vector3.zero);
+        foreach (MeshFilter filter in root.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (filter.sharedMesh == null) continue;
+            Vector3 middle = filter.transform.TransformPoint(filter.sharedMesh.bounds.center);
+            if (!any) { all = new Bounds(middle, Vector3.zero); any = true; }
+            else all.Encapsulate(middle);
+        }
+        return all.center;
+    }
+
     public static LevelPurify Collect()
     {
         var p = new LevelPurify();
@@ -211,7 +227,10 @@ public class LevelPurify
             float nearest = float.MaxValue;
             foreach (Transform dead in deadTrees)
             {
-                float d = (dead.position - living.position).sqrMagnitude;
+                // (by where the trees are seen to stand, not by their pivots: a model's pivot can be well off its trunk)
+                Vector3 apart = MiddleOf(dead) - MiddleOf(living);
+                apart.y = 0f;
+                float d = apart.sqrMagnitude;
                 if (d < nearest) { nearest = d; own = dead; }
             }
             if (own == null) continue;
@@ -221,9 +240,10 @@ public class LevelPurify
                 GameObject healed = living.gameObject;
                 if (dead != own)
                 {
-                    healed = Object.Instantiate(living.gameObject,
-                                                dead.TransformPoint(own.InverseTransformPoint(living.position)),
-                                                dead.rotation * Quaternion.Inverse(own.rotation) * living.rotation);
+                    // As far from this tree as the first stands from its own, turned the same way.
+                    Vector3 shift = MiddleOf(dead) - MiddleOf(own);
+                    shift.y = dead.position.y - own.position.y;
+                    healed = Object.Instantiate(living.gameObject, living.position + shift, living.rotation);
                     healed.name = living.name;
                     healed.SetActive(false);
                 }
