@@ -21,6 +21,12 @@ public class SkillUpgradeUI : MonoBehaviour
         public PollutionChange[] pollution;
         public System.Action apply;
 
+        // Past the level cap only these are offered, as often as they come
+        // up: a small boost that leaves the skill's own level alone.
+        // Null = not offered past the cap.
+        public string smallText;
+        public System.Action small;
+
         // Times picked so far: 0 = not owned yet, MaxLevel = maxed out.
         public int level;
         // What reaching MaxLevel adds on top of the usual upgrade (shown on
@@ -99,6 +105,12 @@ public class SkillUpgradeUI : MonoBehaviour
     /// Every skill can be picked this many times; the last pick also gives
     /// its maxBonus.
     public const int MaxLevel = 5;
+
+    [Tooltip("Level-ups up to this player level offer the usual skill cards. Every level-up after it offers only small passive boosts (+2%), which can be taken any number of times.")]
+    public int skillCardsUntilLevel = 30;
+
+    [Tooltip("A skill the player already has is this many times as likely to be dealt as one they don't have. 1 = all alike.")]
+    public float ownedSkillWeight = 2f;
 
     private static PollutionChange Air(float amount)   { return new PollutionChange(PollutionType.Air, amount); }
     private static PollutionChange Water(float amount) { return new PollutionChange(PollutionType.Water, amount); }
@@ -386,6 +398,8 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Neutral,
                 pollution = NoPollution,
                 apply = () => { if (playerMove != null) playerMove.moveSpeed *= 1.07f; },
+                smallText = "Move speed +2%.",
+                small = () => { if (playerMove != null) playerMove.moveSpeed *= 1.02f; },
                 maxBonus = "Every 5 s, a burst of +50% move speed for 2 s.",
                 applyMax = () => { if (playerMove != null) { playerMove.burstEvery = 5f; playerMove.burstBonus = 0.5f; playerMove.burstSeconds = 2f; } }
             },
@@ -395,6 +409,8 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Neutral,
                 pollution = NoPollution,
                 apply = () => { var st = Stats(); if (st != null) st.cooldownReduction += 0.05f; },
+                smallText = "Skill cooldowns -2%.",
+                small = () => { var st = Stats(); if (st != null) st.cooldownReduction += 0.02f; },
                 maxBonus = "Every 5th use of a skill, that use's cooldown is 2 s shorter.",
                 applyMax = () => { var st = Stats(); if (st != null) { st.castCut = 2f; st.castsPerCut = 5; } }
             },
@@ -404,6 +420,8 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Neutral,
                 pollution = NoPollution,
                 apply = () => { if (playerXP != null) playerXP.pickupRadiusMultiplier += 0.33f; },
+                smallText = "Gem pickup range +2%.",
+                small = () => { if (playerXP != null) playerXP.pickupRadiusMultiplier += 0.02f; },
                 maxBonus = "Gain a level at once, and every gem on the field flies to you.",
                 applyMax = () =>
                 {
@@ -417,6 +435,8 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Neutral,
                 pollution = NoPollution,
                 apply = () => { var st = Stats(); if (st != null) st.damageBonus += 0.1f; },
+                smallText = "All damage +2%.",
+                small = () => { var st = Stats(); if (st != null) st.damageBonus += 0.02f; },
                 maxBonus = "+15% damage to enemies above half their health.",
                 applyMax = () => { var st = Stats(); if (st != null) st.bonusVsHealthy = 0.15f; }
             },
@@ -426,6 +446,8 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Neutral,
                 pollution = NoPollution,
                 apply = () => { var st = Stats(); if (st != null) st.dodgeChance += 0.05f; },
+                smallText = "Dodge chance +2%.",
+                small = () => { var st = Stats(); if (st != null) st.dodgeChance += 0.02f; },
                 maxBonus = "Every 30 s, the next hit is dodged for sure.",
                 applyMax = () => { var st = Stats(); if (st != null) st.sureDodgeEvery = 30f; }
             },
@@ -435,6 +457,8 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Neutral,
                 pollution = NoPollution,
                 apply = () => { if (playerHealth != null) playerHealth.regenPercentPerSecond += 0.005f; },
+                smallText = "Heal 0.1% more of max HP every second.",
+                small = () => { if (playerHealth != null) playerHealth.regenPercentPerSecond += 0.001f; },
                 maxBonus = "Dropping below 20% HP heals 8% of max HP a second for 4 s.",
                 applyMax = () => { if (playerHealth != null) { playerHealth.lowHpRegenPercent = 0.08f; playerHealth.lowHpThreshold = 0.2f; playerHealth.lowHpRegenSeconds = 4f; } }
             },
@@ -444,6 +468,8 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Neutral,
                 pollution = NoPollution,
                 apply = () => { if (playerHealth != null) playerHealth.ApplyMaxHpBonus(playerHealth.maxHp * 0.05f); },
+                smallText = "Max HP +2%.",
+                small = () => { if (playerHealth != null) playerHealth.ApplyMaxHpBonus(playerHealth.maxHp * 0.02f); },
                 maxBonus = "Every level-up heals 30% of max HP.",
                 applyMax = () => { if (playerHealth != null) playerHealth.levelUpHeal = 0.3f; }
             },
@@ -453,6 +479,8 @@ public class SkillUpgradeUI : MonoBehaviour
                 category = Category.Neutral,
                 pollution = NoPollution,
                 apply = () => { if (playerHealth != null) playerHealth.ApplyDamageReduction(0.05f); },
+                smallText = "Damage taken -2%.",
+                small = () => { if (playerHealth != null) playerHealth.ApplyDamageReduction(0.02f); },
                 maxBonus = "Taking a hit deals 50% of it to the enemies around you.",
                 applyMax = () => { if (playerHealth != null) { playerHealth.thornsFraction = 0.5f; playerHealth.thornsRadius = 3f; } }
             },
@@ -1308,6 +1336,10 @@ public class SkillUpgradeUI : MonoBehaviour
         if (ready != null) { ShowFusion(ready); return; }
         ShowFusionSkip(false);
 
+        // The level this card is for (several level-ups can be waiting).
+        int reached = playerXP != null ? playerXP.level - pendingLevelUps + 1 : 1;
+        if (reached > skillCardsUntilLevel && ShowSmallBoosts()) return;
+
         // Maxed skills are never offered again. A pair goes in once (as its
         // Fast half) so it takes a single card, and so does a group (as its
         // first skill left; the card draws its two halves later).
@@ -1337,7 +1369,16 @@ public class SkillUpgradeUI : MonoBehaviour
 
         while (picks.Count < cardButtons.Length && pool.Count > 0)
         {
-            int idx = Random.Range(0, pool.Count);
+            // A skill the player already has comes up more often.
+            float total = 0f;
+            foreach (var s in pool) total += DealWeight(s);
+            float roll = Random.value * total;
+            int idx = pool.Count - 1;
+            for (int k = 0; k < pool.Count; k++)
+            {
+                roll -= DealWeight(pool[k]);
+                if (roll < 0f) { idx = k; break; }
+            }
             picks.Add(pool[idx]);
             pool.RemoveAt(idx);
         }
@@ -1403,6 +1444,59 @@ public class SkillUpgradeUI : MonoBehaviour
         Vector2 from = ((RectTransform)reveal.transform).InverseTransformPoint(
             canvasRect.TransformPoint(LevelUpReveal.OnCanvas(canvasRect, player.position + Vector3.up * 0.6f)));
         reveal.Play(from, cards, rest, color, panel.GetComponent<Graphic>(), panelDimAlpha, clicks);
+    }
+
+    /// How likely 'entry' is to be dealt next to the others in the pool:
+    /// more when the player has it already (for a group's card, any skill
+    /// of the group; a pair shares its level).
+    private float DealWeight(SkillOption entry)
+    {
+        bool owned = entry.level > 0;
+        if (!owned && entry.group != null)
+            foreach (var s in allSkills)
+                if (s.group == entry.group && s.level > 0) { owned = true; break; }
+        return owned ? Mathf.Max(0.01f, ownedSkillWeight) : 1f;
+    }
+
+    /// Past the level cap: three small passive boosts to choose from, which
+    /// never run out. False if there is none to offer.
+    private bool ShowSmallBoosts()
+    {
+        var pool = new List<SkillOption>();
+        foreach (var s in allSkills)
+            if (s.small != null) pool.Add(s);
+        if (pool.Count == 0) return false;
+
+        Time.timeScale = 0f;
+        if (panel != null) panel.SetActive(true);
+
+        int shown = 0;
+        for (int i = 0; i < cardButtons.Length; i++)
+        {
+            cardButtons[i].gameObject.SetActive(pool.Count > 0);
+            if (pool.Count == 0) continue;
+            int idx = Random.Range(0, pool.Count);
+            SkillOption pick = pool[idx];
+            pool.RemoveAt(idx);
+            shown++;
+
+            SetPairLayout(i, false);
+            if (nameTexts[i] != null) nameTexts[i].text = pick.skillName;
+            SetCardIcon(i, pick.skillName, pick.category);
+            ShowLevelBalls(i, pick.level, -1, pick.category);   // the skill's own level stays as it is
+            FillParts(i, pick.category, "<b>BONUS</b>", pick.smallText, NoPollution);
+            DressCard(i, pick.category);
+            cardButtons[i].onClick.RemoveAllListeners();
+            cardButtons[i].onClick.AddListener(() =>
+            {
+                AudioManager.Play("SkillPick");
+                pick.small.Invoke();
+                FinishLevelUp();
+            });
+        }
+
+        if (levelUpReveal) RevealCards(shown);
+        return true;
     }
 
     private static bool Offerable(SkillOption s) => !s.IsMaxed && (s.available == null || s.available());
