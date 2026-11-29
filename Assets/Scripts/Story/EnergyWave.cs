@@ -18,6 +18,8 @@ public class EnergyWave : MonoBehaviour
     public float lead = 2.5f;
     [Tooltip("Height of the curtain of light on the front.")]
     public float height = 16f;
+    [Tooltip("How bright the glow lying on the ground is, next to the curtain (1 = as bright; lower lets what the wave changes underneath - the water turning clean - be seen).")]
+    [Range(0f, 1f)] public float groundGlow = 0.5f;
     public int segments = 96;
     /// Stretches of the ring left out: asked for the middle of every piece (degrees, 0 = +X, turning toward +Z); true = not drawn.
     public System.Func<float, bool> skip;
@@ -163,7 +165,7 @@ public class EnergyWave : MonoBehaviour
         float ahead = front + lead;
 
         vertices.Clear(); colors.Clear(); triangles.Clear();
-        Color gone = new Color(1f, 1f, 1f, 0f), full = Color.white, curtain = new Color(1f, 1f, 1f, 0.85f);
+        Color gone = new Color(1f, 1f, 1f, 0f), full = new Color(1f, 1f, 1f, Mathf.Clamp01(groundGlow)), curtain = new Color(1f, 1f, 1f, 0.85f);
 
         // Five rings of corners: trail's end, front, just ahead (all on the ground), and the curtain's foot and top.
         for (int i = 0; i <= n; i++)
