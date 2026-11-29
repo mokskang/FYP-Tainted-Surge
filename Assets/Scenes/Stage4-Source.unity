@@ -32351,7 +32351,7 @@ MonoBehaviour:
   dashSpeed: 26
   grabTrackUntil: 0.8
   grabCloseAt: 1.05
-  grabRadius: 3
+  grabRadius: 3.6
   grabDamage: 8
   grabTick: 0.7
   mashNeeded: 12

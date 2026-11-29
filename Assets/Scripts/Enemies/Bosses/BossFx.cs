@@ -56,6 +56,32 @@ public static class BossFx
         return warningLook;
     }
 
+    private static readonly System.Collections.Generic.Dictionary<Color, Material> flatLooks = new System.Collections.Generic.Dictionary<Color, Material>();
+
+    /// A warning disc in a colour of its own: like Disc, but drawn in that plain colour whatever light there is
+    /// (or isn't: the void has none) and over the pollution's fog, as the red warnings are.
+    public static GameObject WarningDisc(Vector3 at, float radius, Color color, string name, float height)
+    {
+        GameObject go = Disc(at, radius, color, name, height);
+        Material plain = Resources.Load<Material>("LoadingUnlit");
+        var rend = go.GetComponent<Renderer>();
+        if (plain == null || rend == null) return go;
+        Material look;
+        if (!flatLooks.TryGetValue(color, out look) || look == null)
+        {
+            look = new Material(plain);
+            look.name = "BossWarningFlat";
+            look.SetTexture("_BaseMap", null);
+            look.SetColor("_BaseColor", color);
+            look.renderQueue = OverAmbience;
+            flatLooks[color] = look;
+        }
+        rend.sharedMaterial = look;
+        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        rend.receiveShadows = false;
+        return go;
+    }
+
     public static void Paint(GameObject go, Color color)
     {
         var rend = go.GetComponent<Renderer>();
