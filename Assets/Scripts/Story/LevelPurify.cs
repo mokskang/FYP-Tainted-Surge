@@ -195,6 +195,54 @@ public class LevelPurify
             p.AddHide(t.gameObject);
         }
 
+        // Dead trees that have a living one waiting for them: an object named HealthTree... (switched off in the
+        // scene) stands where the dead tree nearest to it stands, and takes its place as the wave passes. Every
+        // other dead tree of that same name gets a copy of it, stood on that tree the way the first stands on its own.
+        var deadTrees = new List<Transform>();
+        var livingTrees = new List<Transform>();
+        foreach (Transform t in Object.FindObjectsOfType<Transform>(true))
+        {
+            if (t.name.StartsWith("HealthTree") && !t.gameObject.activeSelf && (t.parent == null || !t.parent.name.StartsWith("HealthTree"))) livingTrees.Add(t);
+            else if (t.name.StartsWith("DeadTree") && t.gameObject.activeInHierarchy && (t.parent == null || !t.parent.name.StartsWith("DeadTree"))) deadTrees.Add(t);
+        }
+        foreach (Transform living in livingTrees)
+        {
+            Transform own = null;
+            float nearest = float.MaxValue;
+            foreach (Transform dead in deadTrees)
+            {
+                float d = (dead.position - living.position).sqrMagnitude;
+                if (d < nearest) { nearest = d; own = dead; }
+            }
+            if (own == null) continue;
+            foreach (Transform dead in deadTrees)
+            {
+                if (dead.name != own.name) continue;
+                GameObject healed = living.gameObject;
+                if (dead != own)
+                {
+                    healed = Object.Instantiate(living.gameObject,
+                                                dead.TransformPoint(own.InverseTransformPoint(living.position)),
+                                                dead.rotation * Quaternion.Inverse(own.rotation) * living.rotation);
+                    healed.name = living.name;
+                    healed.SetActive(false);
+                }
+                GameObject was = dead.gameObject, now = healed;
+                p.waiting.Add(new Target
+                {
+                    at = dead.position,
+                    purify = dir =>
+                    {
+                        if (was == null || now == null) return;
+                        PurifySparkle.Over(was);
+                        was.SetActive(false);
+                        now.SetActive(true);
+                        PurifyPop.Begin(now.transform);
+                    }
+                });
+            }
+        }
+
         // The forest: withered to begin with, healed tree by tree.
         foreach (ForestTree tree in Object.FindObjectsOfType<ForestTree>())
         {
