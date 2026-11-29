@@ -553,7 +553,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Corrosive Cloud",
-                description = "Every 3 s toxic clouds settle near you for 4 s, hurting enemies inside. Clouds by level: 1 / 1 / 2 / 2 / 3 - a level without a new cloud gives +20% damage. Bigger every level.",
+                description = "Toxic clouds settle near you for 4 s, hurting enemies inside; the next ones come 1.5 s after they fade. Clouds by level: 1 / 1 / 2 / 2 / 3 - a level without a new cloud gives +20% damage. Bigger every level.",
                 category = Category.Fast,
                 pollution = new[] { Air(3), Soil(1) },
                 apply = () => { if (playerCloud != null) playerCloud.level += 1; },
@@ -623,7 +623,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Compressed Air Blades",
-                        description = "The blast no longer knocks back: it becomes 8 air blades flying out every way, cutting through enemies. Damage +200%.",
+                        description = "The blast no longer knocks back: it becomes 12 air blades flying out every way, 25% further, cutting through enemies. Damage +200%.",
                         category = Category.Fast,
                         pollution = new[] { Air(2), Soil(2) },
                         apply = () => { if (playerPulse != null) playerPulse.blades = true; }
@@ -693,10 +693,10 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Sulfur Rain",
-                        description = "Rain damage x3, and it sets enemies burning: 30% of the rain's damage every second.",
+                        description = "Rain damage x3, but it no longer slows.",
                         category = Category.Fast,
                         pollution = new[] { Air(3), Water(3) },
-                        apply = () => { var r = Rain(); if (r != null) { r.damageMultiplier = 3f; r.burnFraction = 0.3f; } }
+                        apply = () => { var r = Rain(); if (r != null) { r.damageMultiplier = 3f; r.noSlow = true; } }
                     },
                     new SkillBranch {
                         branchName = "Cloud Seeding",

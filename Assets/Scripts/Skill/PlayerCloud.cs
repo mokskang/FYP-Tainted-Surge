@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// Corrosive Cloud: every dropInterval, toxic clouds settle near the player
-/// and hurt enemies inside them for cloudDuration. The level sets how many
+/// Corrosive Cloud: toxic clouds settle near the player and hurt enemies inside
+/// them for cloudDuration; restAfterClouds after they are gone, the next ones come. The level sets how many
 /// (cloudsByLevel: 1 / 1 / 2 / 2 / 3) - the levels that add no cloud add damage
 /// instead - and there are never more than that many at once: a new drop
 /// fades out the oldest. Clouds of one drop keep cloudSpacing - cloudSpacingMax apart. Lv 5 branches (set by
@@ -10,7 +10,10 @@ using UnityEngine;
 public class PlayerCloud : MonoBehaviour
 {
     public int level;
+    [Tooltip("No longer used: the next clouds come Rest After Clouds seconds after the last ones are gone.")]
     public float dropInterval = 3f;
+    [Tooltip("Seconds between the clouds going and the next ones settling (cooldown bonuses shorten this).")]
+    public float restAfterClouds = 1.5f;
     public float cloudDuration = 4f;
     public float tickInterval = 1.2f;
 
@@ -88,7 +91,7 @@ public class PlayerCloud : MonoBehaviour
 
         timer -= Time.deltaTime;
         if (timer > 0f) return;
-        timer = PlayerStats.NextCooldown(this, dropInterval * PlayerStats.CooldownOf(this));
+        timer = cloudDuration + PlayerStats.NextCooldown(this, restAfterClouds * PlayerStats.CooldownOf(this));
 
         // Clouds already fading out no longer count.
         clouds.RemoveAll(c => c == null || c.IsGone);

@@ -40,7 +40,9 @@ public class PlayerPulse : MonoBehaviour
 
     [Header("Compressed Air Blades (Fast)")]
     public bool blades;
-    public int bladeCount = 8;
+    public int bladeCount = 12;
+    [Tooltip("The blades fly this many times as far as the blast reached.")]
+    public float bladeRangeMultiplier = 1.25f;
     public float bladeDamageMultiplier = 3f;
     [Tooltip("Metres a second.")]
     public float bladeSpeed = 20f;
@@ -162,7 +164,7 @@ public class PlayerPulse : MonoBehaviour
         for (int i = 0; i < n; i++)
         {
             Vector3 dir = Quaternion.Euler(0f, first + 360f * i / n, 0f) * Vector3.forward;
-            AirBlade.Launch(from, dir, Radius, bladeSpeed, bladeWidth, Damage * bladeDamageMultiplier,
+            AirBlade.Launch(from, dir, Radius * bladeRangeMultiplier, bladeSpeed, bladeWidth, Damage * bladeDamageMultiplier,
                             energyWave ? null : bladeVfxPrefab, bladeColor, bladeHeight, bladeLookWidth);
         }
     }

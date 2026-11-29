@@ -94,6 +94,8 @@ public class PlayerRain : MonoBehaviour
     public float damageMultiplier = 1f;
     public float burnFraction;
     public float burnSeconds = 3f;
+    // Sulfur Rain: its rain doesn't slow.
+    public bool noSlow;
     // Cloud Seeding: more clouds in every wave.
     public int extraClouds;
     // Blessed Rain: all of the player's damage +blessingBonus, and every
@@ -428,7 +430,7 @@ public class PlayerRain : MonoBehaviour
 
             chase.TakeDamage(damage, false);
             // The rain slows what it falls on (more so with the Acid Storm fusion).
-            if (stormSlow > 0f && stormSlow < 1f && !chase.IsDead) chase.ApplySlow(stormSlow, tickInterval + 0.35f);
+            if (!noSlow && stormSlow > 0f && stormSlow < 1f && !chase.IsDead) chase.ApplySlow(stormSlow, tickInterval + 0.35f);
             if (burnFraction > 0f && !chase.IsDead)
                 Burning.Apply(e, Dps * burnFraction, burnSeconds, burnVfxPrefab);
         }
