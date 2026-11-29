@@ -58031,8 +58031,15 @@ MonoBehaviour:
   ambushTriggerDistance: 14
   ambushRing: {x: 6, y: 13}
   exitAppears: 1
-  exitPrefab: {fileID: 3347564062705164861, guid: 4a4d986c388a45d4baa80f074bfa5e0f, type: 3}
+  exitPrefab: {fileID: 3347564062705164861, guid: 4a4d986c388a45d4baa80f074bfa5e0f,
+    type: 3}
+  exitLabel: manhole
+  exitDistance: 20
+  exitEnterSeconds: 3
+  exitAmbushDistance: 5
+  exitAmbushCount: 30
   testStartInVoid: 0
+  testSurviveAlmostOver: 0
   testStartAtAltar: 0
   testJimDefeated: 0
   testPlayEnding: 0
@@ -76544,7 +76551,7 @@ Transform:
   m_GameObject: {fileID: 1906762768}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -72.2, y: 19.11, z: 127.4}
+  m_LocalPosition: {x: -55.3, y: 19.11, z: 114.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

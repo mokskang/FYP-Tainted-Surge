@@ -4509,6 +4509,8 @@ MonoBehaviour:
   playerRain: {fileID: 0}
   playerShield: {fileID: 0}
   playerFlamethrower: {fileID: 379315909}
+  pollutionRiseScale: 3
+  pollutionDropScale: 2
   fusionsOn: 1
   fusionColor: {r: 1, g: 0.8, b: 0.22, a: 1}
   testFusions: 0
@@ -7342,6 +7344,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   fireRate: 2
+  aimRange: 25
   bulletSpeed: 30
   bulletLife: 3
   bulletDamage: 18
@@ -7511,6 +7514,7 @@ MonoBehaviour:
   nuclearVfxPrefab: {fileID: 8852380287587554198, guid: 08f4307096fa448293dc094eb5776377,
     type: 3}
   nuclearVfxRadius: 21
+  nuclearVfxScale: 1.3
   radiationVfxPrefab: {fileID: 5700353355093606767, guid: 52a16fea6d3d4d6b93ed2f94a88f5355,
     type: 3}
   purifyVfxPrefab: {fileID: 6685354085814781517, guid: f069a725bc38488aa40432b9d6394efb,
@@ -7577,6 +7581,8 @@ MonoBehaviour:
   orbLight: 1.4
   spikeLength: 1.5
   spikeThickness: 0.17
+  acidGlow: {r: 2.3, g: 2.7, b: 0.15, a: 1}
+  bloomGlow: {r: 0.45, g: 2.6, b: 1.75, a: 1}
   podModelPrefab: {fileID: 4822257425346321333, guid: 6d795cf489a0e9c4bb439cf4e1febe8e,
     type: 3}
   podScale: 1
@@ -7588,7 +7594,8 @@ MonoBehaviour:
   spikeModelRotationOffset: {x: 0, y: -90, z: 0}
   fireVfxPrefab: {fileID: 0}
   hitVfxPrefab: {fileID: 0}
-  flowerPrefab: {fileID: 8874717918583303214, guid: de5f37b4ea8e25f45a12abbed4f406dd, type: 3}
+  flowerPrefab: {fileID: 8874717918583303214, guid: de5f37b4ea8e25f45a12abbed4f406dd,
+    type: 3}
   flowerScale: 0.5
   extraPods: 0
   damageMultiplier: 1
@@ -7598,6 +7605,8 @@ MonoBehaviour:
   bloomHeal: 3
   bloomLifetime: 6
   bloomsPerSoil: 5
+  acidColor: {r: 0.62, g: 0.95, b: 0.18, a: 1}
+  acidDeep: {r: 0.2, g: 0.42, b: 0.04, a: 1}
 --- !u!114 &379315902
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7612,10 +7621,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   level: 0
   dropInterval: 3
+  restAfterClouds: 1.5
   cloudDuration: 4
   tickInterval: 1.2
   baseDamage: 20
-  damagePerLevel: 4
+  cloudsByLevel: 0100000001000000020000000200000003000000
+  damageStep: 0.2
+  cloudSpacing: 14
+  cloudSpacingMax: 18
   baseRadius: 6
   radiusPerLevel: 0.4
   zoneMaterial: {fileID: 2100000, guid: 292306930b800b347809b60f2c0774ce, type: 2}
@@ -7667,6 +7680,7 @@ MonoBehaviour:
   vfxRadius: 5
   blades: 0
   bladeCount: 12
+  bladeRangeMultiplier: 1.25
   bladeDamageMultiplier: 3
   bladeSpeed: 20
   bladeWidth: 1.4
@@ -7854,6 +7868,7 @@ MonoBehaviour:
   damageMultiplier: 1
   burnFraction: 0
   burnSeconds: 3
+  noSlow: 0
   extraClouds: 0
   blessingBonus: 0
   wavesPerRecovery: 0
@@ -13100,13 +13115,13 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 6067765506817696417, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
         type: 3}
-      propertyPath: m_IsActive
-      value: 0
+      propertyPath: m_Name
+      value: SlimeEnemy
       objectReference: {fileID: 0}
     - target: {fileID: 6067765506817696417, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
         type: 3}
-      propertyPath: m_Name
-      value: SlimeEnemy
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6744967217998817544, guid: bd7debfd4eb17b84bbc0e3e2b289aec6,
         type: 3}
@@ -15847,13 +15862,13 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
         type: 3}
-      propertyPath: m_IsActive
-      value: 0
+      propertyPath: m_Name
+      value: GAGABody
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
         type: 3}
-      propertyPath: m_Name
-      value: GAGABody
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -18983,8 +18998,14 @@ MonoBehaviour:
   deathVfxScale: 1
   flying: 0
   repathInterval: 0.3
+  stuckSeconds: 3
+  stuckDistance: 3
+  ghostSeconds: 2
   family: 0
   HasFamily: 0
+  reachableFromAnywhere: 0
+  followsGround: 0
+  groundOffset: 0
 --- !u!135 &967878774
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -22349,12 +22370,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 379315888}
+  startDelay: 3
   spawnInterval: 2
   minSpawnInterval: 2
   spawnDistance: 20
   enemySpeed: 3
   difficultyPerSecond: 0.02
   maxDifficultyScale: 5
+  maxDamageScale: 2.5
+  bossMaxDamageScale: 1.5
+  stuckSeconds: 3
+  stuckDistance: 3
+  ghostSeconds: 2
   pollutionDifficulty: 1
   moderateFrom: 30
   highFrom: 60
@@ -27205,7 +27232,15 @@ MonoBehaviour:
   ambushCount: 40
   ambushTriggerDistance: 14
   ambushRing: {x: 6, y: 13}
+  exitAppears: 0
+  exitPrefab: {fileID: 0}
+  exitLabel: manhole
+  exitDistance: 20
+  exitEnterSeconds: 3
+  exitAmbushDistance: 5
+  exitAmbushCount: 30
   testStartInVoid: 0
+  testSurviveAlmostOver: 0
   testStartAtAltar: 0
   testJimDefeated: 0
   testPlayEnding: 0
@@ -32322,8 +32357,8 @@ MonoBehaviour:
   holdSeconds: 5
   holdLift: 2.5
   grabClipSeconds: 2.8
-  holdViewBack: 9
-  holdViewUp: 1.5
+  holdViewFrom: {x: -37.6, y: 18.75, z: 44.8}
+  holdViewLook: {x: 0.9, y: 8.7, z: -1.1}
   grabAtHeight: 1
   grabRight: 0
   grabMaxTilt: 50
@@ -42487,7 +42522,7 @@ Transform:
   m_GameObject: {fileID: 1906762768}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 9, y: 19.11, z: 140.4}
+  m_LocalPosition: {x: -68.5, y: 19.11, z: 104.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -43120,7 +43155,7 @@ MonoBehaviour:
   minDistance: 4
   maxDistance: 12
   maxCrystals: 10
-  shareOfNextLevel: 0.15
+  crystalXp: 10
   clearance: 0.5
 --- !u!4 &1949267377
 Transform:
@@ -44740,12 +44775,18 @@ MonoBehaviour:
   modelTilt: {x: 0, y: 0, z: 0}
   spin: 3
   flyHeight: 1
+  whirrVolume: 0.3
   trailColor: {r: 0.45, g: 0.9, b: 0.3, a: 0.7}
   trailWidth: 0.5
   damageMultiplier: 1
   rangeMultiplier: 1
   cooldownMultiplier: 1
   speedMultiplier: 1
+  rehitMultiplier: 1
+  rootSeconds: 0
+  healOnCatch: 0
+  slowFactor: 1
+  slowSeconds: 3
 --- !u!114 &1996200001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46845,13 +46886,13 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1234574704666873627, guid: 838932a500876dc4ba3da073d8a87f78,
         type: 3}
-      propertyPath: m_IsActive
-      value: 0
+      propertyPath: m_Name
+      value: TrashMudEnemy
       objectReference: {fileID: 0}
     - target: {fileID: 1234574704666873627, guid: 838932a500876dc4ba3da073d8a87f78,
         type: 3}
-      propertyPath: m_Name
-      value: TrashMudEnemy
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2768715259437020826, guid: 838932a500876dc4ba3da073d8a87f78,
         type: 3}
@@ -46968,13 +47009,13 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7139276418091416186, guid: 83b4773f62a54ac9a5cb113091b3efbc,
         type: 3}
-      propertyPath: m_IsActive
-      value: 0
+      propertyPath: m_Name
+      value: CanPopperEnemy
       objectReference: {fileID: 0}
     - target: {fileID: 7139276418091416186, guid: 83b4773f62a54ac9a5cb113091b3efbc,
         type: 3}
-      propertyPath: m_Name
-      value: CanPopperEnemy
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -47041,13 +47082,13 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4768681487261891140, guid: ba994cf7a7f24c1fbb05b38e2677bce7,
         type: 3}
-      propertyPath: m_IsActive
-      value: 0
+      propertyPath: m_Name
+      value: FumeSpiritEnemy
       objectReference: {fileID: 0}
     - target: {fileID: 4768681487261891140, guid: ba994cf7a7f24c1fbb05b38e2677bce7,
         type: 3}
-      propertyPath: m_Name
-      value: FumeSpiritEnemy
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -47064,13 +47105,13 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2083676808452202251, guid: 6179a867d61e443fb00a260269220777,
         type: 3}
-      propertyPath: m_IsActive
-      value: 0
+      propertyPath: m_Name
+      value: BoulderRusherEnemy
       objectReference: {fileID: 0}
     - target: {fileID: 2083676808452202251, guid: 6179a867d61e443fb00a260269220777,
         type: 3}
-      propertyPath: m_Name
-      value: BoulderRusherEnemy
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8844661932470669231, guid: 6179a867d61e443fb00a260269220777,
         type: 3}
@@ -47376,13 +47417,13 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2462491118071194633, guid: a3a95e91de5cd2f47a94460878a7a002,
         type: 3}
-      propertyPath: m_IsActive
-      value: 0
+      propertyPath: m_Name
+      value: RockMudEnemy
       objectReference: {fileID: 0}
     - target: {fileID: 2462491118071194633, guid: a3a95e91de5cd2f47a94460878a7a002,
         type: 3}
-      propertyPath: m_Name
-      value: RockMudEnemy
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5965756444612348238, guid: a3a95e91de5cd2f47a94460878a7a002,
         type: 3}
@@ -47449,13 +47490,13 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5352756032848403614, guid: 494b9a186bf10b44bbbd8a8670eafca2,
         type: 3}
-      propertyPath: m_IsActive
-      value: 0
+      propertyPath: m_Name
+      value: ToxicCloudEnemy
       objectReference: {fileID: 0}
     - target: {fileID: 5352756032848403614, guid: 494b9a186bf10b44bbbd8a8670eafca2,
         type: 3}
-      propertyPath: m_Name
-      value: ToxicCloudEnemy
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9030897835237037798, guid: 494b9a186bf10b44bbbd8a8670eafca2,
         type: 3}
@@ -47847,13 +47888,13 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 757894547466727414, guid: 2567afffd1ce4768a63fa97a9bc29243,
         type: 3}
-      propertyPath: m_IsActive
-      value: 0
+      propertyPath: m_Name
+      value: SludgeSpitterEnemy
       objectReference: {fileID: 0}
     - target: {fileID: 757894547466727414, guid: 2567afffd1ce4768a63fa97a9bc29243,
         type: 3}
-      propertyPath: m_Name
-      value: SludgeSpitterEnemy
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3455819975485108713, guid: 2567afffd1ce4768a63fa97a9bc29243,
         type: 3}
