@@ -347,7 +347,35 @@ public class SkillUpgradeUI : MonoBehaviour
 
     /// Every skill in the game, with what it does. (Also read in the
     /// Editor, outside Play, to list the skills in the Skill test box.)
+    [Header("Pollution of the cards")]
+    [Tooltip("Every card's pollution, as written in the skill list, is multiplied by this when it raises a meter...")]
+    public float pollutionRiseScale = 3f;
+    [Tooltip("...and by this when it lowers one. (The cards show the multiplied numbers.)")]
+    public float pollutionDropScale = 2f;
+
     private void BuildSkills()
+    {
+        BuildSkillList();
+
+        // The cards' pollution, scaled (each list once, even if two cards share it).
+        var seen = new HashSet<PollutionChange[]>();
+        foreach (SkillOption skill in allSkills)
+        {
+            ScalePollution(skill.pollution, seen);
+            ScalePollution(skill.maxPollution, seen);
+            if (skill.branches != null)
+                foreach (SkillBranch branch in skill.branches) ScalePollution(branch.pollution, seen);
+        }
+    }
+
+    private void ScalePollution(PollutionChange[] list, HashSet<PollutionChange[]> seen)
+    {
+        if (list == null || list.Length == 0 || !seen.Add(list)) return;
+        for (int i = 0; i < list.Length; i++)
+            list[i].amount *= list[i].amount > 0f ? pollutionRiseScale : pollutionDropScale;
+    }
+
+    private void BuildSkillList()
     {
         allSkills = new SkillOption[]
         {

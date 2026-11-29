@@ -27210,10 +27210,10 @@ MonoBehaviour:
     waterStart: 20
     wasteStart: 20
     soilStart: 20
-    airDrift: 0.12
-    waterDrift: 0.1
-    wasteDrift: 0.14
-    soilDrift: 0.11
+    airDrift: 0.06
+    waterDrift: 0.06
+    wasteDrift: 0.06
+    soilDrift: 0.06
     warningLevel: 70
     criticalLevel: 100
     bossPollutionDrop: 50

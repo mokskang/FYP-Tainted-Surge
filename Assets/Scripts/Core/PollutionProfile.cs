@@ -12,15 +12,15 @@ public class PollutionProfile
 {
     [Header("Starting values (0-100)")]
     [Range(0f, 100f)] public float airStart = 25f;
-    [Range(0f, 100f)] public float waterStart = 20f;
-    [Range(0f, 100f)] public float wasteStart = 30f;
-    [Range(0f, 100f)] public float soilStart = 22f;
+    [Range(0f, 100f)] public float waterStart = 25f;
+    [Range(0f, 100f)] public float wasteStart = 25f;
+    [Range(0f, 100f)] public float soilStart = 25f;
 
     [Header("Natural rise per second")]
-    public float airDrift = 0.20f;
-    public float waterDrift = 0.16f;
-    public float wasteDrift = 0.26f;
-    public float soilDrift = 0.18f;
+    public float airDrift = 0.10f;
+    public float waterDrift = 0.10f;
+    public float wasteDrift = 0.10f;
+    public float soilDrift = 0.10f;
 
     [Header("Thresholds")]
     [Tooltip("From here the HUD warns: the label turns orange and the screen edges start to pulse red (report: 'Severe' starts at 70).")]
