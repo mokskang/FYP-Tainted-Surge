@@ -10,16 +10,16 @@ using UnityEngine.UI;
 public static class SettingsPanel
 {
     public const string ControlsText =
-        "W A S D - move          Q / E - turn the view\n" +
-        "Mouse - aim          SPACE - activate an altar\n" +
-        "ESC - pause          TAB - Codex";
+        "W A S D - move     |     Q / E - turn the view\n" +
+        "Mouse - aim     |     SPACE - activate an altar\n" +
+        "ESC - pause     |     TAB - Codex";
 
     /// Opens the page on 'canvas'; onClose runs when Back is pressed.
     public static GameObject Open(Transform canvas, System.Action onClose = null, MenuBuilder.Style style = null)
     {
         style = style ?? MenuBuilder.DefaultStyle;
         RectTransform box;
-        GameObject root = MenuBuilder.Box(canvas, new Vector2(420f, 424f), out box, style);
+        GameObject root = MenuBuilder.Box(canvas, new Vector2(420f, 352f), out box, style);
         root.name = "SettingsPage";
 
         TMP_Text title = MenuBuilder.Label(box, "SETTINGS", 24f, TextAlignmentOptions.Center, style);
@@ -50,11 +50,11 @@ public static class SettingsPanel
             return (RectTransform)b.transform;
         });
 
-        TMP_Text head = MenuBuilder.Label(box, "Controls", 14f, TextAlignmentOptions.Left, style);
+        TMP_Text head = MenuBuilder.Label(box, "CONTROLS", 14f, TextAlignmentOptions.Center, style);
         head.color = style.accent;
-        HudBuilder.Pin(head.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y - 4f), new Vector2(370f, 20f));
-        TMP_Text controls = MenuBuilder.Label(box, ControlsText, 12f, TextAlignmentOptions.TopLeft, style);
-        HudBuilder.Pin(controls.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y - 26f), new Vector2(370f, 60f));
+        HudBuilder.Pin(head.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y - 6f), new Vector2(370f, 20f));
+        TMP_Text controls = MenuBuilder.Label(box, ControlsText, 12f, TextAlignmentOptions.Top, style);
+        HudBuilder.Pin(controls.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y - 30f), new Vector2(370f, 60f));
 
         Button back = MenuBuilder.Button(box, "Back", () => { Object.Destroy(root); if (onClose != null) onClose(); }, new Vector2(140f, 36f), style);
         back.gameObject.name = "Back";
