@@ -6,7 +6,8 @@ using UnityEngine.UI;
 
 /// The cheat screen, for showing the game: F3 (Fn + F3 on a laptop) asks for the password - DOI, typed on the
 /// keyboard - and from then on, until the game is closed, F3 opens and closes the screen:
-///   - god mode, damage x10, a level-up, full health, every enemy dead, every item, the pollution cleared,
+///   - god mode, damage x10, a level-up, full health, every enemy dead, every item, the pollution cleared or
+///     any one meter pushed up,
 ///     the level won (its result screen at once), Level 1's clock run to its end (the manhole appears), the
 ///     ending played, and a jump to any level or to the menu;
 ///   - every skill of the character being played, straight to Lv 5 at a click - and, for a skill with branches,
@@ -16,6 +17,7 @@ public class CheatMode : MonoBehaviour
 {
     private const string Password = "DOI";
     private const KeyCode OpenKey = KeyCode.F3;
+    private const float PollutionStep = 25f;
 
     private static readonly Color PanelColor = new Color(0.03f, 0.05f, 0.06f, 0.94f);
     private static readonly Color ButtonColor = new Color(0.16f, 0.22f, 0.25f, 1f);
@@ -165,6 +167,20 @@ public class CheatMode : MonoBehaviour
         MakeButton(panel.transform, "Win this level", x, y, w, h, () => { if (LevelManager.Instance != null) LevelManager.Instance.CheatWin(); }); y += step;
         MakeButton(panel.transform, "Level 1: to the manhole", x, y, w, h, SurviveAlmostOver); y += step;
         MakeButton(panel.transform, "Play the ending", x, y, w, h, PlayEnding); y += step + 6f;
+
+        // A meter pushed up at a click (to bring its boss on without waiting): what the keys 1-4 used to do.
+        MakeLabel(panel.transform, "POLLUTION +" + Mathf.RoundToInt(PollutionStep), 8f, Gold, x, y, w, 12f); y += 14f;
+        var types = (PollutionType[])System.Enum.GetValues(typeof(PollutionType));
+        float each = (w - 3f * (types.Length - 1)) / types.Length;
+        for (int i = 0; i < types.Length; i++)
+        {
+            PollutionType type = types[i];
+            TMP_Text meterText;
+            MakeButton(panel.transform, type.ToString(), x + i * (each + 3f), y, each, h,
+                       () => { if (PollutionManager.Instance != null) PollutionManager.Instance.Add(type, PollutionStep); }, out meterText);
+            meterText.color = Color.Lerp(PollutionPalette.ColorOf(type), Color.white, 0.35f);
+        }
+        y += step + 6f;
 
         MakeLabel(panel.transform, "GO TO", 8f, Gold, x, y, w, 12f); y += 14f;
         string[] scenes = { "Stage1-City", "Stage2-Sewer", "Stage3-Forest", "Stage4-Source" };

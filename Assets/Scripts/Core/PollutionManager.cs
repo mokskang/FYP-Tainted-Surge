@@ -160,8 +160,6 @@ public class PollutionManager : MonoBehaviour
 
     private void Update()
     {
-        HandleDebugKeys();
-
         if (paused) return;
         if (playerHealth != null && playerHealth.IsDead) return;
 
@@ -379,19 +377,4 @@ public class PollutionManager : MonoBehaviour
                  new Color(0.45f, 0.9f, 0.5f));
     }
 
-    // ---------- testing aid ----------
-
-    /// Editor / development builds only: 1-4 add 15 to Air / Water / Waste /
-    /// Soil, Shift+1-4 subtract 15. Handy for reaching the boss without
-    /// waiting for the meters to drift up.
-    private void HandleDebugKeys()
-    {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        float step = Input.GetKey(KeyCode.LeftShift) ? -15f : 15f;
-        if (Input.GetKeyDown(KeyCode.Alpha1)) Add(PollutionType.Air, step);
-        if (Input.GetKeyDown(KeyCode.Alpha2)) Add(PollutionType.Water, step);
-        if (Input.GetKeyDown(KeyCode.Alpha3)) Add(PollutionType.Waste, step);
-        if (Input.GetKeyDown(KeyCode.Alpha4)) Add(PollutionType.Soil, step);
-#endif
-    }
 }
