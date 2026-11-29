@@ -73,6 +73,32 @@ public class GlowCursor : MonoBehaviour
         return image;
     }
 
+    private static Texture2D blank;
+
+    /// The system's own pointer is given an empty picture as well as being hidden: where it is shown regardless (the
+    /// Editor shows it after Esc; a window that has just got the mouse back), there is still nothing to see of it.
+    public static void BlankSystemPointer()
+    {
+        if (blank == null)
+        {
+            blank = new Texture2D(32, 32, TextureFormat.RGBA32, false);
+            blank.SetPixels32(new Color32[32 * 32]);
+            blank.Apply();
+            blank.hideFlags = HideFlags.HideAndDontSave;
+        }
+        Cursor.SetCursor(blank, Vector2.zero, CursorMode.Auto);
+    }
+
+    private void OnEnable()
+    {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnScene;
+        BlankSystemPointer();
+    }
+
+    private void OnScene(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode) { BlankSystemPointer(); }
+
+    private void OnApplicationFocus(bool focused) { if (focused) BlankSystemPointer(); }
+
     private void LateUpdate()
     {
         Cursor.visible = false;
@@ -117,6 +143,8 @@ public class GlowCursor : MonoBehaviour
 
     private void OnDisable()
     {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnScene;
+        Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
         Cursor.visible = true;
     }
 }

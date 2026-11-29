@@ -12,6 +12,8 @@ public class CursorSetter : MonoBehaviour
 
     private void Start()
     {
+        // The game draws its own pointer (GlowCursor): the system's stays empty, so that it never shows beside it.
+        if (FindObjectOfType<GlowCursor>() != null) { GlowCursor.BlankSystemPointer(); return; }
         Cursor.SetCursor(cursorTexture, hotspot, mode);
     }
 }
