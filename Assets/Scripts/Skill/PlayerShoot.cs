@@ -4,6 +4,8 @@ using UnityEngine;
 public class PlayerShoot : MonoBehaviour
 {
     public float fireRate = 2f; // shots per second
+    [Tooltip("The gun only aims and fires at enemies within this many metres (to the edge of their body, along the ground). 0 = however far.")]
+    public float aimRange = 25f;
     public float bulletSpeed = 12f;
     public float bulletLife = 3f;
     public float bulletDamage = 10f;
@@ -182,10 +184,10 @@ public class PlayerShoot : MonoBehaviour
         float best = float.MaxValue;
         foreach (var e in EnemyChase.Tagged())
         {
-            float d = (e.transform.position - transform.position).sqrMagnitude;
+            if (!InReach(e, out float d)) continue;
             if (d < best) { best = d; nearest = e; }
         }
-        if (nearest == null) return;
+        if (nearest == null) return;   // nothing in reach: the gun stays as it points
 
         // A big swing turns at maxAimSpeed; the last stretch eases in.
         Quaternion target = FlatLookAt(gunPivot.position, nearest.transform.position);
@@ -214,17 +216,32 @@ public class PlayerShoot : MonoBehaviour
         return dir.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(dir, Vector3.up) : Quaternion.identity;
     }
 
+    /// The nearest 'count' enemies the gun can reach, nearest first.
     private List<Transform> FindNearestEnemies(int count)
     {
-        var enemies = new List<GameObject>(EnemyChase.Tagged());
-        enemies.Sort((a, b) =>
-            (a.transform.position - transform.position).sqrMagnitude
-            .CompareTo((b.transform.position - transform.position).sqrMagnitude));
+        var inReach = new List<KeyValuePair<float, Transform>>();
+        foreach (var e in EnemyChase.Tagged())
+            if (InReach(e, out float d)) inReach.Add(new KeyValuePair<float, Transform>(d, e.transform));
+        inReach.Sort((a, b) => a.Key.CompareTo(b.Key));
 
         var result = new List<Transform>();
-        for (int i = 0; i < Mathf.Min(count, enemies.Count); i++)
-            result.Add(enemies[i].transform);
+        for (int i = 0; i < Mathf.Min(count, inReach.Count); i++)
+            result.Add(inReach[i].Value);
         return result;
+    }
+
+    /// Can the gun aim at 'enemy'? 'distance' is how far it is along the ground. The reach is measured to the
+    /// edge of its body, so something big counts from where it begins, not from its middle.
+    private bool InReach(GameObject enemy, out float distance)
+    {
+        Vector3 to = enemy.transform.position - transform.position;
+        to.y = 0f;
+        distance = to.magnitude;
+        if (aimRange <= 0f) return true;
+
+        var chase = enemy.GetComponent<EnemyChase>();
+        if (chase == null) return distance <= aimRange;
+        return chase.reachableFromAnywhere || distance - chase.bodyRadius <= aimRange;
     }
 
     private void Shoot(Vector3 targetPos)

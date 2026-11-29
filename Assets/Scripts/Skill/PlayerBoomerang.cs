@@ -14,14 +14,14 @@ public class PlayerBoomerang : MonoBehaviour
     [Tooltip("Seconds between catching it and throwing it again.")]
     public float throwInterval = 0.5f;
     [Tooltip("Seconds from the throw to the catch.")]
-    public float flightSeconds = 1.7f;
+    public float flightSeconds = 1.545f;
     [Tooltip("How far out it goes, in metres.")]
     public float range = 15f;
     [Tooltip("How many are in the air at once (thrown evenly spread).")]
     public int count = 1;
 
     [Header("Hit")]
-    public float damage = 14f;
+    public float damage = 30f;
     [Tooltip("How near (metres) it has to pass an enemy's body to hit it.")]
     public float hitRadius = 1.1f;
     [Tooltip("Seconds before the same sapling can hit the same enemy again.")]

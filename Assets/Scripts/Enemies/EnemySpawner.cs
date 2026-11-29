@@ -69,6 +69,10 @@ public class EnemySpawner : MonoBehaviour
     // doesn't spiral into an unplayable bullet-hell.
     public float difficultyPerSecond = 0.02f;
     public float maxDifficultyScale = 5f;
+    [Tooltip("Enemies' touch damage stops growing at this many times what it starts as (their health goes on growing to Max Difficulty Scale).")]
+    public float maxDamageScale = 2.5f;
+    [Tooltip("The same for a pollution boss's damage.")]
+    public float bossMaxDamageScale = 1.5f;
 
     // How strongly pollution feeds back into the fight (spawn rate, enemy
     // health/damage, elite chance). 0 switches the effect off, 1 is the
@@ -184,7 +188,7 @@ public class EnemySpawner : MonoBehaviour
         eliteTypes = new EliteType[]
         {
             new EliteType { name = "Boulder Rusher", kind = EliteKind.BoulderRusher, pollutionType = PollutionType.Soil,  hpMult = 4f,   speedMult = 0.9f, damageMult = 2f,   scale = 1.6f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Soil), Color.white, 0.3f) },
-            new EliteType { name = "Can Popper",     kind = EliteKind.CanPopper,     pollutionType = PollutionType.Waste, hpMult = 0.4f, speedMult = 4f,   damageMult = 0.8f, scale = 0.5f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Waste), Color.white, 0.3f), packSize = 5, packInterval = 3f },
+            new EliteType { name = "Can Popper",     kind = EliteKind.CanPopper,     pollutionType = PollutionType.Waste, hpMult = 0.2f, speedMult = 4f,   damageMult = 0.8f, scale = 0.5f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Waste), Color.white, 0.3f), packSize = 5, packInterval = 3f },
             new EliteType { name = "Sludge Spitter", kind = EliteKind.SludgeSpitter, pollutionType = PollutionType.Water, hpMult = 2.5f, speedMult = 0.8f, damageMult = 1.5f, scale = 1.3f, color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Water), Color.white, 0.3f) },
             new EliteType { name = "Fume Spirit",    kind = EliteKind.FumeSpirit,    pollutionType = PollutionType.Air,   hpMult = 1.5f, speedMult = 1.3f, damageMult = 1.2f, scale = 1f,   color = Color.Lerp(PollutionPalette.ColorOf(PollutionType.Air), Color.white, 0.3f), flying = true },
         };
@@ -579,7 +583,7 @@ public class EnemySpawner : MonoBehaviour
         float baseDamage = chase.contactDamage;
 
         float hp = chase.maxHp * t.hpMult * difficulty * pollutionScale;
-        float damage = baseDamage * t.damageMult * difficulty * pollutionScale;
+        float damage = baseDamage * t.damageMult * Mathf.Min(difficulty, maxDamageScale) * pollutionScale;
         float speed = enemySpeed * t.speedMult * Mathf.Min(difficulty, 2f);
         float xp = chase.xpValue * t.hpMult; // tankier enemies are worth more
 
@@ -604,7 +608,7 @@ public class EnemySpawner : MonoBehaviour
             float absorbed = Mathf.Min(absorbedHp * bossAbsorbFraction, baseBossHp * bossAbsorbCap);
             hp = baseBossHp + absorbed;
 
-            damage = baseDamage * 2f * t.damageMult * Mathf.Min(difficulty, 3f);
+            damage = baseDamage * 2f * t.damageMult * Mathf.Min(difficulty, bossMaxDamageScale);
             speed = enemySpeed * t.speedMult * 0.8f;
             xp = BossXp + 2f * absorbedCount;
 

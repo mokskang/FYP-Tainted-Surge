@@ -53,6 +53,10 @@ public class EnemyChase : MonoBehaviour
     public PollutionType family;
     public bool HasFamily;
 
+    /// Set for something so big that its middle is far off while it looms right over the player (the hand):
+    /// a weapon with a reach of its own aims at it all the same.
+    [HideInInspector] public bool reachableFromAnywhere;
+
     // The player's stats: damage bonuses against this enemy, and Glue Trap's slow.
     private PlayerStats playerStats;
 

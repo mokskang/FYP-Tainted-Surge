@@ -33838,7 +33838,7 @@ MonoBehaviour:
     attackVfx: {fileID: 0}
   - name: Can Popper
     pollutionType: 2
-    hpMult: 0.4
+    hpMult: 0.2
     speedMult: 4
     damageMult: 0.8
     scale: 1
@@ -84530,10 +84530,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   throwInterval: 0.5
-  flightSeconds: 1.7
+  flightSeconds: 1.545
   range: 15
   count: 1
-  damage: 14
+  damage: 30
   hitRadius: 1.1
   rehitSeconds: 0.45
   knockback: 1

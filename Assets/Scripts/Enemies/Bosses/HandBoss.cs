@@ -320,6 +320,7 @@ public class HandBoss : EliteMover
         chase.contactDamage = 0f;
         chase.xpValue = 0f;   // no experience for the last blow: a level-up card would freeze the game over the scene that follows
         chase.bodyRadius = bodyRadius;
+        chase.reachableFromAnywhere = true;   // (what shots strike is the wrist, a long way behind the palm that is over the player)
         chase.knockbackForce = 0f;
         chase.knockbackDuration = 0f;
         chase.onKilled += OnKilled;
