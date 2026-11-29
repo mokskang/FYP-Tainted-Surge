@@ -857,7 +857,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 group = "Flamethrower",
                 available = FlamethrowerOn,
                 maxOnly = true,
-                pollution = new[] { Air(1f), Soil(1f) },        // x3: +3 and +3
+                pollution = new[] { Air(2f / 3f), Soil(2f / 3f), Water(2f / 3f) },   // x3: +2, +2 and +2
                 apply = () => { var f = Flamethrower(); if (f != null) f.burnFraction += 0.5f; },
                 maxBonus = "Overheat Detonation: enemies the fire kills blow up in a dust blast, dealing 50% damage to the others nearby.",
                 maxPollution = new[] { Air(4f / 3f), Soil(4f / 3f), Waste(4f / 3f) },   // x3: +4, +4 and +4
