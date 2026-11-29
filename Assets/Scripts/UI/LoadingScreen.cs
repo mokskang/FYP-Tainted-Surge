@@ -39,7 +39,7 @@ public class LoadingScreen : MonoBehaviour
         Begin().StartCoroutine(Begin_(null, buildIndex));
     }
 
-    private const float OpeningSeconds = 1.6f;
+    private const float OpeningSeconds = 3.0f;
 
     /// When the game is started, the menu comes up from behind the same screen - without a tip under the bar,
     /// since nobody has played yet. (Only when the game starts on the menu: a level played straight from the
