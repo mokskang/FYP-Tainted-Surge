@@ -7616,13 +7616,13 @@ MonoBehaviour:
   tickInterval: 1.2
   baseDamage: 20
   damagePerLevel: 4
-  baseRadius: 4
+  baseRadius: 6
   radiusPerLevel: 0.4
   zoneMaterial: {fileID: 2100000, guid: 292306930b800b347809b60f2c0774ce, type: 2}
   vfxPrefab: {fileID: 6777044345727039488, guid: e48d1f2921556fe43a37b92f408d5dc7,
     type: 3}
   vfxRadius: 4.5
-  spawnRange: 15
+  spawnRange: 25
   minSpawnDistance: 10
   vfxLift: 0.1
   fogVfxPrefab: {fileID: 6777044345727039488, guid: 532fd6d147f84d35a3145b643be94bff,

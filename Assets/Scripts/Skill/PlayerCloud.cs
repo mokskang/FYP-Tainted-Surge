@@ -5,7 +5,7 @@ using UnityEngine;
 /// and hurt enemies inside them for cloudDuration. The level sets how many
 /// (cloudsByLevel: 1 / 1 / 2 / 2 / 3) - the levels that add no cloud add damage
 /// instead - and there are never more than that many at once: a new drop
-/// fades out the oldest. Clouds of one drop keep cloudSpacing apart. Lv 5 branches (set by
+/// fades out the oldest. Clouds of one drop keep cloudSpacing - cloudSpacingMax apart. Lv 5 branches (set by
 /// SkillUpgradeUI) change how the clouds work.
 public class PlayerCloud : MonoBehaviour
 {
@@ -19,9 +19,10 @@ public class PlayerCloud : MonoBehaviour
     public int[] cloudsByLevel = { 1, 1, 2, 2, 3 };
     [Tooltip("A level that adds no cloud adds this share of the base damage instead (0.2 = +20%).")]
     public float damageStep = 0.2f;
-    [Tooltip("Clouds of one drop settle at least this far from each other, in metres.")]
-    public float cloudSpacing = 15f;
-    public float baseRadius = 4f;
+    [Tooltip("Clouds of one drop settle at least this far from each other, in metres: picked anew for every drop, between these two.")]
+    public float cloudSpacing = 25f;
+    public float cloudSpacingMax = 35f;
+    public float baseRadius = 6f;
     public float radiusPerLevel = 0.4f;
 
     public Material zoneMaterial;
@@ -29,7 +30,7 @@ public class PlayerCloud : MonoBehaviour
     [Tooltip("Cloud radius the effect prefab was built for (its Shape radius); it is scaled to fit every other size.")]
     public float vfxRadius = 4.5f;
     [Tooltip("Clouds settle anywhere around the player from Min Spawn Distance out to this far (metres), not on the player.")]
-    public float spawnRange = 12f;
+    public float spawnRange = 25f;
     public float minSpawnDistance = 2f;
     [Tooltip("Raises the effect a little above the ground, so low bubbles aren't hidden by uneven tiles.")]
     public float vfxLift = 0.1f;
@@ -57,6 +58,7 @@ public class PlayerCloud : MonoBehaviour
     private float timer;
     private int cloudsFaded;
     private readonly List<CorrosiveCloud> clouds = new List<CorrosiveCloud>();
+    private float spacing;   // this drop's
     private readonly List<Vector2> dropped = new List<Vector2>();   // where this drop's clouds went (from the player)
 
     private int CloudsAt(int lv)
@@ -91,6 +93,7 @@ public class PlayerCloud : MonoBehaviour
         // Clouds already fading out no longer count.
         clouds.RemoveAll(c => c == null || c.IsGone);
         dropped.Clear();
+        spacing = Random.Range(cloudSpacing, Mathf.Max(cloudSpacing, cloudSpacingMax));
         for (int i = 0; i < MaxClouds; i++) DropCloud();
 
         // Never more than MaxClouds at once: the oldest give way.
@@ -128,7 +131,7 @@ public class PlayerCloud : MonoBehaviour
                 float nearest = float.MaxValue;
                 foreach (Vector2 other in dropped) nearest = Mathf.Min(nearest, Vector2.Distance(spot, other));
                 if (nearest > best) { best = nearest; offset = spot; }
-                if (nearest >= cloudSpacing) break;
+                if (nearest >= spacing) break;
             }
             dropped.Add(offset);
         }
