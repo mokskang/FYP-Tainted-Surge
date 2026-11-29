@@ -37,6 +37,8 @@ public class PollutionSource : EliteMover
     [Header("When purified")]
     [Tooltip("How much its pollution meter drops.")]
     public float pollutionDrop = 10f;
+    [Tooltip("Health the player gets back.")]
+    public float healAmount = 20f;
 
     /// Every source still polluted in the scene.
     public static readonly List<PollutionSource> All = new List<PollutionSource>();
@@ -83,6 +85,18 @@ public class PollutionSource : EliteMover
         chase.family = type;
         chase.HasFamily = true;
         chase.onKilled += OnPurified;
+
+        // Something for a bullet to touch (bullets hit colliders; everything else goes by distance and Body Radius):
+        // a ball of the body's size, a trigger so that nobody bumps into it, its middle at the height shots fly at.
+        if (GetComponent<Collider>() == null)
+        {
+            Vector3 size = transform.lossyScale;
+            float widest = Mathf.Max(0.0001f, Mathf.Max(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z)));
+            var ball = gameObject.AddComponent<SphereCollider>();
+            ball.isTrigger = true;
+            ball.radius = Mathf.Max(0.5f, bodyRadius) / widest;
+            ball.center = Vector3.up * (1f / Mathf.Max(0.0001f, Mathf.Abs(size.y)));
+        }
     }
 
     /// Stands still (EnemyChase asks every frame) and sends out enemies.
@@ -136,11 +150,19 @@ public class PollutionSource : EliteMover
         }
         if (purifiedVfx != null) VfxSpawner.Spawn(purifiedVfx, home, Quaternion.identity);
 
+        if (healAmount > 0f)
+        {
+            var p = GameObject.FindGameObjectWithTag("Player");
+            var health = p != null ? p.GetComponent<PlayerHealth>() : null;
+            if (health != null) health.Heal(healAmount);
+        }
+
         var pollution = PollutionManager.Instance;
         if (pollution != null)
         {
             pollution.Add(type, -pollutionDrop);
-            pollution.Announce("SOURCE PURIFIED (" + Purified + "/" + Total + ") - " + type + " pollution -" + pollutionDrop,
+            pollution.Announce("SOURCE PURIFIED (" + Purified + "/" + Total + ") - " + type + " pollution -" + pollutionDrop
+                               + (healAmount > 0f ? "  -  +" + Mathf.RoundToInt(healAmount) + " HP" : ""),
                                new Color(0.55f, 1f, 0.75f));
         }
     }
