@@ -36,6 +36,13 @@ public class EnemyChase : MonoBehaviour
     public bool flying;
     public float repathInterval = 0.3f;
 
+    // Unsticking (set by EnemySpawner): a walker that has moved less than stuckDistance in stuckSeconds, while it
+    // was trying to get to the player, goes straight at them for ghostSeconds - through walls and off the walkable
+    // ground - and finds its way again from wherever that took it. stuckSeconds 0 = never.
+    public float stuckSeconds = 3f;
+    public float stuckDistance = 3f;
+    public float ghostSeconds = 2f;
+
     /// Called once when this enemy's HP runs out (before it is destroyed).
     /// The pollution boss uses it to trigger its "defeated" payoff.
     public System.Action onKilled;
@@ -96,6 +103,14 @@ public class EnemyChase : MonoBehaviour
     private int cornerIndex;
     private float repathTimer = -1f;
     private Vector3 frameStart;               // where it stood when this frame began
+
+    private const float StuckWatchFrom = 2f;  // metres beyond its reach of the player: nearer than that it isn't stuck, it is there
+    private Vector3 stuckWalked;              // its own steps added up over this spell of watching (a knockback isn't one)
+    private float stuckTime, stuckCouldWalk;  // how long that spell has run, and how far its speed would have taken it
+    private float ghostTimer;
+
+    /// Going straight through whatever is in the way just now (it was stuck).
+    public bool Ghosting => ghostTimer > 0f;
 
     /// 0-1 health fraction (reads full until Start has run, so a freshly
     /// spawned boss doesn't flash an empty bar for a frame).
@@ -217,6 +232,12 @@ public class EnemyChase : MonoBehaviour
             if (slowTimer <= 0f) slowMultiplier = 1f;
         }
 
+        if (ghostTimer > 0f)
+        {
+            ghostTimer -= Time.deltaTime;
+            if (ghostTimer <= 0f) repathTimer = 0f;   // back to finding its way, from here
+        }
+
         if (knockbackTimer > 0f)
         {
             knockbackTimer -= Time.deltaTime;
@@ -265,9 +286,11 @@ public class EnemyChase : MonoBehaviour
         }
         moveDir += ComputeSeparation();
 
+        Vector3 before = transform.position;
         if (moveDir.sqrMagnitude > 0.0001f)
             transform.position += moveDir.normalized * moveSpeed * slowMultiplier * GlueSlow * Time.deltaTime;
         StayOnNavMesh();
+        WatchForStuck(dist, transform.position - before);
 
         TryContactHit(dist);
     }
@@ -306,7 +329,7 @@ public class EnemyChase : MonoBehaviour
     /// for fliers, with no NavMesh, or with no route.
     private Vector3 NextWaypoint()
     {
-        if (flying) return target.position;
+        if (flying || ghostTimer > 0f) return target.position;
 
         repathTimer -= Time.deltaTime;
         if (repathTimer <= 0f)
@@ -320,6 +343,28 @@ public class EnemyChase : MonoBehaviour
         while (cornerIndex < cornerCount - 1 && FlatDistance(transform.position, corners[cornerIndex]) < CornerReached)
             cornerIndex++;
         return corners[cornerIndex];
+    }
+
+    /// Has it got anywhere lately? Counted only while it is walking after the player and still some way off:
+    /// its own steps are added up, and every stuckSeconds of that the sum is looked at. Steps that came to
+    /// almost nothing (it is pinned on an edge of the walkable ground, or a route it cannot follow sends it
+    /// back and forth) let it through everything for ghostSeconds. Being knocked back doesn't count against
+    /// it, and a slowed one is judged by what its speed allowed: being slow isn't being stuck.
+    private void WatchForStuck(float distanceToPlayer, Vector3 step)
+    {
+        if (flying || stuckSeconds <= 0f || moveSpeed <= 0f || ghostTimer > 0f) return;
+        if (distanceToPlayer <= contactRange + StuckWatchFrom) { stuckTime = 0f; return; }
+
+        if (stuckTime <= 0f) { stuckWalked = Vector3.zero; stuckCouldWalk = 0f; }
+        step.y = 0f;
+        stuckWalked += step;
+        stuckTime += Time.deltaTime;
+        stuckCouldWalk += moveSpeed * slowMultiplier * GlueSlow * Time.deltaTime;
+        if (stuckTime < stuckSeconds) return;
+
+        if (stuckWalked.magnitude < Mathf.Min(stuckDistance, stuckCouldWalk * 0.5f))
+            ghostTimer = ghostSeconds;
+        stuckTime = 0f;
     }
 
     private void FindRoute()
@@ -341,7 +386,7 @@ public class EnemyChase : MonoBehaviour
     /// Only sideways: its height stays its own.
     private void StayOnNavMesh()
     {
-        if (flying) return;
+        if (flying || ghostTimer > 0f) return;
 
         // First: whatever moved it this frame (its own steps, the crowd
         // pushing, a knockback, a pull) may not carry it across an edge of

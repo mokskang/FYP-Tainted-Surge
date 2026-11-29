@@ -44628,7 +44628,7 @@ MonoBehaviour:
     splitInto: 0
     deathVfx: {fileID: 5664025590340595064, guid: 6c49f56300027434da8ea39a7b73b19b,
       type: 3}
-    flying: 0
+    flying: 1
     trailVfx: {fileID: 8852380287587554198, guid: 451f3409f77a40c1bc91a1e9566b6d13,
       type: 3}
     mudPatchVfx: {fileID: 0}

@@ -74,6 +74,13 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("The same for a pollution boss's damage.")]
     public float bossMaxDamageScale = 1.5f;
 
+    [Tooltip("A walking enemy that has moved less than Stuck Distance in this many seconds, while trying to get to the player, counts as stuck. 0 = never.")]
+    public float stuckSeconds = 3f;
+    [Tooltip("Metres. (A slowed enemy is judged by half of what its speed allowed, if that is less.)")]
+    public float stuckDistance = 3f;
+    [Tooltip("A stuck enemy goes straight at the player for this long, through walls and off the walkable ground, then finds its way again.")]
+    public float ghostSeconds = 2f;
+
     // How strongly pollution feeds back into the fight (spawn rate, enemy
     // health/damage, elite chance). 0 switches the effect off, 1 is the
     // report's numbers, higher is harsher.
@@ -578,6 +585,9 @@ public class EnemySpawner : MonoBehaviour
 
         var chase = enemy.AddComponent<EnemyChase>();
         chase.flying = t.flying;
+        chase.stuckSeconds = stuckSeconds;
+        chase.stuckDistance = stuckDistance;
+        chase.ghostSeconds = ghostSeconds;
         chase.family = t.pollutionType;
         chase.HasFamily = true;
         float baseDamage = chase.contactDamage;
