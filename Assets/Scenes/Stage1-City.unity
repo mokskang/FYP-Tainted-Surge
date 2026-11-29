@@ -13240,6 +13240,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   fireRate: 2
+  aimRange: 25
   bulletSpeed: 30
   bulletLife: 3
   bulletDamage: 18
@@ -29585,94 +29586,6 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
---- !u!1001 &816701746
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
-        type: 3}
-      propertyPath: m_LocalScale.x
-      value: 50
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
-        type: 3}
-      propertyPath: m_LocalScale.y
-      value: 48
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
-        type: 3}
-      propertyPath: m_LocalScale.z
-      value: 48
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
-        type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 79.86
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
-        type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 12.97
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
-        type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 42.67
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
-        type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.68999517
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
-        type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0.7218003
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
-        type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0.04613018
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
-        type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0.027981365
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: -87.033
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: -153.295
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 147.285
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
-        type: 3}
-      propertyPath: m_ConstrainProportionsScale
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb,
-        type: 3}
-      propertyPath: m_Name
-      value: GAGABody
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 6bc7286a5f5edd1489f8cf1f4a6138eb, type: 3}
 --- !u!114 &819660032
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36558,6 +36471,7 @@ MonoBehaviour:
   repathInterval: 0.3
   family: 0
   HasFamily: 0
+  reachableFromAnywhere: 0
 --- !u!135 &967878774
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -44565,12 +44479,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 379315888}
+  startDelay: 3
   spawnInterval: 2
   minSpawnInterval: 0.5
   spawnDistance: 60
-  enemySpeed: 6
+  enemySpeed: 5
   difficultyPerSecond: 0.02
   maxDifficultyScale: 5
+  maxDamageScale: 2.5
+  bossMaxDamageScale: 1.5
   pollutionDifficulty: 1
   moderateFrom: 30
   highFrom: 60
@@ -74939,7 +74856,7 @@ MonoBehaviour:
   minDistance: 10
   maxDistance: 15
   maxCrystals: 10
-  shareOfNextLevel: 0.15
+  crystalXp: 10
   clearance: 0.5
 --- !u!4 &1949267377
 Transform:
@@ -90694,7 +90611,6 @@ SceneRoots:
   - {fileID: 1500085531}
   - {fileID: 1104551796}
   - {fileID: 992244060}
-  - {fileID: 816701746}
   - {fileID: 938085127}
   - {fileID: 1118734268}
   - {fileID: 1393570088}
