@@ -104,8 +104,22 @@ public class SunkenCrack : MonoBehaviour
         public Vector3 a, b, inside;
     }
 
+    private readonly List<GameObject> pieces = new List<GameObject>();   // the floor, the walls, the mask, the glow
+    private MeshRenderer flatModel;                                     // the model's own renderer, switched off while it is sunk
+
+    /// It is sunk right now (its floor, walls and hole are built).
+    public bool Built { get; private set; }
+
     private void Start()
     {
+        Build();
+    }
+
+    /// Builds the sunk look. Play does this by itself; outside Play it can be asked for (a picture of the level
+    /// taken in the Editor) and taken down again with TakeDown - what it builds then is never saved in the scene.
+    public void Build()
+    {
+        if (Built) return;
         var filter = GetComponentInChildren<MeshFilter>();
         var rend = filter != null ? filter.GetComponent<MeshRenderer>() : null;
         if (filter == null || rend == null || filter.sharedMesh == null || maskMaterial == null) return;
@@ -145,6 +159,8 @@ public class SunkenCrack : MonoBehaviour
         // The hole: the model's own shape, drawing nothing.
         Child("CrackMask", model, mesh, maskMaterial);
         rend.enabled = false;
+        flatModel = rend;
+        Built = true;
 
         // The light: on the ground round the edge, and rising from it.
         if (glowMaterial != null && glowStrength > 0f)
@@ -189,12 +205,34 @@ public class SunkenCrack : MonoBehaviour
     private void OnDestroy()
     {
         foreach (Object o in made)
-            if (o != null) Destroy(o);
+            if (o != null) Remove(o);
+    }
+
+    /// Back to the flat model, as it is in the Editor.
+    public void TakeDown()
+    {
+        if (!Built) return;
+        foreach (GameObject part in pieces) if (part != null) Remove(part);
+        pieces.Clear();
+        foreach (Object o in made) if (o != null) Remove(o);
+        made.Clear();
+        glow = null;
+        floorLook = null;
+        if (flatModel != null) flatModel.enabled = true;
+        flatModel = null;
+        Built = false;
+    }
+
+    private static void Remove(Object o)
+    {
+        if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
     }
 
     private GameObject Child(string childName, Transform parent, Mesh mesh, Material material)
     {
         var go = new GameObject(childName);
+        if (!Application.isPlaying) go.hideFlags = HideFlags.HideAndDontSave;   // (built for a picture in the Editor: not the scene's)
+        pieces.Add(go);
         go.transform.SetParent(parent, false);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var r = go.AddComponent<MeshRenderer>();

@@ -9,7 +9,8 @@ using UnityEngine.SceneManagement;
 ///   Save Level Cover From Scene View   what the Scene window is looking at, drawn the way the game draws it (no
 ///                                      gizmos, no grid, no UI) - frame the shot in the Scene window, then use this.
 ///                                      Works without pressing Play. The forest's trees are shown withered; the
-///                                      player and the pools on the ground (oil slicks, toxic puddles) are left out.
+///                                      player and the pools on the ground (oil slicks, toxic puddles) are left out;
+///                                      cracks and rivers are sunk into the ground as they are in play.
 ///   Save Level Cover (F10)             while playing: what the game view shows, without the HUD (StageCoverShot).
 public static class StageCoverTool
 {
@@ -46,6 +47,15 @@ public static class StageCoverTool
         foreach (ToxicPuddle pool in Object.FindObjectsOfType<ToxicPuddle>()) hidden.Add(pool.gameObject);
         hidden.RemoveAll(g => g == null || !g.activeSelf);
         foreach (GameObject g in hidden) g.SetActive(false);
+
+        // Cracks and rivers sunk into the ground, as they are in play (built for the shot, taken down after it).
+        var sunk = new List<SunkenCrack>();
+        foreach (SunkenCrack crack in Object.FindObjectsOfType<SunkenCrack>())
+        {
+            if (crack.Built || !crack.isActiveAndEnabled) continue;
+            crack.Build();
+            if (crack.Built) sunk.Add(crack);
+        }
 
         // A camera of the game's kind standing where the Scene window's eye is.
         var go = new GameObject("CoverCamera") { hideFlags = HideFlags.HideAndDontSave };
@@ -88,6 +98,7 @@ public static class StageCoverTool
         Object.DestroyImmediate(target);
         foreach (var pair in changed) if (pair.Key != null) pair.Key.SetActive(pair.Value);
         foreach (GameObject g in hidden) if (g != null) g.SetActive(true);
+        foreach (SunkenCrack crack in sunk) if (crack != null) crack.TakeDown();
 
         string folder = Path.Combine(Application.dataPath, "Resources/Covers");
         Directory.CreateDirectory(folder);
