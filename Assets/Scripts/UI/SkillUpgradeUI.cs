@@ -810,10 +810,10 @@ public class SkillUpgradeUI : MonoBehaviour
                 group = "Flamethrower",
                 available = FlamethrowerOn,
                 maxOnly = true,
-                pollution = new[] { Air(3) },
+                pollution = new[] { Air(2f) },                 // x Pollution Rise Scale (3): the card says +6
                 apply = () => { var f = Flamethrower(); if (f != null) f.damageMultiplier += 0.3f; },
                 maxBonus = "High-Pressure Butane: the flame becomes a straight jet. Width -33%, spray time -20%, damage +200%.",
-                maxPollution = new[] { Air(5) },
+                maxPollution = new[] { Air(10f / 3f) },      // x3: +10
                 applyMax = () =>
                 {
                     var f = Flamethrower();
@@ -831,10 +831,10 @@ public class SkillUpgradeUI : MonoBehaviour
                 group = "Flamethrower",
                 available = FlamethrowerOn,
                 maxOnly = true,
-                pollution = new[] { Air(3) },
+                pollution = new[] { Air(2f) },                 // x Pollution Rise Scale (3): the card says +6
                 apply = () => { var f = Flamethrower(); if (f != null) { f.lengthMultiplier += 0.1f; f.widthMultiplier += 0.1f; } },
                 maxBonus = "Don't Play with Fire!: two small flames spray beside the main one, a third as long and as wide.",
-                maxPollution = new[] { Air(5) },
+                maxPollution = new[] { Air(10f / 3f) },      // x3: +10
                 applyMax = () => { var f = Flamethrower(); if (f != null) f.sideFlames = true; }
             },
             new SkillOption {
@@ -844,10 +844,10 @@ public class SkillUpgradeUI : MonoBehaviour
                 group = "Flamethrower",
                 available = FlamethrowerOn,
                 maxOnly = true,
-                pollution = new[] { Air(2), Waste(1) },
+                pollution = new[] { Air(4f / 3f), Water(1f) },   // x3: +4 and +3
                 apply = () => { var f = Flamethrower(); if (f != null) { f.cooldownMultiplier *= 0.8f; f.durationMultiplier += 0.2f; } },
                 maxBonus = "Flame damage keeps climbing while it sprays, up to +50% after 3 s.",
-                maxPollution = new[] { Air(3), Waste(2), Soil(1) },
+                maxPollution = new[] { Air(2f), Water(2f) },   // x3: +6 and +6
                 applyMax = () => { var f = Flamethrower(); if (f != null) { f.rampBonus = 0.5f; f.rampSeconds = 3f; } }
             },
             new SkillOption {
@@ -857,10 +857,10 @@ public class SkillUpgradeUI : MonoBehaviour
                 group = "Flamethrower",
                 available = FlamethrowerOn,
                 maxOnly = true,
-                pollution = new[] { Air(2), Soil(2) },
+                pollution = new[] { Air(1f), Soil(1f) },        // x3: +3 and +3
                 apply = () => { var f = Flamethrower(); if (f != null) f.burnFraction += 0.5f; },
                 maxBonus = "Overheat Detonation: enemies the fire kills blow up in a dust blast, dealing 50% damage to the others nearby.",
-                maxPollution = new[] { Air(2), Soil(2), Waste(2) },
+                maxPollution = new[] { Air(4f / 3f), Soil(4f / 3f), Waste(4f / 3f) },   // x3: +4, +4 and +4
                 applyMax = () => { var f = Flamethrower(); if (f != null) f.blastFraction = 0.5f; }
             },
             // ---- Sapling Boomerang (the third character's weapon): all Sustainable; any two
