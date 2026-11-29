@@ -70,7 +70,9 @@ public class PlayerHealth : MonoBehaviour
     public void ApplyMaxHpBonus(float amount)
     {
         maxHp = Mathf.Max(1f, maxHp + amount);
-        hp = Mathf.Clamp(hp + amount, 1f, maxHp);
+        // More: the health they have goes up with it. Less (Adrenaline): only the most they can have comes down -
+        // the health they have is left alone unless it no longer fits (taking it too could kill a wounded player).
+        hp = amount >= 0f ? Mathf.Clamp(hp + amount, 1f, maxHp) : Mathf.Min(hp, maxHp);
     }
 
     /// A level-up: Robust Lv 5 heals.
