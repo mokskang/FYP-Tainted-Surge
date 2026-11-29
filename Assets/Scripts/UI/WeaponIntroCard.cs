@@ -82,7 +82,22 @@ public class WeaponIntroCard : MonoBehaviour
         yield return new WaitForSecondsRealtime(0.15f);
         Time.timeScale = 0f;
 
-        Canvas canvas = HudBuilder.CreateCanvas(go.transform, "WeaponIntro", 70);
+        var skills = FindObjectOfType<SkillUpgradeUI>(true);
+        yield return Present(go.transform, (string.IsNullOrEmpty(owner) ? "YOUR" : owner.ToUpper() + "'S") + " COMPANION WEAPON",
+                             skills != null ? skills.IconFor(weapon.name) : null, weapon.name, weapon.line, weapon.note, weapon.color, "CLICK TO BEGIN");
+
+        self.holding = false;
+        Waiting = false;
+        Time.timeScale = 1f;
+        Destroy(go);
+    }
+
+    /// The card itself, in the middle of the screen over a dimmed game, until it is clicked away (or Space / Enter):
+    /// a heading, a picture with a soft light behind it, a name in 'color', what it does, a line in italics, and
+    /// the hint at the bottom. The weapons' cards and the items' (ItemRewardCard) are both this.
+    public static IEnumerator Present(Transform parent, string heading, Sprite picture, string title, string line, string note, Color color, string hintWords)
+    {
+        Canvas canvas = HudBuilder.CreateCanvas(parent, "Card", 70);
         var group = canvas.gameObject.AddComponent<CanvasGroup>();
         group.alpha = 0f;
         Image dim = HudBuilder.CreateImage("Dim", canvas.transform, new Color(0f, 0f, 0f, 0.6f));
@@ -92,20 +107,18 @@ public class WeaponIntroCard : MonoBehaviour
         card.sprite = FlatCardArt.Panel;
         card.type = Image.Type.Sliced;
         HudBuilder.Pin(card.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(330f, 300f));
-        Image edge = HudBuilder.CreateImage("Edge", card.transform, new Color(weapon.color.r, weapon.color.g, weapon.color.b, 0.75f));
+        Image edge = HudBuilder.CreateImage("Edge", card.transform, new Color(color.r, color.g, color.b, 0.75f));
         edge.sprite = FlatCardArt.Outline;
         edge.type = Image.Type.Sliced;
         HudBuilder.Stretch(edge.rectTransform, 0f, 0f, 0f, 0f);
 
-        TMP_Text heading = Line(card.transform, (string.IsNullOrEmpty(owner) ? "YOUR" : owner.ToUpper() + "'S") + " COMPANION WEAPON", 11f, new Color(1f, 1f, 1f, 0.6f), -18f, 16f);
-        heading.characterSpacing = 6f;
+        TMP_Text top = Line(card.transform, heading, 11f, new Color(1f, 1f, 1f, 0.6f), -18f, 16f);
+        top.characterSpacing = 6f;
 
         // Its picture, with a soft light behind it.
-        Image light = HudBuilder.CreateImage("Light", card.transform, new Color(weapon.color.r, weapon.color.g, weapon.color.b, 0.35f));
+        Image light = HudBuilder.CreateImage("Light", card.transform, new Color(color.r, color.g, color.b, 0.35f));
         light.sprite = FlatCardArt.Glow;
         HudBuilder.Pin(light.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -100f), new Vector2(190f, 190f));
-        var skills = FindObjectOfType<SkillUpgradeUI>(true);
-        Sprite picture = skills != null ? skills.IconFor(weapon.name) : null;
         RectTransform icon = null;
         if (picture != null)
         {
@@ -116,13 +129,13 @@ public class WeaponIntroCard : MonoBehaviour
             HudBuilder.Pin(icon, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -100f), new Vector2(104f, 104f));
         }
 
-        TMP_Text name = Line(card.transform, weapon.name.ToUpper(), 20f, weapon.color, -172f, 26f);
+        TMP_Text name = Line(card.transform, title.ToUpper(), 20f, color, -172f, 26f);
         name.fontStyle = FontStyles.Bold;
-        Line(card.transform, weapon.line, 11.5f, Color.white, -200f, 34f);
-        // (what its owner has to say about it)
-        TMP_Text note = Line(card.transform, weapon.note, 11f, Color.Lerp(weapon.color, Color.white, 0.45f), -238f, 26f);
-        note.fontStyle = FontStyles.Italic;
-        TMP_Text hint = Line(card.transform, "CLICK TO BEGIN", 9.5f, new Color(1f, 0.9f, 0.4f), -274f, 14f);
+        Line(card.transform, line, 11.5f, Color.white, -200f, 34f);
+        // (a last line in italics: what the weapon's bearer says of it, what an item costs)
+        TMP_Text said = Line(card.transform, note, 11f, Color.Lerp(color, Color.white, 0.45f), -238f, 26f);
+        said.fontStyle = FontStyles.Italic;
+        TMP_Text hint = Line(card.transform, hintWords, 9.5f, new Color(1f, 0.9f, 0.4f), -274f, 14f);
         hint.characterSpacing = 8f;
 
         foreach (Graphic g in canvas.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
@@ -154,11 +167,7 @@ public class WeaponIntroCard : MonoBehaviour
             }
             yield return null;
         }
-
-        self.holding = false;
-        Waiting = false;
-        Time.timeScale = 1f;
-        Destroy(go);
+        Destroy(canvas.gameObject);
     }
 
     /// A line of text across the card, 'top' below its top edge.
