@@ -28,7 +28,7 @@ public class PlayerCloud : MonoBehaviour
     public GameObject vfxPrefab;
     [Tooltip("Cloud radius the effect prefab was built for (its Shape radius); it is scaled to fit every other size.")]
     public float vfxRadius = 4.5f;
-    [Tooltip("Clouds settle anywhere around the player from Min Spawn Distance out to this far (metres), not on the player. The merged Corrosion Fog stays on the player.")]
+    [Tooltip("Clouds settle anywhere around the player from Min Spawn Distance out to this far (metres), not on the player.")]
     public float spawnRange = 12f;
     public float minSpawnDistance = 2f;
     [Tooltip("Raises the effect a little above the ground, so low bubbles aren't hidden by uneven tiles.")]
@@ -117,7 +117,6 @@ public class PlayerCloud : MonoBehaviour
         // Anywhere around the player (evenly over the ring between
         // minSpawnDistance and spawnRange), not on top of them.
         Vector2 offset = Vector2.zero;
-        if (!merged)
         {
             // ... and cloudSpacing from the other clouds of this drop: of a few tries, the first far enough from
             // them all - or, with no room left, the one furthest from them.

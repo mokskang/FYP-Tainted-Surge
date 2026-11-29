@@ -561,10 +561,10 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Corrosion Fog",
-                        description = "All clouds merge into one, 3x the size.",
+                        description = "All clouds merge into one: 1.5x the size, 1.5x the damage.",
                         category = Category.Fast,
                         pollution = new[] { Air(4) },
-                        apply = () => { if (playerCloud != null) { playerCloud.merged = true; playerCloud.radiusMultiplier = 3f; } }
+                        apply = () => { if (playerCloud != null) { playerCloud.merged = true; playerCloud.radiusMultiplier = 1.5f; playerCloud.damageMultiplier = 1.5f; } }
                     },
                     new SkillBranch {
                         branchName = "Miasma Zone",
