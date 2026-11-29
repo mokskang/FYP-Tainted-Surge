@@ -369,10 +369,16 @@ public class EnemyChase : MonoBehaviour
         if (flying || ghostTimer > 0f) return target.position;
 
         repathTimer -= Time.deltaTime;
-        if (repathTimer <= 0f)
+        // (only so many routes are worked out in one frame, over all enemies: the rest wait for the next)
+        if (repathTimer <= 0f && RouteAllowed())
         {
-            // The first one is staggered so a wave doesn't all plan on the same frame.
-            repathTimer = repathInterval * (cornerCount == 0 && path == null ? Random.Range(0.2f, 1f) : 1f);
+            // The first one is staggered so a wave doesn't all plan on the same frame. After that, the further
+            // away the player is the longer a route stays good (they can't have gone far, next to the way there):
+            // an enemy 100 m off plans again five times less often than one within 20 m. A route across the whole
+            // map is the costly one to work out, and a level can have a hundred enemies on their way.
+            if (cornerCount == 0 && path == null) repathTimer = repathInterval * Random.Range(0.2f, 1f);
+            else repathTimer = repathInterval * Mathf.Clamp(FlatDistance(transform.position, target.position) / RouteNear, 1f, RouteSlowest)
+                               * Random.Range(0.85f, 1.15f);
             FindRoute();
         }
 
@@ -466,6 +472,19 @@ public class EnemyChase : MonoBehaviour
         if (stuckWalked.magnitude < Mathf.Min(stuckDistance, stuckCouldWalk * 0.5f))
             ghostTimer = ghostSeconds;
         stuckTime = 0f;
+    }
+
+    private const float RouteNear = 20f;      // metres: within this, a route is worked out every repathInterval
+    private const float RouteSlowest = 8f;    // ...and never less often than every repathInterval x this
+    private const int RoutesAFrame = 6;
+    private static int routesFrame = -1, routesDone;
+
+    private static bool RouteAllowed()
+    {
+        if (routesFrame != Time.frameCount) { routesFrame = Time.frameCount; routesDone = 0; }
+        if (routesDone >= RoutesAFrame) return false;
+        routesDone++;
+        return true;
     }
 
     private void FindRoute()
