@@ -96,6 +96,8 @@ public class PlayerRain : MonoBehaviour
     public float burnSeconds = 3f;
     // Sulfur Rain: its rain doesn't slow.
     public bool noSlow;
+    // Sulfur Rain: its own look (the yellow-green cloud and rain) - whatever else the branch does or no longer does.
+    public bool sulfur;
     // Cloud Seeding: more clouds in every wave.
     public int extraClouds;
     // Blessed Rain: all of the player's damage +blessingBonus, and every
@@ -190,10 +192,10 @@ public class PlayerRain : MonoBehaviour
             model.transform.localPosition = Vector3.zero;
 
             Color fadeColor = cloudFadeColor, circle = ringColor;
-            if (burnFraction > 0f) { TintCloud(model, sulfurCloudTint, sulfurCloudShadow); fadeColor = Color.Lerp(sulfurCloudTint, sulfurCloudShadow, 0.5f); circle = sulfurCloudShadow; }
+            if (sulfur) { TintCloud(model, sulfurCloudTint, sulfurCloudShadow); fadeColor = Color.Lerp(sulfurCloudTint, sulfurCloudShadow, 0.5f); circle = sulfurCloudShadow; }
             else if (blessingBonus > 0f) { TintCloud(model, blessedCloudTint, blessedCloudShadow); fadeColor = Color.Lerp(blessedCloudTint, blessedCloudShadow, 0.5f); circle = blessedCloudShadow; }
 
-            GameObject rainPrefab = burnFraction > 0f && sulfurRainVfxPrefab != null ? sulfurRainVfxPrefab
+            GameObject rainPrefab = sulfur && sulfurRainVfxPrefab != null ? sulfurRainVfxPrefab
                                   : blessingBonus > 0f && blessedRainVfxPrefab != null ? blessedRainVfxPrefab
                                   : rainVfxPrefab;
             if (rainPrefab != null)

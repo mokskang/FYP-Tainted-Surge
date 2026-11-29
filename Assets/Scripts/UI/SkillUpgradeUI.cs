@@ -752,7 +752,7 @@ public class SkillUpgradeUI : MonoBehaviour
                         description = "Rain damage x3, but it no longer slows.",
                         category = Category.Fast,
                         pollution = new[] { Air(3), Water(3) },
-                        apply = () => { var r = Rain(); if (r != null) { r.damageMultiplier = 3f; r.noSlow = true; } }
+                        apply = () => { var r = Rain(); if (r != null) { r.damageMultiplier = 3f; r.noSlow = true; r.sulfur = true; } }
                     },
                     new SkillBranch {
                         branchName = "Cloud Seeding",
