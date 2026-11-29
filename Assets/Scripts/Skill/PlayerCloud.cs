@@ -2,9 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// Corrosive Cloud: every dropInterval, toxic clouds settle near the player
-/// and hurt enemies inside them for cloudDuration. Each level adds a cloud
-/// (Lv 3 = 3 clouds each drop) and there are never more than that many at
-/// once: a new drop fades out the oldest. Lv 5 branches (set by
+/// and hurt enemies inside them for cloudDuration. The level sets how many
+/// (cloudsByLevel: 1 / 1 / 2 / 2 / 3) - the levels that add no cloud add damage
+/// instead - and there are never more than that many at once: a new drop
+/// fades out the oldest. Clouds of one drop keep cloudSpacing apart. Lv 5 branches (set by
 /// SkillUpgradeUI) change how the clouds work.
 public class PlayerCloud : MonoBehaviour
 {
@@ -13,9 +14,14 @@ public class PlayerCloud : MonoBehaviour
     public float cloudDuration = 4f;
     public float tickInterval = 1.2f;
 
-    public float baseDamage = 12f;
-    public float damagePerLevel = 4f;
-    public float baseRadius = 4.5f;
+    public float baseDamage = 20f;
+    [Tooltip("Clouds in a drop at level 1, 2, 3... (a level past the end uses the last).")]
+    public int[] cloudsByLevel = { 1, 1, 2, 2, 3 };
+    [Tooltip("A level that adds no cloud adds this share of the base damage instead (0.2 = +20%).")]
+    public float damageStep = 0.2f;
+    [Tooltip("Clouds of one drop settle at least this far from each other, in metres.")]
+    public float cloudSpacing = 12f;
+    public float baseRadius = 10f;
     public float radiusPerLevel = 0.4f;
 
     public Material zoneMaterial;
@@ -51,10 +57,28 @@ public class PlayerCloud : MonoBehaviour
     private float timer;
     private int cloudsFaded;
     private readonly List<CorrosiveCloud> clouds = new List<CorrosiveCloud>();
+    private readonly List<Vector2> dropped = new List<Vector2>();   // where this drop's clouds went (from the player)
 
-    public int MaxClouds => merged ? 1 : level + extraClouds;
+    private int CloudsAt(int lv)
+    {
+        if (cloudsByLevel == null || cloudsByLevel.Length == 0) return Mathf.Max(1, lv);
+        return Mathf.Max(1, cloudsByLevel[Mathf.Clamp(lv - 1, 0, cloudsByLevel.Length - 1)]);
+    }
+
+    /// How many levels so far added damage instead of a cloud.
+    private int DamageSteps
+    {
+        get
+        {
+            int steps = 0;
+            for (int lv = 2; lv <= level; lv++) if (CloudsAt(lv) == CloudsAt(lv - 1)) steps++;
+            return steps;
+        }
+    }
+
+    public int MaxClouds => merged ? 1 : CloudsAt(level) + extraClouds;
     public float Radius => (baseRadius + (level - 1) * radiusPerLevel) * radiusMultiplier * PlayerStats.AreaOf(this);
-    public float Damage => (baseDamage + (level - 1) * damagePerLevel) * damageMultiplier;
+    public float Damage => baseDamage * (1f + damageStep * DamageSteps) * damageMultiplier;
 
     private void Update()
     {
@@ -66,6 +90,7 @@ public class PlayerCloud : MonoBehaviour
 
         // Clouds already fading out no longer count.
         clouds.RemoveAll(c => c == null || c.IsGone);
+        dropped.Clear();
         for (int i = 0; i < MaxClouds; i++) DropCloud();
 
         // Never more than MaxClouds at once: the oldest give way.
@@ -91,7 +116,23 @@ public class PlayerCloud : MonoBehaviour
 
         // Anywhere around the player (evenly over the ring between
         // minSpawnDistance and spawnRange), not on top of them.
-        Vector2 offset = merged ? Vector2.zero : RandomInRing(minSpawnDistance, Mathf.Max(minSpawnDistance, spawnRange) * PlayerStats.AreaOf(this));
+        Vector2 offset = Vector2.zero;
+        if (!merged)
+        {
+            // ... and cloudSpacing from the other clouds of this drop: of a few tries, the first far enough from
+            // them all - or, with no room left, the one furthest from them.
+            float outer = Mathf.Max(minSpawnDistance, spawnRange) * PlayerStats.AreaOf(this);
+            float best = -1f;
+            for (int tries = 0; tries < 24; tries++)
+            {
+                Vector2 spot = RandomInRing(minSpawnDistance, outer);
+                float nearest = float.MaxValue;
+                foreach (Vector2 other in dropped) nearest = Mathf.Min(nearest, Vector2.Distance(spot, other));
+                if (nearest > best) { best = nearest; offset = spot; }
+                if (nearest >= cloudSpacing) break;
+            }
+            dropped.Add(offset);
+        }
         Vector3 pos = new Vector3(transform.position.x + offset.x, 0f, transform.position.z + offset.y);
         pos.y = CorrosiveCloud.GroundY(pos, r, PlayerMove.FeetY(transform));
 

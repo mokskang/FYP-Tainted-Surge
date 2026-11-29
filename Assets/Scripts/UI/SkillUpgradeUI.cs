@@ -521,7 +521,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Nuclear Blast",
-                        description = "One mine at a time, laid half as often, twice as big. Its blast does 5x damage over 5x the area and leaves radiation for 1.5 s.",
+                        description = "One mine at a time, laid half as often, twice as big. Its blast does 3x damage over 2x the area and leaves radiation for 1.5 s.",
                         category = Category.Fast,
                         pollution = new[] { Air(5), Soil(5) },
                         apply = () =>
@@ -530,17 +530,17 @@ public class SkillUpgradeUI : MonoBehaviour
                             playerMineDropper.mineCapChange = -2;
                             playerMineDropper.dropEveryMultiplier = 2f;
                             playerMineDropper.mineSizeMultiplier = 2f;
-                            playerMineDropper.blastDamageMultiplier = 5f;
-                            playerMineDropper.blastRadiusMultiplier = 5f;
+                            playerMineDropper.blastDamageMultiplier = 3f;
+                            playerMineDropper.blastRadiusMultiplier = 2f;
                             playerMineDropper.radiationSeconds = 1.5f;
                         }
                     },
                     new SkillBranch {
                         branchName = "Modified Mine",
-                        description = "Blast area x2.",
+                        description = "Blast area x1.3.",
                         category = Category.Neutral,
                         pollution = new[] { Soil(1), Waste(1), Air(1) },
-                        apply = () => { if (playerMineDropper != null) playerMineDropper.blastRadiusMultiplier = 2f; }
+                        apply = () => { if (playerMineDropper != null) playerMineDropper.blastRadiusMultiplier = 1.3f; }
                     },
                     new SkillBranch {
                         branchName = "Purifying Mine",
@@ -553,7 +553,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Corrosive Cloud",
-                description = "Every 3 s toxic clouds settle near you for 4 s, hurting enemies inside. +1 cloud, damage and size per level.",
+                description = "Every 3 s toxic clouds settle near you for 4 s, hurting enemies inside. Clouds by level: 1 / 1 / 2 / 2 / 3 - a level without a new cloud gives +20% damage. Bigger every level.",
                 category = Category.Fast,
                 pollution = new[] { Air(3), Soil(1) },
                 apply = () => { if (playerCloud != null) playerCloud.level += 1; },
@@ -561,10 +561,10 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Corrosion Fog",
-                        description = "All clouds merge into one: 3x the size, 3x the damage.",
+                        description = "All clouds merge into one, 3x the size.",
                         category = Category.Fast,
                         pollution = new[] { Air(4) },
-                        apply = () => { if (playerCloud != null) { playerCloud.merged = true; playerCloud.radiusMultiplier = 3f; playerCloud.damageMultiplier = 3f; } }
+                        apply = () => { if (playerCloud != null) { playerCloud.merged = true; playerCloud.radiusMultiplier = 3f; } }
                     },
                     new SkillBranch {
                         branchName = "Miasma Zone",
@@ -584,7 +584,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Vine Spirit",
-                description = "A glowing spirit floats above you and shoots spikes of light at the nearest enemy. Spike damage 5 (+2 per level), shots 20% faster every level.",
+                description = "A glowing spirit floats above you and shoots spikes of light at the nearest enemy. Spike damage 7 (+3 per level), shots 20% faster every level.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
                 apply = () => { if (playerVines != null) playerVines.level += 1; },

@@ -16,12 +16,12 @@ public class PlayerMineDropper : MonoBehaviour
     [Tooltip("A mine is only replaced once the player is this far from the newest one, in metres.")]
     public float replaceDistance = 2f;
 
-    public float baseDamage = 18f;
+    public float baseDamage = 32f;
     public float damagePerLevel = 6f;
-    public float baseRadius = 3f;
-    public float radiusPerLevel = 0.3f;
+    public float baseRadius = 7.5f;
+    public float radiusPerLevel = 0.4f;
     [Tooltip("How close (metres from an enemy's body) sets a mine off.")]
-    public float triggerRadius = 1.5f;
+    public float triggerRadius = 3f;
 
     public GameObject explosionVfxPrefab;
     [Tooltip("Nuclear Blast's explosion (the mushroom cloud), built for a blast of Nuclear Vfx Radius and scaled to the real one. Empty: the usual explosion.")]

@@ -7606,11 +7606,11 @@ MonoBehaviour:
   maxMines: 3
   replaceOldest: 1
   replaceDistance: 2
-  baseDamage: 18
+  baseDamage: 32
   damagePerLevel: 6
-  baseRadius: 6
+  baseRadius: 7.5
   radiusPerLevel: 0.4
-  triggerRadius: 1.5
+  triggerRadius: 3
   explosionVfxPrefab: {fileID: 6685354085814781517, guid: 0a735d9f77a2d614684f627aaad11f9a,
     type: 3}
   nuclearVfxPrefab: {fileID: 8852380287587554198, guid: 08f4307096fa448293dc094eb5776377,
@@ -7667,12 +7667,12 @@ MonoBehaviour:
   bobSpeed: 5
   podSpacing: 0.7
   rotSpeed: 1.2
-  fireInterval: 1.2
+  fireInterval: 0.96
   cooldownCutPerLevel: 0.2
-  baseDamage: 5
-  damagePerLevel: 2
-  range: 7
-  spikeSpeed: 10
+  baseDamage: 7
+  damagePerLevel: 3
+  range: 20
+  spikeSpeed: 15
   spikeSize: 0.3
   glowLook: 1
   glowColor: {r: 0.7, g: 2.6, b: 1, a: 1}
@@ -7719,9 +7719,9 @@ MonoBehaviour:
   dropInterval: 3
   cloudDuration: 4
   tickInterval: 1.2
-  baseDamage: 12
+  baseDamage: 20
   damagePerLevel: 4
-  baseRadius: 8
+  baseRadius: 10
   radiusPerLevel: 0.4
   zoneMaterial: {fileID: 2100000, guid: 292306930b800b347809b60f2c0774ce, type: 2}
   vfxPrefab: {fileID: 6777044345727039488, guid: e48d1f2921556fe43a37b92f408d5dc7,
