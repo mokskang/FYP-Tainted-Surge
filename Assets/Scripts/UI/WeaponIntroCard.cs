@@ -26,7 +26,7 @@ public class WeaponIntroCard : MonoBehaviour
         color = new Color(1f, 0.55f, 0.85f) };
     private static readonly Weapon Leaf = new Weapon {
         name = "Sapling Boomerang",
-        line = "Thrown out to its limit, then home from the side the pointer is on.",
+        line = "Thrown toward the pointer, then home from the side the pointer is on.",
         note = "\"Don't get hurt, please....\"",
         color = new Color(0.6f, 1f, 0.5f) };
 

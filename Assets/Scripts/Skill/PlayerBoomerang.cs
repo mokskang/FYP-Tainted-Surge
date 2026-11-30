@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// Sapling Boomerang (GAGA's own weapon): a sapling thrown out a random way, spinning, that comes back to
-/// the hand in a curve. It leaves the way it was thrown and comes home from the side the mouse pointer is
-/// on, so where the pointer is held decides the arc it sweeps. Every enemy it passes through is hurt, on
+/// Sapling Boomerang (GAGA's own weapon): a sapling thrown toward the mouse pointer, spinning, that comes back
+/// to the hand in a curve. It goes out straight the way the pointer was when it left and comes home from the
+/// side the pointer is on by then, so moving the pointer meanwhile decides the arc it sweeps. Several at once
+/// are spread evenly round the player from that first one. Every enemy it passes through is hurt, on
 /// the way out and again on the way back.
 ///
 /// It is on from the start for its character and has no level of its own. Turn the component off for a
@@ -17,7 +18,7 @@ public class PlayerBoomerang : MonoBehaviour
     public float flightSeconds = 1.545f;
     [Tooltip("How far out it goes, in metres.")]
     public float range = 15f;
-    [Tooltip("How many are in the air at once (thrown evenly spread).")]
+    [Tooltip("How many are in the air at once: the first toward the pointer, the others spread evenly round from it.")]
     public int count = 1;
 
     [Header("Hit")]
@@ -191,8 +192,12 @@ public class PlayerBoomerang : MonoBehaviour
 
     private void Throw()
     {
-        float first = Random.Range(0f, 360f);
+        // The first goes the way the pointer is; with several, the rest are spread evenly round from it (two: one
+        // ahead and one behind; three: a third of a turn apart...), each the mirror of the first about the player.
         Vector3 pullTo = PullPoint();
+        Vector3 aim = pullTo - Hand;
+        aim.y = 0f;
+        float first = aim.sqrMagnitude > 0.0001f ? Mathf.Atan2(aim.x, aim.z) * Mathf.Rad2Deg : transform.eulerAngles.y;
         int n = Mathf.Max(1, count);
         for (int i = 0; i < n; i++)
         {
