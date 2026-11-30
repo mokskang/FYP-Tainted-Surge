@@ -23,7 +23,7 @@ public static class StoryScript
     {
         "With the last of his power, JIM does what he once set out to do. It washes over the world.",
         "The air clears. The water runs. The soil breathes.",
-        "No one is left to thank you.",
+        "No one is left. But thank you.",
         "The world is clean anyway.",
     };
 

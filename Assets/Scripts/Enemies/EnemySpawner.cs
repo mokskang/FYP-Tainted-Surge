@@ -250,8 +250,31 @@ public class EnemySpawner : MonoBehaviour
 
     /// One regular enemy of 'family' at 'at' (a pollution source sends
     /// these out). Null when the field is full or no enemy type has that family.
+    // ---------- cheat mode ----------
+
+    /// Cheat mode: nothing comes by itself any more - not the usual enemies, not the packs, not what the pollution
+    /// sources or an ambush send - until it is switched off again. What the cheat screen asks for still comes.
+    [System.NonSerialized] public bool cheatHold;
+    private bool cheatSpawning;
+
+    /// Cheat mode: one enemy of 'family' at 'at' - the usual kind, or that meter's elite.
+    public EnemyChase CheatSpawn(PollutionType family, Vector3 at, bool elite)
+    {
+        cheatSpawning = true;
+        try
+        {
+            if (!elite) return SpawnAt(family, at);
+            if (eliteTypes != null)
+                foreach (EliteType e in eliteTypes)
+                    if (e != null && e.pollutionType == family) return SpawnElite(e, at);
+            return null;
+        }
+        finally { cheatSpawning = false; }
+    }
+
     public EnemyChase SpawnAt(PollutionType family, Vector3 at)
     {
+        if (cheatHold && !cheatSpawning) return null;
         if (player == null || enemyTypes == null) return null;
         if (EnemyChase.AliveCount >= Mathf.CeilToInt(maxEnemies * spawnRateMultiplier)) return null;
         foreach (EnemyType t in enemyTypes)
@@ -270,6 +293,7 @@ public class EnemySpawner : MonoBehaviour
     /// An ambush is made of these. Null when no enemy type has that family.
     public EnemyChase SpawnOutside(PollutionType family)
     {
+        if (cheatHold) return null;
         if (player == null || enemyTypes == null) return null;
         foreach (EnemyType t in enemyTypes)
             if (t != null && t.pollutionType == family) return Spawn(t, false, false, spawnDistance);
@@ -372,7 +396,7 @@ public class EnemySpawner : MonoBehaviour
         if (player == null) return;
 
         runTime += Time.deltaTime;
-        if (halted) return;
+        if (halted || cheatHold) return;
         if (runTime < startDelay) return;   // a breath at the start of the level: nothing comes yet
 
         // A pollution boss is the whole encounter: regular waves and elites

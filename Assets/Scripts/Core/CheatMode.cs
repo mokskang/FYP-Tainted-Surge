@@ -10,6 +10,8 @@ using UnityEngine.UI;
 ///     any one meter pushed up,
 ///     the level won (its result screen at once), Level 1's clock run to its end (the manhole appears), the
 ///     ending played, and a jump to any level or to the menu;
+///   - the map's own spawning stopped, and any enemy, elite or boss put in front of the player; altars that take
+///     5 seconds to repair;
 ///   - every skill of the character being played, straight to Lv 5 at a click - and, for a skill with branches,
 ///     Lv 5 with the branch clicked (what the Skill test box does in the Inspector).
 /// It makes itself when the game starts and lives through every scene; nothing has to be placed.
@@ -268,6 +270,58 @@ public class CheatMode : MonoBehaviour
             }
             y += 20f;
         }
+
+        // Enemies on request: the map's own spawning stopped, and any one of them put in front of the player.
+        y += 8f;
+        MakeLabel(skillArea, "ENEMIES  -  put one 8 m in front of the player", 8f, Gold, 0f, y, 584f, 12f);
+        y += 14f;
+        EnemySpawner spawner = FindObjectOfType<EnemySpawner>();
+        bool held = spawner != null && spawner.cheatHold;
+        TMP_Text holdText;
+        Button hold = MakeButton(skillArea, held ? "Spawning: STOPPED" : "Spawning: on", 0f, y, 128f, 17f,
+                                 () => { EnemySpawner s = FindObjectOfType<EnemySpawner>(); if (s != null) s.cheatHold = !s.cheatHold; }, out holdText);
+        Dress(hold, holdText, held, true);
+        MakeButton(skillArea, "Altars: 5 s to repair", 132f, y, 148f, 17f, () => { foreach (Altar altar in Altar.All) if (altar != null) altar.repairSeconds = 5f; });
+        y += 20f;
+        string[] kinds = { "Enemy", "Elite", "Boss" };
+        var families = (PollutionType[])System.Enum.GetValues(typeof(PollutionType));
+        for (int k = 0; k < kinds.Length; k++)
+        {
+            MakeLabel(skillArea, kinds[k], 8f, Color.white, 0f, y + 3f, 60f, 12f);
+            float each = (584f - 64f - 4f * (families.Length - 1)) / families.Length;
+            for (int i = 0; i < families.Length; i++)
+            {
+                PollutionType family = families[i];
+                int kind = k;
+                TMP_Text text;
+                MakeButton(skillArea, family.ToString(), 64f + i * (each + 4f), y, each, 17f, () => Summon(family, kind), out text);
+                text.color = Color.Lerp(PollutionPalette.ColorOf(family), Color.white, 0.35f);
+            }
+            y += 20f;
+        }
+    }
+
+    /// One enemy of 'family' in front of the player: 0 the usual kind, 1 its elite, 2 its boss (with its arena,
+    /// except in the level of waves, where bosses come without one).
+    private static void Summon(PollutionType family, int kind)
+    {
+        GameObject p = GameObject.FindGameObjectWithTag("Player");
+        if (p == null) return;
+        PlayerMove move = p.GetComponent<PlayerMove>();
+        Vector3 ahead = move != null && move.model != null ? move.model.forward : p.transform.forward;
+        ahead.y = 0f;
+        if (ahead.sqrMagnitude < 0.01f) ahead = Vector3.forward;
+        Vector3 at = p.transform.position + ahead.normalized * (kind == 2 ? 14f : 8f);
+
+        if (kind == 2)
+        {
+            PollutionManager pollution = PollutionManager.Instance;
+            if (pollution == null || !pollution.SummonBoss(family, WaveDirector.Instance == null)) return;
+            if (pollution.ActiveBoss != null) pollution.ActiveBoss.PlaceAt(at);
+            return;
+        }
+        EnemySpawner spawner = FindObjectOfType<EnemySpawner>();
+        if (spawner != null) spawner.CheatSpawn(family, at, kind == 1);
     }
 
     // ---------- what the buttons do ----------
