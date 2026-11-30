@@ -51,6 +51,12 @@ public class CheatMode : MonoBehaviour
 
     private bool Open { get { return canvas != null && canvas.gameObject.activeSelf; } }
 
+    private void OnEnable() { UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnScene; }
+    private void OnDisable() { UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnScene; }
+
+    // (another level: another player, with its weapon and skills on)
+    private void OnScene(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode) { silenced = null; }
+
     private void Update()
     {
         if (Input.GetKeyDown(OpenKey))
@@ -282,6 +288,11 @@ public class CheatMode : MonoBehaviour
                                  () => { EnemySpawner s = FindObjectOfType<EnemySpawner>(); if (s != null) s.cheatHold = !s.cheatHold; }, out holdText);
         Dress(hold, holdText, held, true);
         MakeButton(skillArea, "Altars: 5 s to repair", 132f, y, 148f, 17f, () => { foreach (Altar altar in Altar.All) if (altar != null) altar.repairSeconds = 5f; });
+        // The player's weapon and skills held (so that what is summoned isn't shot down before it has been looked at).
+        bool disarmed = silenced != null;
+        TMP_Text armsText;
+        Button arms = MakeButton(skillArea, disarmed ? "Weapon and skills: HELD" : "Weapon and skills: on", 284f, y, 160f, 17f, ToggleArms, out armsText);
+        Dress(arms, armsText, disarmed, true);
         y += 20f;
         string[] kinds = { "Enemy", "Elite", "Boss" };
         var families = (PollutionType[])System.Enum.GetValues(typeof(PollutionType));
@@ -299,6 +310,18 @@ public class CheatMode : MonoBehaviour
             }
             y += 20f;
         }
+    }
+
+    private List<MonoBehaviour> silenced;   // the player's weapon and skills switched off by the cheat screen (null: not held)
+
+    /// The player's weapon and every skill stop (and what is in the air goes) - or start again. A skill gained
+    /// while they are held works at once: hold them again to stop it too. A new level starts with them on.
+    private void ToggleArms()
+    {
+        if (silenced == null) { silenced = EndingSequence.SilencePlayer(); return; }
+        foreach (MonoBehaviour part in silenced)
+            if (part != null) part.enabled = true;
+        silenced = null;
     }
 
     /// One enemy of 'family' in front of the player: 0 the usual kind, 1 its elite, 2 its boss (with its arena,
