@@ -212,8 +212,10 @@ public class PlayerBoomerang : MonoBehaviour
         AudioManager.Play("AirBlades", 0.35f, 0.1f);
     }
 
-    /// Where it turns round: as far as it goes, straight out the way it was thrown.
-    private Vector3 FarPoint(Flight f) { return f.from + f.outDir * Range; }
+    /// Where it turns round: as far as it goes, straight out the way it was thrown - measured from where the player
+    /// is now, not from where they stood when they threw it: walking after it would otherwise eat up its reach
+    /// (and walking away from it stretch it).
+    private Vector3 FarPoint(Flight f) { return Hand + f.outDir * Range; }
 
     /// Its path: straight out to its limit, slowing as it gets there; and only then round toward the pointer and
     /// home to the hand from that side.
@@ -223,7 +225,7 @@ public class PlayerBoomerang : MonoBehaviour
         if (f.t <= 0.5f)
         {
             float u = f.t / 0.5f;
-            return Vector3.Lerp(f.from, far, 1f - (1f - u) * (1f - u));
+            return Vector3.Lerp(Hand, far, 1f - (1f - u) * (1f - u));
         }
         float v = (f.t - 0.5f) / 0.5f;
         float k = v * v * (0.6f + 0.4f * v);   // setting off slowly from where it stopped
