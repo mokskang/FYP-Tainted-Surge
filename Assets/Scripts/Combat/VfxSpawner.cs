@@ -36,6 +36,7 @@ public static class VfxSpawner
         }
 
         GameObject instance = Object.Instantiate(prefab, pos, rotation);
+        LightParticleMeshes.Lighten(instance);   // (puffs that are whole models: a light copy of the model, see there)
         var cleanup = instance.AddComponent<AutoDestroyVfx>();
         cleanup.maxLifetime = maxLifetime;
         cleanup.source = prefab;
