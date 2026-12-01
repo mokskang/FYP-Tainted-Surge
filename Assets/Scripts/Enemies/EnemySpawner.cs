@@ -108,6 +108,9 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("How many enemies come, x this (items lower it: Sample Tube 0.95 = 5% fewer). Stretches the time between spawns and the live-enemy cap alike.")]
     public float spawnRateMultiplier = 1f;
 
+    [Tooltip("Off: ordinary enemies and elites throw no shadow (bosses always do). Shadows cost two more drawings of every enemy.")]
+    public bool enemiesCastShadows;
+
     [Tooltip("How many enemies come each time one is due. (The level of waves raises it as the waves go on: see WaveDirector.)")]
     public int spawnsAtOnce = 1;
 
@@ -621,6 +624,12 @@ public class EnemySpawner : MonoBehaviour
         // a solid collider would make the player's Character Controller
         // bump into them and get boxed in. Bullets still hit triggers.
         // (every collider of it; a mesh collider has to be made convex to be a trigger at all)
+        // An ordinary enemy throws no shadow (a boss does): with shadows every one of them is drawn again for each
+        // step of the shadow map - two more times each - and in a crowd that is most of what there is to draw.
+        if (!boss && !enemiesCastShadows)
+            foreach (Renderer drawn in enemy.GetComponentsInChildren<Renderer>())
+                drawn.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
         foreach (Collider body in enemy.GetComponentsInChildren<Collider>())
         {
             var mesh = body as MeshCollider;

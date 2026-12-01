@@ -199,6 +199,34 @@ public class EnemyChase : MonoBehaviour
         return tagged;
     }
 
+    // Where every enemy stood when this frame's first one asked, and whether it can be touched.
+    private static float[] crowdX = new float[128], crowdZ = new float[128];
+    private static bool[] crowdSolid = new bool[128];
+    private static EnemyChase[] crowdWho = new EnemyChase[128];
+    private static int crowdCount, crowdFrame = -1;
+
+    private static void Crowd()
+    {
+        if (crowdFrame == Time.frameCount) return;
+        crowdFrame = Time.frameCount;
+        crowdCount = alive.Count;
+        if (crowdX.Length < crowdCount)
+        {
+            int room = Mathf.NextPowerOfTwo(crowdCount);
+            crowdX = new float[room]; crowdZ = new float[room]; crowdSolid = new bool[room]; crowdWho = new EnemyChase[room];
+        }
+        for (int i = 0; i < crowdCount; i++)
+        {
+            EnemyChase e = alive[i];
+            bool solid = e != null && e.CompareTag("Enemy");
+            crowdSolid[i] = solid;
+            crowdWho[i] = e;
+            if (!solid) continue;
+            Vector3 at = e.transform.position;
+            crowdX[i] = at.x; crowdZ[i] = at.z;
+        }
+    }
+
     private void OnEnable() { alive.Add(this); }
     private void OnDisable() { alive.Remove(this); }
 
@@ -580,18 +608,19 @@ public class EnemyChase : MonoBehaviour
     {
         // Every other enemy alive, from the list they keep themselves on (asking the scene for all of them, for
         // every one of them, every frame, was the dearest thing in a crowded fight).
+        // Where they all stand is read once a frame and shared (see Crowd): with a hundred enemies, each asking each
+        // of the others for its position was ten thousand calls into the engine a frame.
+        Crowd();
         Vector3 push = Vector3.zero;
         Vector3 here = transform.position;
         float minDist = bodyRadius * 2f, minSqr = minDist * minDist;
-        for (int i = 0; i < alive.Count; i++)
+        for (int i = 0; i < crowdCount; i++)
         {
-            EnemyChase other = alive[i];
-            if (other == this || other == null) continue;
-            Vector3 there = other.transform.position;
-            float dx = here.x - there.x, dz = here.z - there.z;
+            if (!crowdSolid[i]) continue;   // (gone, or one that can't be touched just now: a boss under the ground)
+            if (ReferenceEquals(crowdWho[i], this)) continue;
+            float dx = here.x - crowdX[i], dz = here.z - crowdZ[i];
             float sqr = dx * dx + dz * dz;
             if (sqr >= minSqr || sqr <= 0.00000001f) continue;
-            if (!other.CompareTag("Enemy")) continue;   // (one that can't be touched just now: a boss under the ground)
             float d = Mathf.Sqrt(sqr);
             push += new Vector3(dx / d, 0f, dz / d) * (minDist - d) * separationStrength;
         }
