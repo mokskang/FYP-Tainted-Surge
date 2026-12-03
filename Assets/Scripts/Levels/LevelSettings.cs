@@ -25,6 +25,22 @@ public class LevelSettings : MonoBehaviour
     [Tooltip("Scene to load after this level is won (it must be added to Build Settings). Leave empty while there is no next level.")]
     public string nextSceneName = "";
 
+    [Header("More enemies as the mission goes on")]
+    [Tooltip("Seconds an altar of this level takes to activate. 0 = each altar's own Repair Seconds.")]
+    public float altarRepairSeconds = 0f;
+    [Tooltip("Each altar activated: the spawner sends this many more enemies at a time.")]
+    public int moreEnemiesPerAltar = 0;
+    [Tooltip("Each pollution source destroyed: the spawner sends this many more enemies at a time.")]
+    public int moreEnemiesPerSource = 0;
+
+    /// The spawner sends 'more' more enemies each time it sends any, from now on.
+    public static void SendMore(int more)
+    {
+        if (more == 0) return;
+        var spawner = FindObjectOfType<EnemySpawner>();
+        if (spawner != null) spawner.spawnsAtOnce = Mathf.Max(1, spawner.spawnsAtOnce + more);
+    }
+
     [Header("Waves (the final level; 0 = not a wave level)")]
     [Tooltip("Survive this many waves. The altar in the scene stays sealed until they are over, then has to be repaired.")]
     public int waves = 0;

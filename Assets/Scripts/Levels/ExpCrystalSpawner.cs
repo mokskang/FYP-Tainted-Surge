@@ -18,8 +18,8 @@ public class ExpCrystalSpawner : MonoBehaviour
     public float maxInterval = 12f;
 
     [Tooltip("How far from the player a crystal appears, in metres.")]
-    public float minDistance = 5f;
-    public float maxDistance = 12f;
+    public float minDistance = 18f;
+    public float maxDistance = 30f;
 
     [Tooltip("No new crystals while this many are already lying around.")]
     public int maxCrystals = 6;

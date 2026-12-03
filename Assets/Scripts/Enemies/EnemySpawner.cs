@@ -60,7 +60,7 @@ public class EnemySpawner : MonoBehaviour
     public Transform player;
     [Tooltip("Seconds of play before the first enemy comes (the level's clock runs from the start all the same).")]
     public float startDelay = 3f;
-    public float spawnInterval = 2f;
+    public float spawnInterval = 4f;
     public float minSpawnInterval = 0.5f;
     public float spawnDistance = 15f;
     [Tooltip("A level with pollution sources still standing: enemies come out by one of the sources the player has come near enough to wake (its Wake Distance), and set off to find the player; none come while every source is asleep. Spawn Distance is used once no source is left.")]
@@ -112,7 +112,7 @@ public class EnemySpawner : MonoBehaviour
     public bool enemiesCastShadows;
 
     [Tooltip("How many enemies come each time one is due. (The level of waves raises it as the waves go on: see WaveDirector.)")]
-    public int spawnsAtOnce = 1;
+    public int spawnsAtOnce = 3;
 
     // Pollution boss health = bossHp + bossHpPerKill * bosses already beaten,
     // then scaled up by how polluted that meter is.
@@ -388,9 +388,9 @@ public class EnemySpawner : MonoBehaviour
         enemyTypes = new EnemyType[]
         {
             new EnemyType { name = "Grunt",   pollutionType = PollutionType.Waste, hpMult = 1f,   speedMult = 1f,   damageMult = 1f,   scale = 1f,   color = PollutionPalette.ColorOf(PollutionType.Waste) },
-            new EnemyType { name = "Runner",  pollutionType = PollutionType.Air,   hpMult = 0.5f, speedMult = 1.5f, damageMult = 0.7f, scale = 0.7f, color = PollutionPalette.ColorOf(PollutionType.Air), flying = true },
+            new EnemyType { name = "Runner",  pollutionType = PollutionType.Air,   hpMult = 0.5f, speedMult = 1.4f, damageMult = 0.7f, scale = 0.7f, color = PollutionPalette.ColorOf(PollutionType.Air), flying = true },
             new EnemyType { name = "Brute",   pollutionType = PollutionType.Water, hpMult = 3f,   speedMult = 0.6f, damageMult = 2f,   scale = 1.6f, color = PollutionPalette.ColorOf(PollutionType.Water), splitInto = 2 },
-            new EnemyType { name = "Crawler", pollutionType = PollutionType.Soil,  hpMult = 2f,   speedMult = 0.8f, damageMult = 1.2f, scale = 1.3f, color = PollutionPalette.ColorOf(PollutionType.Soil) },
+            new EnemyType { name = "Crawler", pollutionType = PollutionType.Soil,  hpMult = 1.2f,  speedMult = 0.8f, damageMult = 1.2f, scale = 1.3f, color = PollutionPalette.ColorOf(PollutionType.Soil) },
         };
     }
 

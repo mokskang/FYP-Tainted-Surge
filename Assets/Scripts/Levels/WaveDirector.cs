@@ -74,7 +74,7 @@ public class WaveDirector : MonoBehaviour
     [Tooltip("Seconds of quiet between one wave ending (its enemies gone) and the next beginning.")]
     public float waveBreak = 5f;
     [Tooltip("Enemies that come at a time (each time the spawner sends any) in the first waves.")]
-    public int enemiesAtOnce = 2;
+    public int enemiesAtOnce = 3;
     [Tooltip("...and once each of these waves is over, that many more of them: 5, 10, 15 with 1, 2, 2 = 2 at a time up to wave 5, 3 up to wave 10, 5 up to wave 15, 7 after it.")]
     public int[] moreAfterWaves = { 5, 10, 15 };
     public int[] moreEnemies = { 1, 2, 2 };

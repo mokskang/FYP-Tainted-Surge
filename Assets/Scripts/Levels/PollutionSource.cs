@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// A source of pollution the player has to destroy (Level 3 has several,
 /// one in each area). It stands still, can be hit by every weapon and
@@ -13,7 +14,7 @@ using UnityEngine;
 public class PollutionSource : EliteMover
 {
     public PollutionType type = PollutionType.Soil;
-    public float hp = 350f;
+    public float hp = 500f;
     [Tooltip("How big it is for hits (metres).")]
     public float bodyRadius = 2.5f;
     public float xp = 30f;
@@ -59,6 +60,15 @@ public class PollutionSource : EliteMover
     [Tooltip("Health the player gets back.")]
     public float healAmount = 20f;
 
+    [Header("Health bar")]
+    [Tooltip("How high above the source its health bar floats, in metres. It shows while the source is awake.")]
+    public float barHeight = 7f;
+    public Vector2 barSize = new Vector2(120f, 10f);
+
+    private static Canvas barCanvas;
+    private RectTransform barRoot;
+    private Image barFill;
+
     /// Every source still polluted in the scene.
     public static readonly List<PollutionSource> All = new List<PollutionSource>();
     /// How many sources the level started with, and how many are purified.
@@ -69,6 +79,7 @@ public class PollutionSource : EliteMover
     private EnemySpawner spawner;
     private Vector3 home;
     private float timer;
+    private bool awake;
 
     private void Awake()
     {
@@ -81,6 +92,38 @@ public class PollutionSource : EliteMover
     private void OnDestroy()
     {
         All.Remove(this);
+        if (barRoot != null) Destroy(barRoot.gameObject);
+    }
+
+    // ---------- health bar ----------
+
+    private void BuildBar()
+    {
+        if (barCanvas == null) barCanvas = HudBuilder.CreateCanvas(null, "SourceBars", 5);
+        var root = new GameObject("SourceBar", typeof(RectTransform));
+        root.transform.SetParent(barCanvas.transform, false);
+        barRoot = (RectTransform)root.transform;
+        HudBuilder.Pin(barRoot, Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero, barSize);
+
+        var back = HudBuilder.CreateImage("Back", barRoot, new Color(0f, 0f, 0f, 0.65f));
+        HudBuilder.StretchFraction(back.rectTransform, 0f, 0f, 1f, 1f);
+        barFill = HudBuilder.CreateImage("Fill", back.transform, PollutionPalette.ColorOf(type));
+        HudBuilder.StretchFraction(barFill.rectTransform, 0.02f, 0.15f, 0.98f, 0.85f);
+    }
+
+    private void UpdateBar()
+    {
+        bool show = chase != null && !EndingSequence.Active && awake;
+        Camera cam = Camera.main;
+        Vector3 sp = Vector3.zero;
+        if (show && cam != null) sp = cam.WorldToScreenPoint(home + Vector3.up * barHeight);
+        if (!show || cam == null || sp.z < 0f) { if (barRoot != null) barRoot.gameObject.SetActive(false); return; }
+
+        if (barRoot == null) BuildBar();
+        barRoot.gameObject.SetActive(true);
+        float scale = barCanvas.scaleFactor > 0f ? barCanvas.scaleFactor : 1f;
+        barRoot.anchoredPosition = new Vector2(sp.x / scale, sp.y / scale);
+        barFill.rectTransform.anchorMax = new Vector2(0.02f + 0.96f * Mathf.Clamp01(chase.HpRatio), 0.85f);
     }
 
     private void Start()
@@ -127,7 +170,8 @@ public class PollutionSource : EliteMover
         bool bossUp = pollution != null && pollution.BossActive;
 
         // Asleep while the player is far away (and the first group comes a moment after they arrive, not at once).
-        if (wakeDistance > 0f && distance > wakeDistance)
+        awake = !(wakeDistance > 0f && distance > wakeDistance);
+        if (!awake)
         {
             timer = Mathf.Max(timer, spawnEvery * 0.3f);
             return true;
@@ -152,6 +196,7 @@ public class PollutionSource : EliteMover
     private void LateUpdate()
     {
         transform.position = home;
+        UpdateBar();
     }
 
     /// Only the look: the polluted model gives way to the purified one
@@ -167,6 +212,8 @@ public class PollutionSource : EliteMover
         AudioManager.Play("SourcePurified", 1f, 0f);
         Purified++;
         All.Remove(this);
+        var level = FindObjectOfType<LevelSettings>();
+        if (level != null) LevelSettings.SendMore(level.moreEnemiesPerSource);
 
         // The object is about to go (it died as an enemy): leave the purified look behind.
         if (purifiedLook != null)

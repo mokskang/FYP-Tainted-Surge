@@ -25988,7 +25988,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 379315888}
   startDelay: 3
-  spawnInterval: 3
+  spawnInterval: 4
   minSpawnInterval: 3
   spawnDistance: 60
   spawnAtSources: 1
@@ -26048,7 +26048,7 @@ MonoBehaviour:
   - name: Runner
     pollutionType: 0
     hpMult: 0.5
-    speedMult: 1.5
+    speedMult: 1.4
     damageMult: 0.7
     scale: 1
     color: {r: 0.788, g: 0.706, b: 0.345, a: 1}
@@ -26078,7 +26078,7 @@ MonoBehaviour:
     mudPatchVfx: {fileID: 0}
   - name: Crawler
     pollutionType: 3
-    hpMult: 2
+    hpMult: 1.2
     speedMult: 0.6
     damageMult: 1.5
     scale: 1
@@ -26691,7 +26691,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 2
-  hp: 350
+  hp: 500
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1177937594}
@@ -30594,7 +30594,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 3
-  hp: 350
+  hp: 500
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1458816784}
@@ -32192,7 +32192,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 3
-  hp: 350
+  hp: 500
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1953742709}
@@ -34990,7 +34990,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 0
-  hp: 350
+  hp: 500
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1477289373}
@@ -35581,6 +35581,9 @@ MonoBehaviour:
   levelName: Level 3
   surviveSeconds: 300
   nextSceneName: Stage4-Source
+  altarRepairSeconds: 0
+  moreEnemiesPerAltar: 0
+  moreEnemiesPerSource: 2
   waves: 0
   waveSeconds: 20
   bossEveryWaves: 5
@@ -55765,8 +55768,8 @@ MonoBehaviour:
     type: 3}
   minInterval: 2
   maxInterval: 4
-  minDistance: 4
-  maxDistance: 12
+  minDistance: 18
+  maxDistance: 30
   maxCrystals: 10
   crystalXp: 10
   clearance: 0.5

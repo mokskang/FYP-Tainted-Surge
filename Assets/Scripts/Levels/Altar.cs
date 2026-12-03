@@ -78,6 +78,8 @@ public class Altar : MonoBehaviour
     {
         // The pillars, ring and ball standing in the prefab (under Shrine) take the place of the three old looks.
         shrine = GetComponent<AltarShrine>();
+        var level = FindObjectOfType<LevelSettings>();
+        if (level != null && level.altarRepairSeconds > 0f && !decorative) repairSeconds = level.altarRepairSeconds;
         if (shrine != null && !shrine.Ready) shrine = null;
         ShowStage(StageFor(Progress), false);
         if (shrine != null && IsRepaired) shrine.Celebrate();
@@ -137,6 +139,8 @@ public class Altar : MonoBehaviour
         if (repairedVfx != null) VfxSpawner.Spawn(repairedVfx, transform.position, Quaternion.identity);
         var pm = PollutionManager.Instance;
         if (pm != null) pm.Announce("ALTAR ACTIVATED (" + RepairedCount + "/" + All.Count + ")", new Color(0.55f, 1f, 0.75f));
+        var level = FindObjectOfType<LevelSettings>();
+        if (level != null) LevelSettings.SendMore(level.moreEnemiesPerAltar);
         AnyRepaired?.Invoke(this);
     }
 
