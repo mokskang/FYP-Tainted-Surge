@@ -114,8 +114,8 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("How many enemies come each time one is due. (The level of waves raises it as the waves go on: see WaveDirector.)")]
     public int spawnsAtOnce = 3;
 
-    [Tooltip("Experience for a kill is multiplied by this (1.25 = 25% more).")]
-    public float killXpMultiplier = 1.25f;
+    [Tooltip("Experience for a kill is multiplied by this (1 = unchanged, 1.25 = 25% more).")]
+    public float killXpMultiplier = 1f;
 
     // Pollution boss health = bossHp + bossHpPerKill * bosses already beaten,
     // then scaled up by how polluted that meter is.
