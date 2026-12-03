@@ -648,17 +648,17 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Acid Spikes",
-                        description = "Spike damage +100%. Each hit also deals the same damage to the enemies around it.",
+                        description = "Spike damage +50%. Each hit also deals the same damage to the enemies within 3 m of it.",
                         category = Category.Fast,
                         pollution = new[] { Soil(2), Water(2) },
-                        apply = () => { if (playerVines != null) { playerVines.damageMultiplier = 2f; playerVines.splashFraction = 1f; } }
+                        apply = () => { if (playerVines != null) { playerVines.damageMultiplier = 1.5f; playerVines.splashFraction = 1f; playerVines.splashRadius = 3f; } }
                     },
                     new SkillBranch {
                         branchName = "Rapid Growth",
-                        description = "The spirit splits in two; each one aims at a different enemy.",
+                        description = "The spirit splits in two; each one aims at a different enemy and deals 75% of the damage.",
                         category = Category.Neutral,
                         pollution = NoPollution,
-                        apply = () => { if (playerVines != null) playerVines.extraPods = 1; }
+                        apply = () => { if (playerVines != null) { playerVines.extraPods = 1; playerVines.damageMultiplier = 0.75f; } }
                     },
                     new SkillBranch {
                         branchName = "Healing Bloom",
