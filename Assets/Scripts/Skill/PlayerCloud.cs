@@ -17,7 +17,7 @@ public class PlayerCloud : MonoBehaviour
     public float cloudDuration = 4f;
     public float tickInterval = 0.5f;
 
-    public float baseDamage = 20f;
+    public float baseDamage = 12f;
     [Tooltip("Clouds in a drop at level 1, 2, 3... (a level past the end uses the last).")]
     public int[] cloudsByLevel = { 1, 1, 2, 2, 3 };
     [Tooltip("A level that adds no cloud adds this share of the base damage instead (0.2 = +20%).")]

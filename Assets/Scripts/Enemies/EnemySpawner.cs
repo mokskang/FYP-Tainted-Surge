@@ -114,6 +114,9 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("How many enemies come each time one is due. (The level of waves raises it as the waves go on: see WaveDirector.)")]
     public int spawnsAtOnce = 3;
 
+    [Tooltip("Experience for a kill is multiplied by this (1.25 = 25% more).")]
+    public float killXpMultiplier = 1.25f;
+
     // Pollution boss health = bossHp + bossHpPerKill * bosses already beaten,
     // then scaled up by how polluted that meter is.
     [Header("Boss models")]
@@ -666,7 +669,7 @@ public class EnemySpawner : MonoBehaviour
         float hp = chase.maxHp * t.hpMult * difficulty * pollutionScale;
         float damage = baseDamage * t.damageMult * Mathf.Min(difficulty, maxDamageScale) * pollutionScale;
         float speed = enemySpeed * t.speedMult * Mathf.Min(difficulty, 2f);
-        float xp = chase.xpValue * t.hpMult; // tankier enemies are worth more
+        float xp = chase.xpValue * t.hpMult * killXpMultiplier; // tankier enemies are worth more
 
         if (elite)
         {

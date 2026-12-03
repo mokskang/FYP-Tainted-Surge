@@ -14177,7 +14177,7 @@ MonoBehaviour:
   restAfterClouds: 1.5
   cloudDuration: 4
   tickInterval: 0.5
-  baseDamage: 20
+  baseDamage: 12
   cloudsByLevel: 0100000001000000020000000200000003000000
   damageStep: 0.2
   cloudSpacing: 14

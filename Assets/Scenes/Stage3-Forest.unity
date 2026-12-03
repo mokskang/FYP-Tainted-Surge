@@ -7731,7 +7731,7 @@ MonoBehaviour:
   restAfterClouds: 1.5
   cloudDuration: 4
   tickInterval: 0.5
-  baseDamage: 20
+  baseDamage: 12
   cloudsByLevel: 0100000001000000020000000200000003000000
   damageStep: 0.2
   cloudSpacing: 14
@@ -26691,7 +26691,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 2
-  hp: 500
+  hp: 400
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1177937594}
@@ -30594,7 +30594,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 3
-  hp: 500
+  hp: 400
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1458816784}
@@ -32192,7 +32192,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 3
-  hp: 500
+  hp: 400
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1953742709}
@@ -34990,7 +34990,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 0
-  hp: 500
+  hp: 400
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1477289373}
@@ -35583,7 +35583,7 @@ MonoBehaviour:
   nextSceneName: Stage4-Source
   altarRepairSeconds: 0
   moreEnemiesPerAltar: 0
-  moreEnemiesPerSource: 2
+  moreEnemiesPerSource: 1
   waves: 0
   waveSeconds: 20
   bossEveryWaves: 5

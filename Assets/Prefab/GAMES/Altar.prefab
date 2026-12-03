@@ -55,7 +55,7 @@ MonoBehaviour:
   repairedLook: {fileID: 3251195526383580536}
   repairSeconds: 30
   lightAt: 0.5
-  interactRadius: 12
+  interactRadius: 20
   repairKey: 32
   locked: 0
   changeVfx: {fileID: 3585589662904395800, guid: 6dfadc8494a04adabddc959d0c136513,
