@@ -15,7 +15,7 @@ public class PlayerCloud : MonoBehaviour
     [Tooltip("Seconds between the clouds going and the next ones settling (cooldown bonuses shorten this).")]
     public float restAfterClouds = 1.5f;
     public float cloudDuration = 4f;
-    public float tickInterval = 1.2f;
+    public float tickInterval = 0.5f;
 
     public float baseDamage = 20f;
     [Tooltip("Clouds in a drop at level 1, 2, 3... (a level past the end uses the last).")]
@@ -25,7 +25,7 @@ public class PlayerCloud : MonoBehaviour
     [Tooltip("Clouds of one drop settle at least this far from each other, in metres: picked anew for every drop, between these two.")]
     public float cloudSpacing = 14f;
     public float cloudSpacingMax = 18f;
-    public float baseRadius = 6f;
+    public float baseRadius = 7f;
     public float radiusPerLevel = 0.4f;
 
     public Material zoneMaterial;

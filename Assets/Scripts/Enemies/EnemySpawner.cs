@@ -61,7 +61,7 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("Seconds of play before the first enemy comes (the level's clock runs from the start all the same).")]
     public float startDelay = 3f;
     public float spawnInterval = 4f;
-    public float minSpawnInterval = 0.5f;
+    public float minSpawnInterval = 4f;
     public float spawnDistance = 15f;
     [Tooltip("A level with pollution sources still standing: enemies come out by one of the sources the player has come near enough to wake (its Wake Distance), and set off to find the player; none come while every source is asleep. Spawn Distance is used once no source is left.")]
     public bool spawnAtSources = true;

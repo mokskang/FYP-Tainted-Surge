@@ -640,7 +640,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Vine Spirit",
-                description = "A glowing spirit floats above you and shoots spikes of light at the nearest enemy. Spike damage 7 (+3 per level), shots 20% faster every level.",
+                description = "A glowing spirit floats above you and shoots spikes of light at the nearest enemy. Spike damage 8 (+3 per level), shots 20% faster every level.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
                 apply = () => { if (playerVines != null) playerVines.level += 1; },

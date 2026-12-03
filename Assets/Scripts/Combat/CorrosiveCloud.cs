@@ -10,7 +10,7 @@ public class CorrosiveCloud : MonoBehaviour
 {
     public float radius = 4.5f;
     public float damagePerTick = 12f;
-    public float tickInterval = 1.2f;
+    public float tickInterval = 0.5f;
     public float duration = 4f;
 
     // Metres a second enemies inside are pulled toward the middle (0 = none).

@@ -7566,12 +7566,12 @@ MonoBehaviour:
   bobSpeed: 5
   podSpacing: 0.7
   rotSpeed: 1.2
-  fireInterval: 0.96
+  fireInterval: 0.75
   cooldownCutPerLevel: 0.2
-  baseDamage: 7
+  baseDamage: 8
   damagePerLevel: 3
   range: 20
-  spikeSpeed: 15
+  spikeSpeed: 18.75
   spikeSize: 0.3
   glowLook: 1
   glowColor: {r: 0.7, g: 2.6, b: 1, a: 1}
@@ -7623,13 +7623,13 @@ MonoBehaviour:
   dropInterval: 3
   restAfterClouds: 1.5
   cloudDuration: 4
-  tickInterval: 1.2
+  tickInterval: 0.5
   baseDamage: 20
   cloudsByLevel: 0100000001000000020000000200000003000000
   damageStep: 0.2
   cloudSpacing: 14
   cloudSpacingMax: 18
-  baseRadius: 6
+  baseRadius: 7
   radiusPerLevel: 0.4
   zoneMaterial: {fileID: 2100000, guid: 292306930b800b347809b60f2c0774ce, type: 2}
   vfxPrefab: {fileID: 6777044345727039488, guid: e48d1f2921556fe43a37b92f408d5dc7,
@@ -22372,7 +22372,7 @@ MonoBehaviour:
   player: {fileID: 379315888}
   startDelay: 3
   spawnInterval: 4
-  minSpawnInterval: 2
+  minSpawnInterval: 4
   spawnDistance: 40
   enemySpeed: 5
   difficultyPerSecond: 0.02

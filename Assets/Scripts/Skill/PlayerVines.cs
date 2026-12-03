@@ -16,13 +16,13 @@ public class PlayerVines : MonoBehaviour
     [Tooltip("With more than one pod, they circle the spot above the head this far out.")]
     public float podSpacing = 0.7f;
     public float rotSpeed = 1.2f;
-    public float fireInterval = 0.96f;
+    public float fireInterval = 0.75f;
     [Tooltip("Time between shots is multiplied by (1 - this) every level after the first.")]
     public float cooldownCutPerLevel = 0.2f;
-    public float baseDamage = 7f;
+    public float baseDamage = 8f;
     public float damagePerLevel = 3f;
     public float range = 20f;
-    public float spikeSpeed = 15f;
+    public float spikeSpeed = 18.75f;
     public float spikeSize = 0.3f;
 
     [Header("Glowing look (drawn in code)")]
