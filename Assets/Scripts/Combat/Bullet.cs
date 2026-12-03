@@ -94,8 +94,35 @@ public class Bullet : MonoBehaviour
             model.transform.rotation = Quaternion.LookRotation(velocity.normalized, Vector3.up) * prefab.transform.localRotation;
     }
 
+    /// Locked on (Vine Spirit's spikes): the bullet turns toward this enemy every frame and cannot miss it.
+    /// If the enemy dies first it flies on the way it was going.
+    [System.NonSerialized] public GameObject lockedOn;
+
     private void Update()
     {
+        if (lockedOn != null)
+        {
+            var locked = lockedOn.GetComponent<EnemyChase>();
+            if (locked == null || locked.IsDead || hitSet.Contains(lockedOn)) lockedOn = null;
+            else
+            {
+                Vector3 to = EnemyChase.AimPoint(lockedOn) - transform.position;
+                float speed = velocity.magnitude, step = speed * Time.deltaTime;
+                if (to.magnitude <= step + 0.3f)
+                {
+                    // There: the hit is counted here, in case the body's collider would have been flown past.
+                    GameObject target = lockedOn;
+                    lockedOn = null;
+                    transform.position += to;
+                    HitEnemy(target, true);
+                    Destroy(gameObject);
+                    return;
+                }
+                Vector3 turned = to.normalized * speed;
+                if (velocity.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.FromToRotation(velocity, turned) * transform.rotation;
+                velocity = turned;
+            }
+        }
         transform.position += velocity * Time.deltaTime;
 
         life -= Time.deltaTime;

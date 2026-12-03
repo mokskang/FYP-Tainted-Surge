@@ -207,6 +207,7 @@ public class PlayerVines : MonoBehaviour
 
         Bullet spike = Bullet.Spawn(from, dir * spikeSpeed, Damage, Range * 1.5f / spikeSpeed, spikeSize);
         spike.gameObject.name = "VineSpike";
+        spike.lockedOn = target;   // never misses: it follows the enemy it was shot at
         spike.impactVfxPrefab = hitVfxPrefab;
         if (glowLook) GlowSpike(spike, dir);
         else if (spikeModelPrefab != null) DressSpike(spike, dir);
