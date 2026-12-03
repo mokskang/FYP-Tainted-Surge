@@ -19,8 +19,8 @@ public class PlayerVines : MonoBehaviour
     public float fireInterval = 0.75f;
     [Tooltip("Time between shots is multiplied by (1 - this) every level after the first.")]
     public float cooldownCutPerLevel = 0.2f;
-    public float baseDamage = 8f;
-    public float damagePerLevel = 3f;
+    public float baseDamage = 10f;
+    public float damagePerLevel = 5f;
     public float range = 20f;
     public float spikeSpeed = 18.75f;
     public float spikeSize = 0.3f;

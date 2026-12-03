@@ -14,7 +14,7 @@ using UnityEngine.UI;
 public class PollutionSource : EliteMover
 {
     public PollutionType type = PollutionType.Soil;
-    public float hp = 400f;
+    public float hp = 500f;
     [Tooltip("How big it is for hits (metres).")]
     public float bodyRadius = 2.5f;
     public float xp = 30f;

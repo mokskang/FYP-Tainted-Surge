@@ -7675,8 +7675,8 @@ MonoBehaviour:
   rotSpeed: 1.2
   fireInterval: 0.75
   cooldownCutPerLevel: 0.2
-  baseDamage: 8
-  damagePerLevel: 3
+  baseDamage: 10
+  damagePerLevel: 5
   range: 20
   spikeSpeed: 18.75
   spikeSize: 0.3
@@ -26691,7 +26691,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 2
-  hp: 400
+  hp: 500
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1177937594}
@@ -30594,7 +30594,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 3
-  hp: 400
+  hp: 500
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1458816784}
@@ -32192,7 +32192,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 3
-  hp: 400
+  hp: 500
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1953742709}
@@ -34990,7 +34990,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 0
-  hp: 400
+  hp: 500
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1477289373}
