@@ -13,7 +13,7 @@ using UnityEngine;
 public class PollutionSource : EliteMover
 {
     public PollutionType type = PollutionType.Soil;
-    public float hp = 200f;
+    public float hp = 350f;
     [Tooltip("How big it is for hits (metres).")]
     public float bodyRadius = 2.5f;
     public float xp = 30f;
@@ -34,7 +34,7 @@ public class PollutionSource : EliteMover
     [Tooltip("How far from the source they appear.")]
     public float spawnRadius = 6f;
     [Tooltip("Nothing comes out of it while the player is further away than this (metres): it wakes when they come near. 0 = always awake.")]
-    public float wakeDistance = 60f;
+    public float wakeDistance = 90f;
 
     /// Is the player near enough for enemies to come out of this one?
     public bool AwakeFor(Vector3 playerAt)

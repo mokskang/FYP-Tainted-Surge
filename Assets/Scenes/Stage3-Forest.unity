@@ -26691,7 +26691,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 2
-  hp: 200
+  hp: 350
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1177937594}
@@ -26703,7 +26703,7 @@ MonoBehaviour:
   nearDistance: 28
   spawnCount: 2
   spawnRadius: 8
-  wakeDistance: 60
+  wakeDistance: 90
   pollutionDrop: 10
   healAmount: 20
 --- !u!1001 &1231102319
@@ -30594,7 +30594,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 3
-  hp: 200
+  hp: 350
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1458816784}
@@ -30606,7 +30606,7 @@ MonoBehaviour:
   nearDistance: 28
   spawnCount: 2
   spawnRadius: 8
-  wakeDistance: 60
+  wakeDistance: 90
   pollutionDrop: 10
   healAmount: 20
 --- !u!4 &1371261509
@@ -32192,7 +32192,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 3
-  hp: 200
+  hp: 350
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1953742709}
@@ -32204,7 +32204,7 @@ MonoBehaviour:
   nearDistance: 28
   spawnCount: 2
   spawnRadius: 8
-  wakeDistance: 60
+  wakeDistance: 90
   pollutionDrop: 10
   healAmount: 20
 --- !u!1 &1413894362
@@ -34990,7 +34990,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 0
-  hp: 200
+  hp: 350
   bodyRadius: 4.5
   xp: 30
   pollutedLook: {fileID: 1477289373}
@@ -35002,7 +35002,7 @@ MonoBehaviour:
   nearDistance: 28
   spawnCount: 2
   spawnRadius: 8
-  wakeDistance: 60
+  wakeDistance: 90
   pollutionDrop: 10
   healAmount: 20
 --- !u!4 &1487208068 stripped
