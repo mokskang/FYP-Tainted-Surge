@@ -235,6 +235,16 @@ public class PollutionManager : MonoBehaviour
 
     // ---------- critical -> boss ----------
 
+    /// The final level: a full meter brings a horde of its family (and falls back), instead of ending the run.
+    private void Horde(PollutionType type)
+    {
+        Add(type, -Mathf.Max(1f, profile.hordePollutionDrop));   // (falls at least a little, or the horde would come every frame)
+        if (spawner == null) spawner = FindObjectOfType<EnemySpawner>();
+        if (spawner != null)
+            for (int n = 0; n < profile.criticalHorde; n++) spawner.SpawnOutside(type);
+        Announce(type.ToString().ToUpper() + " POLLUTION CRITICAL - A HORDE IS COMING", PollutionPalette.ColorOf(type));
+    }
+
     private void UpdateBoss(float dt)
     {
         // The final level: a full meter is the end of the run, not a boss.
@@ -243,6 +253,7 @@ public class PollutionManager : MonoBehaviour
             for (int i = 0; i < TypeCount; i++)
             {
                 if (values[i] < CriticalLevel) continue;
+                if (profile.criticalHorde > 0) { Horde((PollutionType)i); continue; }
                 string name = ((PollutionType)i).ToString();
                 Announce(name.ToUpper() + " POLLUTION CRITICAL - THE SOURCE HAS WON", PollutionPalette.ColorOf((PollutionType)i));
                 if (LevelManager.Instance != null) LevelManager.Instance.Fail(name + " pollution reached " + Mathf.RoundToInt(CriticalLevel));

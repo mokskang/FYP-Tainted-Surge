@@ -116,7 +116,7 @@ public static class StoryScript
             intro = new[]
             {
                 "DUDU: This is where the pollution was born.",
-                "DUDU: Survive twenty waves. If any meter fills here, it is over.",
+                "DUDU: Survive twenty waves. If any meter fills here, a horde comes for you.",
                 "DUDU: When it falls quiet, there is an altar in the cave to the north.",
             },
             events =

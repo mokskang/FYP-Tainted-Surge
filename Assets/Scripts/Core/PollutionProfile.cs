@@ -29,8 +29,11 @@ public class PollutionProfile
     [Range(1f, 100f)] public float criticalLevel = 100f;
     [Tooltip("How far the meter falls when its boss is defeated (report: 50).")]
     [Range(0f, 100f)] public float bossPollutionDrop = 50f;
-    [Tooltip("Final level: a meter reaching the critical level summons no boss - the run is lost on the spot.")]
+    [Tooltip("Final level: a meter reaching the critical level summons no boss (bosses come by wave there). With Critical Horde at 0 the run is lost on the spot; otherwise a horde comes.")]
     public bool criticalEndsLevel;
+    [Tooltip("Final level: a meter reaching the critical level brings this many enemies of its family at once, from where enemies come in, and the meter falls by Horde Pollution Drop. 0 = the run is lost instead.")]
+    public int criticalHorde = 30;
+    [Range(0f, 100f)] public float hordePollutionDrop = 50f;
 
     public float StartOf(PollutionType type)
     {

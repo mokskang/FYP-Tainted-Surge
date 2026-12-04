@@ -75,6 +75,9 @@ public class WaveDirector : MonoBehaviour
     public float waveBreak = 5f;
     [Tooltip("Enemies that come at a time (each time the spawner sends any) in the first waves.")]
     public int enemiesAtOnce = 3;
+    [Tooltip("Once the waves are past Health From Wave, enemies come with this much more health for every wave beyond it (0.05 with 8 = +5% in wave 9, +60% in wave 20). Bosses are left alone.")]
+    public float healthPerWave = 0.05f;
+    public int healthFromWave = 8;
     [Tooltip("...and once each of these waves is over, that many more of them: 5, 10, 15 with 1, 2, 2 = 2 at a time up to wave 5, 3 up to wave 10, 5 up to wave 15, 7 after it.")]
     public int[] moreAfterWaves = { 5, 10, 15 };
     public int[] moreEnemies = { 1, 2, 2 };
@@ -313,6 +316,7 @@ public class WaveDirector : MonoBehaviour
                 for (int i = 0; i < moreAfterWaves.Length && i < moreEnemies.Length; i++)
                     if (wave > moreAfterWaves[i]) atOnce += moreEnemies[i];
             spawner.spawnsAtOnce = Mathf.Max(1, atOnce);
+            spawner.lateHealth = 1f + Mathf.Max(0f, healthPerWave) * Mathf.Max(0, wave - healthFromWave);
         }
 
         var pollution = PollutionManager.Instance;

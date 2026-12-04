@@ -13999,7 +13999,7 @@ MonoBehaviour:
   level: 0
   orbitDistance: 13
   rotSpeed: 3.5
-  damage: 15
+  damage: 20
   hitCooldown: 0.3
   hitRadius: 0.5
   shardSize: 1
@@ -14328,8 +14328,8 @@ MonoBehaviour:
   buildTimeCutPerLevel: 0.05
   maxStored: 4
   launchEvery: 2
-  baseDamage: 30
-  damagePerLevel: 4
+  baseDamage: 45
+  damagePerLevel: 6
   explosionRadius: 4
   droneSpeed: 10
   scrapProgress: 0.3
