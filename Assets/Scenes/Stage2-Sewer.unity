@@ -51732,7 +51732,7 @@ MonoBehaviour:
   levelName: Level 2
   surviveSeconds: 300
   nextSceneName: Stage3-Forest
-  altarRepairSeconds: 60
+  altarRepairSeconds: 45
   moreEnemiesPerAltar: 1
   moreEnemiesPerSource: 0
   waves: 0
