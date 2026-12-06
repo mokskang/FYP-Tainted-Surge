@@ -151,7 +151,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   color: {r: 0.85, g: 1.15, b: 0.95, a: 1}
-  width: 0.004
+  width: 0.0015
 --- !u!1 &5520062312311845004
 GameObject:
   m_ObjectHideFlags: 0

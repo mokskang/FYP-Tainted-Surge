@@ -5,8 +5,8 @@ using UnityEngine;
 public class ToonOutline : MonoBehaviour
 {
     [ColorUsage(false, true)] public Color color = new Color(0.85f, 1.15f, 0.95f);
-    [Tooltip("The line's thickness, as a share of the screen's height (0.004 = thin).")]
-    public float width = 0.004f;
+    [Tooltip("The line's thickness, as a share of the screen's height (0.0015 = thin).")]
+    public float width = 0.0015f;
 
     private void Start()
     {
