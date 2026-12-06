@@ -74,6 +74,8 @@ public class PlayerMineDropper : MonoBehaviour
 
     // Radiation hurts this share of the blast damage every 0.5 s.
     private const float RadiationShare = 0.2f;
+    /// What Nuclear Blast's radiation does every 0.5 s.
+    public float RadiationDamage => BlastDamage * RadiationShare;
 
     private float timer;
     private readonly List<GameObject> mines = new List<GameObject>();

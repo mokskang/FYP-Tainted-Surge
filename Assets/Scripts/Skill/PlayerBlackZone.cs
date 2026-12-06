@@ -9,6 +9,7 @@ public class PlayerBlackZone : MonoBehaviour
     public float rest = 3f;
     public float duration = 6f;
     public float radius = 12f;
+    [Tooltip("Used only when the two skills it is made of cannot be found. Otherwise a tick is the Corrosion Fog's damage + the Nuclear Blast's radiation damage, read from those skills (with whatever has raised them).")]
     public float damagePerTick = 45f;
     public float tickInterval = 0.5f;
     [Tooltip("The zone opens on enemies up to this far from the player.")]
@@ -16,10 +17,33 @@ public class PlayerBlackZone : MonoBehaviour
 
     [Header("Radiation (enemies that were in the zone)")]
     public float radiationSeconds = 4f;
+    [Tooltip("Used only when Land Mine cannot be found. Otherwise it is the Nuclear Blast's radiation damage.")]
     public float radiationDamage = 20f;
     public float radiationRadius = 3f;
 
     private float timer = 0.5f;
+    private PlayerCloud cloud;
+    private PlayerMineDropper mines;
+
+    /// The radiation's tick: Nuclear Blast's own.
+    public float RadiationDamage
+    {
+        get
+        {
+            if (mines == null) mines = GetComponent<PlayerMineDropper>();
+            return mines != null && mines.level > 0 ? mines.RadiationDamage : radiationDamage;
+        }
+    }
+
+    /// The zone's tick: the Corrosion Fog's damage and the radiation's together.
+    public float ZoneDamage
+    {
+        get
+        {
+            if (cloud == null) cloud = GetComponent<PlayerCloud>();
+            return cloud != null && cloud.level > 0 ? cloud.Damage + RadiationDamage : damagePerTick;
+        }
+    }
     private BlackZone open;
 
     private void Update()
@@ -35,10 +59,10 @@ public class PlayerBlackZone : MonoBehaviour
         at.y = CorrosiveCloud.GroundY(at, wide, PlayerMove.FeetY(transform));
         open = BlackZone.Create(at, wide);
         open.duration = duration;
-        open.damagePerTick = damagePerTick;
+        open.damagePerTick = ZoneDamage;
         open.tickInterval = tickInterval;
         open.radiationSeconds = radiationSeconds;
-        open.radiationDamage = radiationDamage;
+        open.radiationDamage = RadiationDamage;
         open.radiationRadius = radiationRadius;
         AudioManager.Play("NuclearExplode", 0.7f, 0.1f);
         timer = PlayerStats.NextCooldown(this, rest * PlayerStats.CooldownOf(this));

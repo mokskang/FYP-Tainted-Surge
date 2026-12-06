@@ -1269,7 +1269,7 @@ public class SkillUpgradeUI : MonoBehaviour
             // Two Lv 5 branches made into one new skill (the two skills they came from stop).
             new Fusion {
                 fusionName = "Black Zone", first = "Land Mine", firstBranch = "Nuclear Blast", second = "Corrosive Cloud", secondBranch = "Corrosion Fog",
-                description = "Your mines and clouds become one skill: a black zone opens on the thickest crowd for 6 s. Enemies inside are hurt and irradiated - for 4 s they go on being hurt and hurt the enemies near them.",
+                description = "Your mines and clouds become one skill: a black zone opens on the thickest crowd for 6 s. Enemies inside take the fog's damage and the radiation's together, and are irradiated - for 4 s they go on taking the radiation's damage and deal it to the enemies near them.",
                 apply = () =>
                 {
                     if (playerMineDropper != null) { playerMineDropper.ClearMines(); playerMineDropper.enabled = false; }
