@@ -93,7 +93,6 @@ GameObject:
   m_Component:
   - component: {fileID: 9030897835237037798}
   - component: {fileID: 4383762432152631338}
-  - component: {fileID: 7300000000000000311}
   m_Layer: 0
   m_Name: ToxicCloudEnemy
   m_TagString: Untagged
@@ -138,20 +137,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.19007629, y: 0.1513527, z: 0.11501653}
   m_Center: {x: 0.00010824999, y: 0.10084828, z: 0.00011164745}
---- !u!114 &7300000000000000311
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5352756032848403614}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ea86f328bd0e445182271bb33353f8a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  color: {r: 0.85, g: 1.15, b: 0.95, a: 1}
-  width: 0.0015
 --- !u!1 &5520062312311845004
 GameObject:
   m_ObjectHideFlags: 0
