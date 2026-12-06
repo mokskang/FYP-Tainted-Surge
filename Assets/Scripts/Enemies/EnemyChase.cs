@@ -46,6 +46,9 @@ public class EnemyChase : MonoBehaviour
     /// Called once when this enemy's HP runs out (before it is destroyed).
     /// The pollution boss uses it to trigger its "defeated" payoff.
     public System.Action onKilled;
+    /// Set by what is about to hurt this enemy, for that one hit: if it dies of it, it leaves a husk that is
+    /// eaten away (DissolveHusk) and not its usual death effect.
+    [System.NonSerialized] public bool dissolves;
 
     /// Raised for every enemy that is killed (not for ones a boss absorbs),
     /// so the level can count kills without each enemy knowing about it.
@@ -702,7 +705,8 @@ public class EnemyChase : MonoBehaviour
             }
             if (onKilled != null) onKilled();
             if (Killed != null) Killed(this);
-            PlayDeathVfx();
+            // Killed by the Black Zone (it says so just before it hurts): the body is eaten away where it stands.
+            if (!(dissolves && moveSpeed > 0f && DissolveHusk.Leave(gameObject))) PlayDeathVfx();
             Destroy(gameObject);
         }
     }

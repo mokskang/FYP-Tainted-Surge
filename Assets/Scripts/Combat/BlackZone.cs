@@ -355,7 +355,9 @@ public class BlackZone : MonoBehaviour
             if (d.sqrMagnitude > reach) continue;
             var chase = e.GetComponent<EnemyChase>();
             if (chase == null || chase.IsDead) continue;
+            chase.dissolves = true;
             chase.TakeDamage(damagePerTick, applyKnockback: false);
+            chase.dissolves = false;
             if (radiationSeconds > 0f && !chase.IsDead) Irradiated.On(e, radiationSeconds, radiationDamage, radiationRadius, tickInterval);
         }
     }
@@ -404,8 +406,10 @@ public class Irradiated : MonoBehaviour
             d.y = 0f;
             if (d.sqrMagnitude > reach * reach) continue;
             var chase = e.GetComponent<EnemyChase>();
-            if (chase != null && !chase.IsDead) chase.TakeDamage(damage, applyKnockback: false);
+            if (chase != null && !chase.IsDead) { chase.dissolves = true; chase.TakeDamage(damage, applyKnockback: false); chase.dissolves = false; }
         }
+        self.dissolves = true;
         self.TakeDamage(damage, applyKnockback: false);
+        self.dissolves = false;
     }
 }
