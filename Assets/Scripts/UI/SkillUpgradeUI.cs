@@ -207,7 +207,7 @@ public class SkillUpgradeUI : MonoBehaviour
     [Tooltip("Light wells up from the player, rises, and flies out as a streak for each card, which bursts out of it. Off: the cards are simply there.")]
     public bool levelUpReveal = true;
     [Tooltip("The light's colour for each character, in the order of the Player's PlayerCharacter list (blaster, flamethrower, boomerang).")]
-    public Color[] levelUpColors = { new Color(0.3f, 0.65f, 1f), new Color(1f, 0.93f, 0.55f), new Color(1f, 0.8f, 0.25f) };
+    public Color[] levelUpColors = { new Color(0.3f, 0.65f, 1f), new Color(0.72f, 0.38f, 1f), new Color(1f, 0.8f, 0.25f) };
 
     [Header("Card under the mouse")]
     [Tooltip("The card the mouse is on lifts a little and breathes.")]

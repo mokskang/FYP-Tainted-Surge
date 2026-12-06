@@ -4453,7 +4453,7 @@ MonoBehaviour:
   levelUpReveal: 1
   levelUpColors:
   - {r: 0.3, g: 0.65, b: 1, a: 1}
-  - {r: 1, g: 0.93, b: 0.55, a: 1}
+  - {r: 0.72, g: 0.38, b: 1, a: 1}
   - {r: 1, g: 0.8, b: 0.25, a: 1}
   cardsBreathe: 1
   cardEdgeGlow: 1
