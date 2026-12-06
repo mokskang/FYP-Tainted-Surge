@@ -60,6 +60,12 @@ public class PollutionSource : EliteMover
     [Tooltip("Health the player gets back.")]
     public float healAmount = 20f;
 
+    [Header("Its last breath")]
+    [Tooltip("When the source is destroyed this many ordinary enemies of its type burst out round it...")]
+    public int lastEnemies = 10;
+    [Tooltip("...and this many of its type's elites.")]
+    public int lastElites = 3;
+
     [Header("Health bar")]
     [Tooltip("How high above the source its health bar floats, in metres. It shows while the source is awake.")]
     public float barHeight = 7f;
@@ -214,6 +220,21 @@ public class PollutionSource : EliteMover
         All.Remove(this);
         var level = FindObjectOfType<LevelSettings>();
         if (level != null) LevelSettings.SendMore(level.moreEnemiesPerSource);
+
+        // Its last breath: a crowd of its own kind bursts out of where it stood.
+        if (spawner == null) spawner = FindObjectOfType<EnemySpawner>();
+        if (spawner != null && !EndingSequence.Active)
+        {
+            int all = Mathf.Max(0, lastEnemies) + Mathf.Max(0, lastElites);
+            float first = Random.Range(0f, Mathf.PI * 2f);
+            for (int i = 0; i < all; i++)
+            {
+                float angle = first + Mathf.PI * 2f * i / Mathf.Max(1, all);
+                Vector3 at = home + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Mathf.Max(1f, spawnRadius);
+                bool elite = i < lastElites;
+                if (!elite || spawner.SpawnEliteOf(type, at) == null) spawner.SpawnAt(type, at);
+            }
+        }
 
         // The object is about to go (it died as an enemy): leave the purified look behind.
         if (purifiedLook != null)
