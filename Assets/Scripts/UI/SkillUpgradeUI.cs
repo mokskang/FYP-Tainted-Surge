@@ -1277,6 +1277,10 @@ public class SkillUpgradeUI : MonoBehaviour
                     GameObject p = playerMineDropper != null ? playerMineDropper.gameObject : playerCloud != null ? playerCloud.gameObject : GameObject.FindGameObjectWithTag("Player");
                     if (p != null && p.GetComponent<PlayerBlackZone>() == null) p.AddComponent<PlayerBlackZone>();
                 } },
+            new Fusion {
+                fusionName = "Sulfur Gale", first = "Air Pulse", firstBranch = "Tailwind", second = "Rainfall", secondBranch = "Sulfur Rain",
+                description = "Every blast of air carries your sulfur rain: it hits for the rain's damage as well, and where it stops a ring of sulfur cloud stays for 2 s, hurting what touches it every 0.25 s for the rain's damage.",
+                apply = () => { if (playerPulse != null) { playerPulse.gale = true; playerPulse.galeRain = Rain(); } } },
         };
     }
 

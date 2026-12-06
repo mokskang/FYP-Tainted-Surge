@@ -66,6 +66,22 @@ public class PlayerPulse : MonoBehaviour
     [Tooltip("Move speed bonus after each blast (0.1 = +10%; 0 = off).")]
     public float tailwindBonus;
     public float tailwindSeconds = 4f;
+    [Tooltip("Tailwind's blast in its own colour, throwing off motes of light.")]
+    [ColorUsage(false, true)] public Color tailwindColor = new Color(0.45f, 1.6f, 0.7f);
+    public int tailwindMotes = 70;
+
+    [Header("Sulfur Gale (the fusion of Tailwind with Rainfall's Sulfur Rain)")]
+    [Tooltip("On: each blast also deals one tick of the rain's damage, and where it stops a ring of sulfur cloud stays, hurting what touches it.")]
+    public bool gale;
+    public PlayerRain galeRain;
+    public float galeSeconds = 2f;
+    public float galeTick = 0.25f;
+    [Tooltip("How wide the ring that stays is, in metres (an enemy touching it is hurt).")]
+    public float galeWidth = 3.5f;
+    [ColorUsage(false, true)] public Color galeColor = new Color(1.1f, 1.5f, 0.35f);
+
+    /// One tick of the Sulfur Rain's damage (0 without the fusion).
+    public float GaleDamage => gale && galeRain != null ? galeRain.Dps * galeRain.tickInterval : 0f;
 
     private float cooldown;
     private float aftershockTimer = -1f;
@@ -115,14 +131,18 @@ public class PlayerPulse : MonoBehaviour
     {
         AudioManager.Play("PulseBlast", Mathf.Lerp(0.4f, 0.7f, scale));
         float radius = Radius * scale;
-        float damage = Damage * scale;
+        float damage = Damage * scale + GaleDamage;
+        bool tailwind = tailwindBonus > 0f;
 
         if (energyWave)
         {
             Vector3 ground = new Vector3(transform.position.x, PlayerMove.FeetY(transform), transform.position.z);
             bool follow = scale < 1f;
-            AirPulseWave.Spawn(ground, radius, follow ? aftershockColor : waveColor, waveSeconds * Mathf.Lerp(0.7f, 1f, scale),
-                               waveHeight * scale, Mathf.RoundToInt(waveStreaks * scale), follow ? 0.8f : 1f);
+            Color look = follow ? aftershockColor : gale ? galeColor : tailwind ? tailwindColor : waveColor;
+            float reachIn = waveSeconds * Mathf.Lerp(0.7f, 1f, scale);
+            AirPulseWave.Spawn(ground, radius, look, reachIn, waveHeight * scale, Mathf.RoundToInt(waveStreaks * scale), follow ? 0.8f : 1f);
+            if (tailwind || gale) Motes(ground, radius, look, reachIn);
+            if (gale) SulfurGaleRing.Create(ground, radius, reachIn, galeSeconds, galeTick, GaleDamage, galeWidth, galeColor);
         }
         else if (pulseMaterial != null) ShockwaveEffect.Spawn(transform.position, radius, 0.4f, pulseMaterial);
         var vfx = energyWave ? null : VfxSpawner.Spawn(vfxPrefab, transform.position, Quaternion.identity);
@@ -149,6 +169,22 @@ public class PlayerPulse : MonoBehaviour
             // Thrown well back, harder the nearer the middle it stood.
             float near = 1f - Mathf.Clamp01(d.magnitude / Mathf.Max(0.01f, radius));
             chase.Knockback(transform.position, knockback * scale * Mathf.Lerp(0.7f, 1.2f, near), knockbackSeconds);
+        }
+    }
+
+    /// Motes of light thrown out with the wave, all the way round, drifting up as they fade.
+    private void Motes(Vector3 ground, float radius, Color colour, float reachIn)
+    {
+        int n = Mathf.Max(0, tailwindMotes);
+        float speed = radius / Mathf.Max(0.1f, reachIn) * 0.55f;
+        Color pale = Color.Lerp(colour, Color.white, 0.6f);
+        for (int i = 0; i < n; i++)
+        {
+            float a = Random.Range(0f, Mathf.PI * 2f);
+            var dir = new Vector3(Mathf.Cos(a), Random.Range(0.05f, 0.35f), Mathf.Sin(a));
+            Vector3 from = ground + new Vector3(dir.x, 0f, dir.z) * Random.Range(0.5f, radius * 0.35f) + Vector3.up * Random.Range(0.3f, 1.4f);
+            SparkPool.Burst(from, dir, 6f, 1, new Vector2(speed * 0.5f, speed * 1.1f), new Vector2(0.1f, 0.22f), new Vector2(0.5f, 1.1f),
+                            colour, pale, -0.6f, 1.6f);
         }
     }
 
