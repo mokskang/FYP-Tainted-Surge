@@ -74,6 +74,62 @@ public class Altar : MonoBehaviour
 
     private AltarShrine shrine;
 
+    [Header("Range ring")]
+    [Tooltip("A ring on the ground showing how near the player has to be (Interact Radius). It goes when the altar is activated.")]
+    public bool showRange = true;
+    public Color rangeColor = new Color(0.55f, 1f, 0.75f);
+    public float rangeWidth = 0.25f;
+    [Tooltip("How far above the altar's feet the ring is drawn, in metres.")]
+    public float rangeLift = 0.15f;
+    private LineRenderer rangeRing;
+
+    private void BuildRange()
+    {
+        const int Points = 72;
+        var go = new GameObject("AltarRange");
+        go.transform.SetParent(transform, true);
+        go.transform.position = transform.position;
+        go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);   // its Z up: the line lies flat on the ground
+        rangeRing = go.AddComponent<LineRenderer>();
+        rangeRing.useWorldSpace = true;
+        rangeRing.loop = true;
+        rangeRing.alignment = LineAlignment.TransformZ;
+        rangeRing.positionCount = Points;
+        rangeRing.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        rangeRing.receiveShadows = false;
+        Vector3 middle = transform.position + Vector3.up * rangeLift;
+        for (int i = 0; i < Points; i++)
+        {
+            float a = Mathf.PI * 2f * i / Points;
+            rangeRing.SetPosition(i, middle + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * interactRadius);
+        }
+        // A plain colour whatever the light (the sewer is dark), drawn over the pollution's fog like the boss warnings.
+        Material plain = Resources.Load<Material>("LoadingUnlit");
+        if (plain != null)
+        {
+            var look = new Material(plain);
+            look.name = "AltarRange";
+            look.SetTexture("_BaseMap", null);
+            look.renderQueue = BossFx.OverAmbience;
+            rangeRing.sharedMaterial = look;
+        }
+    }
+
+    private void UpdateRange()
+    {
+        bool show = showRange && !IsRepaired && !locked && !decorative && !EndingSequence.Active;
+        if (!show) { if (rangeRing != null) rangeRing.gameObject.SetActive(false); return; }
+        if (rangeRing == null) BuildRange();
+        rangeRing.gameObject.SetActive(true);
+        // Dim from far off, bright once the player is inside, and it pulses while the altar is being activated.
+        float strength = Repairing ? 0.8f + 0.2f * Mathf.Sin(Time.time * 6f) : PlayerNear ? 0.8f : 0.45f;
+        Color c = rangeColor * strength; c.a = 1f;
+        float w = rangeWidth * (PlayerNear ? 1.4f : 1f);
+        rangeRing.startWidth = w; rangeRing.endWidth = w;
+        if (rangeRing.sharedMaterial != null) rangeRing.sharedMaterial.SetColor("_BaseColor", c);
+        rangeRing.startColor = c; rangeRing.endColor = c;
+    }
+
     private void Start()
     {
         // The pillars, ring and ball standing in the prefab (under Shrine) take the place of the three old looks.
@@ -119,6 +175,7 @@ public class Altar : MonoBehaviour
 
         if (shrine != null) shrine.SetRepair(Progress, Repairing);
         UpdatePrompt();
+        UpdateRange();
     }
 
     private void ShowStage(int s, bool withVfx)

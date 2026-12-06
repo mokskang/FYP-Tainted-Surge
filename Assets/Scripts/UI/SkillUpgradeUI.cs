@@ -206,8 +206,8 @@ public class SkillUpgradeUI : MonoBehaviour
     [Header("Level-up: how the cards arrive")]
     [Tooltip("Light wells up from the player, rises, and flies out as a streak for each card, which bursts out of it. Off: the cards are simply there.")]
     public bool levelUpReveal = true;
-    [Tooltip("The light's colour for each character, in the order of the Player's PlayerCharacter list (JIJI, GAGA, MOMO).")]
-    public Color[] levelUpColors = { new Color(0.3f, 0.65f, 1f), new Color(0.72f, 0.38f, 1f), new Color(1f, 0.8f, 0.25f) };
+    [Tooltip("The light's colour for each character, in the order of the Player's PlayerCharacter list (blaster, flamethrower, boomerang).")]
+    public Color[] levelUpColors = { new Color(0.3f, 0.65f, 1f), new Color(1f, 0.93f, 0.55f), new Color(1f, 0.8f, 0.25f) };
 
     [Header("Card under the mouse")]
     [Tooltip("The card the mouse is on lifts a little and breathes.")]
@@ -571,7 +571,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 skillName = "Land Mine",
                 description = "Every 2 s a mine is laid at your feet that blows up when enemies touch it. Up to 3 wait at once; as you move on, a new one replaces the oldest. More damage and blast area per level.",
                 category = Category.Fast,
-                pollution = new[] { Soil(3), Waste(1) },
+                pollution = new[] { Soil(4f / 3f), Waste(1) },   // x Pollution Rise Scale (3): the card says +4 and +3
                 apply = () => { if (playerMineDropper != null) playerMineDropper.level += 1; },
                 branches = new[]
                 {
@@ -579,7 +579,7 @@ public class SkillUpgradeUI : MonoBehaviour
                         branchName = "Nuclear Blast",
                         description = "One mine at a time, laid half as often, twice as big. Its blast does 3x damage over 2x the area and leaves radiation for 1.5 s.",
                         category = Category.Fast,
-                        pollution = new[] { Air(5), Soil(5) },
+                        pollution = new[] { Air(7f / 3f), Soil(7f / 3f) },   // x3: the card says +7 and +7
                         apply = () =>
                         {
                             if (playerMineDropper == null) return;
@@ -611,7 +611,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 skillName = "Corrosive Cloud",
                 description = "Toxic clouds settle near you for 4 s, hurting enemies inside; the next ones come 1.5 s after they fade. Clouds by level: 1 / 1 / 2 / 2 / 3 - a level without a new cloud gives +20% damage. Bigger every level.",
                 category = Category.Fast,
-                pollution = new[] { Air(3), Soil(1) },
+                pollution = new[] { Air(4f / 3f), Soil(1) },   // x3: the card says +4 and +3
                 apply = () => { if (playerCloud != null) playerCloud.level += 1; },
                 branches = new[]
                 {
