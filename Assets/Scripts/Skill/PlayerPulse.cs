@@ -172,19 +172,19 @@ public class PlayerPulse : MonoBehaviour
         }
     }
 
-    /// Motes of light thrown out with the wave, all the way round, drifting up as they fade.
+    /// Twinkling points of light thrown out with the wave, all the way round, drifting up as they go out.
     private void Motes(Vector3 ground, float radius, Color colour, float reachIn)
     {
         int n = Mathf.Max(0, tailwindMotes);
-        float speed = radius / Mathf.Max(0.1f, reachIn) * 0.55f;
-        Color pale = Color.Lerp(colour, Color.white, 0.6f);
+        float speed = radius / Mathf.Max(0.1f, reachIn);
+        Color pale = Color.Lerp(colour, Color.white, 0.45f);
         for (int i = 0; i < n; i++)
         {
             float a = Random.Range(0f, Mathf.PI * 2f);
-            var dir = new Vector3(Mathf.Cos(a), Random.Range(0.05f, 0.35f), Mathf.Sin(a));
-            Vector3 from = ground + new Vector3(dir.x, 0f, dir.z) * Random.Range(0.5f, radius * 0.35f) + Vector3.up * Random.Range(0.3f, 1.4f);
-            SparkPool.Burst(from, dir, 6f, 1, new Vector2(speed * 0.5f, speed * 1.1f), new Vector2(0.1f, 0.22f), new Vector2(0.5f, 1.1f),
-                            colour, pale, -0.6f, 1.6f);
+            var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            Vector3 from = ground + dir * Random.Range(0.5f, radius * 0.3f) + Vector3.up * Random.Range(0.3f, 1.6f);
+            Twinkles.Emit(from, dir * speed * Random.Range(0.55f, 1.15f) + Vector3.up * Random.Range(0.3f, 1.6f),
+                          Random.Range(0.35f, 0.9f), Random.Range(0.6f, 1.3f), Color.Lerp(colour, pale, Random.value));
         }
     }
 

@@ -1279,8 +1279,13 @@ public class SkillUpgradeUI : MonoBehaviour
                 } },
             new Fusion {
                 fusionName = "Sulfur Gale", first = "Air Pulse", firstBranch = "Tailwind", second = "Rainfall", secondBranch = "Sulfur Rain",
-                description = "Every blast of air carries your sulfur rain: it hits for the rain's damage as well, and where it stops a ring of sulfur cloud stays for 2 s, hurting what touches it every 0.25 s for the rain's damage.",
-                apply = () => { if (playerPulse != null) { playerPulse.gale = true; playerPulse.galeRain = Rain(); } } },
+                description = "Your air pulse and rain become one skill: every blast hits for the rain's damage as well and rolls out as a ring of sulfur cloud that creeps on past its edge for 2 s, hurting what touches it every 0.25 s for the rain's damage.",
+                apply = () =>
+                {
+                    PlayerRain rain = Rain();
+                    if (playerPulse != null) { playerPulse.gale = true; playerPulse.galeRain = rain; }
+                    if (rain != null) { rain.StopRain(); rain.enabled = false; }   // (its numbers are still read for the gale's damage)
+                } },
         };
     }
 

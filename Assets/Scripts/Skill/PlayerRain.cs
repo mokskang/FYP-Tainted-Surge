@@ -472,6 +472,12 @@ public class PlayerRain : MonoBehaviour
         }
     }
 
+    /// The rain out now ends (the skill has been made into something else).
+    public void StopRain()
+    {
+        if (Raining) EndWave(false);
+    }
+
     private void OnDestroy()
     {
         foreach (var cloud in clouds)

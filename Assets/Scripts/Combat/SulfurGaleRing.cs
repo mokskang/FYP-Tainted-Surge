@@ -1,155 +1,129 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// What a blast of the Sulfur Gale leaves where it stopped: a ring of sulfur cloud that stays a moment, raining,
-/// flickering with yellow-green points of light, and hurting every enemy that touches it each tick.
+/// The Sulfur Gale's blast: a rolling ring of sulfur cloud (Resources/CloudRing - its shader keeps it churning)
+/// that rises out of the ground as it runs out with the wave, twinkling with yellow-green points of light. At
+/// the blast's edge it does not stop: it creeps on outward for a while, hurting every enemy that touches it each
+/// tick, and then thins away.
 public class SulfurGaleRing : MonoBehaviour
 {
-    private float radius, wait, left, tick, damage, width, timer;
+    public float height = 3.2f;
+    [Tooltip("How much further out the ring creeps after reaching the blast's edge, in metres.")]
+    public float creep = 3f;
+    [Tooltip("Twinkles a second, for a ring 15 m in radius.")]
+    public float twinkles = 70f;
+
+    private float limit, travel, stay, tick, damage, width, age, timer, owed;
     private Color colour;
-    private ParticleSystem clouds;
-    private LineRenderer line;
-    private Material lineLook;
-    private float cloudsOwed, sparksOwed, rainOwed, age, total;
+    private Material look;
 
-    private static readonly Color CloudDark = new Color(0.42f, 0.46f, 0.24f, 1f);
-    private static readonly Color CloudPale = new Color(0.72f, 0.78f, 0.4f, 1f);
+    private static Mesh mesh;
 
-    /// 'wait' is how long the wave takes to get there: the ring begins then.
-    public static SulfurGaleRing Create(Vector3 ground, float radius, float wait, float seconds, float tick, float damage, float width, Color colour)
+    /// 'travel' is how long the wave takes to reach 'radius'; the ring then stays 'seconds', creeping on.
+    public static SulfurGaleRing Create(Vector3 ground, float radius, float travel, float seconds, float tick, float damage, float width, Color colour)
     {
         var go = new GameObject("SulfurGaleRing");
-        go.transform.position = ground;
+        go.transform.position = ground + Vector3.up * 0.05f;
         var ring = go.AddComponent<SulfurGaleRing>();
-        ring.radius = radius;
-        ring.wait = Mathf.Max(0f, wait);
-        ring.left = Mathf.Max(0.1f, seconds);
-        ring.total = ring.left;
+        ring.limit = radius;
+        ring.travel = Mathf.Max(0.05f, travel);
+        ring.stay = Mathf.Max(0.1f, seconds);
         ring.tick = Mathf.Max(0.05f, tick);
         ring.damage = damage;
         ring.width = Mathf.Max(0.5f, width);
         ring.colour = colour;
+        ring.Build();
         return ring;
+    }
+
+    /// Every point only knows where round the ring and where across the arch it is; the shader puts it there.
+    private static Mesh RingMesh()
+    {
+        if (mesh != null) return mesh;
+        const int Sides = 96, Rows = 8;
+        var points = new Vector3[(Sides + 1) * (Rows + 1)];
+        var uvs = new Vector2[points.Length];
+        var triangles = new int[Sides * Rows * 6];
+        int t = 0;
+        for (int i = 0; i <= Sides; i++)
+            for (int j = 0; j <= Rows; j++)
+            {
+                int at = i * (Rows + 1) + j;
+                float a = Mathf.PI * 2f * i / Sides;
+                points[at] = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                uvs[at] = new Vector2((float)i / Sides, (float)j / Rows);
+                if (i == Sides || j == Rows) continue;
+                int next = at + Rows + 1;
+                triangles[t++] = at; triangles[t++] = at + 1; triangles[t++] = next;
+                triangles[t++] = next; triangles[t++] = at + 1; triangles[t++] = next + 1;
+            }
+        mesh = new Mesh { name = "CloudRing" };
+        mesh.vertices = points; mesh.uv = uvs; mesh.triangles = triangles;
+        mesh.bounds = new Bounds(Vector3.zero, new Vector3(400f, 60f, 400f));   // (the shader moves the points: never culled by the mesh's own size)
+        return mesh;
     }
 
     private void Build()
     {
-        // The clouds: soft puffs hanging over the ring (the haze look).
-        var go = new GameObject("Clouds");
-        go.transform.SetParent(transform, false);
-        clouds = go.AddComponent<ParticleSystem>();
-        clouds.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        var main = clouds.main;
-        main.loop = true;
-        main.playOnAwake = false;
-        main.startSpeed = 0f;
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = 400;
-        var emission = clouds.emission;
-        emission.enabled = false;
-        var shape = clouds.shape;
-        shape.enabled = false;
-        var turn = clouds.rotationOverLifetime;
-        turn.enabled = true;
-        turn.z = new ParticleSystem.MinMaxCurve(-0.6f, 0.6f);
-        var fade = clouds.colorOverLifetime;
-        fade.enabled = true;
-        var gradient = new Gradient();
-        gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                         new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(1f, 0.65f), new GradientAlphaKey(0f, 1f) });
-        fade.color = gradient;
-        var rend = go.GetComponent<ParticleSystemRenderer>();
-        if (BossHaze.Material != null) rend.sharedMaterial = BossHaze.Material;
+        Material cloud = Resources.Load<Material>("CloudRing");
+        if (cloud == null) return;
+        look = new Material(cloud);
+        look.SetFloat("_Width", width);
+        look.SetFloat("_Height", height);
+        gameObject.AddComponent<MeshFilter>().sharedMesh = RingMesh();
+        var rend = gameObject.AddComponent<MeshRenderer>();
+        rend.sharedMaterial = look;
         rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        clouds.Play();
-
-        // A line of light on the ground where it hurts.
-        Material glow = Resources.Load<Material>("ShardTrail");
-        if (glow != null)
-        {
-            const int Points = 72;
-            var ringObject = new GameObject("Line");
-            ringObject.transform.SetParent(transform, false);
-            ringObject.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-            line = ringObject.AddComponent<LineRenderer>();
-            line.useWorldSpace = true;
-            line.loop = true;
-            line.alignment = LineAlignment.TransformZ;
-            line.positionCount = Points;
-            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            line.receiveShadows = false;
-            for (int i = 0; i < Points; i++)
-            {
-                float a = Mathf.PI * 2f * i / Points;
-                line.SetPosition(i, transform.position + new Vector3(Mathf.Cos(a) * radius, 0.1f, Mathf.Sin(a) * radius));
-            }
-            line.startWidth = line.endWidth = width * 0.5f;
-            lineLook = new Material(glow);
-            line.sharedMaterial = lineLook;
-        }
+        rend.receiveShadows = false;
+        Shape(limit * 0.1f, 0f, 0f);
     }
 
-    private Vector3 OnRing(float off)
+    private void Shape(float radius, float risen, float shown)
     {
-        float a = Random.Range(0f, Mathf.PI * 2f);
-        float r = radius + Random.Range(-off, off);
-        return transform.position + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+        if (look == null) return;
+        look.SetFloat("_Radius", radius);
+        look.SetFloat("_Form", risen);
+        look.SetFloat("_Alpha", shown);
     }
 
     private void Update()
     {
-        if (wait > 0f) { wait -= Time.deltaTime; if (wait > 0f) return; Build(); }
-
         age += Time.deltaTime;
-        left -= Time.deltaTime;
-        bool over = left <= 0f;
-        float shown = over ? 0f : Mathf.Clamp01(Mathf.Min(age / 0.15f, left / 0.35f));
-        if (lineLook != null)
+
+        float radius, risen, shown;
+        bool hurts = age >= travel;
+        if (!hurts)
         {
-            Color c = colour * (0.22f * shown * (0.8f + 0.2f * Mathf.Sin(Time.time * 30f)));
-            c.a = 1f;
-            lineLook.SetColor("_Color", c);
+            // Running out with the wave (fast at first, easing to the edge) and rising as it goes.
+            float u = age / travel, eased = 1f - (1f - u) * (1f - u);
+            radius = limit * Mathf.Lerp(0.1f, 1f, eased);
+            risen = u;
+            shown = Mathf.Clamp01(u * 2.5f);
         }
-        if (over)
+        else
         {
-            if (left <= -1.6f) Destroy(gameObject);   // (the last puffs have faded)
-            return;
+            float u = (age - travel) / stay;
+            if (u >= 1f) { Destroy(gameObject); return; }
+            radius = limit + creep * u;
+            risen = 1f;
+            shown = Mathf.Clamp01((1f - u) / 0.3f);
+        }
+        Shape(radius, risen, shown);
+
+        // Points of light all through the cloud: they flare and are gone.
+        Color pale = Color.Lerp(colour, Color.white, 0.45f);
+        owed += twinkles * (radius / 15f) * shown * Time.deltaTime;
+        while (owed >= 1f)
+        {
+            owed -= 1f;
+            float a = Random.Range(0f, Mathf.PI * 2f);
+            var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            Vector3 at = transform.position + dir * (radius + Random.Range(-width, width) * 0.45f) + Vector3.up * Random.Range(0.2f, height * risen + 0.4f);
+            Twinkles.Emit(at, dir * Random.Range(0.2f, 1.2f) + Vector3.up * Random.Range(0f, 0.8f),
+                          Random.Range(0.35f, 0.85f), Random.Range(0.22f, 0.5f), Color.Lerp(colour, pale, Random.value));
         }
 
-        float round = radius / 15f;   // (as thick for a blast of any size as for one 15 m wide)
-        cloudsOwed += 55f * round * Time.deltaTime;
-        while (cloudsOwed >= 1f)
-        {
-            cloudsOwed -= 1f;
-            var p = new ParticleSystem.EmitParams();
-            p.position = OnRing(width * 0.4f) + Vector3.up * Random.Range(2.2f, 4.2f);
-            p.velocity = new Vector3(Random.Range(-0.4f, 0.4f), Random.Range(-0.1f, 0.3f), Random.Range(-0.4f, 0.4f));
-            p.startLifetime = Mathf.Min(Random.Range(0.8f, 1.4f), left + 0.5f);
-            p.startSize = Random.Range(2.6f, 4.4f);
-            p.rotation = Random.Range(0f, 360f);
-            Color c = Color.Lerp(CloudDark, CloudPale, Random.value);
-            c.a = Random.Range(0.45f, 0.7f);
-            p.startColor = c;
-            clouds.Emit(p, 1);
-        }
-
-        // Rain out of them, and the points of light: here one instant, gone the next.
-        Color bright = colour, pale = Color.Lerp(colour, Color.white, 0.5f);
-        rainOwed += 90f * round * Time.deltaTime;
-        while (rainOwed >= 1f)
-        {
-            rainOwed -= 1f;
-            SparkPool.Burst(OnRing(width * 0.45f) + Vector3.up * Random.Range(2f, 3.2f), Vector3.down, 4f, 1,
-                            new Vector2(9f, 14f), new Vector2(0.05f, 0.09f), new Vector2(0.18f, 0.28f), CloudPale, bright * 0.6f, 0f);
-        }
-        sparksOwed += 140f * round * Time.deltaTime;
-        while (sparksOwed >= 1f)
-        {
-            sparksOwed -= 1f;
-            SparkPool.Burst(OnRing(width * 0.5f) + Vector3.up * Random.Range(0.2f, 4f), Vector3.up, 80f, 1,
-                            new Vector2(0f, 0.6f), new Vector2(0.12f, 0.3f), new Vector2(0.05f, 0.14f), bright, pale, 0f);
-        }
-
+        if (!hurts) return;
         timer -= Time.deltaTime;
         if (timer > 0f) return;
         timer = tick;
@@ -171,6 +145,6 @@ public class SulfurGaleRing : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (lineLook != null) Destroy(lineLook);
+        if (look != null) Destroy(look);
     }
 }
