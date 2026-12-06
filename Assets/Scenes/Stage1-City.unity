@@ -58027,7 +58027,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   levelName: Level 1
-  surviveSeconds: 180
+  surviveSeconds: 300
   nextSceneName: Stage2-Sewer
   altarRepairSeconds: 0
   moreEnemiesPerAltar: 0
