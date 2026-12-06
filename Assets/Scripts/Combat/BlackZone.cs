@@ -17,6 +17,7 @@ public class BlackZone : MonoBehaviour
     public float radiationRadius = 3f;
 
     public float pillarHeight = 45f;
+    [Range(0f, 1f)] public float pillarOpacity = 0.45f;
     public float fadeTime = 0.6f;
 
     private static readonly Color Black = new Color(0.02f, 0.01f, 0.03f, 1f);
@@ -25,8 +26,8 @@ public class BlackZone : MonoBehaviour
     private float age, tickTimer;
     private bool closing;
     private float closed;
-    private Material discLook, pillarLook, innerLook;
-    private Transform pillar, inner;
+    private Material discLook, pillarLook;
+    private Transform pillar;
     private ParticleSystem smoke, signs;
     private float smokeOwed, signsOwed;
 
@@ -181,18 +182,13 @@ public class BlackZone : MonoBehaviour
         discLook = floor != null ? new Material(floor) : Look(Texture2D.whiteTexture, "BlackZoneDisc");
         discRenderer.sharedMaterial = discLook;
 
-        // The pillar: two walls of streaming black cloud and violet energy, one inside the other and turning
-        // against it, standing on the zone up into the sky (Resources/BlackPillar - the shader moves it).
+        // The pillar: one wall of streaming dark cloud standing round the zone up into the sky, see-through enough
+        // to fight inside (Resources/BlackPillar - the shader moves it).
         Material wall = Resources.Load<Material>("BlackPillar");
         if (wall != null)
         {
             pillarLook = new Material(wall);
-            innerLook = new Material(wall);
-            innerLook.SetFloat("_Spin", -0.22f);
-            innerLook.SetFloat("_Speed", 2.3f);
-            innerLook.SetFloat("_Around", 4f);
             pillar = Wall("Pillar", radius * 0.92f, pillarLook);
-            inner = Wall("PillarInner", radius * 0.5f, innerLook);
         }
 
         smoke = Stream("Smoke", Look(Blob(), "BlackZoneSmoke"), 500, true);
@@ -289,27 +285,25 @@ public class BlackZone : MonoBehaviour
         }
         float tall = pillarHeight * Mathf.Lerp(0.05f, 1f, k * k * (3f - 2f * k));
         if (pillar != null) { Vector3 size = pillar.localScale; size.y = tall; pillar.localScale = size; }
-        if (inner != null) { Vector3 size = inner.localScale; size.y = tall; inner.localScale = size; }
-        if (pillarLook != null) pillarLook.SetFloat("_Alpha", k);
-        if (innerLook != null) innerLook.SetFloat("_Alpha", k * 0.85f);
+        if (pillarLook != null) pillarLook.SetFloat("_Alpha", k * pillarOpacity);
     }
 
     private void Streams()
     {
         float area = radius * radius / 144f;   // (as thick for a zone of any size as for one 12 m wide)
-        smokeOwed += 45f * area * Time.deltaTime;
+        smokeOwed += 28f * area * Time.deltaTime;
         while (smokeOwed >= 1f && smoke != null)
         {
             smokeOwed -= 1f;
             Vector2 off = Random.insideUnitCircle * radius * 0.85f;
             var p = new ParticleSystem.EmitParams();
             p.position = transform.position + new Vector3(off.x, Random.Range(0.2f, 1.5f), off.y);
-            p.velocity = new Vector3(Random.Range(-0.6f, 0.6f), Random.Range(12f, 22f), Random.Range(-0.6f, 0.6f));
-            p.startLifetime = Random.Range(1.3f, 2.1f);
+            p.velocity = new Vector3(Random.Range(-0.6f, 0.6f), Random.Range(6f, 11f), Random.Range(-0.6f, 0.6f));
+            p.startLifetime = Random.Range(2.2f, 3.4f);
             p.startSize = Random.Range(2.5f, 5.5f);
             p.rotation = Random.Range(0f, 360f);
             Color c = Random.value < 0.8f ? Black : Color.Lerp(Black, Violet, 0.6f);
-            c.a = Random.Range(0.5f, 0.8f);
+            c.a = Random.Range(0.3f, 0.5f);
             p.startColor = c;
             smoke.Emit(p, 1);
         }
@@ -320,8 +314,8 @@ public class BlackZone : MonoBehaviour
             Vector2 off = Random.insideUnitCircle * radius * 0.7f;
             var p = new ParticleSystem.EmitParams();
             p.position = transform.position + new Vector3(off.x, Random.Range(0.5f, 2f), off.y);
-            p.velocity = new Vector3(0f, Random.Range(14f, 24f), 0f);
-            p.startLifetime = Random.Range(1.2f, 1.8f);
+            p.velocity = new Vector3(0f, Random.Range(7f, 12f), 0f);
+            p.startLifetime = Random.Range(2.2f, 3.2f);
             p.startSize = Random.Range(1.8f, 3.2f);
             p.startColor = Color.white;
             signs.Emit(p, 1);
@@ -336,7 +330,7 @@ public class BlackZone : MonoBehaviour
         {
             closed += Time.deltaTime;
             Show(1f - Mathf.Clamp01(closed / fadeTime));
-            if (closed >= fadeTime + 2.2f) Destroy(gameObject);   // (the last of the cloud has gone up by then)
+            if (closed >= fadeTime + 3.5f) Destroy(gameObject);   // (the last of the cloud has gone up by then)
             return;
         }
 
@@ -370,7 +364,6 @@ public class BlackZone : MonoBehaviour
     {
         if (discLook != null) Destroy(discLook);
         if (pillarLook != null) Destroy(pillarLook);
-        if (innerLook != null) Destroy(innerLook);
     }
 }
 

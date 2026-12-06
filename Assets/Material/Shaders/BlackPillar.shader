@@ -5,9 +5,9 @@ Shader "TaintedSurge/BlackPillar"
     Properties
     {
         [HDR] _Dark ("Dark", Color) = (0.02, 0.01, 0.03, 1)
-        [HDR] _Glow ("Energy", Color) = (1.7, 0.45, 2.6, 1)
+        [HDR] _Glow ("Energy", Color) = (0.2, 0.17, 0.26, 1)
         _Alpha ("How much of it shows", Range(0, 1)) = 1
-        _Speed ("Speed", Float) = 1.6
+        _Speed ("Speed", Float) = 0.8
         _Spin ("Turning", Float) = 0.12
         _Around ("Tiles going round (whole number)", Float) = 6
         _Up ("Tiles going up / in", Float) = 3
