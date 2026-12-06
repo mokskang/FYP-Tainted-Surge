@@ -46347,6 +46347,8 @@ MonoBehaviour:
   maxEnemies: 120
   spawnRateMultiplier: 1
   spawnsAtOnce: 3
+  moreEverySeconds: 60
+  moreEachTime: 1
   bossPrefabs:
   - {fileID: 3259647487165119875, guid: ec89392471f14244193fa1a110efd74a, type: 3}
   - {fileID: 6997229167829731319, guid: c1fe41c32576f3243986c9fb5555510f, type: 3}

@@ -113,6 +113,9 @@ public class EnemySpawner : MonoBehaviour
 
     [Tooltip("How many enemies come each time one is due. (The level of waves raises it as the waves go on: see WaveDirector.)")]
     public int spawnsAtOnce = 3;
+    [Tooltip("Every this many seconds of the level, More Each Time more enemies come at a time (60 with 1 = one more every minute). 0 = never.")]
+    public float moreEverySeconds = 0f;
+    public int moreEachTime = 1;
 
     [Tooltip("Experience for a kill is multiplied by this (1 = unchanged, 1.25 = 25% more).")]
     public float killXpMultiplier = 1f;
@@ -424,7 +427,9 @@ public class EnemySpawner : MonoBehaviour
 
         if (bossUp) return;
 
-        for (int i = 0; i < Mathf.Max(1, spawnsAtOnce); i++) SpawnEnemy();
+        int atOnce = spawnsAtOnce;
+        if (moreEverySeconds > 0f) atOnce += Mathf.FloorToInt(runTime / moreEverySeconds) * moreEachTime;
+        for (int i = 0; i < Mathf.Max(1, atOnce); i++) SpawnEnemy();
     }
 
     // ---------- pollution -> difficulty ----------

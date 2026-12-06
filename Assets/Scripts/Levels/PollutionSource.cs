@@ -66,6 +66,11 @@ public class PollutionSource : EliteMover
     [Tooltip("...and this many of its type's elites.")]
     public int lastElites = 3;
 
+    [Header("Line round it, in its pollution's colour")]
+    [Tooltip("The line's thickness, as a share of the screen's height. 0 = no line.")]
+    public float outlineWidth = 0.004f;
+    public float outlineBrightness = 1.6f;
+
     [Header("Health bar")]
     [Tooltip("How high above the source its health bar floats, in metres. It shows while the source is awake.")]
     public float barHeight = 7f;
@@ -138,6 +143,11 @@ public class PollutionSource : EliteMover
         timer = spawnEvery * 0.5f;
         if (pollutedLook != null) pollutedLook.SetActive(true);
         if (purifiedLook != null) purifiedLook.SetActive(false);
+        if (outlineWidth > 0f)
+        {
+            Color line = PollutionPalette.ColorOf(type) * outlineBrightness; line.a = 1f;
+            OutlineHull.Add(pollutedLook != null ? pollutedLook : gameObject, line, outlineWidth);
+        }
 
         // An enemy that never moves or bites: this is what lets every
         // weapon and skill find it and hurt it.
