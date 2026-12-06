@@ -26,6 +26,8 @@ public class Altar : MonoBehaviour
     [Tooltip("How close (ground distance from its centre) the player must be.")]
     public float interactRadius = 8f;
     public KeyCode repairKey = KeyCode.Space;
+    [Tooltip("On: the altar starts activating as soon as the player is in range (and pauses when they leave). Off: Repair Key has to be pressed.")]
+    public bool autoActivate = true;
     [Tooltip("Sealed: can't be repaired and shows no prompt (the final level seals its altar until the waves are over).")]
     public bool locked;
     [Tooltip("Only stands there (level 1): it can never be activated, shows no prompt and is no mission of the level.")]
@@ -162,7 +164,7 @@ public class Altar : MonoBehaviour
         if (!IsRepaired)
         {
             if (!PlayerNear) Repairing = false;               // walked off: pause, keep the progress
-            else if (Input.GetKeyDown(repairKey)) Repairing = true;
+            else if (autoActivate || Input.GetKeyDown(repairKey)) Repairing = true;
 
             if (Repairing && repairSeconds > 0f)
             {

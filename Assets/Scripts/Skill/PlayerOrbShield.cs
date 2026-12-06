@@ -78,7 +78,7 @@ public class PlayerOrbShield : MonoBehaviour
 
     [Header("Line round each shard, in the character's colour")]
     [Tooltip("One colour per character, in the order of the PlayerCharacter list.")]
-    [ColorUsage(false, true)] public Color[] outlineColors = { new Color(0.3f, 0.65f, 1f), new Color(0.72f, 0.38f, 1f) };
+    [ColorUsage(false, true)] public Color[] outlineColors = { new Color(0.3f, 0.65f, 1f), new Color(0.72f, 0.38f, 1f), new Color(1f, 0.93f, 0.55f) };
     [Tooltip("Thickness of the line, as a share of the screen's height (0 = no line).")]
     public float outlineWidth = 0.003f;
     public float outlineBrightness = 1.3f;

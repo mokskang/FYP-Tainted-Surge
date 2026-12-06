@@ -7623,6 +7623,7 @@ MonoBehaviour:
   outlineColors:
   - {r: 0.3, g: 0.65, b: 1, a: 1}
   - {r: 0.72, g: 0.38, b: 1, a: 1}
+  - {r: 1, g: 0.93, b: 0.55, a: 1}
   outlineWidth: 0.003
   outlineBrightness: 1.3
   afterimageGapShare: 0.7
