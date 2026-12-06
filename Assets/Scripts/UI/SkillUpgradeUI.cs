@@ -1222,8 +1222,21 @@ public class SkillUpgradeUI : MonoBehaviour
     private class Fusion
     {
         public string fusionName, first, second, description;
+        /// Empty: the two skills at Lv 5 are enough. Named: that skill must have taken this Lv 5 branch.
+        public string firstBranch, secondBranch;
         public System.Action apply;
         public bool taken;
+
+        public string FirstName => string.IsNullOrEmpty(firstBranch) ? first : firstBranch;
+        public string SecondName => string.IsNullOrEmpty(secondBranch) ? second : secondBranch;
+    }
+
+    /// 'skill' is at Lv 5 and, when the fusion asks for one, took that branch.
+    private bool FusionHalf(string skill, string branch)
+    {
+        SkillOption s = FindSkill(skill);
+        if (s == null || !s.IsMaxed) return false;
+        return string.IsNullOrEmpty(branch) || (s.chosenBranch != null && s.chosenBranch.branchName == branch);
     }
 
     [Header("Fusions (two skills at Lv 5)")]
@@ -1253,6 +1266,17 @@ public class SkillUpgradeUI : MonoBehaviour
                 fusionName = "Crystal Aegis", first = "Floating Shards", second = "Purifying Shield",
                 description = "While a shield is up, your shards hit twice as hard.",
                 apply = () => { if (playerOrbShield != null) playerOrbShield.aegisMultiplier = 2f; } },
+            // Two Lv 5 branches made into one new skill (the two skills they came from stop).
+            new Fusion {
+                fusionName = "Black Zone", first = "Land Mine", firstBranch = "Nuclear Blast", second = "Corrosive Cloud", secondBranch = "Corrosion Fog",
+                description = "Your mines and clouds become one skill: a black zone opens on the thickest crowd for 6 s. Enemies inside are hurt and irradiated - for 4 s they go on being hurt and hurt the enemies near them.",
+                apply = () =>
+                {
+                    if (playerMineDropper != null) playerMineDropper.enabled = false;
+                    if (playerCloud != null) playerCloud.enabled = false;
+                    GameObject p = playerMineDropper != null ? playerMineDropper.gameObject : playerCloud != null ? playerCloud.gameObject : GameObject.FindGameObjectWithTag("Player");
+                    if (p != null && p.GetComponent<PlayerBlackZone>() == null) p.AddComponent<PlayerBlackZone>();
+                } },
         };
     }
 
@@ -1264,7 +1288,7 @@ public class SkillUpgradeUI : MonoBehaviour
         foreach (Fusion f in fusions)
         {
             if (f.taken) continue;
-            if (testFusions || (FindSkill(f.first).IsMaxed && FindSkill(f.second).IsMaxed)) return f;
+            if (testFusions || (FusionHalf(f.first, f.firstBranch) && FusionHalf(f.second, f.secondBranch))) return f;
         }
         return null;
     }
@@ -1283,7 +1307,7 @@ public class SkillUpgradeUI : MonoBehaviour
         if (nameTexts[middle] != null) nameTexts[middle].text = fusion.fusionName;
         SetCardIcon(middle, fusion.fusionName, Category.Neutral, true);
         SetShown(At(levelBallRows, middle), false);
-        FillParts(middle, Category.Neutral, "FUSION", "<b>" + fusion.first + "  +  " + fusion.second + "</b>\n\n" + fusion.description, NoPollution);
+        FillParts(middle, Category.Neutral, "FUSION", "<b>" + fusion.FirstName + "  +  " + fusion.SecondName + "</b>\n\n" + fusion.description, NoPollution);
         DressCard(middle, Category.Neutral);
 
         // Gold: the line round it, a warmer panel, its name, and the disc of a card without an icon.
