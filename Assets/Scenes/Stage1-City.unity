@@ -46331,7 +46331,7 @@ MonoBehaviour:
   spawnAtSources: 1
   enemySpeed: 5
   difficultyPerSecond: 0.02
-  maxDifficultyScale: 5
+  maxDifficultyScale: 5.8
   maxDamageScale: 2.5
   bossMaxDamageScale: 1.5
   stuckSeconds: 3
