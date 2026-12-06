@@ -8,12 +8,12 @@ using UnityEngine;
 public class BlackZone : MonoBehaviour
 {
     public float radius = 12f;
-    public float damagePerTick = 30f;
+    public float damagePerTick = 45f;
     public float tickInterval = 0.5f;
     public float duration = 6f;
 
     public float radiationSeconds = 4f;
-    public float radiationDamage = 10f;
+    public float radiationDamage = 20f;
     public float radiationRadius = 3f;
 
     public float pillarHeight = 45f;
@@ -25,8 +25,8 @@ public class BlackZone : MonoBehaviour
     private float age, tickTimer;
     private bool closing;
     private float closed;
-    private Material discLook, pillarLook;
-    private LineRenderer pillar;
+    private Material discLook, pillarLook, innerLook;
+    private Transform pillar, inner;
     private ParticleSystem smoke, signs;
     private float smokeOwed, signsOwed;
 
@@ -153,7 +153,10 @@ public class BlackZone : MonoBehaviour
             points[1 + i] = dir * (radius * 0.9f);              colours[1 + i] = new Color(Black.r, Black.g, Black.b, 0.9f);
             points[1 + Points + i] = dir * radius;              colours[1 + Points + i] = new Color(Violet.r, Violet.g, Violet.b, 0.95f);
             points[1 + Points * 2 + i] = dir * (radius * 1.08f); colours[1 + Points * 2 + i] = new Color(Violet.r, Violet.g, Violet.b, 0f);
-            uvs[1 + i] = uvs[1 + Points + i] = uvs[1 + Points * 2 + i] = new Vector2(0.5f, 0.5f);
+            // (the floor's shader reads where on the disc it is from these: 0.5 the middle, the outer edge at the uv's border)
+            uvs[1 + i] = new Vector2(0.5f + dir.x * 0.5f * 0.9f / 1.08f, 0.5f + dir.z * 0.5f * 0.9f / 1.08f);
+            uvs[1 + Points + i] = new Vector2(0.5f + dir.x * 0.5f / 1.08f, 0.5f + dir.z * 0.5f / 1.08f);
+            uvs[1 + Points * 2 + i] = new Vector2(0.5f + dir.x * 0.5f, 0.5f + dir.z * 0.5f);
             int n = (i + 1) % Points;
             triangles[t++] = 0; triangles[t++] = 1 + n; triangles[t++] = 1 + i;
             for (int ring = 0; ring < 2; ring++)
@@ -174,27 +177,67 @@ public class BlackZone : MonoBehaviour
         var discRenderer = disc.AddComponent<MeshRenderer>();
         discRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         discRenderer.receiveShadows = false;
-        discLook = Look(Texture2D.whiteTexture, "BlackZoneDisc");
+        Material floor = Resources.Load<Material>("BlackGround");
+        discLook = floor != null ? new Material(floor) : Look(Texture2D.whiteTexture, "BlackZoneDisc");
         discRenderer.sharedMaterial = discLook;
 
-        // The pillar: one wide strip standing up, always turned to the camera.
-        var stand = new GameObject("Pillar");
-        stand.transform.SetParent(transform, false);
-        pillar = stand.AddComponent<LineRenderer>();
-        pillar.useWorldSpace = true;
-        pillar.positionCount = 2;
-        pillar.SetPosition(0, transform.position);
-        pillar.SetPosition(1, transform.position + Vector3.up * pillarHeight);
-        pillar.alignment = LineAlignment.View;
-        pillar.textureMode = LineTextureMode.Stretch;
-        pillar.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        pillar.receiveShadows = false;
-        pillarLook = Look(Beam(), "BlackZonePillar");
-        pillar.sharedMaterial = pillarLook;
+        // The pillar: two walls of streaming black cloud and violet energy, one inside the other and turning
+        // against it, standing on the zone up into the sky (Resources/BlackPillar - the shader moves it).
+        Material wall = Resources.Load<Material>("BlackPillar");
+        if (wall != null)
+        {
+            pillarLook = new Material(wall);
+            innerLook = new Material(wall);
+            innerLook.SetFloat("_Spin", -0.22f);
+            innerLook.SetFloat("_Speed", 2.3f);
+            innerLook.SetFloat("_Around", 4f);
+            pillar = Wall("Pillar", radius * 0.92f, pillarLook);
+            inner = Wall("PillarInner", radius * 0.5f, innerLook);
+        }
 
         smoke = Stream("Smoke", Look(Blob(), "BlackZoneSmoke"), 500, true);
         signs = Stream("Signs", Look(Sign(), "BlackZoneSign"), 80, false);
         Show(0f);
+    }
+
+    private static Mesh tube;
+
+    /// An open tube 1 wide and 1 high, standing on the ground: its uv goes once round and foot to top.
+    private static Mesh Tube()
+    {
+        if (tube != null) return tube;
+        const int Sides = 48;
+        var points = new Vector3[(Sides + 1) * 2];
+        var uvs = new Vector2[points.Length];
+        var triangles = new int[Sides * 6];
+        for (int i = 0; i <= Sides; i++)
+        {
+            float a = Mathf.PI * 2f * i / Sides;
+            var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            points[i * 2] = dir;                    uvs[i * 2] = new Vector2((float)i / Sides, 0f);
+            points[i * 2 + 1] = dir + Vector3.up;   uvs[i * 2 + 1] = new Vector2((float)i / Sides, 1f);
+            if (i == Sides) break;
+            int t = i * 6, here = i * 2, next = here + 2;
+            triangles[t] = here; triangles[t + 1] = here + 1; triangles[t + 2] = next;
+            triangles[t + 3] = next; triangles[t + 4] = here + 1; triangles[t + 5] = next + 1;
+        }
+        tube = new Mesh { name = "BlackZoneTube" };
+        tube.vertices = points; tube.uv = uvs; tube.triangles = triangles;
+        tube.RecalculateBounds();
+        return tube;
+    }
+
+    private Transform Wall(string name, float wide, Material look)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(transform, false);
+        go.transform.localScale = new Vector3(wide, pillarHeight, wide);
+        go.AddComponent<MeshFilter>().sharedMesh = Tube();
+        var rend = go.AddComponent<MeshRenderer>();
+        rend.sharedMaterial = look;
+        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        rend.receiveShadows = false;
+        return go.transform;
     }
 
     /// A particle system that only makes what it is told to (Emit).
@@ -236,17 +279,19 @@ public class BlackZone : MonoBehaviour
         return ps;
     }
 
-    /// 0 = nothing to see, 1 = all there.
+    /// 0 = nothing to see, 1 = all there. (The pillar shoots up as it comes and sinks as it goes.)
     private void Show(float k)
     {
-        if (discLook != null) discLook.SetColor("_BaseColor", new Color(1f, 1f, 1f, k));
-        if (pillar != null)
+        if (discLook != null)
         {
-            float width = radius * 0.9f * Mathf.Lerp(0.3f, 1f, k);
-            pillar.startWidth = width; pillar.endWidth = width * 0.7f;
-            Color c = new Color(Black.r, Black.g, Black.b, 0.8f * k);
-            pillar.startColor = c; pillar.endColor = c;
+            if (discLook.HasProperty("_Alpha")) discLook.SetFloat("_Alpha", k);
+            else discLook.SetColor("_BaseColor", new Color(1f, 1f, 1f, k));
         }
+        float tall = pillarHeight * Mathf.Lerp(0.05f, 1f, k * k * (3f - 2f * k));
+        if (pillar != null) { Vector3 size = pillar.localScale; size.y = tall; pillar.localScale = size; }
+        if (inner != null) { Vector3 size = inner.localScale; size.y = tall; inner.localScale = size; }
+        if (pillarLook != null) pillarLook.SetFloat("_Alpha", k);
+        if (innerLook != null) innerLook.SetFloat("_Alpha", k * 0.85f);
     }
 
     private void Streams()
@@ -325,6 +370,7 @@ public class BlackZone : MonoBehaviour
     {
         if (discLook != null) Destroy(discLook);
         if (pillarLook != null) Destroy(pillarLook);
+        if (innerLook != null) Destroy(innerLook);
     }
 }
 

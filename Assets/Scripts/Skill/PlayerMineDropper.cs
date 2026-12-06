@@ -133,6 +133,15 @@ public class PlayerMineDropper : MonoBehaviour
     [Tooltip("Carpet Bombing: at most this many drone-laid mines lie about at once (the oldest goes).")]
     public int maxStrayMines = 10;
 
+    /// Every mine lying about is taken away, unexploded (the skill has been made into something else).
+    public void ClearMines()
+    {
+        foreach (GameObject m in mines) if (m != null) Destroy(m);
+        foreach (GameObject m in strayMines) if (m != null) Destroy(m);
+        mines.Clear();
+        strayMines.Clear();
+    }
+
     /// Lays one of this skill's mines at 'at' (on the ground there), beside the player's own.
     public void DropMineAt(Vector3 at)
     {

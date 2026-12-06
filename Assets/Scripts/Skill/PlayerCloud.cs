@@ -163,6 +163,13 @@ public class PlayerCloud : MonoBehaviour
         clouds.Add(cloud);
     }
 
+    /// Every cloud out fades now (the skill has been made into something else).
+    public void ClearClouds()
+    {
+        foreach (CorrosiveCloud c in clouds) if (c != null && !c.IsGone) c.Dissipate();
+        clouds.Clear();
+    }
+
     private void OnCloudFaded()
     {
         if (cloudsPerAirRecovery <= 0) return;

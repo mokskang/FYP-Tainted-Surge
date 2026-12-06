@@ -1272,8 +1272,8 @@ public class SkillUpgradeUI : MonoBehaviour
                 description = "Your mines and clouds become one skill: a black zone opens on the thickest crowd for 6 s. Enemies inside are hurt and irradiated - for 4 s they go on being hurt and hurt the enemies near them.",
                 apply = () =>
                 {
-                    if (playerMineDropper != null) playerMineDropper.enabled = false;
-                    if (playerCloud != null) playerCloud.enabled = false;
+                    if (playerMineDropper != null) { playerMineDropper.ClearMines(); playerMineDropper.enabled = false; }
+                    if (playerCloud != null) { playerCloud.ClearClouds(); playerCloud.enabled = false; }
                     GameObject p = playerMineDropper != null ? playerMineDropper.gameObject : playerCloud != null ? playerCloud.gameObject : GameObject.FindGameObjectWithTag("Player");
                     if (p != null && p.GetComponent<PlayerBlackZone>() == null) p.AddComponent<PlayerBlackZone>();
                 } },

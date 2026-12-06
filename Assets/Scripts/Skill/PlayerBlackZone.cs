@@ -9,14 +9,14 @@ public class PlayerBlackZone : MonoBehaviour
     public float rest = 3f;
     public float duration = 6f;
     public float radius = 12f;
-    public float damagePerTick = 30f;
+    public float damagePerTick = 45f;
     public float tickInterval = 0.5f;
     [Tooltip("The zone opens on enemies up to this far from the player.")]
     public float reach = 22f;
 
     [Header("Radiation (enemies that were in the zone)")]
     public float radiationSeconds = 4f;
-    public float radiationDamage = 10f;
+    public float radiationDamage = 20f;
     public float radiationRadius = 3f;
 
     private float timer = 0.5f;
