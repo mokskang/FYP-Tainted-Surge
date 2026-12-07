@@ -14,6 +14,7 @@ public class ItemRewardCard : MonoBehaviour
     private static readonly Color Gold = new Color(1f, 0.82f, 0.3f);
     private const int Choices = 3;
     private const float CardWidth = 232f, CardHeight = 300f, CardGap = 14f;
+    private const float GroundCorner = 12f;   // how round the moving ground's corners are (to sit inside the card's)
 
     private static bool showing;
     private bool mine;
@@ -41,6 +42,9 @@ public class ItemRewardCard : MonoBehaviour
         public Image edge;
         public RectTransform icon;
         public ItemSystem.Item item;
+        public Image light;
+        public TMP_Text name;
+        public Material ground;   // the moving ground of a top or developer's card (null on the others)
     }
 
     private IEnumerator Run(string reason)
@@ -80,7 +84,7 @@ public class ItemRewardCard : MonoBehaviour
         while (items != null && chosen == null)
         {
             // Deal: three different items (fewer only if there are fewer).
-            foreach (Card old in cards) Destroy(old.root.gameObject);
+            foreach (Card old in cards) { if (old.ground != null) Destroy(old.ground); Destroy(old.root.gameObject); }
             cards.Clear();
             ItemSystem.Item[] dealt = items.Deal(Choices);
             if (dealt.Length == 0) break;
@@ -108,7 +112,16 @@ public class ItemRewardCard : MonoBehaviour
                     if (on) over = i;
                     float size = Mathf.Lerp(0.86f, 1f, 1f - (1f - k) * (1f - k)) * (on ? 1.05f : 1f);
                     cards[i].root.localScale = Vector3.Lerp(cards[i].root.localScale, Vector3.one * size, 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
-                    cards[i].edge.color = new Color(Gold.r, Gold.g, Gold.b, on ? 1f : 0.55f);
+                    // In its tier's colour (the developer's turns through every colour); the ground moves by this clock,
+                    // the game's own standing still.
+                    Color tint = ItemSystem.ColourOf(cards[i].item.tier, Time.unscaledTime + i * 0.6f);
+                    cards[i].edge.color = new Color(tint.r, tint.g, tint.b, on ? 1f : 0.6f);
+                    if (cards[i].item.tier == ItemSystem.Tier.Developer)
+                    {
+                        cards[i].name.color = tint;
+                        cards[i].light.color = new Color(tint.r, tint.g, tint.b, 0.4f);
+                    }
+                    if (cards[i].ground != null) cards[i].ground.SetFloat("_Clock", Time.unscaledTime);
                     if (cards[i].icon != null) cards[i].icon.localScale = Vector3.one * (1f + 0.03f * Mathf.Sin(Time.unscaledTime * 2.2f + i));
                 }
 
@@ -133,6 +146,7 @@ public class ItemRewardCard : MonoBehaviour
             group.alpha = 1f - Mathf.Clamp01(out_ / 0.2f);
             yield return null;
         }
+        foreach (Card old in cards) if (old.ground != null) Destroy(old.ground);
         if (items != null && chosen != null) items.Grant(chosen);
 
         mine = false;
@@ -161,13 +175,34 @@ public class ItemRewardCard : MonoBehaviour
         HudBuilder.Pin(made.root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(CardWidth, CardHeight));
         made.root.localScale = Vector3.one * 0.86f;
 
-        made.edge = HudBuilder.CreateImage("Edge", card.transform, new Color(Gold.r, Gold.g, Gold.b, 0.55f));
+        Color tint = ItemSystem.ColourOf(item.tier);
+
+        // A top item's card glows in its colour; the developer's is every colour at once (Resources/ItemTier).
+        if (item.tier == ItemSystem.Tier.Top || item.tier == ItemSystem.Tier.Developer)
+        {
+            Material moving = Resources.Load<Material>("ItemTier");
+            if (moving != null)
+            {
+                Image ground = HudBuilder.CreateImage("Ground", card.transform, Color.white);
+                HudBuilder.Stretch(ground.rectTransform, 0f, 0f, 0f, 0f);   // (no sprite: the shader cuts the corners)
+                made.ground = new Material(moving);
+                made.ground.SetColor("_Color", tint);
+                made.ground.SetFloat("_Rainbow", item.tier == ItemSystem.Tier.Developer ? 1f : 0f);
+                made.ground.SetVector("_Size", new Vector4(CardWidth, CardHeight, 0f, 0f));
+                made.ground.SetFloat("_Radius", GroundCorner);
+                made.ground.SetFloat("_Clock", Time.unscaledTime);
+                ground.material = made.ground;
+            }
+        }
+
+        made.edge = HudBuilder.CreateImage("Edge", card.transform, new Color(tint.r, tint.g, tint.b, 0.6f));
         made.edge.sprite = FlatCardArt.Outline;
         made.edge.type = Image.Type.Sliced;
         HudBuilder.Stretch(made.edge.rectTransform, 0f, 0f, 0f, 0f);
 
         // Its picture, with a soft light behind it.
-        Image light = HudBuilder.CreateImage("Light", card.transform, new Color(Gold.r, Gold.g, Gold.b, 0.3f));
+        Image light = HudBuilder.CreateImage("Light", card.transform, new Color(tint.r, tint.g, tint.b, item.tier == ItemSystem.Tier.Common ? 0.18f : 0.32f));
+        made.light = light;
         light.sprite = FlatCardArt.Glow;
         HudBuilder.Pin(light.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -78f), new Vector2(160f, 160f));
         Sprite picture = items.PictureOf(item.name);
@@ -181,15 +216,17 @@ public class ItemRewardCard : MonoBehaviour
         }
 
         int have = items.Count(item);
-        TMP_Text name = Words(card.transform, "Name", item.name.ToUpper(), 16f, Gold, -138f, 40f);
+        TMP_Text name = Words(card.transform, "Name", item.name.ToUpper(), 16f, item.tier == ItemSystem.Tier.Common ? Color.white : tint, -138f, 40f);
+        made.name = name;
         name.fontStyle = FontStyles.Bold;
         name.enableAutoSizing = true;
         name.fontSizeMin = 10f;
         name.fontSizeMax = 16f;
-        Words(card.transform, "Have", have > 0 ? "YOU HAVE " + have : "NEW", 9f, new Color(1f, 1f, 1f, 0.55f), -178f, 14f).characterSpacing = 5f;
+        Words(card.transform, "Have", ItemSystem.NameOf(item.tier) + "   -   " + (have > 0 ? "YOU HAVE " + have : "NEW"), 9f,
+              item.tier == ItemSystem.Tier.Common ? new Color(1f, 1f, 1f, 0.55f) : Color.Lerp(tint, Color.white, 0.35f), -178f, 14f).characterSpacing = 4f;
         Words(card.transform, "Line", item.Lines, 11.5f, Color.white, -196f, 66f);
         string cost = item.pollution != null && item.pollution.Length > 0 ? item.pollutionText : "";
-        TMP_Text note = Words(card.transform, "Cost", cost, 11f, Color.Lerp(Gold, Color.white, 0.45f), -264f, 28f);
+        TMP_Text note = Words(card.transform, "Cost", cost, 11f, new Color(0.85f, 0.85f, 0.8f), -264f, 28f);
         note.fontStyle = FontStyles.Italic;
         return made;
     }

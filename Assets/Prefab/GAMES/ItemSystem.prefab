@@ -110,6 +110,8 @@ MonoBehaviour:
     picture: {fileID: 2800000, guid: d9495b4db68443b9a3501017d955f756, type: 3}
   - item: Power Bank
     picture: {fileID: 2800000, guid: 8f194803a96f404184a19569b3a23da7, type: 3}
+  - item: Mok's Rotten Egg
+    picture: {fileID: 2800000, guid: e2f772b2e106481180b1e0af7f93eb6b, type: 3}
   pickupPictureSize: 1.7
   fireVfxPrefab: {fileID: 8852380287587554198, guid: 81a49288c24c456fbf00398e85271e52, type: 3}
   bottlePrefab: {fileID: 7258388522492300863, guid: 14fc70e71f1f04240a9d8f325e7ae18e, type: 3}

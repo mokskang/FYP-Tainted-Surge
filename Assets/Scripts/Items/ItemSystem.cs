@@ -12,9 +12,50 @@ using UnityEngine;
 /// It finds the player itself.
 public class ItemSystem : MonoBehaviour
 {
+    /// How rare an item is: what its card looks like, and how often it is dealt.
+    public enum Tier { Common, Rare, Top, Developer }
+
+    public static readonly Color CommonColour = new Color(0.72f, 0.75f, 0.78f);
+    public static readonly Color RareColour = new Color(1f, 0.82f, 0.3f);
+    public static readonly Color TopColour = new Color(1f, 0.25f, 0.85f);
+
+    /// The colour of a tier (the developer's item has every colour: this is the one that turns with 'clock').
+    public static Color ColourOf(Tier tier, float clock = 0f)
+    {
+        switch (tier)
+        {
+            case Tier.Rare: return RareColour;
+            case Tier.Top: return TopColour;
+            case Tier.Developer: return Color.HSVToRGB(Mathf.Repeat(clock * 0.25f, 1f), 0.65f, 1f);
+            default: return CommonColour;
+        }
+    }
+
+    public static string NameOf(Tier tier)
+    {
+        return tier == Tier.Developer ? "DEVELOPER" : tier.ToString().ToUpper();
+    }
+
+    [Tooltip("How likely each tier is to be dealt, beside a common item's 1.")]
+    public float rareWeight = 0.5f;
+    public float topWeight = 0.25f;
+    public float developerWeight = 0.1f;
+
+    private float WeightOf(Item item)
+    {
+        switch (item.tier)
+        {
+            case Tier.Rare: return Mathf.Max(0f, rareWeight);
+            case Tier.Top: return Mathf.Max(0f, topWeight);
+            case Tier.Developer: return Mathf.Max(0f, developerWeight);
+            default: return 1f;
+        }
+    }
+
     public class Item
     {
         public string name;
+        public Tier tier = Tier.Common;
         public string description;
         /// What it does, a thing to a line: what the player gains by it, and what it costs them.
         public string[] gains = new string[0], losses = new string[0];
@@ -92,7 +133,16 @@ public class ItemSystem : MonoBehaviour
         var dealt = new List<Item>();
         while (dealt.Count < count && left.Count > 0)
         {
-            int i = Random.Range(0, left.Count);
+            // (rarer items come up less often: each has its tier's share of the draw)
+            float total = 0f;
+            foreach (Item each in left) total += WeightOf(each);
+            float roll = Random.value * total;
+            int i = 0;
+            for (; i < left.Count - 1; i++)
+            {
+                roll -= WeightOf(left[i]);
+                if (roll <= 0f) break;
+            }
             dealt.Add(left[i]);
             left.RemoveAt(i);
         }
@@ -285,6 +335,11 @@ public class ItemSystem : MonoBehaviour
                        apply = () => { var fx = ItemEffects.For(Player()); if (fx != null) fx.AddThermometer(); } },
         };
 
+        // The rarer ones (every other is common).
+        Rank(Tier.Rare, "Sledgehammer", "Disinfectant", "Wine Glass");
+        Rank(Tier.Top, "Spring", "Tissue", "Thermometer");
+        Rank(Tier.Developer, "Mok's Rotten Egg");
+
         // What each one says of itself on a card: gains (cyan) and losses (red), a line each.
         Say("Vacuum Cleaner", new[] { "All damage +7%" }, new string[0]);
         Say("Fuel Bottle", new[] { "Every 5 s a fuel bottle is thrown", "It burns 3 s for 20 damage a second", "Each one more: 20% more often" }, new string[0]);
@@ -317,6 +372,16 @@ public class ItemSystem : MonoBehaviour
         Say("Deodorant", new[] { "Enemies -5%" }, new[] { "Every hit deals -2 damage" });
         Say("Mercury", new[] { "Skill areas +8%" }, new string[0]);
         Say("Thermometer", new[] { "Pollution total above 200: all damage +5%", "Otherwise: damage taken -5%" }, new string[0]);
+    }
+
+    private void Rank(Tier tier, params string[] itemNames)
+    {
+        foreach (string itemName in itemNames)
+        {
+            bool found = false;
+            foreach (Item i in items) if (i.name == itemName) { i.tier = tier; found = true; }
+            if (!found) Debug.LogWarning("ItemSystem: no item called '" + itemName + "' to rank.");
+        }
     }
 
     private void Say(string itemName, string[] gains, string[] losses)

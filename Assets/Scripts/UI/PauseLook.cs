@@ -294,7 +294,8 @@ public class PauseLook : MonoBehaviour
         Sprite icon = items.PictureOf(item.name);
         tile.icon.sprite = icon;
         tile.icon.enabled = icon != null;
-        Color ring = new Color(Gold.r, Gold.g, Gold.b, 0.55f);
+        Color rank = ItemSystem.ColourOf(item.tier, 1.3f);   // (the developer's: one of its colours)
+        Color ring = new Color(rank.r, rank.g, rank.b, 0.6f);
         tile.edge.color = ring;
         foreach (Image pip in tile.pips) pip.color = Color.clear;
         int have = items.Count(item);
@@ -305,9 +306,9 @@ public class PauseLook : MonoBehaviour
         tile.hover.enter = () =>
         {
             detailTitle.text = heading;
-            detailTitle.color = Gold;
+            detailTitle.color = rank;
             detailText.text = text;
-            tile.edge.color = Gold;
+            tile.edge.color = rank;
         };
         tile.hover.exit = () =>
         {
