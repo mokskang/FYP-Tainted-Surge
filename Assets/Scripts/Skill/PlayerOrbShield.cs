@@ -175,6 +175,8 @@ public class PlayerOrbShield : MonoBehaviour
 
     [Tooltip("The band of energy it burns along the ground: how wide, in metres.")]
     public float bulwarkTrackWidth = 7f;
+    [Tooltip("How far above the player's feet the band lies, in metres (too low and the ground shows through it in patches).")]
+    public float bulwarkTrackLift = 0.25f;
     private BulwarkTrack bulwarkTrack;
     private BulwarkShatter bulwarkGather;
     private bool bulwarkGathered, bulwarkArrives;
@@ -182,7 +184,7 @@ public class PlayerOrbShield : MonoBehaviour
     /// The middle of the circle the ball goes round, on the ground.
     private Vector3 BulwarkGround()
     {
-        return new Vector3(transform.position.x, PlayerMove.FeetY(transform) + 0.1f, transform.position.z);
+        return new Vector3(transform.position.x, PlayerMove.FeetY(transform) + bulwarkTrackLift, transform.position.z);
     }
 
     /// Where the middle of the ball is (or will be, while it is broken).

@@ -23,6 +23,9 @@ Shader "TaintedSurge/EnergyTrail"
             Blend SrcAlpha One
             ZWrite Off
             Cull Off
+            // Lying on the ground it would fight the ground for the same depth (and flicker as either won): it is drawn
+            // as if a little nearer the camera than it is.
+            Offset -2, -2
 
             HLSLPROGRAM
             #pragma vertex vert
