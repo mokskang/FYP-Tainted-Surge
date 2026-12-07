@@ -35,6 +35,58 @@ public class PlayerVortex : MonoBehaviour
     [Tooltip("Twinkles a second, swept round and in.")]
     public float twinkles = 60f;
     public float lift = 0.2f;
+    [Tooltip("The whirlpool rises from the ground at its edge to a point this high over its eye (0 = flat).")]
+    public float peak = 9f;
+    [Tooltip("How sharply it rises near the eye: 1 = a plain cone; higher = a wide low skirt and a thin spire.")]
+    public float peakCurve = 2.4f;
+
+    private static Mesh funnel;
+    private static float funnelCurve;
+
+    /// A round sheet 1 in radius that rises to 1 high at its middle (uv 0.5 there, the edge at the uv's border).
+    private static Mesh Funnel(float curve)
+    {
+        if (funnel != null && Mathf.Approximately(funnelCurve, curve)) return funnel;
+        const int Sides = 64, Rings = 28;
+        var points = new Vector3[Sides * Rings + 1];
+        var uvs = new Vector2[points.Length];
+        var triangles = new int[Sides * 3 + Sides * (Rings - 1) * 6];
+        points[0] = Vector3.up;
+        uvs[0] = new Vector2(0.5f, 0.5f);
+        int t = 0;
+        for (int ring = 0; ring < Rings; ring++)
+        {
+            // (rings crowd toward the middle, where the sheet bends most)
+            float r = Mathf.Pow((ring + 1f) / Rings, 1.6f);
+            float high = Mathf.Pow(1f - r, curve);
+            for (int i = 0; i < Sides; i++)
+            {
+                float a = Mathf.PI * 2f * i / Sides;
+                int at = 1 + ring * Sides + i, next = 1 + ring * Sides + (i + 1) % Sides;
+                points[at] = new Vector3(Mathf.Cos(a) * r, high, Mathf.Sin(a) * r);
+                uvs[at] = new Vector2(0.5f + Mathf.Cos(a) * r * 0.5f, 0.5f + Mathf.Sin(a) * r * 0.5f);
+                if (ring == 0) { triangles[t++] = 0; triangles[t++] = next; triangles[t++] = at; }
+                else
+                {
+                    int below = at - Sides, belowNext = next - Sides;
+                    triangles[t++] = below; triangles[t++] = next; triangles[t++] = at;
+                    triangles[t++] = below; triangles[t++] = belowNext; triangles[t++] = next;
+                }
+            }
+        }
+        if (funnel == null) funnel = new Mesh { name = "VortexFunnel" };
+        funnel.Clear();
+        funnel.vertices = points; funnel.uv = uvs; funnel.triangles = triangles;
+        funnel.RecalculateBounds();
+        funnelCurve = curve;
+        return funnel;
+    }
+
+    /// How high the whirlpool's sheet is, 'off' metres from its eye.
+    private float HeightAt(float off, float reach)
+    {
+        return peak * Mathf.Pow(1f - Mathf.Clamp01(off / Mathf.Max(0.01f, reach)), Mathf.Max(0.2f, peakCurve));
+    }
 
     private PlayerCloud cloud;
     private PlayerMineDropper mines;
@@ -69,13 +121,11 @@ public class PlayerVortex : MonoBehaviour
 
     private void Build()
     {
-        GameObject quad = Primitives.Create(PrimitiveType.Quad);
-        quad.name = "PurifyingVortex";
-        Destroy(quad.GetComponent<Collider>());
-        pool = quad.transform;
+        var sheet = new GameObject("PurifyingVortex");
+        pool = sheet.transform;
         pool.position = Ground;
-        pool.rotation = Quaternion.Euler(90f, 0f, 0f);
-        var rend = quad.GetComponent<Renderer>();
+        sheet.AddComponent<MeshFilter>().sharedMesh = Funnel(Mathf.Max(0.2f, peakCurve));
+        var rend = sheet.AddComponent<MeshRenderer>();
         Material whirl = Resources.Load<Material>("Vortex");
         if (whirl != null)
         {
@@ -104,7 +154,7 @@ public class PlayerVortex : MonoBehaviour
             pool.position += to / far * Mathf.Min(step, far);
         }
         pool.position = new Vector3(pool.position.x, goal.y, pool.position.z);
-        pool.localScale = Vector3.one * (reach * 2f);
+        pool.localScale = new Vector3(reach, Mathf.Max(0.001f, peak), reach);
 
         shown = Mathf.MoveTowards(shown, 1f, Time.deltaTime * 2f);
         flare = Mathf.MoveTowards(flare, 0f, Time.deltaTime * 2.5f);
@@ -185,11 +235,13 @@ public class PlayerVortex : MonoBehaviour
         {
             owed -= 1f;
             float a = Random.Range(0f, Mathf.PI * 2f);
-            float r = reach * Random.Range(0.35f, 1f);
+            float r = reach * Random.Range(0.12f, 1f);
             var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
             var round = new Vector3(-dir.z, 0f, dir.x);                 // the way the whirlpool turns
-            Twinkles.Emit(eye + dir * r + Vector3.up * Random.Range(0.1f, 1.2f),
-                          round * Random.Range(3f, 7f) - dir * Random.Range(2f, 5f) + Vector3.up * Random.Range(0.3f, 1.5f),
+            // On the sheet, swept round and in - and up, faster the nearer the eye (where the sheet climbs).
+            float climb = 1f - r / Mathf.Max(0.01f, reach);
+            Twinkles.Emit(eye + dir * r + Vector3.up * (HeightAt(r, reach) + Random.Range(0.1f, 0.8f)),
+                          round * Random.Range(3f, 7f) - dir * Random.Range(2f, 5f) + Vector3.up * (Random.Range(0.3f, 1.5f) + climb * 6f),
                           Random.Range(0.3f, 0.75f), Random.Range(0.5f, 1f), Color.Lerp(colour, pale, Random.value));
         }
     }
