@@ -26,9 +26,19 @@ public class ItemChest : MonoBehaviour
         if (modelPrefab != null)
         {
             // The model: at its own size and turn, standing here.
+            // (wherever the prefab happened to be standing when it was made is not kept: it stands on this spot,
+            //  its lowest point on the ground, whatever its own pivot is)
             GameObject model = Instantiate(modelPrefab, go.transform);
-            model.transform.localPosition = modelPrefab.transform.localPosition;
+            model.transform.localPosition = Vector3.zero;
             foreach (Collider c in model.GetComponentsInChildren<Collider>()) c.enabled = false;   // (nothing bumps into it)
+            bool any = false;
+            var bounds = new Bounds(at, Vector3.zero);
+            foreach (Renderer r in model.GetComponentsInChildren<Renderer>())
+            {
+                if (!any) bounds = r.bounds; else bounds.Encapsulate(r.bounds);
+                any = true;
+            }
+            if (any) model.transform.position += new Vector3(at.x - bounds.center.x, at.y - bounds.min.y, at.z - bounds.center.z);
         }
         else
         {

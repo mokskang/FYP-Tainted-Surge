@@ -46,6 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   eliteDropChance: 0.2
   pickupPrefab: {fileID: 0}
+  chestPrefab: {fileID: 7931268619672651467, guid: 1c191d91c51172b4db2a240464af56b4, type: 3}
   pickupGlowVfx: {fileID: 137301444518487914, guid: e896d0f680cf4d418e84af81a5c73b9e, type: 3}
   pickupRadius: 1.8
   pictures:
@@ -67,6 +68,48 @@ MonoBehaviour:
     picture: {fileID: 2800000, guid: e4d94301b1e6e0e4ab9a588476155832, type: 3}
   - item: Eco Poster
     picture: {fileID: 2800000, guid: 242bd3e93b115234ca6c9151b937083a, type: 3}
+  - item: Deodorant
+    picture: {fileID: 2800000, guid: 20ec3d71e95f4c61adb76ced51499186, type: 3}
+  - item: Mercury
+    picture: {fileID: 2800000, guid: 9f2a68564b67437ea8dd89d5b5f8e78d, type: 3}
+  - item: Thermometer
+    picture: {fileID: 2800000, guid: 46c3c09012b648f5b9dc1662f3600fa9, type: 3}
+  - item: Used Battery
+    picture: {fileID: 2800000, guid: 16fb52f82542451da59ad67f18ef5fcd, type: 3}
+  - item: Spray Can
+    picture: {fileID: 2800000, guid: 8973a2eee87347a690e523cef47a37b0, type: 3}
+  - item: Withered Flower
+    picture: {fileID: 2800000, guid: 8db4570ad9264111ada33890cf251ae3, type: 3}
+  - item: Cactus
+    picture: {fileID: 2800000, guid: 195847f31c5e483fad8d01e3f83737cd, type: 3}
+  - item: Banana Peel
+    picture: {fileID: 2800000, guid: f40b4c4603974c9580e20e687af9d551, type: 3}
+  - item: Tissue
+    picture: {fileID: 2800000, guid: 889241715bde47818266a62112d4d6ff, type: 3}
+  - item: Disinfectant
+    picture: {fileID: 2800000, guid: 50cf546c6c06458db8d67e03d69f8eab, type: 3}
+  - item: Trash Bag
+    picture: {fileID: 2800000, guid: eb2553908c144796872308db23904f58, type: 3}
+  - item: Rusty Nail
+    picture: {fileID: 2800000, guid: 819aa2e9e46e4a9cbf205d9ac6efa9e6, type: 3}
+  - item: Megaphone
+    picture: {fileID: 2800000, guid: b35786535b7a41acafa21f00c4a37645, type: 3}
+  - item: Petri Dish
+    picture: {fileID: 2800000, guid: 465d93ef7ffc4b359282fd265d93d9b7, type: 3}
+  - item: Old Sneakers
+    picture: {fileID: 2800000, guid: 0a64ffbeb71f4136b50301e4d8d2d1e6, type: 3}
+  - item: Expired Perfume
+    picture: {fileID: 2800000, guid: e08baac23e43409198632a1884545255, type: 3}
+  - item: Wine Glass
+    picture: {fileID: 2800000, guid: ea88eac23bc44d4082137249a39b5f60, type: 3}
+  - item: Spring
+    picture: {fileID: 2800000, guid: 49da1f3833ea46f595e9a04a0d085bc5, type: 3}
+  - item: Small Hammer
+    picture: {fileID: 2800000, guid: 179093b46fb349c9b2413537c502d2bc, type: 3}
+  - item: Sledgehammer
+    picture: {fileID: 2800000, guid: d9495b4db68443b9a3501017d955f756, type: 3}
+  - item: Power Bank
+    picture: {fileID: 2800000, guid: 8f194803a96f404184a19569b3a23da7, type: 3}
   pickupPictureSize: 1.7
   fireVfxPrefab: {fileID: 8852380287587554198, guid: 81a49288c24c456fbf00398e85271e52, type: 3}
   bottlePrefab: {fileID: 7258388522492300863, guid: 14fc70e71f1f04240a9d8f325e7ae18e, type: 3}
