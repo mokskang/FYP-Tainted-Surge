@@ -1323,6 +1323,55 @@ public class SkillUpgradeUI : MonoBehaviour
         return ready;
     }
 
+    [Tooltip("Cards say when a skill is the fusion partner of one the player has, and which fusion a Lv 5 branch leads to.")]
+    public bool fusionHints = true;
+
+    private string FusionMark(string words)
+    {
+        return "\n\n<color=#" + ColorUtility.ToHtmlStringRGB(fusionColor) + ">" + words + "</color>";
+    }
+
+    /// On a skill's card: the skills the player already has that it can be fused with (nothing if there are none).
+    private string FusionHint(SkillOption pick)
+    {
+        if (!fusionHints || !fusionsOn || pick == null) return "";
+        if (fusions == null) BuildFusions();
+        var partners = new List<string>();
+        foreach (Fusion f in fusions)
+        {
+            if (f.taken || UsedUp(f.first) || UsedUp(f.second)) continue;
+            string other = f.first == pick.skillName ? f.second : f.second == pick.skillName ? f.first : null;
+            if (other == null || partners.Contains(other)) continue;
+            SkillOption partner = FindSkill(other);
+            if (partner != null && partner.level > 0) partners.Add(other);
+        }
+        return partners.Count == 0 ? "" : FusionMark("<b>FUSION PARTNER</b> of " + string.Join(" and ", partners.ToArray()));
+    }
+
+    /// On a Lv 5 branch's card: the fusion this branch leads to and what it needs from the other skill - unless
+    /// that skill has already taken a different branch (then there is nothing to say).
+    private string FusionHint(SkillOption skill, SkillBranch branch)
+    {
+        if (!fusionHints || !fusionsOn || skill == null || branch == null) return "";
+        if (fusions == null) BuildFusions();
+        foreach (Fusion f in fusions)
+        {
+            if (f.taken || UsedUp(f.first) || UsedUp(f.second)) continue;
+            bool isFirst = f.first == skill.skillName && f.firstBranch == branch.branchName;
+            bool isSecond = f.second == skill.skillName && f.secondBranch == branch.branchName;
+            if (!isFirst && !isSecond) continue;
+            string otherSkill = isFirst ? f.second : f.first, otherBranch = isFirst ? f.secondBranch : f.firstBranch;
+            SkillOption partner = FindSkill(otherSkill);
+            if (partner != null && partner.chosenBranch != null)
+            {
+                if (partner.chosenBranch.branchName != otherBranch) continue;   // that way is closed
+                return FusionMark("<b>FUSION READY: " + f.fusionName + "</b>\nyou have " + otherSkill + " - " + otherBranch);
+            }
+            return FusionMark("<b>FUSION: " + f.fusionName + "</b>\nwith " + otherSkill + " - " + otherBranch);
+        }
+        return "";
+    }
+
     /// 'skill' has already been made into something else by a fusion that replaces its skills.
     private bool UsedUp(string skill)
     {
@@ -1650,7 +1699,7 @@ public class SkillUpgradeUI : MonoBehaviour
         string iconName = IconNameAt(pick, pick.level + 1);
         SetCardIcon(i, iconName, pick.category, iconName != pick.skillName);
         ShowLevelBalls(i, pick.level, pick.level, pick.category); // the next ball is the one this pick gives
-        FillParts(i, pick.category, LevelText(pick), DescriptionOnPick(pick), PollutionOnPick(pick));
+        FillParts(i, pick.category, LevelText(pick), DescriptionOnPick(pick) + FusionHint(pick), PollutionOnPick(pick));
 
         DressCard(i, pick.category);
 
@@ -2255,7 +2304,7 @@ public class SkillUpgradeUI : MonoBehaviour
         if (nameTexts[i] != null) nameTexts[i].text = branch.branchName;
         SetCardIcon(i, branch.branchName, branch.category, true);
         ShowLevelBalls(i, MaxLevel, MaxLevel - 1, branch.category);   // all lit; the last one (the diamond) is the one this pick stands for, so it pulses
-        FillParts(i, branch.category, skill.skillName + " MAX", branch.description, branch.pollution);
+        FillParts(i, branch.category, skill.skillName + " MAX", branch.description + FusionHint(skill, branch), branch.pollution);
         DressCard(i, branch.category);
         cardButtons[i].onClick.RemoveAllListeners();
     }
