@@ -109,6 +109,10 @@ public class PlayerVines : MonoBehaviour
     [Tooltip("The tail behind a Needle Storm spike: how long it lasts (seconds) and how wide it is, x the spike's thickness.")]
     public float techTrailSeconds = 0.4f;
     public float techTrailWidth = 3.2f;
+    [Tooltip("The straight line a Needle Storm spike leaves from where it was shot to where it ended: how long it hangs there after the spike is gone (seconds; 0 = no line), how wide it is (metres) and how bright.")]
+    public float traceSeconds = 0.7f;
+    public float traceWidth = 0.22f;
+    public float traceBrightness = 0.7f;
 
     private int volleyLeft;
     private float volleyTimer;
@@ -163,6 +167,8 @@ public class PlayerVines : MonoBehaviour
         }
         if (glowLook) GlowSpike(spike, dir);
         else if (spikeModelPrefab != null) DressSpike(spike, dir);
+        // The straight line it leaves through the air, from here to wherever it ends.
+        if (traceSeconds > 0f) NeedleTrace.Follow(spike.transform, from, GlowNow * traceBrightness, traceWidth, traceSeconds);
 
         if (!glowLook) return;
         Color tint = glowMaterial != null ? glowMaterial.GetColor("_BaseColor") : Color.cyan;
