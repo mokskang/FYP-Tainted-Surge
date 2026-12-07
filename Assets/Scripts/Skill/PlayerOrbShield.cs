@@ -169,6 +169,11 @@ public class PlayerOrbShield : MonoBehaviour
         TintBulwark();
     }
 
+    /// Charges the bulwark holds: as many as the shield had layers.
+    public int BulwarkMax => bulwarkShield != null ? Mathf.Max(1, bulwarkShield.MaxShields) : 3;
+    public int BulwarkCharges => Mathf.Max(0, bulwarkCharges);
+    public bool BulwarkBroken => bulwarkBroken;
+
     private void Bulwark()
     {
         if (bulwarkCharges < 0) bulwarkCharges = BulwarkMax;
