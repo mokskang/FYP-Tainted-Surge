@@ -4532,6 +4532,7 @@ MonoBehaviour:
   fusionsOn: 1
   fusionColor: {r: 1, g: 0.8, b: 0.22, a: 1}
   testFusions: 0
+  fusionHints: 1
 --- !u!4 &242504846
 Transform:
   m_ObjectHideFlags: 0
@@ -7532,6 +7533,7 @@ MonoBehaviour:
   xp: 0
   firstLevelXp: 40
   xpIncreasePerLevel: 22
+  itemEveryLevels: 5
   skillUpgradeUI: {fileID: 242504845}
   xpGainMultiplier: 1
   pickupRadius: 3
@@ -7595,6 +7597,19 @@ MonoBehaviour:
   extraShards: 0
   speedMultiplier: 1
   twoRings: 0
+  bulwark: 0
+  bulwarkShield: {fileID: 0}
+  bulwarkDamage: 3
+  bulwarkSize: 1.7
+  bulwarkChargeSeconds: 2
+  bulwarkRechargeCut: 8
+  bulwarkWidth: 18
+  bulwarkOrbit: 0.4
+  bulwarkLift: 1.5
+  bulwarkColors: []
+  bulwarkBrightness: 1.5
+  bulwarkTrackWidth: 7
+  bulwarkTrackLift: 0.25
 --- !u!114 &379315898
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7713,6 +7728,19 @@ MonoBehaviour:
   bloomHeal: 3
   bloomLifetime: 6
   bloomsPerSoil: 5
+  barrage: 0
+  barrageCount: 20
+  barrageSeconds: 1.5
+  barrageCooldown: 5
+  barrageSpeed: 1.8
+  barrageDropOver: 4
+  barrageDrones: {fileID: 0}
+  techGlow: {r: 0.4, g: 1.5, b: 2.2, a: 1}
+  techTrailSeconds: 0.4
+  techTrailWidth: 3.2
+  traceSeconds: 0.7
+  traceWidth: 0.22
+  traceBrightness: 0.7
   acidColor: {r: 0.62, g: 0.95, b: 0.18, a: 1}
   acidDeep: {r: 0.2, g: 0.42, b: 0.04, a: 1}
 --- !u!114 &379315902
@@ -7792,7 +7820,8 @@ MonoBehaviour:
   bladeDamageMultiplier: 3
   bladeSpeed: 20
   bladeWidth: 1.4
-  bladeVfxPrefab: {fileID: 8852380287587554198, guid: 0269ad9426b54ae1801ad6fa565d0b55, type: 3}
+  bladeVfxPrefab: {fileID: 8852380287587554198, guid: 0269ad9426b54ae1801ad6fa565d0b55,
+    type: 3}
   bladeColor: {r: 0.75, g: 1.25, b: 1.5, a: 1}
   bladeHeight: 1.9
   bladeLookWidth: 1.7
@@ -7801,6 +7830,14 @@ MonoBehaviour:
   aftershockScale: 0.6
   tailwindBonus: 0
   tailwindSeconds: 4
+  tailwindColor: {r: 0.45, g: 1.6, b: 0.7, a: 1}
+  tailwindMotes: 70
+  gale: 0
+  galeRain: {fileID: 0}
+  galeSeconds: 2
+  galeTick: 0.25
+  galeWidth: 3.5
+  galeColor: {r: 1.5, g: 2.3, b: 0.3, a: 1}
 --- !u!114 &379315904
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7882,6 +7919,7 @@ MonoBehaviour:
   buildTimeCutPerLevel: 0.05
   maxStored: 4
   launchEvery: 2
+  range: 40
   baseDamage: 45
   damagePerLevel: 6
   explosionRadius: 4
@@ -7977,6 +8015,7 @@ MonoBehaviour:
   burnFraction: 0
   burnSeconds: 3
   noSlow: 0
+  sulfur: 0
   extraClouds: 0
   blessingBonus: 0
   wavesPerRecovery: 0
@@ -26010,6 +26049,11 @@ MonoBehaviour:
   severeBonus: 0.3
   maxEnemies: 120
   spawnRateMultiplier: 1
+  enemiesCastShadows: 0
+  spawnsAtOnce: 3
+  moreEverySeconds: 0
+  moreEachTime: 1
+  killXpMultiplier: 1
   bossPrefabs:
   - {fileID: 3259647487165119875, guid: ec89392471f14244193fa1a110efd74a, type: 3}
   - {fileID: 6997229167829731319, guid: c1fe41c32576f3243986c9fb5555510f, type: 3}
@@ -26707,6 +26751,12 @@ MonoBehaviour:
   wakeDistance: 90
   pollutionDrop: 10
   healAmount: 20
+  lastEnemies: 10
+  lastElites: 3
+  outlineWidth: 0.004
+  outlineBrightness: 1.6
+  barHeight: 7
+  barSize: {x: 120, y: 10}
 --- !u!1001 &1231102319
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -30610,6 +30660,12 @@ MonoBehaviour:
   wakeDistance: 90
   pollutionDrop: 10
   healAmount: 20
+  lastEnemies: 10
+  lastElites: 3
+  outlineWidth: 0.004
+  outlineBrightness: 1.6
+  barHeight: 7
+  barSize: {x: 120, y: 10}
 --- !u!4 &1371261509
 Transform:
   m_ObjectHideFlags: 0
@@ -32208,6 +32264,12 @@ MonoBehaviour:
   wakeDistance: 90
   pollutionDrop: 10
   healAmount: 20
+  lastEnemies: 10
+  lastElites: 3
+  outlineWidth: 0.004
+  outlineBrightness: 1.6
+  barHeight: 7
+  barSize: {x: 120, y: 10}
 --- !u!1 &1413894362
 GameObject:
   m_ObjectHideFlags: 0
@@ -35006,6 +35068,12 @@ MonoBehaviour:
   wakeDistance: 90
   pollutionDrop: 10
   healAmount: 20
+  lastEnemies: 10
+  lastElites: 3
+  outlineWidth: 0.004
+  outlineBrightness: 1.6
+  barHeight: 7
+  barSize: {x: 120, y: 10}
 --- !u!4 &1487208068 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1000000000000000002, guid: 62f4054fafcc49ceabc3ba9a6f3b0815,
@@ -35610,6 +35678,8 @@ MonoBehaviour:
   extraPlants: 140
   extraPlantSize: {x: 0.3, y: 1}
   extraPlantSpacing: 0.35
+  endingFlightStartSet: 0
+  endingFlightStart: {x: 0, y: 0}
   pollution:
     airStart: 25
     waterStart: 25
@@ -35623,6 +35693,8 @@ MonoBehaviour:
     criticalLevel: 100
     bossPollutionDrop: 50
     criticalEndsLevel: 0
+    criticalHorde: 30
+    hordePollutionDrop: 50
 --- !u!4 &1500085531
 Transform:
   m_ObjectHideFlags: 0
