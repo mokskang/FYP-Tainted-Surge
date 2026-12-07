@@ -1284,7 +1284,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     PlayerDrones drones = Drones();
                     if (drones != null) { drones.ClearDrones(); drones.enabled = false; }   // (its numbers are still read for the spikes' damage)
-                    if (playerVines != null) { playerVines.barrageDrones = drones; playerVines.barrage = true; }
+                    if (playerVines != null) { playerVines.barrageDrones = drones; playerVines.barrage = true; playerVines.damageMultiplier = 1f; }   // (one spirit again: Rapid Growth's 75% each is over)
                 } },
             new Fusion {
                 fusionName = "Sulfur Gale", first = "Air Pulse", firstBranch = "Tailwind", second = "Rainfall", secondBranch = "Sulfur Rain",
