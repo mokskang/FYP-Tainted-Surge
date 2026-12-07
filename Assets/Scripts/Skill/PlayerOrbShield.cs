@@ -108,6 +108,70 @@ public class PlayerOrbShield : MonoBehaviour
     // on an outer circle (OuterRing times further) turning the other.
     public bool twoRings;
 
+    [Header("Tainted Bulwark (the fusion of Tainted Core with Purifying Shield's Energy Frame)")]
+    [Tooltip("On: the player has no shields of their own. The core becomes a giant shield circling them, hitting for Bulwark Damage times the Tainted Core's damage. A hit starts one of its charges burning; when all are spent it breaks and comes back after the shield's recharge time / Bulwark Recharge Cut.")]
+    public bool bulwark;
+    public PlayerShield bulwarkShield;
+    public float bulwarkDamage = 3f;
+    [Tooltip("Its size, x the Tainted Core's.")]
+    public float bulwarkSize = 1.7f;
+    [Tooltip("Seconds one charge lasts once a hit has started it.")]
+    public float bulwarkChargeSeconds = 2f;
+    public float bulwarkRechargeCut = 8f;
+    [Tooltip("The shield's bubble round the core, x its own size (0 = none).")]
+    public float bulwarkBubble = 2.4f;
+
+    private int bulwarkCharges = -1;
+    private float bulwarkBurning, bulwarkBack;
+    private bool bulwarkBroken, builtBulwark;
+    private readonly List<Renderer> bulwarkBubbles = new List<Renderer>();
+    private MaterialPropertyBlock bulwarkBlock;
+
+    /// Charges the bulwark holds: as many as the shield had layers.
+    public int BulwarkMax => bulwarkShield != null ? Mathf.Max(1, bulwarkShield.MaxShields) : 3;
+    public int BulwarkCharges => Mathf.Max(0, bulwarkCharges);
+    public bool BulwarkBroken => bulwarkBroken;
+
+    private void Bulwark()
+    {
+        if (bulwarkCharges < 0) bulwarkCharges = BulwarkMax;
+
+        if (bulwarkBroken)
+        {
+            bulwarkBack -= Time.deltaTime;
+            if (bulwarkBack <= 0f) { bulwarkBroken = false; bulwarkCharges = BulwarkMax; bulwarkBurning = 0f; }
+            return;
+        }
+
+        if (bulwarkBurning <= 0f) return;
+        bulwarkBurning -= Time.deltaTime;
+        if (bulwarkBurning > 0f) return;
+
+        // A charge is spent.
+        bulwarkCharges--;
+        AudioManager.Play("ShieldBlock", 0.6f, 0.1f);
+        if (bulwarkCharges > 0) { TintBulwark(); return; }
+        bulwarkBroken = true;
+        float whole = bulwarkShield != null ? bulwarkShield.RechargeTime : 20f;
+        bulwarkBack = whole / Mathf.Max(0.1f, bulwarkRechargeCut);
+    }
+
+    /// The bubble wears the shield's colour for the charges left.
+    private void TintBulwark()
+    {
+        if (bulwarkShield == null || bulwarkShield.shieldColors == null || bulwarkShield.shieldColors.Length == 0) return;
+        Color[] colours = bulwarkShield.shieldColors;
+        Color c = colours[Mathf.Clamp(BulwarkCharges - 1, 0, colours.Length - 1)];
+        if (bulwarkBlock == null) bulwarkBlock = new MaterialPropertyBlock();
+        foreach (Renderer r in bulwarkBubbles)
+        {
+            if (r == null) continue;
+            r.GetPropertyBlock(bulwarkBlock);
+            bulwarkBlock.SetColor(bulwarkShield.shieldColorProperty, c);
+            r.SetPropertyBlock(bulwarkBlock);
+        }
+    }
+
     private const float MergedSize = 2.5f;
     private const float OuterRing = 1.6f;
 
@@ -125,17 +189,20 @@ public class PlayerOrbShield : MonoBehaviour
         get
         {
             if (level <= 0) return 0;
+            if (bulwark) return bulwarkBroken ? 0 : 1;
             return merged ? 1 : Mathf.Max(1, level + extraShards);
         }
     }
 
-    private float SizeFactor => merged ? MergedSize : 1f;
+    private float SizeFactor => bulwark ? MergedSize * bulwarkSize : merged ? MergedSize : 1f;
 
     private void Update()
     {
         // A merge changes every shard's size, and a branch its look: build them again.
-        if (builtMerged != merged || builtTwoRings != twoRings)
+        if (bulwark) Bulwark();
+        if (builtMerged != merged || builtTwoRings != twoRings || builtBulwark != bulwark)
         {
+            builtBulwark = bulwark;
             foreach (var orb in orbs) if (orb != null) Destroy(orb);
             orbs.Clear();
             trails.Clear();
@@ -256,6 +323,20 @@ public class PlayerOrbShield : MonoBehaviour
 
         if (merged) TrailFollow.Attach(taintedAuraPrefab, orb.transform);
 
+        // The bulwark: the shield's own bubble round the core.
+        if (bulwark)
+        {
+            bulwarkBubbles.Clear();
+            if (bulwarkBubble > 0f && bulwarkShield != null && bulwarkShield.shieldVfxPrefab != null)
+            {
+                GameObject bubble = Instantiate(bulwarkShield.shieldVfxPrefab, orb.transform.position, Quaternion.identity, orb.transform);
+                bubble.name = "BulwarkBubble";
+                bubble.transform.localScale = bulwarkShield.shieldVfxPrefab.transform.localScale * (bulwarkBubble / Mathf.Max(0.0001f, shardSize * SizeFactor));
+                bulwarkBubbles.AddRange(bubble.GetComponentsInChildren<Renderer>());
+                TintBulwark();
+            }
+        }
+
         orbs.Add(orb);
         trails.Add(ShardTrail.Create(orb.transform));
     }
@@ -280,7 +361,8 @@ public class PlayerOrbShield : MonoBehaviour
                 float last = lastHitAt.TryGetValue(e, out float t) ? t : -999f;
                 if (Time.time - last < hitCooldown) continue;
 
-                chase.TakeDamage(damage * damageMultiplier * AegisBonus());
+                chase.TakeDamage(damage * damageMultiplier * AegisBonus() * (bulwark ? bulwarkDamage : 1f));
+                if (bulwark && bulwarkBurning <= 0f) bulwarkBurning = bulwarkChargeSeconds;   // a hit starts a charge burning
                 // The knock of a shard landing (not more than about a dozen a second, however many land).
                 if (Time.time >= nextHitSound)
                 {

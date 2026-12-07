@@ -102,6 +102,20 @@ public class PlayerShield : MonoBehaviour
         TintShield();
     }
 
+    private bool stoodDown;
+
+    /// The player's own shields are given up for good (the skill has been made into something else): nothing is
+    /// blocked any more and the bubble goes. Its numbers can still be read.
+    public void StandDown()
+    {
+        stoodDown = true;
+        Shields = 0;
+        RechargeProgress = 0f;
+        lastStandReady = false;
+        ShowShield(false);
+        enabled = false;
+    }
+
     /// Eases the bubble to the colour for the shields up now.
     private void TintShield()
     {
@@ -127,7 +141,7 @@ public class PlayerShield : MonoBehaviour
     /// 'hp' before the hit). True means the hit is stopped.
     public bool TryBlock(float damage, float hp, PlayerHealth health)
     {
-        if (level <= 0) return false;
+        if (level <= 0 || stoodDown) return false;
 
         if (Shields > 0)
         {

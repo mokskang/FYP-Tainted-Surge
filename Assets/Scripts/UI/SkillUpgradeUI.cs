@@ -1278,6 +1278,15 @@ public class SkillUpgradeUI : MonoBehaviour
                     if (p != null && p.GetComponent<PlayerBlackZone>() == null) p.AddComponent<PlayerBlackZone>();
                 } },
             new Fusion {
+                fusionName = "Tainted Bulwark", first = "Purifying Shield", firstBranch = "Energy Frame", second = "Floating Shards", secondBranch = "Tainted Core",
+                description = "Your shields and your core become one skill: you no longer block hits - a giant shield circles you instead, hitting for 3x the Tainted Core's damage. Each hit starts one of its 3 charges burning for 2 s; when all are spent it breaks and returns 8x sooner than a shield used to recharge.",
+                apply = () =>
+                {
+                    PlayerShield shield = Shield();
+                    if (shield != null) shield.StandDown();   // (its numbers are still read for the bulwark's charges and recharge)
+                    if (playerOrbShield != null) { playerOrbShield.bulwarkShield = shield; playerOrbShield.merged = true; playerOrbShield.bulwark = true; }
+                } },
+            new Fusion {
                 fusionName = "Needle Storm", first = "Vine Spirit", firstBranch = "Rapid Growth", second = "Guardian Drone", secondBranch = "Scorched Earth Strike",
                 description = "Your vine spirits and drones become one skill: a single spirit that throws 20 exploding spikes out every way over 1.5 s, each hitting for a spike's damage and a drone's together, then rests five times as long as it used to between shots.",
                 apply = () =>
