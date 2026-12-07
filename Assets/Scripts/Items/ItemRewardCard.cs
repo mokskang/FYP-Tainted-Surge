@@ -187,7 +187,7 @@ public class ItemRewardCard : MonoBehaviour
         name.fontSizeMin = 10f;
         name.fontSizeMax = 16f;
         Words(card.transform, "Have", have > 0 ? "YOU HAVE " + have : "NEW", 9f, new Color(1f, 1f, 1f, 0.55f), -178f, 14f).characterSpacing = 5f;
-        Words(card.transform, "Line", item.description, 11.5f, Color.white, -198f, 62f);
+        Words(card.transform, "Line", item.Lines, 11.5f, Color.white, -196f, 66f);
         string cost = item.pollution != null && item.pollution.Length > 0 ? item.pollutionText : "";
         TMP_Text note = Words(card.transform, "Cost", cost, 11f, Color.Lerp(Gold, Color.white, 0.45f), -264f, 28f);
         note.fontStyle = FontStyles.Italic;

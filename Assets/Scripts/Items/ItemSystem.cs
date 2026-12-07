@@ -16,8 +16,25 @@ public class ItemSystem : MonoBehaviour
     {
         public string name;
         public string description;
+        /// What it does, a thing to a line: what the player gains by it, and what it costs them.
+        public string[] gains = new string[0], losses = new string[0];
         public PollutionChange[] pollution;
         public System.Action apply;
+
+        public const string GainColour = "#4FE3E3", LossColour = "#FF6B6B";
+
+        /// The lines above for a card or a list: gains in cyan, then losses in red, each on a line of its own.
+        public string Lines
+        {
+            get
+            {
+                if (gains.Length == 0 && losses.Length == 0) return description;
+                var sb = new System.Text.StringBuilder();
+                foreach (string g in gains) sb.Append(sb.Length > 0 ? "\n" : "").Append("<color=").Append(GainColour).Append('>').Append(g).Append("</color>");
+                foreach (string l in losses) sb.Append(sb.Length > 0 ? "\n" : "").Append("<color=").Append(LossColour).Append('>').Append(l).Append("</color>");
+                return sb.ToString();
+            }
+        }
         public string pollutionText => PollutionChange.Describe(pollution);
     }
 
@@ -267,6 +284,65 @@ public class ItemSystem : MonoBehaviour
             new Item { name = "Thermometer", description = "While the four pollution meters add up to more than 200: all damage +5%. Otherwise: damage taken -5%.", pollution = new PollutionChange[0],
                        apply = () => { var fx = ItemEffects.For(Player()); if (fx != null) fx.AddThermometer(); } },
         };
+
+        // What each one says of itself on a card: gains (cyan) and losses (red), a line each.
+        Say("Vacuum Cleaner", new[] { "All damage +7%" }, new string[0]);
+        Say("Fuel Bottle", new[] { "Every 5 s a fuel bottle is thrown", "It burns 3 s for 20 damage a second", "Each one more: 20% more often" }, new string[0]);
+        Say("Face Mask", new[] { "Pollution rises 5% slower" }, new string[0]);
+        Say("Antibiotics", new[] { "Damage taken -5%" }, new string[0]);
+        Say("Adrenaline", new[] { "Invincibility after a hit +20%" }, new[] { "Max HP -10" });
+        Say("Energy Drink", new[] { "Heal 0.5% of max HP a second" }, new string[0]);
+        Say("Sample Tube", new[] { "Enemies -5%" }, new string[0]);
+        Say("Glue Trap", new[] { "Enemies move 7% slower" }, new string[0]);
+        Say("Eco Poster", new[] { "Gems give +20% experience" }, new string[0]);
+        Say("Disinfectant", new[] { "+15% damage to enemies above 70% health" }, new string[0]);
+        Say("Trash Bag", new[] { "Every hit deals +3 damage" }, new[] { "Max HP -5" });
+        Say("Rusty Nail", new[] { "Critical chance +5%" }, new string[0]);
+        Say("Megaphone", new[] { "All damage +10%" }, new[] { "Enemies +5%" });
+        Say("Petri Dish", new[] { "Gems +35%" }, new string[0]);
+        Say("Old Sneakers", new[] { "Move speed +5%" }, new string[0]);
+        Say("Used Battery", new[] { "Skill cooldowns -5%" }, new string[0]);
+        Say("Spray Can", new[] { "Skill areas +5%" }, new string[0]);
+        Say("Withered Flower", new[] { "Experience +10%" }, new[] { "All damage -1%" });
+        Say("Cactus", new string[0], new[] { "Damage taken +5%" });
+        Say("Banana Peel", new[] { "Dodge chance +5%" }, new string[0]);
+        Say("Mok's Rotten Egg", new[] { "Experience +50%" }, new[] { "Enemies +10%", "Enemy damage +10%" });
+        Say("Tissue", new[] { "All damage +2%", "+1% more for every other Tissue held" }, new string[0]);
+        Say("Expired Perfume", new[] { "Enemies -5%" }, new[] { "Damage taken +2%" });
+        Say("Wine Glass", new[] { "Experience +15%" }, new[] { "Damage taken +3%" });
+        Say("Spring", new[] { "Move speed +20%" }, new[] { "Loses 2% every 30 s, down to +12%" });
+        Say("Small Hammer", new[] { "Critical damage +5%" }, new string[0]);
+        Say("Sledgehammer", new[] { "Critical chance +7%", "Critical damage +10%" }, new[] { "Move speed -8%", "Skill cooldowns +5%" });
+        Say("Power Bank", new[] { "Skill cooldowns -8%" }, new string[0]);
+        Say("Deodorant", new[] { "Enemies -5%" }, new[] { "Every hit deals -2 damage" });
+        Say("Mercury", new[] { "Skill areas +8%" }, new string[0]);
+        Say("Thermometer", new[] { "Pollution total above 200: all damage +5%", "Otherwise: damage taken -5%" }, new string[0]);
+    }
+
+    private void Say(string itemName, string[] gains, string[] losses)
+    {
+        foreach (Item i in items)
+        {
+            if (i.name != itemName) continue;
+            i.gains = gains;
+            i.losses = losses;
+            var all = new List<string>(gains);
+            all.AddRange(losses);
+            i.description = string.Join(". ", all.ToArray()) + ".";
+            return;
+        }
+        Debug.LogWarning("ItemSystem: no item called '" + itemName + "' to describe.");
+    }
+
+    [Tooltip("An item-carrying enemy leaves a chest where it falls (off: the plain pickup, as a boss leaves).")]
+    public bool carriersLeaveChests = true;
+
+    /// The item-carrying enemy fell at 'at': what it carried is left there (a chest to open, like any other).
+    public void DropFromCarrier(Vector3 at)
+    {
+        if (!carriersLeaveChests) { DropAt(at, true); return; }
+        if (Player() != null) at.y = PlayerMove.FeetY(Player().transform);   // on the floor, even under one that flew
+        ItemChest.Create(at, chestPrefab, chestOpenRadius, false);
     }
 
     /// Levels without one of their own still get items (a plain golden box,

@@ -78,7 +78,7 @@ public class ItemCarrier : MonoBehaviour
     {
         if (dropped) return;
         dropped = true;
-        if (ItemSystem.Instance != null) ItemSystem.Instance.DropAt(transform.position, true);
+        if (ItemSystem.Instance != null) ItemSystem.Instance.DropFromCarrier(transform.position);
     }
 
     private void OnDestroy()

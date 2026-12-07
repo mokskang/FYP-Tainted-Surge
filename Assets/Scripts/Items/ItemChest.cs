@@ -15,13 +15,17 @@ public class ItemChest : MonoBehaviour
     private Material beamLook, boxLook;
     private float age, owed;
 
-    public static ItemChest Create(Vector3 at, GameObject modelPrefab, float openRadius)
+    /// 'counted' false: it is not one of the chests the level puts out by itself (an enemy left it), and does not
+    /// hold the next of those back.
+    public static ItemChest Create(Vector3 at, GameObject modelPrefab, float openRadius, bool counted = true)
     {
         var go = new GameObject("ItemChest");
         go.transform.position = at;
         go.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
         var chest = go.AddComponent<ItemChest>();
         chest.openRadius = openRadius;
+        chest.counted = counted;
+        if (counted) Standing++;
 
         if (modelPrefab != null)
         {
@@ -80,8 +84,8 @@ public class ItemChest : MonoBehaviour
         return chest;
     }
 
-    private void OnEnable() { Standing++; }
-    private void OnDisable() { Standing = Mathf.Max(0, Standing - 1); }
+    private bool counted;
+    private void OnDisable() { if (counted) Standing = Mathf.Max(0, Standing - 1); }
 
     private void Update()
     {
