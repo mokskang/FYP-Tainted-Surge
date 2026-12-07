@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// An item for getting somewhere in a level, shown on a card (ItemRewardCard) and the player's at once:
-///   a level to survive (Level 1)        at each of 'surviveAt' seconds on the clock (1:00 and 2:00)
+///   a level to survive (Level 1)        at each of 'surviveAt' seconds on the clock (1:00, 2:00, 3:00, 4:00)
 ///   a level of altars (Level 2)         for every altar repaired
 ///   a level of pollution sources (3)    for every source destroyed
 ///   the level of waves (Level 4)        when each of 'afterWaves' is over (5, 10, 15)
@@ -10,7 +10,7 @@ using UnityEngine;
 public class LevelRewards : MonoBehaviour
 {
     [Tooltip("A level to survive: an item when the clock reaches each of these (seconds).")]
-    public float[] surviveAt = { 60f, 120f };
+    public float[] surviveAt = { 60f, 120f, 180f, 240f };
     [Tooltip("The level of waves: an item when each of these waves is over.")]
     public int[] afterWaves = { 5, 10, 15 };
     [Tooltip("An item for every altar repaired (a level whose mission is the altars).")]

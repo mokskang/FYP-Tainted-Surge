@@ -6,7 +6,7 @@ public class PlayerXP : MonoBehaviour
     public float xp;
 
     // XP needed for each level-up: firstLevelXp for the first one, then
-    // xpIncreasePerLevel more for every level after it (40, 52, 64, 76...).
+    // xpIncreasePerLevel more for every level after it (40, 62, 84, 106...).
     // Growing by a fixed amount keeps level-ups coming at a steady pace as
     // the waves get bigger; growing by a percentage (the old x1.4) gave a
     // burst of level-ups at the start and almost none late in a run.
@@ -14,7 +14,9 @@ public class PlayerXP : MonoBehaviour
     public float firstLevelXp = 40f;
 
     [Tooltip("How much more XP each following level needs than the one before.")]
-    public float xpIncreasePerLevel = 12f;
+    public float xpIncreasePerLevel = 22f;
+    [Tooltip("An item is given at every this-many-th level (5 = at levels 5, 10, 15...). 0 = never.")]
+    public int itemEveryLevels = 5;
 
     public SkillUpgradeUI skillUpgradeUI;
     public float xpGainMultiplier = 1f;
@@ -63,5 +65,8 @@ public class PlayerXP : MonoBehaviour
         var health = GetComponent<PlayerHealth>();
         if (health != null) health.OnLevelUp();
         if (skillUpgradeUI != null) skillUpgradeUI.OnPlayerLevelUp();
+        // An item at every fifth level (its card waits for the skill cards to be done with).
+        if (itemEveryLevels > 0 && level % itemEveryLevels == 0 && ItemSystem.Instance != null)
+            ItemRewardCard.Show(ItemSystem.Instance.RandomUnowned(), "Level " + level);
     }
 }

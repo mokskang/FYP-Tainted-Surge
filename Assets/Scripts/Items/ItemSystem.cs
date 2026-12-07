@@ -24,7 +24,7 @@ public class ItemSystem : MonoBehaviour
     public static ItemSystem Instance { get; private set; }
 
     [Tooltip("Chance an elite drops an item when it dies (0-1). Pollution bosses always drop one.")]
-    [Range(0f, 1f)] public float eliteDropChance = 0.2f;
+    [Range(0f, 1f)] public float eliteDropChance = 0f;   // (elites drop nothing now: an item comes every few levels instead - PlayerXP)
     [Tooltip("The item lying on the ground, waiting to be picked up; its own size is kept. Empty: a small golden box.")]
     public GameObject pickupPrefab;
     [Tooltip("A glow on the ground under it (stays still while the item bobs).")]
