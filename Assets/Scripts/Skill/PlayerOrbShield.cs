@@ -179,6 +179,12 @@ public class PlayerOrbShield : MonoBehaviour
     private BulwarkShatter bulwarkGather;
     private bool bulwarkGathered, bulwarkArrives;
 
+    /// The middle of the circle the ball goes round, on the ground.
+    private Vector3 BulwarkGround()
+    {
+        return new Vector3(transform.position.x, PlayerMove.FeetY(transform) + 0.1f, transform.position.z);
+    }
+
     /// Where the middle of the ball is (or will be, while it is broken).
     private Vector3 BulwarkCentre()
     {
@@ -197,7 +203,7 @@ public class PlayerOrbShield : MonoBehaviour
 
         if (bulwarkBroken)
         {
-            if (bulwarkTrack != null) bulwarkTrack.Rest();
+            if (bulwarkTrack != null) bulwarkTrack.Rest(BulwarkGround());
             bulwarkBack -= Time.deltaTime;
             // Coming back: its pieces fly in and close up where it will be (the breaking, run backwards).
             if (bulwarkGather == null && !bulwarkGathered && bulwarkBack <= BulwarkShatter.GatherSeconds)
@@ -222,9 +228,7 @@ public class PlayerOrbShield : MonoBehaviour
         if (orbs.Count > 0 && orbs[0] != null)
         {
             if (bulwarkTrack == null) bulwarkTrack = BulwarkTrack.Create(bulwarkTrackWidth);
-            Vector3 under = orbs[0].transform.position;
-            under.y = PlayerMove.FeetY(transform) + 0.1f;
-            bulwarkTrack.Run(under, bulwarkShownColor);
+            bulwarkTrack.Run(BulwarkGround(), orbitDistance * PlayerStats.AreaOf(this), angle, bulwarkShownColor);
         }
 
         if (bulwarkBurning <= 0f) return;

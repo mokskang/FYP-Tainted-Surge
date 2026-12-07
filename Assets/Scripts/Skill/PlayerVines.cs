@@ -103,6 +103,8 @@ public class PlayerVines : MonoBehaviour
     public float barrageCooldown = 5f;
     [Tooltip("The burst's spikes fly this many times as fast as the spirit's ordinary ones.")]
     public float barrageSpeed = 1.8f;
+    [Tooltip("A spike leaves the spirit slanting down and is level with an enemy's middle this many metres out.")]
+    public float barrageDropOver = 4f;
     [Tooltip("The drones this was made with: a spike hits for the spirit's damage + a drone's, and bursts as wide as a drone does.")]
     public PlayerDrones barrageDrones;
     [Tooltip("The spirit and its spikes become machines (Resources/TechOrb) lit in this colour.")]
@@ -150,17 +152,21 @@ public class PlayerVines : MonoBehaviour
     {
         AudioManager.Play("VineShot", 0.45f, 0.18f);
         float a = Random.Range(0f, Mathf.PI * 2f);
-        var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-        // From under the spirit, at the height of an enemy's middle (a spike flying down from overhead would pass over the near ones).
-        Vector3 from = new Vector3(pod.transform.position.x, PlayerMove.FeetY(transform) + 1f, pod.transform.position.z);
+        var level = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+        // Out of the spirit itself, slanting down to the height of an enemy's middle a few metres out, where it
+        // levels off and flies on along the ground (flying straight on from overhead it would pass over the near ones).
+        Vector3 from = pod.transform.position;
+        float bodyY = PlayerMove.FeetY(transform) + 1f;
+        Vector3 dir = level * barrageDropOver + Vector3.up * Mathf.Min(0f, bodyY - from.y);
+        dir.Normalize();
 
-        Vector3 flat = dir;
-        pod.transform.rotation = Quaternion.LookRotation(flat, Vector3.up);
+        pod.transform.rotation = Quaternion.LookRotation(level, Vector3.up);
         VfxSpawner.Spawn(fireVfxPrefab, pod.transform.position, Quaternion.LookRotation(dir, Vector3.up));
 
         float fast = spikeSpeed * Mathf.Max(0.1f, barrageSpeed);
         Bullet spike = Bullet.Spawn(from, dir * fast, BarrageDamage, Range / fast, spikeSize * 1.6f);
         spike.gameObject.name = "NeedleSpike";
+        spike.levelAt = bodyY;
         spike.impactVfxPrefab = hitVfxPrefab;
         spike.explosionFraction = 1f;
         if (barrageDrones != null)

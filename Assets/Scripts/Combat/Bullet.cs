@@ -97,6 +97,8 @@ public class Bullet : MonoBehaviour
     /// Locked on (Vine Spirit's spikes): the bullet turns toward this enemy every frame and cannot miss it.
     /// If the enemy dies first it flies on the way it was going.
     [System.NonSerialized] public GameObject lockedOn;
+    /// A bullet flying downward levels out when it comes down to this height (NaN = it never does).
+    [System.NonSerialized] public float levelAt = float.NaN;
 
     private void Update()
     {
@@ -124,6 +126,20 @@ public class Bullet : MonoBehaviour
             }
         }
         transform.position += velocity * Time.deltaTime;
+
+        // Shot downward from overhead (the Needle Storm): at this height it levels out and flies on along the ground.
+        if (!float.IsNaN(levelAt) && velocity.y < 0f && transform.position.y <= levelAt)
+        {
+            Vector3 flat = new Vector3(velocity.x, 0f, velocity.z);
+            if (flat.sqrMagnitude > 0.0001f)
+            {
+                Vector3 level = flat.normalized * velocity.magnitude;
+                transform.rotation = Quaternion.FromToRotation(velocity, level) * transform.rotation;
+                velocity = level;
+            }
+            transform.position = new Vector3(transform.position.x, levelAt, transform.position.z);
+            levelAt = float.NaN;
+        }
 
         life -= Time.deltaTime;
         if (life <= 0f) Destroy(gameObject);
