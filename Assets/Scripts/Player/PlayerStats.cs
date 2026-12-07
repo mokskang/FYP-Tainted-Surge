@@ -30,7 +30,7 @@ public class PlayerStats : MonoBehaviour
     public float flatDamage;
     [Tooltip("Rusty Nail: chance (0-1) that a hit is critical, and what a critical hit is multiplied by.")]
     public float critChance;
-    public float critMultiplier = 2f;
+    public float critMultiplier = 1.5f;
 
     [Header("Lv 5 extras (set by the skills)")]
     [Tooltip("Agile Lv 5: every this many seconds the next hit is dodged for sure (0 = off).")]

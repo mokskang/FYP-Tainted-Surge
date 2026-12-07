@@ -58,6 +58,7 @@ public class EnemyChase : MonoBehaviour
     /// this scales the damage of all of them at once (Blessed Rain: 1.1).
     public static float playerDamageMultiplier = 1f;
     private float unshownDamage, nextNumberAt;
+    private bool unshownCritical;   // one of the hits in the number waiting to be shown was critical
 
     /// The pollution meter this enemy's family grows out of (set by EnemySpawner).
     public PollutionType family;
@@ -673,16 +674,21 @@ public class EnemyChase : MonoBehaviour
         if (playerStats == null && target != null) playerStats = target.GetComponent<PlayerStats>();
         if (playerStats != null && amount > 0f) amount += playerStats.flatDamage;
         float dealt = amount * playerDamageMultiplier * (playerStats != null ? playerStats.DamageMultiplierAgainst(this) : 1f);
-        if (playerStats != null && playerStats.critChance > 0f && Random.value < playerStats.critChance) dealt *= Mathf.Max(1f, playerStats.critMultiplier);
+        if (playerStats != null && playerStats.critChance > 0f && Random.value < playerStats.critChance)
+        {
+            dealt *= Mathf.Max(1f, playerStats.critMultiplier);
+            unshownCritical = true;
+        }
         hp -= dealt;
         flashTimer = flashDuration;
 
         // The number that pops out: hits landing close together (a flame, rain) are added up into one.
         unshownDamage += dealt;
-        if (Time.time >= nextNumberAt || hp <= 0f)
+        if (Time.time >= nextNumberAt || hp <= 0f || unshownCritical)
         {
-            DamageNumbers.Show(transform.position + Vector3.up * (bodyRadius * 2f + 0.5f), unshownDamage);
+            DamageNumbers.Show(transform.position + Vector3.up * (bodyRadius * 2f + 0.5f), unshownDamage, unshownCritical);
             unshownDamage = 0f;
+            unshownCritical = false;
             nextNumberAt = Time.time + 0.22f;
         }
         AudioManager.Play("EnemyHit", 0.5f, 0.12f);

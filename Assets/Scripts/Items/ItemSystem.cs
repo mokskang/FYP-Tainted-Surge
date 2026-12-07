@@ -114,7 +114,7 @@ public class ItemSystem : MonoBehaviour
                        apply = () => { var st = Stats(); if (st != null) st.bonusVsFresh += 0.15f; } },
             new Item { name = "Trash Bag", description = "Max HP -10. Every hit deals 3 more damage.", pollution = new[] { P(PollutionType.Waste, 3) },
                        apply = () => { var h = Health(); if (h != null) h.ApplyMaxHpBonus(-10f); var st = Stats(); if (st != null) st.flatDamage += 3f; } },
-            new Item { name = "Rusty Nail", description = "Critical chance +5%: a critical hit deals double damage.", pollution = new PollutionChange[0],
+            new Item { name = "Rusty Nail", description = "Critical chance +5%: a critical hit deals 1.5x damage.", pollution = new PollutionChange[0],
                        apply = () => { var st = Stats(); if (st != null) st.critChance += 0.05f; } },
             new Item { name = "Megaphone", description = "5% more enemies. All damage +10%.", pollution = new PollutionChange[0],
                        apply = () => { var sp = FindObjectOfType<EnemySpawner>(); if (sp != null) sp.spawnRateMultiplier *= 1.05f; var st = Stats(); if (st != null) st.damageBonus += 0.1f; } },

@@ -343,21 +343,16 @@ public class PauseMenu : MonoBehaviour
 
             Line("Skill Cooldown", Percent(stats != null ? stats.CooldownMultiplier - 1f : 0f));
             Line("Skill Area", Percent(stats != null ? stats.Area - 1f : 0f));
-            Line("All Damage", Percent(EnemyChase.playerDamageMultiplier - 1f));
+            Line("All Damage", Percent((1f + (stats != null ? stats.damageBonus : 0f)) * EnemyChase.playerDamageMultiplier - 1f));
+            Line("Attack", "+" + N(stats != null ? stats.flatDamage : 0f));
+            Line("Crit Chance", Percent(stats != null ? stats.critChance : 0f, false));
+            Line("Crit Damage", "x" + N(stats != null ? Mathf.Max(1f, stats.critMultiplier) : 1.5f));
             if (xp != null)
             {
                 Line("XP Gain", Percent(xp.xpGainMultiplier - 1f));
                 Line("Pickup Range", N(xp.pickupRadius));
             }
 
-            if (shoot != null)
-            {
-                Gap();
-                Line("Blaster Damage", N(shoot.bulletDamage * shoot.damageMultiplier * EnemyChase.playerDamageMultiplier));
-                Line("Fire Rate", N(shoot.fireRate * shoot.fireRateMultiplier) + " /s");
-                Line("Pierce", shoot.pierceAll ? "All" : shoot.pierceLevel.ToString());
-                Line("Targets", (1 + shoot.extraTargets).ToString());
-            }
         }
 
         lastNames = twoNames.ToString().TrimEnd();

@@ -20,6 +20,7 @@ public class DamageNumbers : MonoBehaviour
 
     private static readonly Color Light = new Color(1f, 0.97f, 0.85f);
     private static readonly Color Heavy = new Color(1f, 0.62f, 0.18f);
+    private static readonly Color Critical = new Color(1f, 0.25f, 0.42f);
     private static readonly Color PlayerLoss = new Color(1f, 0.28f, 0.25f);
     private static readonly Color PlayerGain = new Color(0.45f, 1f, 0.5f);
 
@@ -39,10 +40,14 @@ public class DamageNumbers : MonoBehaviour
     private int next;
 
     /// 'amount' of damage done to an enemy standing at 'at' (a point at its head).
-    public static void Show(Vector3 at, float amount)
+    public static void Show(Vector3 at, float amount, bool critical = false)
     {
         float k = Mathf.Clamp01(amount / BigHit);
-        Spawn(at, Mathf.Max(1, Mathf.RoundToInt(amount)).ToString(), Color.Lerp(Light, Heavy, k), Mathf.Lerp(SmallSize, BigSize, Mathf.Sqrt(k)));
+        string words = Mathf.Max(1, Mathf.RoundToInt(amount)).ToString();
+        float size = Mathf.Lerp(SmallSize, BigSize, Mathf.Sqrt(k));
+        // A critical hit: its own colour, half as big again (and never small), with a mark after it.
+        if (critical) Spawn(at, words + "!", Critical, Mathf.Max(size * 1.5f, SmallSize * 1.9f));
+        else Spawn(at, words, Color.Lerp(Light, Heavy, k), size);
     }
 
     /// What the player just lost.
