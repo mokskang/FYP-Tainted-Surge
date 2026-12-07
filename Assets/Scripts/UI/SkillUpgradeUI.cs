@@ -1269,6 +1269,16 @@ public class SkillUpgradeUI : MonoBehaviour
                     if (p != null && p.GetComponent<PlayerBlackZone>() == null) p.AddComponent<PlayerBlackZone>();
                 } },
             new Fusion {
+                fusionName = "Purifying Vortex", replaces = true, first = "Corrosive Cloud", firstBranch = "Carbon Capture", second = "Land Mine", secondBranch = "Purifying Mine",
+                description = "Your clouds and mines become one skill: a whirlpool of clean light that follows you - faster the further you are from it. It draws enemies in to its eye and hurts them, and every few seconds it bursts for a mine's blast and stuns them for 2 s. Every 3 bursts that catch something: Air -1, Soil -1.",
+                apply = () =>
+                {
+                    if (playerMineDropper != null) { playerMineDropper.ClearMines(); playerMineDropper.enabled = false; }
+                    if (playerCloud != null) { playerCloud.ClearClouds(); playerCloud.enabled = false; }
+                    GameObject p = playerMineDropper != null ? playerMineDropper.gameObject : playerCloud != null ? playerCloud.gameObject : GameObject.FindGameObjectWithTag("Player");
+                    if (p != null && p.GetComponent<PlayerVortex>() == null) p.AddComponent<PlayerVortex>();
+                } },
+            new Fusion {
                 fusionName = "Tainted Bulwark", replaces = true, first = "Purifying Shield", firstBranch = "Energy Frame", second = "Floating Shards", secondBranch = "Tainted Core",
                 description = "Your shields and your core become one skill: you no longer block hits - a giant shield circles you instead, hitting for 3x the Tainted Core's damage. Each hit starts one of its 3 charges burning for 2 s; when all are spent it breaks and returns 8x sooner than a shield used to recharge.",
                 apply = () =>
