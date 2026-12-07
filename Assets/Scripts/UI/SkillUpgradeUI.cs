@@ -1278,6 +1278,15 @@ public class SkillUpgradeUI : MonoBehaviour
                     if (p != null && p.GetComponent<PlayerBlackZone>() == null) p.AddComponent<PlayerBlackZone>();
                 } },
             new Fusion {
+                fusionName = "Needle Storm", first = "Vine Spirit", firstBranch = "Rapid Growth", second = "Guardian Drone", secondBranch = "Scorched Earth Strike",
+                description = "Your vine spirits and drones become one skill: the spirits throw 15 exploding spikes out every way over 1.5 s, each hitting for a spike's damage and a drone's together, then rest three times as long as they used to between shots.",
+                apply = () =>
+                {
+                    PlayerDrones drones = Drones();
+                    if (drones != null) { drones.ClearDrones(); drones.enabled = false; }   // (its numbers are still read for the spikes' damage)
+                    if (playerVines != null) { playerVines.barrageDrones = drones; playerVines.barrage = true; }
+                } },
+            new Fusion {
                 fusionName = "Sulfur Gale", first = "Air Pulse", firstBranch = "Tailwind", second = "Rainfall", secondBranch = "Sulfur Rain",
                 description = "Your air pulse and rain become one skill: every blast hits for the rain's damage as well and rolls out as a ring of sulfur cloud that creeps on past its edge for 2 s, hurting what touches it every 0.25 s for the rain's damage.",
                 apply = () =>

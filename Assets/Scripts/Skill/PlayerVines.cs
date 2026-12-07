@@ -92,8 +92,79 @@ public class PlayerVines : MonoBehaviour
     public float Range => range * PlayerStats.AreaOf(this);
 
     /// Which Lv 5 branch its look follows: 0 none, 1 Acid Spikes, 2 Healing Bloom.
-    private int Style { get { return splashFraction > 0f ? 1 : healingBloom ? 2 : 0; } }
-    private Color GlowNow { get { return Style == 1 ? acidGlow : Style == 2 ? bloomGlow : glowColor; } }
+    private int Style { get { return barrage ? 3 : splashFraction > 0f ? 1 : healingBloom ? 2 : 0; } }
+    private Color GlowNow { get { return Style == 3 ? techGlow : Style == 1 ? acidGlow : Style == 2 ? bloomGlow : glowColor; } }
+
+    [Header("Needle Storm (the fusion of Rapid Growth with Guardian Drone's Scorched Earth Strike)")]
+    [Tooltip("On: no more aimed shots. The spirit throws Barrage Count exploding spikes out every way over Barrage Seconds, then rests Barrage Cooldown times its usual time between shots.")]
+    public bool barrage;
+    public int barrageCount = 15;
+    public float barrageSeconds = 1.5f;
+    public float barrageCooldown = 3f;
+    [Tooltip("The drones this was made with: a spike hits for the spirit's damage + a drone's, and bursts as wide as a drone does.")]
+    public PlayerDrones barrageDrones;
+    [Tooltip("The spirit and its spikes become machines (Resources/TechOrb) lit in this colour.")]
+    [ColorUsage(false, true)] public Color techGlow = new Color(0.4f, 1.5f, 2.2f);
+
+    private int volleyLeft;
+    private float volleyTimer;
+
+    public float BarrageDamage => Damage + (barrageDrones != null ? barrageDrones.Damage : 0f);
+
+    /// The fused spirit: a burst of loose spikes, a long rest, another burst.
+    private void Barrage()
+    {
+        if (volleyLeft > 0)
+        {
+            volleyTimer -= Time.deltaTime;
+            float gap = barrageSeconds / Mathf.Max(1, barrageCount);
+            while (volleyTimer <= 0f && volleyLeft > 0)
+            {
+                FireLoose(pods[volleyLeft % pods.Count]);
+                volleyLeft--;
+                volleyTimer += Mathf.Max(0.01f, gap);
+            }
+            if (volleyLeft == 0) fireTimer = PlayerStats.NextCooldown(this, FireInterval * barrageCooldown);
+            return;
+        }
+
+        fireTimer -= Time.deltaTime;
+        if (fireTimer > 0f) return;
+        if (EnemiesInRange().Count == 0) return;   // nothing near: it waits, ready
+        volleyLeft = Mathf.Max(1, barrageCount);
+        volleyTimer = 0f;
+    }
+
+    /// One exploding spike thrown out level with the ground, any way at all.
+    private void FireLoose(GameObject pod)
+    {
+        AudioManager.Play("VineShot", 0.45f, 0.18f);
+        float a = Random.Range(0f, Mathf.PI * 2f);
+        var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+        // From under the spirit, at the height of an enemy's middle (a spike flying down from overhead would pass over the near ones).
+        Vector3 from = new Vector3(pod.transform.position.x, PlayerMove.FeetY(transform) + 1f, pod.transform.position.z);
+
+        Vector3 flat = dir;
+        pod.transform.rotation = Quaternion.LookRotation(flat, Vector3.up);
+        VfxSpawner.Spawn(fireVfxPrefab, pod.transform.position, Quaternion.LookRotation(dir, Vector3.up));
+
+        Bullet spike = Bullet.Spawn(from, dir * spikeSpeed, BarrageDamage, Range / Mathf.Max(0.1f, spikeSpeed), spikeSize * 1.6f);
+        spike.gameObject.name = "NeedleSpike";
+        spike.impactVfxPrefab = hitVfxPrefab;
+        spike.explosionFraction = 1f;
+        if (barrageDrones != null)
+        {
+            spike.explosionRadius = barrageDrones.explosionRadius * PlayerStats.AreaOf(this);
+            spike.explosionVfxPrefab = barrageDrones.explosionVfxPrefab;
+        }
+        if (glowLook) GlowSpike(spike, dir);
+        else if (spikeModelPrefab != null) DressSpike(spike, dir);
+
+        if (!glowLook) return;
+        Color tint = glowMaterial != null ? glowMaterial.GetColor("_BaseColor") : Color.cyan;
+        Sparks(from, dir, tint, 10, new Vector2(3f, 8f), 24f, new Vector2(0.1f, 0.26f), new Vector2(0.25f, 0.5f), 0.4f);
+        SpikeMotes(spike, tint);
+    }
     private int builtStyle;
 
     private void Update()
@@ -134,6 +205,8 @@ public class PlayerVines : MonoBehaviour
             pods[i].transform.position = above + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * spread;
             pods[i].transform.localScale = Vector3.one * podScale;
         }
+
+        if (barrage) { Barrage(); return; }
 
         fireTimer -= Time.deltaTime;
         if (fireTimer > 0f) return;
@@ -307,7 +380,8 @@ public class PlayerVines : MonoBehaviour
     private Material GlowMaterial()
     {
         if (glowMaterial != null) return glowMaterial;
-        Material look = Resources.Load<Material>("VineOrb");
+        Material look = Style == 3 ? Resources.Load<Material>("TechOrb") : null;
+        if (look == null) look = Resources.Load<Material>("VineOrb");
         if (look == null) return null;
         glowMaterial = new Material(look);
         Color now = GlowNow;

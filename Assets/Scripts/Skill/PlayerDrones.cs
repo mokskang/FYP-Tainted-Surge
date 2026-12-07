@@ -166,6 +166,17 @@ public class PlayerDrones : MonoBehaviour
         if (carrier != null) Destroy(carrier.gameObject);
     }
 
+    /// The carrier, the drones in store and the scrap lying about all go (the skill has been made into something else).
+    public void ClearDrones()
+    {
+        if (carrier != null) Destroy(carrier.gameObject);
+        carrier = null;
+        Stored = 0;
+        BuildProgress = 0f;
+        volleyLeft = 0;
+        foreach (DroneScrap scrap in FindObjectsOfType<DroneScrap>()) Destroy(scrap.gameObject);
+    }
+
     /// Scrap picked up (or recovered): the drone being built gets further.
     public void CollectScrap()
     {
