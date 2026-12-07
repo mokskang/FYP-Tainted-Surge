@@ -1279,7 +1279,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 } },
             new Fusion {
                 fusionName = "Needle Storm", first = "Vine Spirit", firstBranch = "Rapid Growth", second = "Guardian Drone", secondBranch = "Scorched Earth Strike",
-                description = "Your vine spirits and drones become one skill: the spirits throw 15 exploding spikes out every way over 1.5 s, each hitting for a spike's damage and a drone's together, then rest three times as long as they used to between shots.",
+                description = "Your vine spirits and drones become one skill: a single spirit that throws 15 exploding spikes out every way over 1.5 s, each hitting for a spike's damage and a drone's together, then rests three times as long as it used to between shots.",
                 apply = () =>
                 {
                     PlayerDrones drones = Drones();

@@ -86,7 +86,7 @@ public class PlayerVines : MonoBehaviour
     private float fireTimer;
     private int bloomsPicked;
 
-    public int PodCount => level > 0 ? 1 + extraPods : 0;
+    public int PodCount => level > 0 ? (barrage ? 1 : 1 + extraPods) : 0;   // (the Needle Storm is one spirit)
     public float Damage => (baseDamage + (level - 1) * damagePerLevel) * damageMultiplier;
     public float FireInterval => fireInterval * Mathf.Pow(1f - cooldownCutPerLevel, Mathf.Max(0, level - 1)) * PlayerStats.CooldownOf(this);
     public float Range => range * PlayerStats.AreaOf(this);
