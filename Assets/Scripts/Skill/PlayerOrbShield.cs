@@ -167,8 +167,23 @@ public class PlayerOrbShield : MonoBehaviour
         rend.sharedMaterial = bulwarkLook;
         rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         rend.receiveShadows = false;
-        bulwarkShown = 0f;
+        bulwarkShown = bulwarkArrives ? 1f : 0f;
+        if (bulwarkArrives) bulwarkHit = 1f;
+        bulwarkArrives = false;
         TintBulwark();
+    }
+
+    [Tooltip("The band of energy it burns along the ground: how wide, in metres.")]
+    public float bulwarkTrackWidth = 7f;
+    private BulwarkTrack bulwarkTrack;
+    private BulwarkShatter bulwarkGather;
+    private bool bulwarkGathered, bulwarkArrives;
+
+    /// Where the middle of the ball is (or will be, while it is broken).
+    private Vector3 BulwarkCentre()
+    {
+        float distance = orbitDistance * PlayerStats.AreaOf(this);
+        return transform.position + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance + Vector3.up * bulwarkLift;
     }
 
     /// Charges the bulwark holds: as many as the shield had layers.
@@ -182,9 +197,34 @@ public class PlayerOrbShield : MonoBehaviour
 
         if (bulwarkBroken)
         {
+            if (bulwarkTrack != null) bulwarkTrack.Rest();
             bulwarkBack -= Time.deltaTime;
-            if (bulwarkBack <= 0f) { bulwarkBroken = false; bulwarkCharges = BulwarkMax; bulwarkBurning = 0f; }
+            // Coming back: its pieces fly in and close up where it will be (the breaking, run backwards).
+            if (bulwarkGather == null && !bulwarkGathered && bulwarkBack <= BulwarkShatter.GatherSeconds)
+            {
+                bulwarkGathered = true;
+                bulwarkCharges = BulwarkMax;   // (so it gathers in the colour it will have)
+                bulwarkGather = BulwarkShatter.Gather(BulwarkCentre(), bulwarkWidth * 0.5f, BulwarkColorNow());
+            }
+            if (bulwarkGather != null) bulwarkGather.transform.position = BulwarkCentre();
+            if (bulwarkBack <= 0f)
+            {
+                bulwarkBroken = false; bulwarkCharges = BulwarkMax; bulwarkBurning = 0f; bulwarkGathered = false;
+                if (bulwarkGather != null) Destroy(bulwarkGather.gameObject);
+                bulwarkGather = null;
+                bulwarkArrives = true;   // (it is simply there, alight - not faded in)
+                AudioManager.Play("EnergyBurst", 0.5f, 0.1f);
+            }
             return;
+        }
+
+        // The band it burns along the ground, under it.
+        if (orbs.Count > 0 && orbs[0] != null)
+        {
+            if (bulwarkTrack == null) bulwarkTrack = BulwarkTrack.Create(bulwarkTrackWidth);
+            Vector3 under = orbs[0].transform.position;
+            under.y = PlayerMove.FeetY(transform) + 0.1f;
+            bulwarkTrack.Run(under, bulwarkShownColor);
         }
 
         if (bulwarkBurning <= 0f) return;
