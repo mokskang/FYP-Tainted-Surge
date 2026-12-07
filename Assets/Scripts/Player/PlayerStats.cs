@@ -24,6 +24,13 @@ public class PlayerStats : MonoBehaviour
     public float bonusVsWaste;
     [Tooltip("Glue Trap: every enemy moves this much slower (0.07 = 7%).")]
     public float enemySlow;
+    [Tooltip("Disinfectant: extra damage to enemies above 70% of their health.")]
+    public float bonusVsFresh;
+    [Tooltip("Trash Bag: added to every hit, before the bonuses above (a hit of 0 stays 0).")]
+    public float flatDamage;
+    [Tooltip("Rusty Nail: chance (0-1) that a hit is critical, and what a critical hit is multiplied by.")]
+    public float critChance;
+    public float critMultiplier = 2f;
 
     [Header("Lv 5 extras (set by the skills)")]
     [Tooltip("Agile Lv 5: every this many seconds the next hit is dodged for sure (0 = off).")]
@@ -98,6 +105,7 @@ public class PlayerStats : MonoBehaviour
         if (enemy != null)
         {
             if (bonusVsHealthy > 0f && enemy.HpRatio > 0.5f) m += bonusVsHealthy;
+            if (bonusVsFresh > 0f && enemy.HpRatio > 0.7f) m += bonusVsFresh;
             if (bonusVsWaste > 0f && enemy.HasFamily && enemy.family == PollutionType.Waste) m += bonusVsWaste;
         }
         return m;

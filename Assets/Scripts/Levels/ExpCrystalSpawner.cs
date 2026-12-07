@@ -23,6 +23,8 @@ public class ExpCrystalSpawner : MonoBehaviour
 
     [Tooltip("No new crystals while this many are already lying around.")]
     public int maxCrystals = 6;
+    /// This many times as many crystals: they come that much sooner, and that many more may lie about (items raise it).
+    [System.NonSerialized] public float countMultiplier = 1f;
 
     [Tooltip("XP each crystal gives: the same at every level.")]
     public float crystalXp = 10f;
@@ -38,7 +40,7 @@ public class ExpCrystalSpawner : MonoBehaviour
 
     private void Start()
     {
-        timer = Random.Range(minInterval, maxInterval);
+        timer = Random.Range(minInterval, maxInterval) / Mathf.Max(0.1f, countMultiplier);
     }
 
     private void Update()
@@ -54,11 +56,11 @@ public class ExpCrystalSpawner : MonoBehaviour
 
         timer -= Time.deltaTime;
         if (timer > 0f) return;
-        timer = Random.Range(minInterval, maxInterval);
+        timer = Random.Range(minInterval, maxInterval) / Mathf.Max(0.1f, countMultiplier);
 
         // Picked-up crystals are destroyed; forget them.
         crystals.RemoveAll(c => c == null);
-        if (crystals.Count >= maxCrystals) return;
+        if (crystals.Count >= Mathf.CeilToInt(maxCrystals * Mathf.Max(0.1f, countMultiplier))) return;
 
         // Not while the story has taken over (the guide's turn, the hand's fall and what follows).
         var story = StoryDirector.Instance;

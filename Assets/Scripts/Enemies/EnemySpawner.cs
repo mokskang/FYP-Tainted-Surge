@@ -119,6 +119,8 @@ public class EnemySpawner : MonoBehaviour
 
     [Tooltip("Experience for a kill is multiplied by this (1 = unchanged, 1.25 = 25% more).")]
     public float killXpMultiplier = 1f;
+    /// Enemies (and bosses) that come from now on hit this many times as hard (items raise it).
+    [System.NonSerialized] public float enemyDamageMultiplier = 1f;
 
     /// Enemies (not bosses) come with their health multiplied by this. The level of waves raises it wave by wave (WaveDirector).
     [System.NonSerialized] public float lateHealth = 1f;
@@ -675,7 +677,7 @@ public class EnemySpawner : MonoBehaviour
         float baseDamage = chase.contactDamage;
 
         float hp = chase.maxHp * t.hpMult * difficulty * pollutionScale * (boss ? 1f : Mathf.Max(0.01f, lateHealth));
-        float damage = baseDamage * t.damageMult * Mathf.Min(difficulty, maxDamageScale) * pollutionScale;
+        float damage = baseDamage * t.damageMult * Mathf.Min(difficulty, maxDamageScale) * pollutionScale * enemyDamageMultiplier;
         float speed = enemySpeed * t.speedMult * Mathf.Min(difficulty, 2f);
         float xp = chase.xpValue * t.hpMult * killXpMultiplier; // tankier enemies are worth more
 

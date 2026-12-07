@@ -109,6 +109,37 @@ public class ItemSystem : MonoBehaviour
                        apply = () => { var st = Stats(); if (st != null) st.enemySlow += 0.07f; } },
             new Item { name = "Eco Poster", description = "Gems give +20% XP.", pollution = new PollutionChange[0],
                        apply = () => { var xp = Player() != null ? Player().GetComponent<PlayerXP>() : null; if (xp != null) xp.gemXpMultiplier += 0.2f; } },
+
+            new Item { name = "Disinfectant", description = "Enemies above 70% health take +15% damage.", pollution = new PollutionChange[0],
+                       apply = () => { var st = Stats(); if (st != null) st.bonusVsFresh += 0.15f; } },
+            new Item { name = "Trash Bag", description = "Max HP -10. Every hit deals 3 more damage.", pollution = new[] { P(PollutionType.Waste, 3) },
+                       apply = () => { var h = Health(); if (h != null) h.ApplyMaxHpBonus(-10f); var st = Stats(); if (st != null) st.flatDamage += 3f; } },
+            new Item { name = "Rusty Nail", description = "Critical chance +5%: a critical hit deals double damage.", pollution = new PollutionChange[0],
+                       apply = () => { var st = Stats(); if (st != null) st.critChance += 0.05f; } },
+            new Item { name = "Megaphone", description = "5% more enemies. All damage +10%.", pollution = new PollutionChange[0],
+                       apply = () => { var sp = FindObjectOfType<EnemySpawner>(); if (sp != null) sp.spawnRateMultiplier *= 1.05f; var st = Stats(); if (st != null) st.damageBonus += 0.1f; } },
+            new Item { name = "Leaky Barrel", description = "20% more gems appear.", pollution = new PollutionChange[0],
+                       apply = () => { var gems = FindObjectOfType<ExpCrystalSpawner>(); if (gems != null) gems.countMultiplier *= 1.2f; } },
+            new Item { name = "Old Sneakers", description = "Move speed +5%.", pollution = new PollutionChange[0],
+                       apply = () => { var move = Player() != null ? Player().GetComponent<PlayerMove>() : null; if (move != null) move.moveSpeed *= 1.05f; } },
+            new Item { name = "Used Battery", description = "Skill cooldowns -5%.", pollution = new PollutionChange[0],
+                       apply = () => { var st = Stats(); if (st != null) st.cooldownReduction += 0.05f; } },
+            new Item { name = "Spray Can", description = "Skill areas +5%.", pollution = new PollutionChange[0],
+                       apply = () => { var st = Stats(); if (st != null) st.areaMultiplier += 0.05f; } },
+            new Item { name = "Withered Flower", description = "Experience gained +10%. All damage -1%.", pollution = new[] { P(PollutionType.Soil, 3) },
+                       apply = () => { var xp = Player() != null ? Player().GetComponent<PlayerXP>() : null; if (xp != null) xp.xpGainMultiplier += 0.1f; var st = Stats(); if (st != null) st.damageBonus -= 0.01f; } },
+            new Item { name = "Cactus", description = "Damage taken +5%.", pollution = new[] { P(PollutionType.Water, -4), P(PollutionType.Soil, -4) },
+                       apply = () => { var h = Health(); if (h != null) h.ApplyDamageReduction(-0.05f); } },
+            new Item { name = "Banana Peel", description = "Dodge chance +5%.", pollution = new PollutionChange[0],
+                       apply = () => { var st = Stats(); if (st != null) st.dodgeChance += 0.05f; } },
+            new Item { name = "Mok's Rotten Egg", description = "10% more enemies, and they deal +10% damage. Experience gained +50%.", pollution = new PollutionChange[0],
+                       apply = () =>
+                       {
+                           var sp = FindObjectOfType<EnemySpawner>();
+                           if (sp != null) { sp.spawnRateMultiplier *= 1.1f; sp.enemyDamageMultiplier *= 1.1f; }
+                           var xp = Player() != null ? Player().GetComponent<PlayerXP>() : null;
+                           if (xp != null) xp.xpGainMultiplier += 0.5f;
+                       } },
         };
     }
 

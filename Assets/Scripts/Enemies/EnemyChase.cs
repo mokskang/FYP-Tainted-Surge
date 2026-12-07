@@ -669,7 +669,11 @@ public class EnemyChase : MonoBehaviour
         // bullet...) could otherwise pay out XP / onKilled more than once.
         if (dead) return;
 
+        // (the player's stats may have been made after this enemy came: an item or skill adds them when first needed)
+        if (playerStats == null && target != null) playerStats = target.GetComponent<PlayerStats>();
+        if (playerStats != null && amount > 0f) amount += playerStats.flatDamage;
         float dealt = amount * playerDamageMultiplier * (playerStats != null ? playerStats.DamageMultiplierAgainst(this) : 1f);
+        if (playerStats != null && playerStats.critChance > 0f && Random.value < playerStats.critChance) dealt *= Mathf.Max(1f, playerStats.critMultiplier);
         hp -= dealt;
         flashTimer = flashDuration;
 
