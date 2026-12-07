@@ -101,6 +101,8 @@ public class PlayerVines : MonoBehaviour
     public int barrageCount = 20;
     public float barrageSeconds = 1.5f;
     public float barrageCooldown = 5f;
+    [Tooltip("The burst's spikes fly this many times as fast as the spirit's ordinary ones.")]
+    public float barrageSpeed = 1.8f;
     [Tooltip("The drones this was made with: a spike hits for the spirit's damage + a drone's, and bursts as wide as a drone does.")]
     public PlayerDrones barrageDrones;
     [Tooltip("The spirit and its spikes become machines (Resources/TechOrb) lit in this colour.")]
@@ -156,7 +158,8 @@ public class PlayerVines : MonoBehaviour
         pod.transform.rotation = Quaternion.LookRotation(flat, Vector3.up);
         VfxSpawner.Spawn(fireVfxPrefab, pod.transform.position, Quaternion.LookRotation(dir, Vector3.up));
 
-        Bullet spike = Bullet.Spawn(from, dir * spikeSpeed, BarrageDamage, Range / Mathf.Max(0.1f, spikeSpeed), spikeSize * 1.6f);
+        float fast = spikeSpeed * Mathf.Max(0.1f, barrageSpeed);
+        Bullet spike = Bullet.Spawn(from, dir * fast, BarrageDamage, Range / fast, spikeSize * 1.6f);
         spike.gameObject.name = "NeedleSpike";
         spike.impactVfxPrefab = hitVfxPrefab;
         spike.explosionFraction = 1f;
