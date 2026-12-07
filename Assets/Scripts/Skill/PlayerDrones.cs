@@ -16,6 +16,8 @@ public class PlayerDrones : MonoBehaviour
     public float buildTimeCutPerLevel = 0.05f;
     public int maxStored = 4;
     public float launchEvery = 2f;
+    [Tooltip("Drones only go for enemies within this many metres of the player (0 = any distance).")]
+    public float range = 40f;
 
     public float baseDamage = 8f;
     public float damagePerLevel = 4f;
@@ -285,11 +287,12 @@ public class PlayerDrones : MonoBehaviour
     private Transform NearestEnemy()
     {
         Transform nearest = null;
-        float best = float.MaxValue;
+        float reach = range > 0f ? range * PlayerStats.AreaOf(this) : float.MaxValue;
+        float best = reach < float.MaxValue ? reach * reach : float.MaxValue;
         foreach (var e in EnemyChase.Tagged())
         {
             float d = (e.transform.position - transform.position).sqrMagnitude;
-            if (d < best) { best = d; nearest = e.transform; }
+            if (d <= best) { best = d; nearest = e.transform; }
         }
         return nearest;
     }

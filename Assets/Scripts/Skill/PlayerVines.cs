@@ -98,13 +98,17 @@ public class PlayerVines : MonoBehaviour
     [Header("Needle Storm (the fusion of Rapid Growth with Guardian Drone's Scorched Earth Strike)")]
     [Tooltip("On: no more aimed shots. The spirit throws Barrage Count exploding spikes out every way over Barrage Seconds, then rests Barrage Cooldown times its usual time between shots.")]
     public bool barrage;
-    public int barrageCount = 15;
+    public int barrageCount = 20;
     public float barrageSeconds = 1.5f;
-    public float barrageCooldown = 3f;
+    public float barrageCooldown = 5f;
     [Tooltip("The drones this was made with: a spike hits for the spirit's damage + a drone's, and bursts as wide as a drone does.")]
     public PlayerDrones barrageDrones;
     [Tooltip("The spirit and its spikes become machines (Resources/TechOrb) lit in this colour.")]
     [ColorUsage(false, true)] public Color techGlow = new Color(0.4f, 1.5f, 2.2f);
+
+    [Tooltip("The tail behind a Needle Storm spike: how long it lasts (seconds) and how wide it is, x the spike's thickness.")]
+    public float techTrailSeconds = 0.4f;
+    public float techTrailWidth = 3.2f;
 
     private int volleyLeft;
     private float volleyTimer;
@@ -531,10 +535,11 @@ public class PlayerVines : MonoBehaviour
         if (streak == null) return;
         var trail = new GameObject("Streak").AddComponent<TrailRenderer>();
         trail.transform.SetParent(spike.transform, false);
-        trail.time = 0.14f;
+        bool tech = Style == 3;   // the Needle Storm's spikes draw a long tail of light behind them
+        trail.time = tech ? techTrailSeconds : 0.14f;
         trail.minVertexDistance = 0.05f;
         trail.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f));
-        trail.widthMultiplier = spikeThickness * 1.6f;
+        trail.widthMultiplier = spikeThickness * (tech ? techTrailWidth : 1.6f);
         var fade = new Gradient();
         fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
                      new[] { new GradientAlphaKey(0.9f, 0f), new GradientAlphaKey(0f, 1f) });
@@ -542,7 +547,7 @@ public class PlayerVines : MonoBehaviour
         if (streakMaterial == null)
         {
             streakMaterial = new Material(streak);
-            streakMaterial.SetColor("_Color", GlowNow * 0.6f);
+            streakMaterial.SetColor("_Color", GlowNow * (Style == 3 ? 0.85f : 0.6f));
         }
         trail.sharedMaterial = streakMaterial;
         trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
