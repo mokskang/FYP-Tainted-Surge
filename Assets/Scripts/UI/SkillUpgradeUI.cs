@@ -1226,6 +1226,9 @@ public class SkillUpgradeUI : MonoBehaviour
         public string firstBranch, secondBranch;
         public System.Action apply;
         public bool taken;
+        /// True for a fusion that turns its two skills into one new skill: once taken, no other fusion can be made
+        /// of either of them.
+        public bool replaces;
 
         public string FirstName => string.IsNullOrEmpty(firstBranch) ? first : firstBranch;
         public string SecondName => string.IsNullOrEmpty(secondBranch) ? second : secondBranch;
@@ -1262,13 +1265,9 @@ public class SkillUpgradeUI : MonoBehaviour
                 fusionName = "Acid Storm", first = "Rainfall", second = "Corrosive Cloud",
                 description = "Rain damage +50%, and its slow deepens: enemies in the rain move at half speed.",
                 apply = () => { var r = Rain(); if (r != null) { r.damageMultiplier *= 1.5f; r.stormSlow = 0.5f; } } },
-            new Fusion {
-                fusionName = "Crystal Aegis", first = "Floating Shards", second = "Purifying Shield",
-                description = "While a shield is up, your shards hit twice as hard.",
-                apply = () => { if (playerOrbShield != null) playerOrbShield.aegisMultiplier = 2f; } },
             // Two Lv 5 branches made into one new skill (the two skills they came from stop).
             new Fusion {
-                fusionName = "Black Zone", first = "Land Mine", firstBranch = "Nuclear Blast", second = "Corrosive Cloud", secondBranch = "Corrosion Fog",
+                fusionName = "Black Zone", replaces = true, first = "Land Mine", firstBranch = "Nuclear Blast", second = "Corrosive Cloud", secondBranch = "Corrosion Fog",
                 description = "Your mines and clouds become one skill: a black zone opens on the thickest crowd for 6 s. Enemies inside take the fog's damage and the radiation's together, and are irradiated - for 4 s they go on taking the radiation's damage and deal it to the enemies near them.",
                 apply = () =>
                 {
@@ -1278,7 +1277,7 @@ public class SkillUpgradeUI : MonoBehaviour
                     if (p != null && p.GetComponent<PlayerBlackZone>() == null) p.AddComponent<PlayerBlackZone>();
                 } },
             new Fusion {
-                fusionName = "Tainted Bulwark", first = "Purifying Shield", firstBranch = "Energy Frame", second = "Floating Shards", secondBranch = "Tainted Core",
+                fusionName = "Tainted Bulwark", replaces = true, first = "Purifying Shield", firstBranch = "Energy Frame", second = "Floating Shards", secondBranch = "Tainted Core",
                 description = "Your shields and your core become one skill: you no longer block hits - a giant shield circles you instead, hitting for 3x the Tainted Core's damage. Each hit starts one of its 3 charges burning for 2 s; when all are spent it breaks and returns 8x sooner than a shield used to recharge.",
                 apply = () =>
                 {
@@ -1287,7 +1286,7 @@ public class SkillUpgradeUI : MonoBehaviour
                     if (playerOrbShield != null) { playerOrbShield.bulwarkShield = shield; playerOrbShield.merged = true; playerOrbShield.bulwark = true; }
                 } },
             new Fusion {
-                fusionName = "Needle Storm", first = "Vine Spirit", firstBranch = "Rapid Growth", second = "Guardian Drone", secondBranch = "Scorched Earth Strike",
+                fusionName = "Needle Storm", replaces = true, first = "Vine Spirit", firstBranch = "Rapid Growth", second = "Guardian Drone", secondBranch = "Scorched Earth Strike",
                 description = "Your vine spirits and drones become one skill: a single spirit that throws 20 exploding spikes out every way over 1.5 s, each hitting for a spike's damage and a drone's together, then rests five times as long as it used to between shots.",
                 apply = () =>
                 {
@@ -1296,7 +1295,7 @@ public class SkillUpgradeUI : MonoBehaviour
                     if (playerVines != null) { playerVines.barrageDrones = drones; playerVines.barrage = true; playerVines.damageMultiplier = 1f; }   // (one spirit again: Rapid Growth's 75% each is over)
                 } },
             new Fusion {
-                fusionName = "Sulfur Gale", first = "Air Pulse", firstBranch = "Tailwind", second = "Rainfall", secondBranch = "Sulfur Rain",
+                fusionName = "Sulfur Gale", replaces = true, first = "Air Pulse", firstBranch = "Tailwind", second = "Rainfall", secondBranch = "Sulfur Rain",
                 description = "Your air pulse and rain become one skill: every blast hits for the rain's damage as well and rolls out as a ring of sulfur cloud that creeps on past its edge for 2 s, hurting what touches it every 0.25 s for the rain's damage.",
                 apply = () =>
                 {
@@ -1308,28 +1307,32 @@ public class SkillUpgradeUI : MonoBehaviour
     }
 
     /// A fusion whose two skills are both at Lv 5 and that has not been taken, or null.
-    private Fusion FusionReady()
+    private List<Fusion> FusionsReady()
     {
-        if (!fusionsOn) return null;
+        var ready = new List<Fusion>();
+        if (!fusionsOn) return ready;
         if (fusions == null) BuildFusions();
         foreach (Fusion f in fusions)
         {
-            if (f.taken) continue;
-            if (testFusions || (FusionHalf(f.first, f.firstBranch) && FusionHalf(f.second, f.secondBranch))) return f;
+            if (f.taken || UsedUp(f.first) || UsedUp(f.second)) continue;
+            if (testFusions || (FusionHalf(f.first, f.firstBranch) && FusionHalf(f.second, f.secondBranch))) ready.Add(f);
+            if (ready.Count >= cardButtons.Length) break;   // (no more than there are cards to show them on)
         }
-        return null;
+        return ready;
+    }
+
+    /// 'skill' has already been made into something else by a fusion that replaces its skills.
+    private bool UsedUp(string skill)
+    {
+        foreach (Fusion f in fusions)
+            if (f.taken && f.replaces && (f.first == skill || f.second == skill)) return true;
+        return false;
     }
 
     /// The gold card, alone in the middle, with "Not now" under it.
-    private void ShowFusion(Fusion fusion)
+    /// Dresses card 'middle' as the gold card of 'fusion'.
+    private void FusionCard(int middle, Fusion fusion)
     {
-        Time.timeScale = 0f;
-        if (panel != null) panel.SetActive(true);
-
-        int middle = cardButtons.Length / 2;
-        for (int i = 0; i < cardButtons.Length; i++)
-            cardButtons[i].gameObject.SetActive(i == middle);
-
         SetPairLayout(middle, false);
         if (nameTexts[middle] != null) nameTexts[middle].text = fusion.fusionName;
         SetCardIcon(middle, fusion.fusionName, Category.Neutral, true);
@@ -1357,6 +1360,23 @@ public class SkillUpgradeUI : MonoBehaviour
 
         card.onClick.RemoveAllListeners();
         card.onClick.AddListener(() => PickFusion(fusion));
+    }
+
+    /// The gold cards: one alone in the middle, or every fusion that can be made now side by side, with "Not now" under them.
+    private void ShowFusions(List<Fusion> ready)
+    {
+        Time.timeScale = 0f;
+        if (panel != null) panel.SetActive(true);
+
+        // One: the middle card. Two: the outer two. Three: all of them.
+        int cards = cardButtons.Length, first = ready.Count == 1 ? cards / 2 : 0, step = ready.Count == 2 && cards >= 3 ? cards - 1 : 1;
+        for (int i = 0; i < cards; i++) cardButtons[i].gameObject.SetActive(false);
+        for (int n = 0; n < ready.Count; n++)
+        {
+            int at = Mathf.Min(cards - 1, first + n * step);
+            cardButtons[at].gameObject.SetActive(true);
+            FusionCard(at, ready[n]);
+        }
 
         ShowFusionSkip(true);
         AudioManager.Play("CardAppear", 0.8f, 0f);
@@ -1403,9 +1423,9 @@ public class SkillUpgradeUI : MonoBehaviour
     private void ShowPanel()
     {
         // A fusion comes first, by itself (unless it was just turned down for this level-up).
-        Fusion ready = fusionDeclined ? null : FusionReady();
+        List<Fusion> ready = fusionDeclined ? null : FusionsReady();
         fusionDeclined = false;
-        if (ready != null) { ShowFusion(ready); return; }
+        if (ready != null && ready.Count > 0) { ShowFusions(ready); return; }
         ShowFusionSkip(false);
 
         // The level this card is for (several level-ups can be waiting).
