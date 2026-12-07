@@ -119,7 +119,7 @@ public class PlayerOrbShield : MonoBehaviour
     public float bulwarkChargeSeconds = 2f;
     public float bulwarkRechargeCut = 8f;
     [Tooltip("The ball of shield energy: how wide it is, in metres (Resources/EnergyShield draws it). Enemies it touches are hit.")]
-    public float bulwarkWidth = 12f;
+    public float bulwarkWidth = 18f;
     [Tooltip("How fast it circles the player, x the shards' own speed.")]
     public float bulwarkOrbit = 0.4f;
     [Tooltip("How high its middle stands above where the shards circle.")]
@@ -196,6 +196,9 @@ public class PlayerOrbShield : MonoBehaviour
         AudioManager.Play("ShieldBlock", 0.6f, 0.1f);
         if (bulwarkCharges > 0) return;
         bulwarkBroken = true;
+        // It breaks: the ball flies apart where it is.
+        if (orbs.Count > 0 && orbs[0] != null)
+            BulwarkShatter.Spawn(orbs[0].transform.position + Vector3.up * bulwarkLift, bulwarkWidth * 0.5f, bulwarkShownColor);
         float whole = bulwarkShield != null ? bulwarkShield.RechargeTime : 20f;
         bulwarkBack = whole / Mathf.Max(0.1f, bulwarkRechargeCut);
     }
