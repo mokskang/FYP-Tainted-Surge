@@ -156,6 +156,34 @@ public class ItemSystem : MonoBehaviour
                            var xp = Player() != null ? Player().GetComponent<PlayerXP>() : null;
                            if (xp != null) xp.xpGainMultiplier += 0.5f;
                        } },
+
+            new Item { name = "Tissue", description = "All damage +2%. Every other Tissue you hold makes each of them worth 1% more.", pollution = new[] { P(PollutionType.Waste, 2) },
+                       // n of them are worth n x (2 + (n - 1))% together: the n-th adds 2n%.
+                       apply = () => { var st = Stats(); if (st != null) st.damageBonus += 0.02f * Mathf.Max(1, CountOf("Tissue")); } },
+            new Item { name = "Expired Perfume", description = "5% fewer enemies. Damage taken +2%.", pollution = new[] { P(PollutionType.Water, 2) },
+                       apply = () => { var sp = FindObjectOfType<EnemySpawner>(); if (sp != null) sp.spawnRateMultiplier *= 0.95f; var h = Health(); if (h != null) h.ApplyDamageReduction(-0.02f); } },
+            new Item { name = "Wine Glass", description = "Experience gained +15%. Damage taken +3%.", pollution = new PollutionChange[0],
+                       apply = () => { var xp = Player() != null ? Player().GetComponent<PlayerXP>() : null; if (xp != null) xp.xpGainMultiplier += 0.15f; var h = Health(); if (h != null) h.ApplyDamageReduction(-0.03f); } },
+            new Item { name = "Spring", description = "Move speed +20%. Every 30 s it loses 2%, down to +12%.", pollution = new[] { P(PollutionType.Waste, 1) },
+                       apply = () => { var fx = ItemEffects.For(Player()); if (fx != null) fx.AddSpring(); } },
+            new Item { name = "Small Hammer", description = "Critical hits deal +5% more (x1.5 becomes x1.55).", pollution = new PollutionChange[0],
+                       apply = () => { var st = Stats(); if (st != null) st.critMultiplier += 0.05f; } },
+            new Item { name = "Sledgehammer", description = "Critical chance +7%, critical hits deal +10% more. Move speed -8%, skill cooldowns +5%.", pollution = new PollutionChange[0],
+                       apply = () =>
+                       {
+                           var st = Stats();
+                           if (st != null) { st.critChance += 0.07f; st.critMultiplier += 0.1f; st.cooldownReduction -= 0.05f; }
+                           var move = Player() != null ? Player().GetComponent<PlayerMove>() : null;
+                           if (move != null) move.moveSpeed *= 0.92f;
+                       } },
+            new Item { name = "Power Bank", description = "Skill cooldowns -8%.", pollution = new[] { P(PollutionType.Soil, 2), P(PollutionType.Waste, 2) },
+                       apply = () => { var st = Stats(); if (st != null) st.cooldownReduction += 0.08f; } },
+            new Item { name = "Deodorant", description = "5% fewer enemies. Every hit deals 2 less damage.", pollution = new[] { P(PollutionType.Air, -3) },
+                       apply = () => { var sp = FindObjectOfType<EnemySpawner>(); if (sp != null) sp.spawnRateMultiplier *= 0.95f; var st = Stats(); if (st != null) st.flatDamage -= 2f; } },
+            new Item { name = "Mercury", description = "Skill areas +8%.", pollution = new[] { P(PollutionType.Water, 3), P(PollutionType.Soil, 1) },
+                       apply = () => { var st = Stats(); if (st != null) st.areaMultiplier += 0.08f; } },
+            new Item { name = "Thermometer", description = "While the four pollution meters add up to more than 200: all damage +5%. Otherwise: damage taken -5%.", pollution = new PollutionChange[0],
+                       apply = () => { var fx = ItemEffects.For(Player()); if (fx != null) fx.AddThermometer(); } },
         };
     }
 
@@ -181,6 +209,13 @@ public class ItemSystem : MonoBehaviour
     private PlayerHealth Health() => Player() != null ? Player().GetComponent<PlayerHealth>() : null;
 
     public bool Has(string itemName) => owned.Exists(i => i.name == itemName);
+
+    /// How many of the item called 'itemName' the player has (while one is being granted, that one is counted).
+    public int CountOf(string itemName)
+    {
+        foreach (Item i in items) if (i.name == itemName) return Count(i);
+        return 0;
+    }
 
     [Tooltip("How many times, on each item card, the player may turn the item down for another one (R on the card).")]
     public int itemSwaps = 1;

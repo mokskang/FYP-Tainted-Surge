@@ -672,7 +672,7 @@ public class EnemyChase : MonoBehaviour
 
         // (the player's stats may have been made after this enemy came: an item or skill adds them when first needed)
         if (playerStats == null && target != null) playerStats = target.GetComponent<PlayerStats>();
-        if (playerStats != null && amount > 0f) amount += playerStats.flatDamage;
+        if (playerStats != null && amount > 0f) amount = Mathf.Max(0.5f, amount + playerStats.flatDamage);   // (items can take from a hit too, never all of it)
         float dealt = amount * playerDamageMultiplier * (playerStats != null ? playerStats.DamageMultiplierAgainst(this) : 1f);
         if (playerStats != null && playerStats.critChance > 0f && Random.value < playerStats.critChance)
         {

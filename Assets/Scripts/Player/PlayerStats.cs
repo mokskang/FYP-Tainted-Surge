@@ -49,7 +49,8 @@ public class PlayerStats : MonoBehaviour
     /// Fired when a hit is dodged (e.g. for a "Dodge" pop-up later).
     public event System.Action Dodged;
 
-    public float CooldownMultiplier => 1f - Mathf.Clamp(cooldownReduction, 0f, maxCooldownReduction);
+    // (below 0 = longer cooldowns: the Sledgehammer)
+    public float CooldownMultiplier => 1f - Mathf.Clamp(cooldownReduction, -1f, maxCooldownReduction);
     public float Area => Mathf.Max(0.1f, areaMultiplier);
     public float Dodge => Mathf.Clamp(dodgeChance, 0f, maxDodgeChance);
 
