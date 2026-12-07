@@ -119,7 +119,9 @@ public class PlayerOrbShield : MonoBehaviour
     public float bulwarkChargeSeconds = 2f;
     public float bulwarkRechargeCut = 8f;
     [Tooltip("The ball of shield energy: how wide it is, in metres (Resources/EnergyShield draws it). Enemies it touches are hit.")]
-    public float bulwarkWidth = 7f;
+    public float bulwarkWidth = 9f;
+    [Tooltip("How fast it circles the player, x the shards' own speed.")]
+    public float bulwarkOrbit = 0.6f;
     [Tooltip("How high its middle stands above where the shards circle.")]
     public float bulwarkLift = 1.5f;
     [Tooltip("Its colour by charges left: element 0 = 1 charge, 1 = 2, 2 = 3. Empty: the Purifying Shield's own colours.")]
@@ -267,7 +269,7 @@ public class PlayerOrbShield : MonoBehaviour
 
         if (orbs.Count == 0) return;
 
-        angle += rotSpeed * speedMultiplier * Time.deltaTime;
+        angle += rotSpeed * speedMultiplier * (bulwark ? bulwarkOrbit : 1f) * Time.deltaTime;
         spin += spinSpeed * Time.deltaTime;
         PlaceOrbs();
         CheckHits();
