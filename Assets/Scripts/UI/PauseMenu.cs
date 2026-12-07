@@ -376,7 +376,7 @@ public class PauseMenu : MonoBehaviour
         var sb = new System.Text.StringBuilder();
         foreach (var i in items.Owned)
         {
-            sb.Append("<b>").Append(i.name).Append("</b>\n").Append(i.description);
+            sb.Append("<b>").Append(i.name).Append(items.Count(i) > 1 ? "  x" + items.Count(i) : "").Append("</b>\n").Append(i.description);
             string cost = i.pollutionText;
             if (!string.IsNullOrEmpty(cost)) sb.Append("  <color=#B0B0B0>(").Append(cost).Append(")</color>");
             sb.Append("\n\n");

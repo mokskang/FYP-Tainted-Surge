@@ -78,7 +78,7 @@ public class ItemPickup : MonoBehaviour
         if (d.magnitude > radius) return;
 
         var items = ItemSystem.Instance;
-        ItemSystem.Item got = items == null ? null : item != null && !items.Has(item.name) ? item : items.RandomUnowned();
+        ItemSystem.Item got = items == null ? null : item != null ? item : items.RandomUnowned();
         if (got != null) ItemRewardCard.Show(got, "Item found");   // (the card gives it, and has the sound)
         else AudioManager.Play("ItemPickup");
         Destroy(gameObject);

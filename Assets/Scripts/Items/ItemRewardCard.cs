@@ -38,17 +38,16 @@ public class ItemRewardCard : MonoBehaviour
         AudioManager.Play("ItemPickup");
 
         var items = ItemSystem.Instance;
-        // (another card may have given this very item while this one waited its turn)
-        if (items != null && items.Has(item.name)) item = items.RandomUnowned();
+        int swapsLeft = items != null ? items.itemSwaps : 0;   // (each card has its own)
 
-        // The card. The item is the player's when they click it away - or, once in a level, they press R and are
+        // The card. The item is the player's when they click it away - or, once on each card, they press R and are
         // shown another one instead (and that one it is).
         while (item != null)
         {
-            bool canSwap = items != null && items.itemSwaps > 0 && items.AnotherUnowned(item) != null;
+            bool canSwap = items != null && swapsLeft > 0 && items.AnotherUnowned(item) != null;
             string note = item.pollution != null && item.pollution.Length > 0 ? item.pollutionText : "";
             IEnumerator card = WeaponIntroCard.Present(transform, string.IsNullOrEmpty(reason) ? "ITEM" : reason.ToUpper(),
-                                                       items != null ? items.PictureOf(item.name) : null, item.name, item.description, note, Gold,
+                                                       items != null ? items.PictureOf(item.name) : null, item.name + (items != null && items.Count(item) > 0 ? "  x" + (items.Count(item) + 1) : ""), item.description, note, Gold,
                                                        canSwap ? "CLICK TO TAKE  -  R TO SWAP (ONCE)" : "CLICK TO CONTINUE");
             bool swap = false;
             float up = 0f;
@@ -62,7 +61,7 @@ public class ItemRewardCard : MonoBehaviour
             }
             if (!swap) break;
 
-            items.itemSwaps--;
+            swapsLeft--;
             item = items.AnotherUnowned(item);
             foreach (Transform old in transform) Destroy(old.gameObject);   // the card that was turned down
             AudioManager.Play("ItemPickup");

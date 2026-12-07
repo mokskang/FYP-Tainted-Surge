@@ -297,9 +297,10 @@ public class PauseLook : MonoBehaviour
         Color ring = new Color(Gold.r, Gold.g, Gold.b, 0.55f);
         tile.edge.color = ring;
         foreach (Image pip in tile.pips) pip.color = Color.clear;
-        tile.halves.text = "";
+        int have = items.Count(item);
+        tile.halves.text = have > 1 ? "x" + have : "";
 
-        string heading = item.name + "   <color=#8FA0A6>ITEM</color>";
+        string heading = item.name + (have > 1 ? "  x" + have : "") + "   <color=#8FA0A6>ITEM</color>";
         string text = item.description + (item.pollution != null && item.pollution.Length > 0 ? "   <i>" + item.pollutionText + "</i>" : "");
         tile.hover.enter = () =>
         {

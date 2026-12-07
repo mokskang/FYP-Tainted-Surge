@@ -80,8 +80,18 @@ public class ItemSystem : MonoBehaviour
     private GameObject player;
 
     public Item[] AllItems => items;
+    /// Each item the player has, once, in the order they first got it (Count says how many of it).
     public IReadOnlyList<Item> Owned => owned;
-    public bool AllOwned => owned.Count >= items.Length;
+    /// Items stack, so there is always another to be had.
+    public bool AllOwned => false;
+
+    private readonly Dictionary<Item, int> counts = new Dictionary<Item, int>();
+    /// How many of 'item' the player has.
+    public int Count(Item item)
+    {
+        int n;
+        return item != null && counts.TryGetValue(item, out n) ? n : 0;
+    }
 
     private static PollutionChange P(PollutionType t, float a) => new PollutionChange(t, a);
 
@@ -92,9 +102,15 @@ public class ItemSystem : MonoBehaviour
         {
             new Item { name = "Vacuum Cleaner", description = "All damage +7%.", pollution = new[] { P(PollutionType.Air, 5) },
                        apply = () => { var st = Stats(); if (st != null) st.damageBonus += 0.07f; } },
-            new Item { name = "Fuel Bottle", description = "Every 5 s, throws a fuel bottle at an enemy: the spot burns for 3 s, 20 damage a second.",
+            new Item { name = "Fuel Bottle", description = "Every 5 s, throws a fuel bottle at an enemy: the spot burns for 3 s, 20 damage a second. Each one more: 20% more often.",
                        pollution = new[] { P(PollutionType.Air, 2), P(PollutionType.Waste, 1) },
-                       apply = () => { var p = Player(); if (p == null) return; var t = p.GetComponent<FuelBottleThrower>() ?? p.AddComponent<FuelBottleThrower>(); t.fireVfxPrefab = fireVfxPrefab; t.bottlePrefab = bottlePrefab; t.bottleScale = bottleScale; } },
+                       apply = () =>
+                       {
+                           var p = Player(); if (p == null) return;
+                           var t = p.GetComponent<FuelBottleThrower>();
+                           if (t != null) { t.interval *= 0.8f; return; }   // another of it: bottles 20% more often
+                           t = p.AddComponent<FuelBottleThrower>(); t.fireVfxPrefab = fireVfxPrefab; t.bottlePrefab = bottlePrefab; t.bottleScale = bottleScale;
+                       } },
             new Item { name = "Face Mask", description = "Pollution creeps up 5% slower.", pollution = new PollutionChange[0],
                        apply = () => { if (PollutionManager.Instance != null) PollutionManager.Instance.riseRateMultiplier *= 0.95f; } },
             new Item { name = "Antibiotics", description = "Damage taken -5%.", pollution = new PollutionChange[0],
@@ -166,30 +182,30 @@ public class ItemSystem : MonoBehaviour
 
     public bool Has(string itemName) => owned.Exists(i => i.name == itemName);
 
-    [Tooltip("How many times in a level the player may turn down the item on a card for another one (R on the card).")]
+    [Tooltip("How many times, on each item card, the player may turn the item down for another one (R on the card).")]
     public int itemSwaps = 1;
 
-    /// One item the player doesn't own yet other than 'not', at random (null when there is none).
+    /// Any item other than 'not', at random - owned already or not: items stack. (Null only if there is no other.)
     public Item AnotherUnowned(Item not)
     {
         var left = new List<Item>();
-        foreach (var i in items) if (i != not && !owned.Contains(i)) left.Add(i);
+        foreach (var i in items) if (i != not) left.Add(i);
         return left.Count > 0 ? left[Random.Range(0, left.Count)] : null;
     }
 
-    /// One item the player doesn't own yet, at random (null when they own them all).
+    /// Any item, at random - owned already or not: items stack.
     public Item RandomUnowned()
     {
-        var left = new List<Item>();
-        foreach (var i in items) if (!owned.Contains(i)) left.Add(i);
-        return left.Count > 0 ? left[Random.Range(0, left.Count)] : null;
+        return items != null && items.Length > 0 ? items[Random.Range(0, items.Length)] : null;
     }
 
-    /// The player gets 'item': its effect and its pollution. (What it is, is shown by ItemRewardCard.)
+    /// The player gets 'item': its effect and its pollution, again each time they get another of it (the effects
+    /// add up). (What it is, is shown by ItemRewardCard.)
     public void Grant(Item item)
     {
-        if (item == null || owned.Contains(item)) return;
-        owned.Add(item);
+        if (item == null) return;
+        if (!owned.Contains(item)) owned.Add(item);
+        counts[item] = Count(item) + 1;
         item.apply?.Invoke();
         var pollution = PollutionManager.Instance;
         if (pollution != null) pollution.Apply(item.pollution);
