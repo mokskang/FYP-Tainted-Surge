@@ -118,81 +118,56 @@ public class PlayerOrbShield : MonoBehaviour
     [Tooltip("Seconds one charge lasts once a hit has started it.")]
     public float bulwarkChargeSeconds = 2f;
     public float bulwarkRechargeCut = 8f;
-    [Tooltip("The round shield's width in metres (Resources/EnergyShield draws it) and how far it bulges outward.")]
-    public float bulwarkWidth = 5f;
-    public float bulwarkBulge = 0.9f;
+    [Tooltip("The ball of shield energy: how wide it is, in metres (Resources/EnergyShield draws it). Enemies it touches are hit.")]
+    public float bulwarkWidth = 7f;
     [Tooltip("How high its middle stands above where the shards circle.")]
-    public float bulwarkLift = 1.2f;
-    [ColorUsage(false, true)] public Color bulwarkColor = new Color(1.5f, 0.45f, 2.2f);
+    public float bulwarkLift = 1.5f;
+    [Tooltip("Its colour by charges left: element 0 = 1 charge, 1 = 2, 2 = 3. Empty: the Purifying Shield's own colours.")]
+    public Color[] bulwarkColors;
+    [Tooltip("The colours above are made this much brighter.")]
+    public float bulwarkBrightness = 1.5f;
+    private Color bulwarkShownColor;
 
     private int bulwarkCharges = -1;
     private float bulwarkBurning, bulwarkBack, bulwarkHit, bulwarkShown;
     private bool bulwarkBroken, builtBulwark;
     private Material bulwarkLook;
-    private static Mesh bulwarkMesh;
 
-    /// A shallow dome 2 across, bulging 1 along +z: its uv is 0.5 at the middle and reaches the rim at the border.
-    private static Mesh BulwarkMesh()
+    /// The colour for the charges left now: blue with all three, green with two, yellow-green on the last.
+    private Color BulwarkColorNow()
     {
-        if (bulwarkMesh != null) return bulwarkMesh;
-        const int Sides = 48, Rings = 8;
-        var points = new Vector3[Sides * Rings + 1];
-        var uvs = new Vector2[points.Length];
-        var triangles = new int[Sides * 3 + Sides * (Rings - 1) * 6];
-        points[0] = new Vector3(0f, 0f, 1f);
-        uvs[0] = new Vector2(0.5f, 0.5f);
-        int t = 0;
-        for (int ring = 0; ring < Rings; ring++)
-        {
-            float r = (ring + 1f) / Rings;
-            for (int i = 0; i < Sides; i++)
-            {
-                float a = Mathf.PI * 2f * i / Sides;
-                int at = 1 + ring * Sides + i, next = 1 + ring * Sides + (i + 1) % Sides;
-                points[at] = new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 1f - r * r);
-                uvs[at] = new Vector2(0.5f + Mathf.Cos(a) * r * 0.5f, 0.5f + Mathf.Sin(a) * r * 0.5f);
-                if (ring == 0) { triangles[t++] = 0; triangles[t++] = at; triangles[t++] = next; }
-                else
-                {
-                    int below = at - Sides, belowNext = next - Sides;
-                    triangles[t++] = below; triangles[t++] = at; triangles[t++] = next;
-                    triangles[t++] = below; triangles[t++] = next; triangles[t++] = belowNext;
-                }
-            }
-        }
-        bulwarkMesh = new Mesh { name = "Bulwark" };
-        bulwarkMesh.vertices = points; bulwarkMesh.uv = uvs; bulwarkMesh.triangles = triangles;
-        bulwarkMesh.RecalculateBounds();
-        return bulwarkMesh;
+        Color[] colours = bulwarkColors != null && bulwarkColors.Length > 0 ? bulwarkColors
+                        : bulwarkShield != null ? bulwarkShield.shieldColors : null;
+        Color c = colours == null || colours.Length == 0 ? new Color(0.35f, 0.8f, 1f)
+                : colours[Mathf.Clamp(Mathf.Max(1, BulwarkCharges) - 1, 0, colours.Length - 1)];
+        c *= bulwarkBrightness;
+        c.a = 1f;
+        return c;
     }
 
-    /// The round shield, on 'orb': it stands upright and faces outward (PlaceOrbs turns the orb).
+    /// The ball of shield energy, on 'orb'.
     private void BuildBulwark(GameObject orb)
     {
         Material shield = Resources.Load<Material>("EnergyShield");
         if (shield == null) return;
         if (bulwarkLook != null) Destroy(bulwarkLook);
         bulwarkLook = new Material(shield);
-        bulwarkLook.SetColor("_Color", bulwarkColor);
+        bulwarkShownColor = BulwarkColorNow();
 
-        var disc = new GameObject("Bulwark");
-        disc.transform.SetParent(orb.transform, false);
+        GameObject ball = Primitives.Create(PrimitiveType.Sphere);   // (1 m across)
+        ball.name = "Bulwark";
+        Destroy(ball.GetComponent<Collider>());
+        ball.transform.SetParent(orb.transform, false);
         float root = Mathf.Max(0.0001f, orb.transform.localScale.x);
-        disc.transform.localPosition = Vector3.up * (bulwarkLift / root);
-        disc.transform.localScale = new Vector3(bulwarkWidth * 0.5f, bulwarkWidth * 0.5f, bulwarkBulge) / root;
-        disc.AddComponent<MeshFilter>().sharedMesh = BulwarkMesh();
-        var rend = disc.AddComponent<MeshRenderer>();
+        ball.transform.localPosition = Vector3.up * (bulwarkLift / root);
+        ball.transform.localScale = Vector3.one * (bulwarkWidth / root);
+        var rend = ball.GetComponent<Renderer>();
         rend.sharedMaterial = bulwarkLook;
         rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         rend.receiveShadows = false;
         bulwarkShown = 0f;
         TintBulwark();
     }
-
-    /// Charges the bulwark holds: as many as the shield had layers.
-    public int BulwarkMax => bulwarkShield != null ? Mathf.Max(1, bulwarkShield.MaxShields) : 3;
-    public int BulwarkCharges => Mathf.Max(0, bulwarkCharges);
-    public bool BulwarkBroken => bulwarkBroken;
 
     private void Bulwark()
     {
@@ -224,6 +199,8 @@ public class PlayerOrbShield : MonoBehaviour
         if (bulwarkLook == null) return;
         bulwarkShown = Mathf.MoveTowards(bulwarkShown, 1f, Time.deltaTime * 4f);
         bulwarkHit = Mathf.MoveTowards(bulwarkHit, 0f, Time.deltaTime * 5f);
+        bulwarkShownColor = Color.Lerp(bulwarkShownColor, BulwarkColorNow(), 1f - Mathf.Exp(-6f * Time.deltaTime));
+        bulwarkLook.SetColor("_Color", bulwarkShownColor);
         bulwarkLook.SetFloat("_Max", BulwarkMax);
         bulwarkLook.SetFloat("_Charges", BulwarkCharges);
         bulwarkLook.SetFloat("_Burn", bulwarkBurning > 0f ? Mathf.Clamp01(bulwarkBurning / Mathf.Max(0.01f, bulwarkChargeSeconds)) : 1f);
@@ -326,8 +303,9 @@ public class PlayerOrbShield : MonoBehaviour
             float a = (onOuter ? -angle : angle) + slot * (Mathf.PI * 2f / count);
             float distance = orbitDistance * (onOuter ? OuterRing : 1f) * PlayerStats.AreaOf(this);
             orbs[i].transform.position = transform.position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * distance;
-            // The shards turn on themselves; the bulwark keeps its face outward.
-            orbs[i].transform.rotation = bulwark ? Quaternion.LookRotation(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), Vector3.up) : Quaternion.Euler(0f, spin, 0f);
+            // The shards turn on themselves; the bulwark turns slowly.
+            orbs[i].transform.rotation = bulwark ? Quaternion.Euler(0f, spin * 0.25f, 0f) : Quaternion.Euler(0f, spin, 0f);
+            if (bulwark) continue;   // (no streak behind the bulwark)
 
             // The streak: a piece of this same circle, behind the shard.
             float turn = rotSpeed * speedMultiplier * (onOuter ? -1f : 1f);
@@ -400,7 +378,7 @@ public class PlayerOrbShield : MonoBehaviour
     /// so big and flying enemies are hit too.
     private void CheckHits()
     {
-        float reach = hitRadius * SizeFactor;
+        float reach = bulwark ? bulwarkWidth * 0.5f : hitRadius * SizeFactor;
         var enemies = EnemyChase.Tagged();
         foreach (var orb in orbs)
         {
