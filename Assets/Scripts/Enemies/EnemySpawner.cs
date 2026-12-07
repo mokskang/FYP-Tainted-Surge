@@ -361,6 +361,8 @@ public class EnemySpawner : MonoBehaviour
         }
         c.xpValue *= EliteXpMult;
         c.gameObject.name = e.name;
+        // (an elite is likelier to be carrying an item: another roll at its own odds)
+        if (ItemSystem.Instance != null && c.GetComponent<ItemCarrier>() == null && ItemSystem.Instance.RollCarrier(true)) ItemCarrier.Mark(c);
         var fallen = c.transform;
         c.onKilled += () => { if (ItemSystem.Instance != null && fallen != null) ItemSystem.Instance.DropAt(fallen.position, false); };
 
@@ -771,6 +773,8 @@ public class EnemySpawner : MonoBehaviour
             }
         }
 
+        // Some enemies carry an item (a golden mark over them): kill one and it drops.
+        if (!boss && ItemSystem.Instance != null && ItemSystem.Instance.RollCarrier(elite)) ItemCarrier.Mark(chase);
         return chase;
     }
 

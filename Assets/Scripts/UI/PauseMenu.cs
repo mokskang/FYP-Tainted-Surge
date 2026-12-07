@@ -372,7 +372,7 @@ public class PauseMenu : MonoBehaviour
     private static string ItemsOwned()
     {
         var items = ItemSystem.Instance;
-        if (items == null || items.Owned.Count == 0) return "No items yet. Elites sometimes drop one; pollution bosses always do.";
+        if (items == null || items.Owned.Count == 0) return "No items yet. Enemies with a golden mark carry one, chests hold one, and every fifth level brings one.";
         var sb = new System.Text.StringBuilder();
         foreach (var i in items.Owned)
         {

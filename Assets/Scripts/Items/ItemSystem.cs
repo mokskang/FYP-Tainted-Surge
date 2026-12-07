@@ -32,6 +32,88 @@ public class ItemSystem : MonoBehaviour
     [Tooltip("How close the player has to come to pick an item up.")]
     public float pickupRadius = 1.8f;
 
+    [Header("Enemies carrying an item (a golden mark over their head; kill them and it drops)")]
+    [Tooltip("Chance (0-1) that an enemy carries an item when it appears, right after the last one that did.")]
+    [Range(0f, 1f)] public float carrierChance = 0.05f;
+    [Tooltip("...and that chance grows by this much for every minute that passes without one.")]
+    public float carrierChancePerMinute = 0.05f;
+    [Tooltip("An elite is this many times as likely to.")]
+    public float eliteCarrierTimes = 3f;
+    [Tooltip("No new carrier while this many are still alive.")]
+    public int carriersAtOnce = 1;
+
+    [Header("Chests (they appear in the level now and then; walk up to one to open it)")]
+    [Tooltip("The chest's model. Empty: a plain golden box.")]
+    public GameObject chestPrefab;
+    [Tooltip("Every Chest Roll Every seconds a chest may appear: this is the chance (0-1) right after the last one...")]
+    [Range(0f, 1f)] public float chestChance = 0.05f;
+    [Tooltip("...growing by this much for every minute that passes without one.")]
+    public float chestChancePerMinute = 0.1f;
+    public float chestRollEvery = 10f;
+    [Tooltip("A chest appears between these distances from the player, in metres.")]
+    public Vector2 chestDistance = new Vector2(22f, 38f);
+    public float chestOpenRadius = 2.6f;
+    [Tooltip("No new chest while this many are still standing unopened.")]
+    public int chestsAtOnce = 2;
+
+    private float sinceCarrier, sinceChest, chestRoll;
+
+    /// An enemy has just appeared: does it carry an item? (Called by the spawner for each one.)
+    public bool RollCarrier(bool elite)
+    {
+        if (EndingSequence.Active || ItemCarrier.Alive >= Mathf.Max(1, carriersAtOnce)) return false;
+        float chance = (carrierChance + carrierChancePerMinute * sinceCarrier / 60f) * (elite ? Mathf.Max(1f, eliteCarrierTimes) : 1f);
+        if (Random.value >= chance) return false;
+        sinceCarrier = 0f;
+        return true;
+    }
+
+    /// 'count' different items, at random (fewer if there are fewer): what an item card offers.
+    public Item[] Deal(int count)
+    {
+        var left = new List<Item>(items);
+        var dealt = new List<Item>();
+        while (dealt.Count < count && left.Count > 0)
+        {
+            int i = Random.Range(0, left.Count);
+            dealt.Add(left[i]);
+            left.RemoveAt(i);
+        }
+        return dealt.ToArray();
+    }
+
+    private void Update()
+    {
+        sinceCarrier += Time.deltaTime;
+        sinceChest += Time.deltaTime;
+        chestRoll -= Time.deltaTime;
+        if (chestRoll > 0f) return;
+        chestRoll = Mathf.Max(1f, chestRollEvery);
+
+        if (EndingSequence.Active || ItemChest.Standing >= Mathf.Max(1, chestsAtOnce) || Player() == null) return;
+        var story = StoryDirector.Instance;
+        if (story != null && story.InCutscene) return;
+        if (HandBoss.Instance != null || FindObjectOfType<VoidScene>() != null) return;   // (not in the void)
+        var pollution = PollutionManager.Instance;
+        if (pollution != null && pollution.BossActive) return;                              // (the player is shut in the arena)
+        if (Random.value >= chestChance + chestChancePerMinute * sinceChest / 60f) return;
+
+        // A free spot on the ground somewhere round the player.
+        Transform p = Player().transform;
+        float ground = PlayerMove.FeetY(p);
+        for (int tries = 0; tries < 12; tries++)
+        {
+            float angle = Random.Range(0f, Mathf.PI * 2f);
+            float distance = Random.Range(Mathf.Min(chestDistance.x, chestDistance.y), Mathf.Max(chestDistance.x, chestDistance.y));
+            var spot = new Vector3(p.position.x + Mathf.Cos(angle) * distance, ground, p.position.z + Mathf.Sin(angle) * distance);
+            if (Physics.CheckSphere(spot + Vector3.up * 1.2f, 1f, ~0, QueryTriggerInteraction.Ignore)) continue;   // something stands there
+            if (!Physics.Raycast(spot + Vector3.up * 3f, Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore)) continue;   // no ground under it
+            ItemChest.Create(spot, chestPrefab, chestOpenRadius);
+            sinceChest = 0f;
+            return;
+        }
+    }
+
     [System.Serializable]
     public class ItemPicture
     {
@@ -272,10 +354,7 @@ public class ItemSystem : MonoBehaviour
         if (AllOwned) return;
         if (!always && Random.value >= eliteDropChance) return;
         if (Player() != null) at.y = PlayerMove.FeetY(Player().transform); // on the floor, even under a flying boss
-        // Which item it is is settled as it falls, so that it can lie there as its own picture.
-        Item item = RandomUnowned();
-        Sprite picture = item != null ? PictureOf(item.name) : null;
-        ItemPickup p = ItemPickup.Create(at, pickupPrefab, pickupGlowVfx, pickupRadius, picture, pickupPictureSize);
-        p.item = item;
+        // (which item it is, is chosen from three when it is picked up: it lies there as the plain pickup)
+        ItemPickup.Create(at, pickupPrefab, pickupGlowVfx, pickupRadius, null, pickupPictureSize);
     }
 }

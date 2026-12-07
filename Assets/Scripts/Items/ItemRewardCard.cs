@@ -1,33 +1,49 @@
 using System.Collections;
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
-/// An item handed to the player as a reward (LevelRewards): the game stands still on a card - the same card the
-/// character's weapon is shown on - with the item's picture, its name and what it does, until it is clicked away.
+/// An item for the player to choose: the game stands still on three cards - three different items, each with its
+/// picture, its name, what it does and what it costs - until one is clicked (or 1 / 2 / 3 pressed). Once on each
+/// showing, R deals three others instead.
 /// It waits its turn: never over a level-up's skill cards, the pause screen, a title card or another of these.
-/// (The item is given here, when its card is clicked away - not by whoever asks for the card.)
+/// (The item is given here, when its card is chosen - not by whoever asks for the cards.)
 public class ItemRewardCard : MonoBehaviour
 {
     private static readonly Color Gold = new Color(1f, 0.82f, 0.3f);
+    private const int Choices = 3;
+    private const float CardWidth = 232f, CardHeight = 300f, CardGap = 14f;
+
     private static bool showing;
     private bool mine;
 
+    /// 'item' is not used any more (the player chooses among three): kept so that whoever asks need not change.
     public static void Show(ItemSystem.Item item, string reason)
     {
-        if (item == null || EndingSequence.Active) return;   // (nobody is playing during the ending)
+        if (EndingSequence.Active || ItemSystem.Instance == null) return;   // (nobody is playing during the ending)
         var go = new GameObject("ItemRewardCard");
         var card = go.AddComponent<ItemRewardCard>();
-        card.StartCoroutine(card.Run(item, reason));
+        card.StartCoroutine(card.Run(reason));
     }
 
     private void OnDestroy()
     {
-        // (the level left while the card was up: the game must not stay frozen)
+        // (the level left while the cards were up: the game must not stay frozen)
         if (!mine) return;
         showing = false;
         if (Time.timeScale == 0f) Time.timeScale = 1f;
     }
 
-    private IEnumerator Run(ItemSystem.Item item, string reason)
+    private class Card
+    {
+        public RectTransform root;
+        public Image edge;
+        public RectTransform icon;
+        public ItemSystem.Item item;
+    }
+
+    private IEnumerator Run(string reason)
     {
         yield return null;
         // Its turn: nothing else is holding the game still.
@@ -38,39 +54,143 @@ public class ItemRewardCard : MonoBehaviour
         AudioManager.Play("ItemPickup");
 
         var items = ItemSystem.Instance;
-        int swapsLeft = items != null ? items.itemSwaps : 0;   // (each card has its own)
+        ItemSystem.Item chosen = null;
+        int swapsLeft = items != null ? items.itemSwaps : 0;   // (each showing has its own)
 
-        // The card. The item is the player's when they click it away - or, once on each card, they press R and are
-        // shown another one instead (and that one it is).
-        while (item != null)
+        Canvas canvas = HudBuilder.CreateCanvas(transform, "ItemCards", 70);
+        var group = canvas.gameObject.AddComponent<CanvasGroup>();
+        group.alpha = 0f;
+        Image dim = HudBuilder.CreateImage("Dim", canvas.transform, new Color(0f, 0f, 0f, 0.62f));
+        HudBuilder.Stretch(dim.rectTransform, 0f, 0f, 0f, 0f);
+
+        TMP_Text heading = HudBuilder.CreateText("Heading", canvas.transform, 13f, TextAlignmentOptions.Center, new Color(1f, 1f, 1f, 0.7f));
+        HudBuilder.Pin(heading.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, CardHeight * 0.5f + 34f), new Vector2(600f, 20f));
+        heading.characterSpacing = 6f;
+        heading.text = (string.IsNullOrEmpty(reason) ? "ITEM" : reason.ToUpper()) + "  -  CHOOSE ONE";
+
+        TMP_Text hint = HudBuilder.CreateText("Hint", canvas.transform, 10f, TextAlignmentOptions.Center, new Color(1f, 0.9f, 0.4f));
+        HudBuilder.Pin(hint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -CardHeight * 0.5f - 30f), new Vector2(600f, 16f));
+        hint.characterSpacing = 6f;
+
+        var holder = new GameObject("Cards", typeof(RectTransform));
+        holder.transform.SetParent(canvas.transform, false);
+        HudBuilder.Stretch((RectTransform)holder.transform, 0f, 0f, 0f, 0f);
+
+        var cards = new List<Card>();
+        while (items != null && chosen == null)
         {
-            bool canSwap = items != null && swapsLeft > 0 && items.AnotherUnowned(item) != null;
-            string note = item.pollution != null && item.pollution.Length > 0 ? item.pollutionText : "";
-            IEnumerator card = WeaponIntroCard.Present(transform, string.IsNullOrEmpty(reason) ? "ITEM" : reason.ToUpper(),
-                                                       items != null ? items.PictureOf(item.name) : null, item.name + (items != null && items.Count(item) > 0 ? "  x" + (items.Count(item) + 1) : ""), item.description, note, Gold,
-                                                       canSwap ? "CLICK TO TAKE  -  R TO SWAP (ONCE)" : "CLICK TO CONTINUE");
-            bool swap = false;
-            float up = 0f;
-            // (held still under it, whatever else lets the game run on meanwhile)
-            while (card.MoveNext())
-            {
-                Time.timeScale = 0f;
-                up += Time.unscaledDeltaTime;
-                if (canSwap && up > 0.5f && Input.GetKeyDown(KeyCode.R)) { swap = true; break; }
-                yield return card.Current;
-            }
-            if (!swap) break;
+            // Deal: three different items (fewer only if there are fewer).
+            foreach (Card old in cards) Destroy(old.root.gameObject);
+            cards.Clear();
+            ItemSystem.Item[] dealt = items.Deal(Choices);
+            if (dealt.Length == 0) break;
+            float span = dealt.Length * CardWidth + (dealt.Length - 1) * CardGap;
+            for (int i = 0; i < dealt.Length; i++)
+                cards.Add(Build(holder.transform, dealt[i], items, -span * 0.5f + CardWidth * 0.5f + i * (CardWidth + CardGap)));
+            bool canSwap = swapsLeft > 0;
+            hint.text = "CLICK A CARD OR PRESS 1 - " + dealt.Length + (canSwap ? "     R TO SWAP ALL (ONCE)" : "");
 
-            swapsLeft--;
-            item = items.AnotherUnowned(item);
-            foreach (Transform old in transform) Destroy(old.gameObject);   // the card that was turned down
-            AudioManager.Play("ItemPickup");
+            // In, then wait for a choice (or a swap).
+            float up = 0f;
+            bool swap = false;
+            while (chosen == null && !swap)
+            {
+                Time.timeScale = 0f;   // (held still under it, whatever else lets the game run on meanwhile)
+                up += Time.unscaledDeltaTime;
+                float k = Mathf.Clamp01(up / 0.3f);
+                group.alpha = Mathf.Max(group.alpha, k);
+                hint.alpha = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 4f);
+
+                int over = -1;
+                for (int i = 0; i < cards.Count; i++)
+                {
+                    bool on = RectTransformUtility.RectangleContainsScreenPoint(cards[i].root, Input.mousePosition, null);
+                    if (on) over = i;
+                    float size = Mathf.Lerp(0.86f, 1f, 1f - (1f - k) * (1f - k)) * (on ? 1.05f : 1f);
+                    cards[i].root.localScale = Vector3.Lerp(cards[i].root.localScale, Vector3.one * size, 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
+                    cards[i].edge.color = new Color(Gold.r, Gold.g, Gold.b, on ? 1f : 0.55f);
+                    if (cards[i].icon != null) cards[i].icon.localScale = Vector3.one * (1f + 0.03f * Mathf.Sin(Time.unscaledTime * 2.2f + i));
+                }
+
+                if (up > 0.45f)
+                {
+                    int pick = -1;
+                    if (Input.GetMouseButtonDown(0) && over >= 0) pick = over;
+                    for (int i = 0; i < cards.Count; i++)
+                        if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i)) pick = i;
+                    if (pick >= 0) { chosen = cards[pick].item; AudioManager.Click(); }
+                    else if (canSwap && Input.GetKeyDown(KeyCode.R)) { swap = true; swapsLeft--; AudioManager.Play("ItemPickup"); }
+                }
+                yield return null;
+            }
         }
-        if (items != null && item != null) items.Grant(item);
+
+        // Out.
+        float out_ = 0f;
+        while (out_ < 0.2f)
+        {
+            out_ += Time.unscaledDeltaTime;
+            group.alpha = 1f - Mathf.Clamp01(out_ / 0.2f);
+            yield return null;
+        }
+        if (items != null && chosen != null) items.Grant(chosen);
 
         mine = false;
         showing = false;
         Time.timeScale = 1f;
         Destroy(gameObject);
+    }
+
+    private static TMP_Text Words(Transform card, string name, string words, float size, Color colour, float top, float height)
+    {
+        TMP_Text t = HudBuilder.CreateText(name, card, size, TextAlignmentOptions.Top, colour);
+        HudBuilder.Pin(t.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, top), new Vector2(CardWidth - 28f, height));
+        t.enableWordWrapping = true;
+        t.overflowMode = TextOverflowModes.Truncate;
+        t.text = words;
+        return t;
+    }
+
+    private static Card Build(Transform parent, ItemSystem.Item item, ItemSystem items, float x)
+    {
+        var made = new Card { item = item };
+        Image card = HudBuilder.CreateImage("Card", parent, new Color(0.04f, 0.06f, 0.07f, 0.96f));
+        card.sprite = FlatCardArt.Panel;
+        card.type = Image.Type.Sliced;
+        made.root = card.rectTransform;
+        HudBuilder.Pin(made.root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(CardWidth, CardHeight));
+        made.root.localScale = Vector3.one * 0.86f;
+
+        made.edge = HudBuilder.CreateImage("Edge", card.transform, new Color(Gold.r, Gold.g, Gold.b, 0.55f));
+        made.edge.sprite = FlatCardArt.Outline;
+        made.edge.type = Image.Type.Sliced;
+        HudBuilder.Stretch(made.edge.rectTransform, 0f, 0f, 0f, 0f);
+
+        // Its picture, with a soft light behind it.
+        Image light = HudBuilder.CreateImage("Light", card.transform, new Color(Gold.r, Gold.g, Gold.b, 0.3f));
+        light.sprite = FlatCardArt.Glow;
+        HudBuilder.Pin(light.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -78f), new Vector2(160f, 160f));
+        Sprite picture = items.PictureOf(item.name);
+        if (picture != null)
+        {
+            Image image = HudBuilder.CreateImage("Icon", card.transform, Color.white);
+            image.sprite = picture;
+            image.preserveAspect = true;
+            made.icon = image.rectTransform;
+            HudBuilder.Pin(made.icon, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -78f), new Vector2(92f, 92f));
+        }
+
+        int have = items.Count(item);
+        TMP_Text name = Words(card.transform, "Name", item.name.ToUpper(), 16f, Gold, -138f, 40f);
+        name.fontStyle = FontStyles.Bold;
+        name.enableAutoSizing = true;
+        name.fontSizeMin = 10f;
+        name.fontSizeMax = 16f;
+        Words(card.transform, "Have", have > 0 ? "YOU HAVE " + have : "NEW", 9f, new Color(1f, 1f, 1f, 0.55f), -178f, 14f).characterSpacing = 5f;
+        Words(card.transform, "Line", item.description, 11.5f, Color.white, -198f, 62f);
+        string cost = item.pollution != null && item.pollution.Length > 0 ? item.pollutionText : "";
+        TMP_Text note = Words(card.transform, "Cost", cost, 11f, Color.Lerp(Gold, Color.white, 0.45f), -264f, 28f);
+        note.fontStyle = FontStyles.Italic;
+        return made;
     }
 }
