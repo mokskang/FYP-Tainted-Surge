@@ -78,7 +78,7 @@ public class PlayerPulse : MonoBehaviour
     public float galeTick = 0.25f;
     [Tooltip("How wide the ring that stays is, in metres (an enemy touching it is hurt).")]
     public float galeWidth = 3.5f;
-    [ColorUsage(false, true)] public Color galeColor = new Color(1.1f, 1.5f, 0.35f);
+    [ColorUsage(false, true)] public Color galeColor = new Color(1.5f, 2.3f, 0.3f);
 
     /// One tick of the Sulfur Rain's damage (0 without the fusion).
     public float GaleDamage => gale && galeRain != null ? galeRain.Dps * galeRain.tickInterval : 0f;
@@ -141,7 +141,7 @@ public class PlayerPulse : MonoBehaviour
             Color look = follow ? aftershockColor : gale ? galeColor : tailwind ? tailwindColor : waveColor;
             float reachIn = waveSeconds * Mathf.Lerp(0.7f, 1f, scale);
             AirPulseWave.Spawn(ground, radius, look, reachIn, waveHeight * scale, Mathf.RoundToInt(waveStreaks * scale), follow ? 0.8f : 1f);
-            if (tailwind || gale) Motes(ground, radius, look, reachIn);
+            if (tailwind || gale) Motes(ground, radius, look, reachIn, gale ? 2f : 1f);
             if (gale) SulfurGaleRing.Create(ground, radius, reachIn, galeSeconds, galeTick, GaleDamage, galeWidth, galeColor);
         }
         else if (pulseMaterial != null) ShockwaveEffect.Spawn(transform.position, radius, 0.4f, pulseMaterial);
@@ -173,9 +173,9 @@ public class PlayerPulse : MonoBehaviour
     }
 
     /// Twinkling points of light thrown out with the wave, all the way round, drifting up as they go out.
-    private void Motes(Vector3 ground, float radius, Color colour, float reachIn)
+    private void Motes(Vector3 ground, float radius, Color colour, float reachIn, float more = 1f)
     {
-        int n = Mathf.Max(0, tailwindMotes);
+        int n = Mathf.RoundToInt(Mathf.Max(0, tailwindMotes) * more);
         float speed = radius / Mathf.Max(0.1f, reachIn);
         Color pale = Color.Lerp(colour, Color.white, 0.45f);
         for (int i = 0; i < n; i++)
@@ -184,7 +184,7 @@ public class PlayerPulse : MonoBehaviour
             var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
             Vector3 from = ground + dir * Random.Range(0.5f, radius * 0.3f) + Vector3.up * Random.Range(0.3f, 1.6f);
             Twinkles.Emit(from, dir * speed * Random.Range(0.55f, 1.15f) + Vector3.up * Random.Range(0.3f, 1.6f),
-                          Random.Range(0.35f, 0.9f), Random.Range(0.6f, 1.3f), Color.Lerp(colour, pale, Random.value));
+                          Random.Range(0.35f, 0.9f) * (more > 1f ? 1.5f : 1f), Random.Range(0.6f, 1.3f), Color.Lerp(colour, pale, Random.value));
         }
     }
 

@@ -6,8 +6,9 @@ Shader "TaintedSurge/CloudRing"
 {
     Properties
     {
-        _Dark ("Shaded cloud", Color) = (0.42, 0.46, 0.24, 1)
-        _Pale ("Lit cloud", Color) = (0.72, 0.78, 0.4, 1)
+        _Dark ("Shaded cloud", Color) = (0.16, 0.42, 0.08, 1)
+        _Pale ("Lit cloud", Color) = (0.86, 1, 0.28, 1)
+        [HDR] _Glow ("Light inside the cloud", Color) = (1.6, 2.4, 0.3, 1)
         _Alpha ("How much of it shows", Range(0, 1)) = 1
         _Form ("Risen", Range(0, 1)) = 1
         _Radius ("Radius of the ring", Float) = 15
@@ -38,6 +39,7 @@ Shader "TaintedSurge/CloudRing"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Dark;
                 half4 _Pale;
+                half4 _Glow;
                 half _Alpha;
                 half _Form;
                 float _Radius;
@@ -110,6 +112,15 @@ Shader "TaintedSurge/CloudRing"
                 half alpha = smoothstep(0.42, 0.62, thick) * 0.88 * _Alpha;
                 float lit = smoothstep(0.5, 0.56, cloud * 0.55 + crown * 0.45);
                 half3 rgb = lerp(_Dark.rgb, _Pale.rgb, lit);
+
+                // Light from inside: it shows through where the cloud is thin, runs along the foot of the arch on both
+                // sides, and flashes through the whole ring now and then like sheet lightning.
+                float thin = 1.0 - smoothstep(0.5, 0.75, thick);
+                float foot = 1.0 - smoothstep(0.0, 0.22, crown);
+                float flash = smoothstep(0.82, 1.0, RingNoise(float2(input.uv.x * around * 0.5 + t * 2.5, t * 3.0), around * 0.5));
+                float glow = thin * 0.9 + foot * 0.7 + flash * (0.4 + 0.6 * cloud);
+                rgb += _Glow.rgb * glow * 0.55;
+                alpha = saturate(alpha + (foot * 0.35 + flash * 0.2) * _Alpha * smoothstep(0.3, 0.5, thick));
                 return half4(rgb, alpha);
             }
             ENDHLSL

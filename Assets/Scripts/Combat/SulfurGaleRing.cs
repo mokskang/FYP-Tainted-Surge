@@ -11,7 +11,7 @@ public class SulfurGaleRing : MonoBehaviour
     [Tooltip("How much further out the ring creeps after reaching the blast's edge, in metres.")]
     public float creep = 3f;
     [Tooltip("Twinkles a second, for a ring 15 m in radius.")]
-    public float twinkles = 70f;
+    public float twinkles = 170f;
 
     private float limit, travel, stay, tick, damage, width, age, timer, owed;
     private Color colour;
@@ -119,8 +119,11 @@ public class SulfurGaleRing : MonoBehaviour
             float a = Random.Range(0f, Mathf.PI * 2f);
             var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
             Vector3 at = transform.position + dir * (radius + Random.Range(-width, width) * 0.45f) + Vector3.up * Random.Range(0.2f, height * risen + 0.4f);
-            Twinkles.Emit(at, dir * Random.Range(0.2f, 1.2f) + Vector3.up * Random.Range(0f, 0.8f),
-                          Random.Range(0.35f, 0.85f), Random.Range(0.22f, 0.5f), Color.Lerp(colour, pale, Random.value));
+            // Most are the gale's own yellow-green; some burn white-hot, and a few are big.
+            Color spark = Random.value < 0.25f ? Color.Lerp(pale, Color.white, 0.7f) : Color.Lerp(colour, pale, Random.value);
+            float big = Random.value < 0.15f ? 1.8f : 1f;
+            Twinkles.Emit(at, dir * Random.Range(0.3f, 1.8f) + Vector3.up * Random.Range(0.2f, 1.6f),
+                          Random.Range(0.7f, 1.5f) * big, Random.Range(0.3f, 0.7f), spark);
         }
 
         if (!hurts) return;

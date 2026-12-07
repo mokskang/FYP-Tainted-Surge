@@ -101,7 +101,10 @@ Shader "TaintedSurge/EnergyTrail"
 
                 float2 onBand = float2(uv.x * _Cells, uv.y * _Cells);
                 float comb = 1.0 - smoothstep(0.0, 0.08, TrailComb(onBand));
-                float glint = step(0.86, TrailHash(floor(onBand) + floor(t * 4.0) * 0.53)) * 0.5;
+                // Some cells are brighter than others, each swelling and sinking slowly in its own time (nothing blinks:
+                // on the fading end of the band a blink reads as a flicker).
+                float cellSeed = TrailHash(floor(onBand));
+                float glint = step(0.7, cellSeed) * (0.5 + 0.5 * sin(t * 1.3 + cellSeed * 40.0)) * 0.35;
 
                 float current = TrailNoise(float2(uv.x * 3.0 - t * 2.0, uv.y * 4.0));
                 current = current * current;
