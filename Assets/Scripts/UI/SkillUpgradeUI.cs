@@ -1257,14 +1257,6 @@ public class SkillUpgradeUI : MonoBehaviour
     {
         fusions = new[]
         {
-            new Fusion {
-                fusionName = "Carpet Bombing", first = "Land Mine", second = "Guardian Drone",
-                description = "Every drone that blows up leaves a mine where it burst.",
-                apply = () => { var d = Drones(); if (d != null) d.minesOnBlast = true; } },
-            new Fusion {
-                fusionName = "Acid Storm", first = "Rainfall", second = "Corrosive Cloud",
-                description = "Rain damage +50%, and its slow deepens: enemies in the rain move at half speed.",
-                apply = () => { var r = Rain(); if (r != null) { r.damageMultiplier *= 1.5f; r.stormSlow = 0.5f; } } },
             // Two Lv 5 branches made into one new skill (the two skills they came from stop).
             new Fusion {
                 fusionName = "Black Zone", replaces = true, first = "Land Mine", firstBranch = "Nuclear Blast", second = "Corrosive Cloud", secondBranch = "Corrosion Fog",
