@@ -335,7 +335,8 @@ public class PauseMenu : MonoBehaviour
             {
                 Line("HP", Mathf.CeilToInt(health.Hp) + " / " + Mathf.CeilToInt(health.maxHp));
                 Line("HP Regen", N(health.regenPerSecond + health.maxHp * health.regenPercentPerSecond) + " /s");
-                Line("Damage Taken", Percent(-health.damageReduction));
+                if (health.storedHp > 0f) Line("Stored HP", Mathf.CeilToInt(health.storedHp).ToString());
+                Line("Damage Taken", Percent(-health.DamageReduction));
             }
             Line("Dodge", Percent(stats != null ? stats.Dodge : 0f, false));
             if (move != null) Line("Move Speed", N(move.moveSpeed));
@@ -345,12 +346,12 @@ public class PauseMenu : MonoBehaviour
             Line("Skill Area", Percent(stats != null ? stats.Area - 1f : 0f));
             Line("All Damage", Percent((1f + (stats != null ? stats.damageBonus : 0f)) * EnemyChase.playerDamageMultiplier - 1f));
             Line("Attack", "+" + N(stats != null ? stats.flatDamage : 0f));
-            Line("Crit Chance", Percent(stats != null ? stats.critChance : 0f, false));
-            Line("Crit Damage", "x" + N(stats != null ? Mathf.Max(1f, stats.critMultiplier) : 1.5f));
+            Line("Crit Chance", Percent(stats != null ? stats.Crit : 0f, false));
+            Line("Crit Damage", "x" + N(stats != null ? stats.CritTimes : 1.5f));
             if (xp != null)
             {
                 Line("XP Gain", Percent(xp.xpGainMultiplier - 1f));
-                Line("Pickup Range", N(xp.pickupRadius));
+                Line("Pickup Range", N(xp.PickupRadius));
             }
 
         }

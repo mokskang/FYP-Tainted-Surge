@@ -288,6 +288,7 @@ public class EnemyChase : MonoBehaviour
             slowTimer -= Time.deltaTime;
             if (slowTimer <= 0f) slowMultiplier = 1f;
         }
+        if (hitSlowTimer > 0f) hitSlowTimer -= Time.deltaTime;
 
         if (ghostTimer > 0f)
         {
@@ -390,8 +391,10 @@ public class EnemyChase : MonoBehaviour
         transform.position += direction.normalized * speed * slowMultiplier * GlueSlow * Time.deltaTime;
     }
 
-    /// Glue Trap: every enemy moves a little slower.
-    private float GlueSlow => playerStats != null ? Mathf.Clamp01(1f - playerStats.enemySlow) : 1f;
+    private float hitSlow, hitSlowTimer;   // Stray Hair, Wig: how much slower a hit has left it, and for how long yet
+
+    /// Glue Trap: every enemy moves a little slower (Soap: a little faster). Stray Hair, Wig: slower still for a while after a hit.
+    private float GlueSlow => playerStats != null ? Mathf.Clamp(1f - playerStats.enemySlow - (hitSlowTimer > 0f ? hitSlow : 0f), 0.2f, 2f) : 1f;
 
     /// Where to walk next: the next corner of the route to the player
     /// (worked out again every repathInterval), or the player themselves
@@ -674,13 +677,19 @@ public class EnemyChase : MonoBehaviour
         if (playerStats == null && target != null) playerStats = target.GetComponent<PlayerStats>();
         if (playerStats != null && amount > 0f) amount = Mathf.Max(0.5f, amount + playerStats.flatDamage);   // (items can take from a hit too, never all of it)
         float dealt = amount * playerDamageMultiplier * (playerStats != null ? playerStats.DamageMultiplierAgainst(this) : 1f);
-        if (playerStats != null && playerStats.critChance > 0f && Random.value < playerStats.critChance)
+        if (playerStats != null && playerStats.critChance > 0f && Random.value < playerStats.Crit)
         {
-            dealt *= Mathf.Max(1f, playerStats.critMultiplier);
+            dealt *= playerStats.CritTimes;
             unshownCritical = true;
         }
         hp -= dealt;
         flashTimer = flashDuration;
+        // Stray Hair, Wig: a hit leaves it a little slower for a while.
+        if (playerStats != null && playerStats.hitSlow > 0f && dealt > 0f)
+        {
+            hitSlow = playerStats.hitSlow;
+            hitSlowTimer = Mathf.Max(hitSlowTimer, playerStats.hitSlowSeconds);
+        }
 
         // The number that pops out: hits landing close together (a flame, rain) are added up into one.
         unshownDamage += dealt;

@@ -105,25 +105,7 @@ public class ItemRewardCard : MonoBehaviour
                 group.alpha = Mathf.Max(group.alpha, k);
                 hint.alpha = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 4f);
 
-                int over = -1;
-                for (int i = 0; i < cards.Count; i++)
-                {
-                    bool on = RectTransformUtility.RectangleContainsScreenPoint(cards[i].root, Input.mousePosition, null);
-                    if (on) over = i;
-                    float size = Mathf.Lerp(0.86f, 1f, 1f - (1f - k) * (1f - k)) * (on ? 1.05f : 1f);
-                    cards[i].root.localScale = Vector3.Lerp(cards[i].root.localScale, Vector3.one * size, 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
-                    // In its tier's colour (the developer's turns through every colour); the ground moves by this clock,
-                    // the game's own standing still.
-                    Color tint = ItemSystem.ColourOf(cards[i].item.tier, Time.unscaledTime + i * 0.6f);
-                    cards[i].edge.color = new Color(tint.r, tint.g, tint.b, on ? 1f : 0.6f);
-                    if (cards[i].item.tier == ItemSystem.Tier.Developer)
-                    {
-                        cards[i].name.color = tint;
-                        cards[i].light.color = new Color(tint.r, tint.g, tint.b, 0.4f);
-                    }
-                    if (cards[i].ground != null) cards[i].ground.SetFloat("_Clock", Time.unscaledTime);
-                    if (cards[i].icon != null) cards[i].icon.localScale = Vector3.one * (1f + 0.03f * Mathf.Sin(Time.unscaledTime * 2.2f + i));
-                }
+                int over = Animate(cards, k, true);
 
                 if (up > 0.45f)
                 {
@@ -138,6 +120,54 @@ public class ItemRewardCard : MonoBehaviour
             }
         }
 
+        // Jonathan's Pocket: what is in it comes out here, on cards of its own - three items at once, then as many
+        // reaches more as the player dares (each may find an item, or Useless Scrap).
+        bool given = false;
+        if (items != null && chosen != null && chosen.name == "Jonathan's Pocket")
+        {
+            items.Grant(chosen);
+            given = true;
+            ItemSystem.Item[] found = items.TakeFromPocket();
+            int reaches = Mathf.Max(0, items.pocketReaches);
+            string said = "JONATHAN'S POCKET  -  YOU FOUND";
+            bool closed = false;
+            while (!closed)
+            {
+                foreach (Card old in cards) { if (old.ground != null) Destroy(old.ground); Destroy(old.root.gameObject); }
+                cards.Clear();
+                float span = found.Length * CardWidth + (found.Length - 1) * CardGap;
+                for (int i = 0; i < found.Length; i++)
+                    cards.Add(Build(holder.transform, found[i], items, -span * 0.5f + CardWidth * 0.5f + i * (CardWidth + CardGap)));
+                heading.text = said;
+                hint.text = reaches > 0 ? "E TO REACH IN AGAIN (" + reaches + " LEFT)     SPACE TO CLOSE THE POCKET" : "SPACE TO GO ON";
+
+                float up = 0f;
+                bool again = false;
+                while (!closed && !again)
+                {
+                    Time.timeScale = 0f;
+                    up += Time.unscaledDeltaTime;
+                    hint.alpha = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 4f);
+                    Animate(cards, Mathf.Clamp01(up / 0.3f), false);
+                    if (up > 0.45f)
+                    {
+                        if (reaches > 0 && Input.GetKeyDown(KeyCode.E)) again = true;
+                        else if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)) closed = true;
+                    }
+                    yield return null;
+                }
+                if (!again) break;
+
+                reaches--;
+                ItemSystem.Item got = items.ReachIntoPocket();
+                AudioManager.Play("ItemPickup");
+                found = got != null ? new[] { got } : new ItemSystem.Item[0];
+                said = got == null ? "THE POCKET IS EMPTY"
+                     : got.name == "Useless Scrap" ? "USELESS SCRAP  -  " + (items.LastScrap ?? "").ToUpper()
+                     : "YOU FOUND  -  " + got.name.ToUpper();
+            }
+        }
+
         // Out.
         float out_ = 0f;
         while (out_ < 0.2f)
@@ -147,12 +177,38 @@ public class ItemRewardCard : MonoBehaviour
             yield return null;
         }
         foreach (Card old in cards) if (old.ground != null) Destroy(old.ground);
-        if (items != null && chosen != null) items.Grant(chosen);
+        if (items != null && chosen != null && !given) items.Grant(chosen);
 
         mine = false;
         showing = false;
         Time.timeScale = 1f;
         Destroy(gameObject);
+    }
+
+    /// The cards' life for one frame: they grow in ('k' 0-1), the one under the pointer a little larger ('pointer':
+    /// does the pointer matter here), each in its tier's colour. Returns the card under the pointer (-1: none).
+    private static int Animate(List<Card> cards, float k, bool pointer)
+    {
+        int over = -1;
+        for (int i = 0; i < cards.Count; i++)
+        {
+            bool on = pointer && RectTransformUtility.RectangleContainsScreenPoint(cards[i].root, Input.mousePosition, null);
+            if (on) over = i;
+            float size = Mathf.Lerp(0.86f, 1f, 1f - (1f - k) * (1f - k)) * (on ? 1.05f : 1f);
+            cards[i].root.localScale = Vector3.Lerp(cards[i].root.localScale, Vector3.one * size, 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
+            // In its tier's colour (the developer's turns through every colour); the ground moves by this clock,
+            // the game's own standing still.
+            Color tint = ItemSystem.ColourOf(cards[i].item.tier, Time.unscaledTime + i * 0.6f);
+            cards[i].edge.color = new Color(tint.r, tint.g, tint.b, on ? 1f : 0.6f);
+            if (cards[i].item.tier == ItemSystem.Tier.Developer)
+            {
+                cards[i].name.color = tint;
+                cards[i].light.color = new Color(tint.r, tint.g, tint.b, 0.4f);
+            }
+            if (cards[i].ground != null) cards[i].ground.SetFloat("_Clock", Time.unscaledTime);
+            if (cards[i].icon != null) cards[i].icon.localScale = Vector3.one * (1f + 0.03f * Mathf.Sin(Time.unscaledTime * 2.2f + i));
+        }
+        return over;
     }
 
     private static TMP_Text Words(Transform card, string name, string words, float size, Color colour, float top, float height)
@@ -225,7 +281,7 @@ public class ItemRewardCard : MonoBehaviour
         Words(card.transform, "Have", ItemSystem.NameOf(item.tier) + "   -   " + (have > 0 ? "YOU HAVE " + have : "NEW"), 9f,
               item.tier == ItemSystem.Tier.Common ? new Color(1f, 1f, 1f, 0.55f) : Color.Lerp(tint, Color.white, 0.35f), -178f, 14f).characterSpacing = 4f;
         Words(card.transform, "Line", item.Lines, 11.5f, Color.white, -196f, 66f);
-        string cost = item.pollution != null && item.pollution.Length > 0 ? item.pollutionText : "";
+        string cost = item.HasCost ? item.pollutionText : "";
         TMP_Text note = Words(card.transform, "Cost", cost, 11f, new Color(0.85f, 0.85f, 0.8f), -264f, 28f);
         note.fontStyle = FontStyles.Italic;
         return made;

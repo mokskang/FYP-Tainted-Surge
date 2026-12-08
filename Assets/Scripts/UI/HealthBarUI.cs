@@ -15,7 +15,7 @@ public class HealthBarUI : MonoBehaviour
     [Range(0f, 1f)] public float lowAt = 0.3f;
 
     private BarSkin skin;
-    private int shownHp = -1, shownMax = -1;
+    private int shownHp = -1, shownMax = -1, shownStored = -1;
 
     private void Start()
     {
@@ -32,11 +32,13 @@ public class HealthBarUI : MonoBehaviour
         skin.Show(ratio, ratio > 0f && ratio < lowAt ? Mathf.InverseLerp(lowAt, lowAt * 0.3f, ratio) * 0.6f + 0.4f : 0f);
 
         int hp = Mathf.CeilToInt(Mathf.Max(0f, player.Hp)), max = Mathf.CeilToInt(player.maxHp);
-        if (hp != shownHp || max != shownMax)
+        int stored = Mathf.CeilToInt(Mathf.Max(0f, player.storedHp));   // (the Basket's)
+        if (hp != shownHp || max != shownMax || stored != shownStored)
         {
             shownHp = hp;
             shownMax = max;
-            skin.number.text = hp + " / " + max;
+            shownStored = stored;
+            skin.number.text = hp + " / " + max + (stored > 0 ? "  <color=#4FE3E3>+" + stored + "</color>" : "");
         }
     }
 }

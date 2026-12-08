@@ -60,6 +60,10 @@ public class ItemSystem : MonoBehaviour
         /// What it does, a thing to a line: what the player gains by it, and what it costs them.
         public string[] gains = new string[0], losses = new string[0];
         public PollutionChange[] pollution;
+        /// What its card says of its pollution, where the list above is not the whole of it (some is drawn at random).
+        public string pollutionNote;
+        /// Never dealt on a card: it comes only by way of another item (Schrodinger's Handkerchief, Useless Scrap).
+        public bool hidden;
         public System.Action apply;
 
         public const string GainColour = "#4FE3E3", LossColour = "#FF6B6B";
@@ -76,7 +80,9 @@ public class ItemSystem : MonoBehaviour
                 return sb.ToString();
             }
         }
-        public string pollutionText => PollutionChange.Describe(pollution);
+        public string pollutionText => !string.IsNullOrEmpty(pollutionNote) ? pollutionNote : PollutionChange.Describe(pollution);
+        /// Does it change the pollution at all?
+        public bool HasCost => !string.IsNullOrEmpty(pollutionNote) || (pollution != null && pollution.Length > 0);
     }
 
     public static ItemSystem Instance { get; private set; }
@@ -129,7 +135,8 @@ public class ItemSystem : MonoBehaviour
     /// 'count' different items, at random (fewer if there are fewer): what an item card offers.
     public Item[] Deal(int count)
     {
-        var left = new List<Item>(items);
+        var left = new List<Item>();
+        foreach (Item each in items) if (!each.hidden) left.Add(each);
         var dealt = new List<Item>();
         while (dealt.Count < count && left.Count > 0)
         {
@@ -151,6 +158,7 @@ public class ItemSystem : MonoBehaviour
 
     private void Update()
     {
+        StartSpeed();   // (the player's own speed, before anything has changed it: the Mosquito counts what is gained over it)
         sinceCarrier += Time.deltaTime;
         sinceChest += Time.deltaTime;
         chestRoll -= Time.deltaTime;
@@ -334,12 +342,89 @@ public class ItemSystem : MonoBehaviour
                        apply = () => { var st = Stats(); if (st != null) st.areaMultiplier += 0.08f; } },
             new Item { name = "Thermometer", description = "While the four pollution meters add up to more than 200: all damage +7%. Otherwise: damage taken -5%.", pollution = new PollutionChange[0],
                        apply = () => { var fx = ItemEffects.For(Player()); if (fx != null) fx.AddThermometer(); } },
+
+            // ---- the second set ----
+            new Item { name = "Cushion", pollution = new PollutionChange[0],
+                       apply = () => { var h = Health(); if (h != null) h.regenPercentPerSecond += 0.001f; var st = Stats(); if (st != null) st.cooldownReduction += 0.03f; } },
+            new Item { name = "Wallet", pollution = new PollutionChange[0],
+                       apply = () => { var xp = Xp(); if (xp != null) xp.pickupRadiusMultiplier += 0.3f; } },
+            new Item { name = "Cockroach", pollution = Every(2f),
+                       apply = () => { var xp = Xp(); if (xp != null) xp.pickupRadiusMultiplier += 0.5f; var gems = FindObjectOfType<ExpCrystalSpawner>(); if (gems != null) gems.countMultiplier *= 1.2f; } },
+            new Item { name = "Mosquito", pollution = Every(1f),
+                       apply = () => { var fx = ItemEffects.For(Player()); if (fx != null) fx.AddMosquito(StartSpeed()); } },
+            new Item { name = "Stray Hair", pollution = new PollutionChange[0], apply = SyncHitSlow },
+            new Item { name = "Wig", pollution = new PollutionChange[0],
+                       apply = () => { SyncHitSlow(); var st = Stats(); if (st != null) st.flatDamage -= 2f; } },
+            new Item { name = "Eco Bag", pollution = new PollutionChange[0],
+                       apply = () => { var h = Health(); if (h != null) h.ApplyMaxHpBonus(5f); } },
+            new Item { name = "Plastic Bag", pollution = new PollutionChange[0],
+                       apply = () => { var h = Health(); if (h != null) { h.ApplyMaxHpBonus(8f); h.regenPercentPerSecond -= 0.002f; } } },
+            new Item { name = "Basket", pollution = new PollutionChange[0],
+                       apply = () =>
+                       {
+                           var h = Health(); if (h != null) h.storedHpPerGem += 1f;
+                           var sp = FindObjectOfType<EnemySpawner>(); if (sp != null) sp.spawnRateMultiplier *= 1.08f;
+                           var xp = Xp(); if (xp != null) xp.gemXpMultiplier -= 0.3f;
+                       } },
+            new Item { name = "Mushroom", pollution = new[] { P(PollutionType.Soil, 3) },
+                       apply = () => { var fx = ItemEffects.For(Player()); if (fx != null) fx.OweLevel(); } },   // (given once the game runs again)
+            new Item { name = "Bubble Gum", pollution = new[] { P(PollutionType.Waste, 1) },
+                       apply = () => { var h = Health(); if (h != null) { h.ApplyDamageReduction(0.05f); h.ApplyMaxHpBonus(3f); } } },
+            new Item { name = "Cleaning Brush", pollution = new PollutionChange[0],
+                       apply = () => { var st = Stats(); if (st != null) st.flatDamage += 3f; } },
+            new Item { name = "Soap", pollution = new[] { P(PollutionType.Water, -1), P(PollutionType.Soil, 1) },
+                       apply = () => { var sp = FindObjectOfType<EnemySpawner>(); if (sp != null) sp.spawnRateMultiplier *= 0.92f; var st = Stats(); if (st != null) st.enemySlow -= 0.05f; } },
+            new Item { name = "Potted Plant", pollution = new[] { P(PollutionType.Waste, -3), P(PollutionType.Soil, -3) },
+                       apply = () => { var st = Stats(); if (st != null) st.cooldownReduction -= 0.07f; } },
+            // The handkerchiefs' worth changes with the meters (ItemEffects): here they are only counted. A Dirty and a
+            // Clean one never lie side by side: the second to come makes a Schrodinger's of the pair (Grant).
+            new Item { name = "Dirty Handkerchief", pollution = new PollutionChange[0], apply = SyncHandkerchiefs },
+            new Item { name = "Clean Handkerchief", pollution = new PollutionChange[0], apply = SyncHandkerchiefs },
+            new Item { name = "Schrodinger's Handkerchief", pollution = new PollutionChange[0], apply = SyncHandkerchiefs, hidden = true },
+            new Item { name = "Haystack", pollution = new PollutionChange[0],
+                       apply = () => { var st = Stats(); if (st != null) st.dodgeChance += 0.07f; var h = Health(); if (h != null) h.ApplyMaxHpBonus(-3f); } },
+            new Item { name = "Seed Packet", pollution = Every(-2f),
+                       apply = () => { var st = Stats(); if (st != null) st.areaMultiplier += 0.05f; } },
+            new Item { name = "Boulder", pollution = new PollutionChange[0],
+                       apply = () =>
+                       {
+                           var h = Health(); if (h != null) h.ApplyDamageReduction(0.07f);
+                           var move = Player() != null ? Player().GetComponent<PlayerMove>() : null; if (move != null) move.moveSpeed *= 0.95f;
+                           var st = Stats(); if (st != null) st.dodgeChance -= 0.05f;
+                       } },
+            // (Soil comes down with any other item's pollution; the two others are drawn here, each time one is taken)
+            new Item { name = "Earthworm", pollution = new[] { P(PollutionType.Soil, -5) }, pollutionNote = "2 random -4 / Soil -5",
+                       apply = () =>
+                       {
+                           var h = Health(); if (h != null) h.regenPercentPerSecond -= 0.001f;
+                           var others = new List<PollutionType> { PollutionType.Air, PollutionType.Water, PollutionType.Waste };
+                           others.RemoveAt(Random.Range(0, others.Count));
+                           if (PollutionManager.Instance != null) foreach (PollutionType t in others) PollutionManager.Instance.Add(t, -4f);
+                       } },
+            new Item { name = "Sandpaper", pollution = new[] { P(PollutionType.Waste, 3) },
+                       apply = () => { var st = Stats(); if (st != null) st.critMultiplier += 0.07f; } },
+            // (what is in the pocket is taken out on its card - ItemRewardCard - with TakeFromPocket and ReachIntoPocket)
+            new Item { name = "Jonathan's Pocket", pollution = new PollutionChange[0] },
+            new Item { name = "Useless Scrap", pollution = new PollutionChange[0], pollutionNote = "Random +1", hidden = true, apply = Scrap },
+            new Item { name = "Yuu's Fist", pollution = new PollutionChange[0],
+                       apply = () => { var st = Stats(); if (st != null) { st.critCapLock = 0.35f; st.critMultiplier += 5f; } } },
+            new Item { name = "Jeff's Ember Soul", pollution = Every(5f),
+                       apply = () =>
+                       {
+                           var h = Health(); if (h != null) h.ApplyMaxHpBonus(5f);
+                           for (int i = 0; i < StatNames.Length; i++) ChangeStat(i, 0.03f);
+                           // (past the usual limits too)
+                           var st = Stats();
+                           if (st != null) { st.maxCooldownReduction += 0.03f; st.maxDodgeChance += 0.03f; st.critCapBonus += 0.03f; }
+                           if (h != null) h.maxDamageReduction += 0.03f;
+                       } },
         };
 
         // The rarer ones (every other is common).
-        Rank(Tier.Rare, "Sledgehammer", "Disinfectant", "Wine Glass");
-        Rank(Tier.Top, "Spring", "Tissue", "Thermometer");
-        Rank(Tier.Developer, "Mok's Rotten Egg");
+        Rank(Tier.Rare, "Sledgehammer", "Disinfectant", "Wine Glass",
+             "Cockroach", "Wig", "Plastic Bag", "Mushroom", "Bubble Gum", "Soap", "Dirty Handkerchief", "Clean Handkerchief", "Haystack", "Seed Packet");
+        Rank(Tier.Top, "Spring", "Tissue", "Thermometer", "Mosquito", "Basket", "Schrodinger's Handkerchief", "Earthworm");
+        Rank(Tier.Developer, "Mok's Rotten Egg", "Jonathan's Pocket", "Yuu's Fist", "Jeff's Ember Soul");
 
         // What each one says of itself on a card: gains (cyan) and losses (red), a line each.
         Say("Vacuum Cleaner", new[] { "All damage +7%" }, new string[0]);
@@ -373,6 +458,183 @@ public class ItemSystem : MonoBehaviour
         Say("Deodorant", new[] { "Enemies -5%" }, new[] { "Every hit deals -2 damage" });
         Say("Mercury", new[] { "Skill areas +8%" }, new string[0]);
         Say("Thermometer", new[] { "Pollution total above 200: all damage +7%", "Otherwise: damage taken -5%" }, new string[0]);
+
+        Say("Cushion", new[] { "Heal 0.1% of max HP a second", "Skill cooldowns -3%" }, new string[0]);
+        Say("Wallet", new[] { "Gem pickup range +30%" }, new string[0]);
+        Say("Cockroach", new[] { "Gem pickup range +50%", "Gems +20%" }, new string[0]);
+        Say("Mosquito", new[] { "Dodge chance +3%", "+1% per 1 move speed gained" }, new string[0]);
+        Say("Stray Hair", new[] { "Hits slow enemies 5% for 2 s" }, new string[0]);
+        Say("Wig", new[] { "Hits slow enemies 8% for 3 s" }, new[] { "Every hit deals -2 damage" });
+        Say("Eco Bag", new[] { "Max HP +5" }, new string[0]);
+        Say("Plastic Bag", new[] { "Max HP +8" }, new[] { "HP regen -0.2% of max HP a second" });
+        Say("Basket", new[] { "Each gem picked up stores +1 HP", "Stored HP is lost before your own" }, new[] { "Enemies +8%", "Gems give -30% experience" });
+        Say("Mushroom", new[] { "Gain a level at once" }, new string[0]);
+        Say("Bubble Gum", new[] { "Damage taken -5%", "Max HP +3" }, new string[0]);
+        Say("Cleaning Brush", new[] { "Every hit deals +3 damage" }, new string[0]);
+        Say("Soap", new[] { "Enemies -8%" }, new[] { "Enemies move 5% faster" });
+        Say("Potted Plant", new string[0], new[] { "Skill cooldowns +7%" });
+        Say("Dirty Handkerchief", new[] { "+1 attack per 15 of your highest pollution (max +3)", "Pairs with a Clean Handkerchief" }, new string[0]);
+        Say("Clean Handkerchief", new[] { "-2% damage taken per 5 of your lowest pollution (max -6%)", "Pairs with a Dirty Handkerchief" }, new string[0]);
+        Say("Schrodinger's Handkerchief", new[] { "A Dirty and a Clean Handkerchief in one", "Both count double" }, new string[0]);
+        Say("Haystack", new[] { "Dodge chance +7%" }, new[] { "Max HP -3" });
+        Say("Seed Packet", new[] { "Skill areas +5%" }, new string[0]);
+        Say("Boulder", new[] { "Damage taken -7%" }, new[] { "Move speed -5%", "Dodge chance -5%" });
+        Say("Earthworm", new string[0], new[] { "HP regen -0.1% of max HP a second" });
+        Say("Sandpaper", new[] { "Critical damage +7%" }, new string[0]);
+        Say("Jonathan's Pocket", new[] { "Gain 3 items: common, rare and top", "Then reach in up to 3 times more" }, new[] { "40% of reaches find Useless Scrap" });
+        Say("Useless Scrap", new string[0], new[] { "A random stat 8% worse" });
+        Say("Yuu's Fist", new[] { "Critical damage +500%", "Critical chance over 35% becomes critical damage" }, new[] { "Critical chance capped at 35%" });
+        Say("Jeff's Ember Soul", new[] { "Max HP +5", "Every stat 3% better", "Goes past the usual limits" }, new string[0]);
+    }
+
+    // ---- the second set's workings ----
+
+    private static PollutionChange[] Every(float a)
+    {
+        return new[] { P(PollutionType.Air, a), P(PollutionType.Water, a), P(PollutionType.Waste, a), P(PollutionType.Soil, a) };
+    }
+
+    private PlayerXP Xp() => Player() != null ? Player().GetComponent<PlayerXP>() : null;
+
+    private float startSpeed = -1f;
+    /// The player's move speed when the level began (before any item or skill changed it).
+    private float StartSpeed()
+    {
+        if (startSpeed < 0f)
+        {
+            var move = Player() != null ? Player().GetComponent<PlayerMove>() : null;
+            if (move != null) startSpeed = move.moveSpeed;
+        }
+        return Mathf.Max(0f, startSpeed);
+    }
+
+    public Item Find(string itemName)
+    {
+        foreach (Item i in items) if (i.name == itemName) return i;
+        return null;
+    }
+
+    /// Stray Hair and Wig: a hit slows by all of them together, for as long as the longest of them does.
+    private void SyncHitSlow()
+    {
+        var st = Stats();
+        if (st == null) return;
+        int hairs = CountOf("Stray Hair"), wigs = CountOf("Wig");
+        st.hitSlow = 0.05f * hairs + 0.08f * wigs;
+        st.hitSlowSeconds = wigs > 0 ? 3f : hairs > 0 ? 2f : 0f;
+    }
+
+    /// The handkerchiefs held, as ItemEffects counts them: a Schrodinger's is a Dirty and a Clean one, each twice over.
+    private void SyncHandkerchiefs()
+    {
+        var fx = ItemEffects.For(Player());
+        if (fx == null) return;
+        int both = CountOf("Schrodinger's Handkerchief");
+        fx.SetHandkerchiefs(CountOf("Dirty Handkerchief") + 2 * both, CountOf("Clean Handkerchief") + 2 * both);
+    }
+
+    /// Takes one of 'item' away from the player (only for items whose worth is counted, not added: the handkerchiefs).
+    private void TakeAway(Item item)
+    {
+        int n = Count(item);
+        if (n <= 0) return;
+        counts[item] = n - 1;
+        if (n - 1 <= 0) owned.Remove(item);
+    }
+
+    /// The stats "every stat" and "a random stat" mean (Jeff's Ember Soul, Useless Scrap).
+    private static readonly string[] StatNames =
+    {
+        "All damage", "Critical chance", "Critical damage", "Move speed", "Max HP", "HP regen",
+        "Skill cooldowns", "Damage taken", "Dodge chance", "Pickup range", "Skill areas", "Experience",
+    };
+    private const int CooldownStat = 6, DamageTakenStat = 7;
+
+    /// Makes the stat numbered 'which' (StatNames) better by 'by' (0.03 = 3% better; below 0 = worse). For cooldowns
+    /// and damage taken, better is less of it.
+    private void ChangeStat(int which, float by)
+    {
+        var st = Stats();
+        var h = Health();
+        var xp = Xp();
+        var move = Player() != null ? Player().GetComponent<PlayerMove>() : null;
+        switch (which)
+        {
+            case 0: if (st != null) st.damageBonus += by; break;
+            case 1: if (st != null) st.critChance += by; break;
+            case 2: if (st != null) st.critMultiplier += by; break;
+            case 3: if (move != null) move.moveSpeed *= 1f + by; break;
+            case 4: if (h != null) h.ApplyMaxHpBonus(h.maxHp * by); break;
+            case 5: if (h != null) { h.regenPerSecond += Mathf.Abs(h.regenPerSecond) * by; h.regenPercentPerSecond += Mathf.Abs(h.regenPercentPerSecond) * by; } break;
+            case CooldownStat: if (st != null) st.cooldownReduction += by; break;
+            case DamageTakenStat: if (h != null) h.ApplyDamageReduction(by); break;
+            case 8: if (st != null) st.dodgeChance += by; break;
+            case 9: if (xp != null) xp.pickupRadiusMultiplier += by; break;
+            case 10: if (st != null) st.areaMultiplier += by; break;
+            case 11: if (xp != null) xp.xpGainMultiplier += by; break;
+        }
+    }
+
+    private readonly int[] scrapped = new int[12];
+    /// What the last Useless Scrap did ("Move speed -8%"), for whoever shows it.
+    public string LastScrap { get; private set; }
+
+    /// Useless Scrap: one stat, drawn at random, 8% worse; and 1 more of one pollution, drawn at random.
+    private void Scrap()
+    {
+        int which = Random.Range(0, StatNames.Length);
+        ChangeStat(which, -0.08f);
+        scrapped[which]++;
+        bool up = which == CooldownStat || which == DamageTakenStat;
+        LastScrap = StatNames[which] + (up ? " +8%" : " -8%");
+        if (PollutionManager.Instance != null) PollutionManager.Instance.Add((PollutionType)Random.Range(0, PollutionManager.TypeCount), 1f);
+
+        // Its lines on the pause screen: what all the scrap held has cost so far.
+        Item scrap = Find("Useless Scrap");
+        if (scrap == null) return;
+        var lines = new List<string>();
+        for (int i = 0; i < scrapped.Length; i++)
+            if (scrapped[i] > 0) lines.Add(StatNames[i] + (i == CooldownStat || i == DamageTakenStat ? " +" : " -") + (8 * scrapped[i]) + "%");
+        scrap.losses = lines.ToArray();
+    }
+
+    [Header("Jonathan's Pocket")]
+    [Tooltip("How many times more the player may reach into the pocket after its three items.")]
+    public int pocketReaches = 3;
+    [Tooltip("What a reach finds: the chance (0-1) of a common, a rare and a top item. The rest is Useless Scrap.")]
+    [Range(0f, 1f)] public float pocketCommon = 0.3f;
+    [Range(0f, 1f)] public float pocketRare = 0.2f;
+    [Range(0f, 1f)] public float pocketTop = 0.1f;
+
+    /// Any item of 'tier' that can be dealt, at random (null if there is none).
+    public Item RandomOf(Tier tier)
+    {
+        var some = new List<Item>();
+        foreach (Item i in items) if (i.tier == tier && !i.hidden) some.Add(i);
+        return some.Count > 0 ? some[Random.Range(0, some.Count)] : null;
+    }
+
+    /// Jonathan's Pocket, just taken: a common, a rare and a top item out of it, all given. Returns them as given.
+    public Item[] TakeFromPocket()
+    {
+        var found = new List<Item>();
+        foreach (Tier tier in new[] { Tier.Common, Tier.Rare, Tier.Top })
+        {
+            Item given = Grant(RandomOf(tier));
+            if (given != null) found.Add(given);
+        }
+        return found.ToArray();
+    }
+
+    /// One more reach into the pocket: an item by the odds above, or Useless Scrap. Given, and returned as given.
+    public Item ReachIntoPocket()
+    {
+        float roll = Random.value;
+        Item found = roll < pocketCommon ? RandomOf(Tier.Common)
+                   : roll < pocketCommon + pocketRare ? RandomOf(Tier.Rare)
+                   : roll < pocketCommon + pocketRare + pocketTop ? RandomOf(Tier.Top)
+                   : Find("Useless Scrap");
+        return Grant(found);
     }
 
     private void Rank(Tier tier, params string[] itemNames)
@@ -450,26 +712,36 @@ public class ItemSystem : MonoBehaviour
     public Item AnotherUnowned(Item not)
     {
         var left = new List<Item>();
-        foreach (var i in items) if (i != not) left.Add(i);
+        foreach (var i in items) if (i != not && !i.hidden) left.Add(i);
         return left.Count > 0 ? left[Random.Range(0, left.Count)] : null;
     }
 
     /// Any item, at random - owned already or not: items stack.
     public Item RandomUnowned()
     {
-        return items != null && items.Length > 0 ? items[Random.Range(0, items.Length)] : null;
+        return items != null && items.Length > 0 ? AnotherUnowned(null) : null;
     }
 
     /// The player gets 'item': its effect and its pollution, again each time they get another of it (the effects
     /// add up). (What it is, is shown by ItemRewardCard.)
-    public void Grant(Item item)
+    /// Returns the item as it was given: a Dirty Handkerchief coming to a player who holds a Clean one (or the other
+    /// way round) makes a Schrodinger's Handkerchief of the pair - the one held is taken, and that is what they get.
+    public Item Grant(Item item)
     {
-        if (item == null) return;
+        if (item == null) return null;
+        string partner = item.name == "Dirty Handkerchief" ? "Clean Handkerchief" : item.name == "Clean Handkerchief" ? "Dirty Handkerchief" : null;
+        if (partner != null && CountOf(partner) > 0)
+        {
+            Item both = Find("Schrodinger's Handkerchief");
+            if (both != null) { TakeAway(Find(partner)); item = both; }
+        }
+        StartSpeed();   // (remembered before this item can change it)
         if (!owned.Contains(item)) owned.Add(item);
         counts[item] = Count(item) + 1;
         item.apply?.Invoke();
         var pollution = PollutionManager.Instance;
         if (pollution != null) pollution.Apply(item.pollution);
+        return item;
     }
 
     // ---- testing (while playing: right-click the component's title in the Inspector) ----

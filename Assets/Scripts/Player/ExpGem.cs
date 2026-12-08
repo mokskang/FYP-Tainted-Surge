@@ -127,7 +127,10 @@ public class ExpGem : MonoBehaviour
 
         if (distance <= Mathf.Max(step, CollectDistance))
         {
-            player.AddXp(xpValue * player.gemXpMultiplier);
+            player.AddXp(xpValue * Mathf.Max(0.1f, player.gemXpMultiplier));
+            // The Basket: every gem puts a little health in store.
+            var health = player.GetComponent<PlayerHealth>();
+            if (health != null && health.storedHpPerGem > 0f && !health.IsDead) health.storedHp += health.storedHpPerGem;
             AudioManager.Play("GemPickup", 0.45f, 0.15f);
             Destroy(gameObject);
             return true;

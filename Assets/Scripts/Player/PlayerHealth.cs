@@ -8,6 +8,14 @@ public class PlayerHealth : MonoBehaviour
     public float regenPerSecond;
     public float damageReduction;
     public float maxDamageReduction = 0.6f;
+    /// The share of a hit that is taken off it: what has been added up, no more than the most allowed.
+    public float DamageReduction => Mathf.Min(maxDamageReduction, damageReduction);
+
+    [Header("Basket")]
+    [Tooltip("Health kept in store: a hit takes from this first.")]
+    public float storedHp;
+    [Tooltip("Each gem picked up adds this much to the store (the Basket: 1 each).")]
+    public float storedHpPerGem;
 
     [Header("Neutral skills / items")]
     [Tooltip("Regenerate, Energy Drink: also heals this share of max HP every second (0.003 = 0.3%).")]
@@ -83,7 +91,9 @@ public class PlayerHealth : MonoBehaviour
 
     public void ApplyDamageReduction(float amount)
     {
-        damageReduction = Mathf.Min(maxDamageReduction, damageReduction + amount);
+        // (added up as it is, and held to the most allowed only when a hit is taken: what an item adds now and takes
+        // back later then leaves nothing behind)
+        damageReduction += amount;
     }
 
     public void Heal(float amount)
@@ -128,12 +138,21 @@ public class PlayerHealth : MonoBehaviour
         var stats = GetComponent<PlayerStats>();
         if (stats != null && stats.RollDodge()) return;
 
-        float damage = amount * (1f - damageReduction);
+        float damage = amount * (1f - DamageReduction);
         invincibleTimer = invincibleDuration;
 
         // Purifying Shield gets the first say: a blocked hit does nothing.
         var shield = GetComponent<PlayerShield>();
         if (shield != null && shield.TryBlock(damage, hp, this)) return;
+
+        // The Basket: what is in store goes first.
+        if (storedHp > 0f)
+        {
+            float soaked = Mathf.Min(storedHp, damage);
+            storedHp -= soaked;
+            damage -= soaked;
+            if (damage <= 0.001f) { AudioManager.Play("PlayerHurt"); return; }
+        }
 
         hp -= damage;
         DamageNumbers.ShowPlayerLoss(transform.position + Vector3.up * 2.2f, damage);

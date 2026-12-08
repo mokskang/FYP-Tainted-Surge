@@ -302,7 +302,7 @@ public class PauseLook : MonoBehaviour
         tile.halves.text = have > 1 ? "x" + have : "";
 
         string heading = item.name + (have > 1 ? "  x" + have : "") + "   <color=#8FA0A6>ITEM</color>";
-        string text = item.Lines + (item.pollution != null && item.pollution.Length > 0 ? "\n<i>" + item.pollutionText + "</i>" : "");
+        string text = item.Lines + (item.HasCost ? "\n<i>" + item.pollutionText + "</i>" : "");
         tile.hover.enter = () =>
         {
             detailTitle.text = heading;
