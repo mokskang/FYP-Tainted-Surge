@@ -16,6 +16,15 @@ public class PlayerHealth : MonoBehaviour
     public float storedHp;
     [Tooltip("Each gem picked up adds this much to the store (the Basket: 1 each).")]
     public float storedHpPerGem;
+    [Tooltip("The store holds no more than this share of max HP (0.2 = 20%).")]
+    public float storedHpCap = 0.2f;
+
+    /// A gem was picked up: the Basket's share goes into the store, as far as there is room.
+    public void StoreFromGem()
+    {
+        if (storedHpPerGem <= 0f || isDead) return;
+        storedHp = Mathf.Min(Mathf.Max(storedHp, maxHp * storedHpCap), storedHp + storedHpPerGem);
+    }
 
     [Header("Neutral skills / items")]
     [Tooltip("Regenerate, Energy Drink: also heals this share of max HP every second (0.003 = 0.3%).")]

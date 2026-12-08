@@ -107,8 +107,14 @@ public class PlayerMove : MonoBehaviour
         bodyAnimator.SetBool(MovingId, moving);
     }
 
+    /// The move speed the player began the level with (before any skill or item changed it).
+    public float StartSpeed { get; private set; }
+    /// How much faster than that they are now (0.14 = 14% faster; below 0 = slower).
+    public float SpeedGain => StartSpeed > 0f ? moveSpeed / StartSpeed - 1f : 0f;
+
     private void Awake()
     {
+        StartSpeed = moveSpeed;
         controller = GetComponent<CharacterController>();
         floorY = transform.position.y;
     }

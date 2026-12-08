@@ -339,7 +339,7 @@ public class PauseMenu : MonoBehaviour
                 Line("Damage Taken", Percent(-health.DamageReduction));
             }
             Line("Dodge", Percent(stats != null ? stats.Dodge : 0f, false));
-            if (move != null) Line("Move Speed", N(move.moveSpeed));
+            if (move != null) Line("Move Speed", Percent(move.SpeedGain));   // (what has been gained over the speed they began with)
             Gap();
 
             Line("Skill Cooldown", Percent(stats != null ? stats.CooldownMultiplier - 1f : 0f));
