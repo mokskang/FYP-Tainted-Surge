@@ -140,6 +140,30 @@ MonoBehaviour:
     picture: {fileID: 2800000, guid: 75aaa575f8b242dab07ef36fac9fc3b2, type: 3}
   - item: Mushroom
     picture: {fileID: 2800000, guid: 79b170e756c6406d865c874714d53faf, type: 3}
+  - item: Dirty Handkerchief
+    picture: {fileID: 2800000, guid: 062dacf929f448df9e65612cb5878348, type: 3}
+  - item: Clean Handkerchief
+    picture: {fileID: 2800000, guid: 564473ea39364bfa9bcfe4d57a302e91, type: 3}
+  - item: Schrodinger's Handkerchief
+    picture: {fileID: 2800000, guid: 7730e50186f74b5691370f94bb89f1d3, type: 3}
+  - item: Haystack
+    picture: {fileID: 2800000, guid: d63cf1481dfd40618a51e73f85125f9d, type: 3}
+  - item: Seed Packet
+    picture: {fileID: 2800000, guid: de6a1fe8cd5748a0bc6262bbf7649ff4, type: 3}
+  - item: Boulder
+    picture: {fileID: 2800000, guid: 087d7ac9390641048d96847c25de422d, type: 3}
+  - item: Earthworm
+    picture: {fileID: 2800000, guid: d31126787cca4f6f83b64af931492686, type: 3}
+  - item: Sandpaper
+    picture: {fileID: 2800000, guid: 8dc4756f1d3c492a88caed558bc31ad9, type: 3}
+  - item: Jonathan's Pocket
+    picture: {fileID: 2800000, guid: 46822726a39941bc93f409491eb8468b, type: 3}
+  - item: Useless Scrap
+    picture: {fileID: 2800000, guid: 05b3bd9840624feba612d19ee01cfc70, type: 3}
+  - item: Yuu's Fist
+    picture: {fileID: 2800000, guid: d96ce9b7874b4f0fb776752bd561448c, type: 3}
+  - item: Jeff's Ember Soul
+    picture: {fileID: 2800000, guid: 3294fbbde06d45868d9c57b5acfde72e, type: 3}
   pickupPictureSize: 1.7
   fireVfxPrefab: {fileID: 8852380287587554198, guid: 81a49288c24c456fbf00398e85271e52, type: 3}
   bottlePrefab: {fileID: 7258388522492300863, guid: 14fc70e71f1f04240a9d8f325e7ae18e, type: 3}
