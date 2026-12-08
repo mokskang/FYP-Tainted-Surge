@@ -91,8 +91,10 @@ public class ItemRewardCard : MonoBehaviour
             float span = dealt.Length * CardWidth + (dealt.Length - 1) * CardGap;
             for (int i = 0; i < dealt.Length; i++)
                 cards.Add(Build(holder.transform, dealt[i], items, -span * 0.5f + CardWidth * 0.5f + i * (CardWidth + CardGap)));
-            bool canSwap = swapsLeft > 0;
-            hint.text = "CLICK A CARD OR PRESS 1 - " + dealt.Length + (canSwap ? "     R TO SWAP ALL (ONCE)" : "");
+            // (this card's own swaps first, then the ones kept from Playing Cards)
+            bool canSwap = swapsLeft > 0 || items.extraSwaps > 0;
+            hint.text = "CLICK A CARD OR PRESS 1 - " + dealt.Length
+                      + (canSwap ? "     R TO SWAP ALL (" + (swapsLeft + items.extraSwaps) + " LEFT)" : "");
 
             // In, then wait for a choice (or a swap).
             float up = 0f;
@@ -114,7 +116,12 @@ public class ItemRewardCard : MonoBehaviour
                     for (int i = 0; i < cards.Count; i++)
                         if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i)) pick = i;
                     if (pick >= 0) { chosen = cards[pick].item; AudioManager.Click(); }
-                    else if (canSwap && Input.GetKeyDown(KeyCode.R)) { swap = true; swapsLeft--; AudioManager.Play("ItemPickup"); }
+                    else if (canSwap && Input.GetKeyDown(KeyCode.R))
+                    {
+                        swap = true;
+                        if (swapsLeft > 0) swapsLeft--; else items.extraSwaps--;
+                        AudioManager.Play("ItemPickup");
+                    }
                 }
                 yield return null;
             }

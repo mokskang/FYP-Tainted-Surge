@@ -402,6 +402,22 @@ public class ItemSystem : MonoBehaviour
                        } },
             new Item { name = "Sandpaper", pollution = new[] { P(PollutionType.Waste, 3) },
                        apply = () => { var st = Stats(); if (st != null) st.critMultiplier += 0.07f; } },
+            new Item { name = "Clay", pollution = new PollutionChange[0],
+                       apply = () =>
+                       {
+                           if (PollutionManager.Instance != null) PollutionManager.Instance.riseRateMultiplier *= 0.92f;
+                           var move = Player() != null ? Player().GetComponent<PlayerMove>() : null; if (move != null) move.moveSpeed *= 0.97f;
+                       } },
+            new Item { name = "Cement Brick", pollution = new[] { P(PollutionType.Waste, 2), P(PollutionType.Air, 2) },
+                       apply = () => { var st = Stats(); if (st != null) { st.critChance += 0.06f; st.critMultiplier += 0.02f; } } },
+            new Item { name = "Clockwork", pollution = new PollutionChange[0],
+                       apply = () =>
+                       {
+                           var move = Player() != null ? Player().GetComponent<PlayerMove>() : null; if (move != null) move.moveSpeed *= 1.07f;
+                           var st = Stats(); if (st != null) st.critChance -= 0.03f;
+                       } },
+            // (two more swaps, kept until they are used: on any item card, once that card's own swap is spent)
+            new Item { name = "Playing Cards", pollution = new PollutionChange[0], apply = () => { extraSwaps += 2; } },
             // (what is in the pocket is taken out on its card - ItemRewardCard - with TakeFromPocket and ReachIntoPocket)
             new Item { name = "Jonathan's Pocket", pollution = new PollutionChange[0] },
             new Item { name = "Useless Scrap", pollution = new PollutionChange[0], pollutionNote = "Random +1", hidden = true, apply = Scrap },
@@ -421,7 +437,8 @@ public class ItemSystem : MonoBehaviour
 
         // The rarer ones (every other is common).
         Rank(Tier.Rare, "Sledgehammer", "Disinfectant", "Wine Glass",
-             "Cockroach", "Wig", "Plastic Bag", "Mushroom", "Bubble Gum", "Soap", "Dirty Handkerchief", "Clean Handkerchief", "Haystack", "Seed Packet");
+             "Cockroach", "Wig", "Plastic Bag", "Mushroom", "Bubble Gum", "Soap", "Dirty Handkerchief", "Clean Handkerchief", "Haystack", "Seed Packet",
+             "Clay", "Clockwork", "Playing Cards");
         Rank(Tier.Top, "Spring", "Tissue", "Thermometer", "Mosquito", "Basket", "Schrodinger's Handkerchief", "Earthworm");
         Rank(Tier.Developer, "Mok's Rotten Egg", "Jonathan's Pocket", "Yuu's Fist", "Jeff's Ember Soul");
 
@@ -480,6 +497,10 @@ public class ItemSystem : MonoBehaviour
         Say("Boulder", new[] { "Damage taken -7%" }, new[] { "Move speed -5%", "Dodge chance -5%" });
         Say("Earthworm", new string[0], new[] { "HP regen -0.1% of max HP a second" });
         Say("Sandpaper", new[] { "Critical damage +7%" }, new string[0]);
+        Say("Clay", new[] { "Pollution rises 8% slower" }, new[] { "Move speed -3%" });
+        Say("Cement Brick", new[] { "Critical chance +6%", "Critical damage +2%" }, new string[0]);
+        Say("Clockwork", new[] { "Move speed +7%" }, new[] { "Critical chance -3%" });
+        Say("Playing Cards", new[] { "2 more swaps on item cards", "Kept until you use them" }, new string[0]);
         Say("Jonathan's Pocket", new[] { "Gain 3 items: common, rare and top", "Then reach in up to 3 times more" }, new[] { "40% of reaches find Useless Scrap" });
         Say("Useless Scrap", new string[0], new[] { "A random stat 8% worse" });
         Say("Yuu's Fist", new[] { "Critical damage +500%", "Each 1% critical chance over 35%: critical hits +1% more" }, new[] { "Critical chance capped at 35%" });
@@ -694,6 +715,8 @@ public class ItemSystem : MonoBehaviour
 
     [Tooltip("How many times, on each item card, the player may turn the item down for another one (R on the card).")]
     public int itemSwaps = 1;
+    /// Swaps over and above each card's own (Playing Cards): kept until used, on any item card.
+    [System.NonSerialized] public int extraSwaps;
 
     /// Any item other than 'not', at random - owned already or not: items stack. (Null only if there is no other.)
     public Item AnotherUnowned(Item not)

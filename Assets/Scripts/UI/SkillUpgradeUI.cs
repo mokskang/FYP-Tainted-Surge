@@ -394,10 +394,10 @@ public class SkillUpgradeUI : MonoBehaviour
             // ---- neutral: passive boosts, no pollution ----
             new SkillOption {
                 skillName = "Light Step",
-                description = "Move speed +7%.",
+                description = "Move speed +5%.",
                 category = Category.Neutral,
                 pollution = NoPollution,
-                apply = () => { if (playerMove != null) playerMove.moveSpeed *= 1.07f; },
+                apply = () => { if (playerMove != null) playerMove.moveSpeed *= 1.05f; },
                 smallText = "Move speed +2%.",
                 small = () => { if (playerMove != null) playerMove.moveSpeed *= 1.02f; },
                 maxBonus = "Every 5 s, a burst of +50% move speed for 2 s.",
@@ -431,10 +431,10 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Clean Pro",
-                description = "All damage +10%.",
+                description = "All damage +5%.",
                 category = Category.Neutral,
                 pollution = NoPollution,
-                apply = () => { var st = Stats(); if (st != null) st.damageBonus += 0.1f; },
+                apply = () => { var st = Stats(); if (st != null) st.damageBonus += 0.05f; },
                 smallText = "All damage +2%.",
                 small = () => { var st = Stats(); if (st != null) st.damageBonus += 0.02f; },
                 maxBonus = "+15% damage to enemies above half their health.",
