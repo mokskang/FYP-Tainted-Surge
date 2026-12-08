@@ -7,7 +7,8 @@ using UnityEngine;
 /// Put it on any object in the level (e.g. the one with the EnemySpawner)
 /// and give it the crystal prefab (an object with an ExpGem script). A
 /// crystal is never placed inside a wall or prop: spots where something
-/// with a collider is in the way are skipped.
+/// with a collider is in the way are skipped, and so are rivers and ground
+/// the player cannot walk to.
 public class ExpCrystalSpawner : MonoBehaviour
 {
     [Tooltip("The crystal to place: a prefab with an ExpGem script.")]
@@ -32,7 +33,7 @@ public class ExpCrystalSpawner : MonoBehaviour
     [Tooltip("Free space a crystal needs around it (metres); spots closer than this to a collider are skipped.")]
     public float clearance = 0.5f;
 
-    private const int SpotTries = 10;
+    private const int SpotTries = 24;
 
     private Transform player;
     private float timer;
@@ -97,7 +98,9 @@ public class ExpCrystalSpawner : MonoBehaviour
             // Tested just above the ground so the floor itself doesn't count;
             // triggers (enemies, pickups) don't count either.
             Vector3 probe = spot + Vector3.up * (clearance + 0.1f);
-            if (!Physics.CheckSphere(probe, clearance, ~0, QueryTriggerInteraction.Ignore)) return true;
+            if (Physics.CheckSphere(probe, clearance, ~0, QueryTriggerInteraction.Ignore)) continue;
+            // Not in a river, nor anywhere else the player cannot walk to.
+            if (WalkableGround.Reachable(spot, player.position, clearance)) return true;
         }
         spot = Vector3.zero;
         return false;

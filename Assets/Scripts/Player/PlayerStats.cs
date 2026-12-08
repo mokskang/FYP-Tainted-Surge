@@ -22,7 +22,7 @@ public class PlayerStats : MonoBehaviour
     public float bonusVsHealthy;
     [Tooltip("Vacuum Cleaner: extra damage to Waste enemies.")]
     public float bonusVsWaste;
-    [Tooltip("Glue Trap: every enemy moves this much slower (0.07 = 7%).")]
+    [Tooltip("Glue Trap: every enemy moves this much slower (0.05 = 5%).")]
     public float enemySlow;
     [Tooltip("Disinfectant: extra damage to enemies above 70% of their health.")]
     public float bonusVsFresh;

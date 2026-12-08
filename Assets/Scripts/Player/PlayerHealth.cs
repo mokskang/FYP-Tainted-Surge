@@ -10,7 +10,7 @@ public class PlayerHealth : MonoBehaviour
     public float maxDamageReduction = 0.6f;
 
     [Header("Neutral skills / items")]
-    [Tooltip("Regenerate, Energy Drink: also heals this share of max HP every second (0.005 = 0.5%).")]
+    [Tooltip("Regenerate, Energy Drink: also heals this share of max HP every second (0.003 = 0.3%).")]
     public float regenPercentPerSecond;
     [Tooltip("Regenerate Lv 5: dropping below Low Hp Threshold heals this share of max HP a second for Low Hp Regen Seconds (once each time it drops that low).")]
     public float lowHpRegenPercent;

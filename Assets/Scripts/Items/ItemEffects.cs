@@ -2,13 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// The items whose effect changes as the level goes on, kept up to date on the player:
-///  - Spring: move speed +20% at first; every 30 s that falls by 2%, down to +12%. Each spring has its own clock.
-///  - Thermometer: while the four meters add up to more than 200, all damage +5%; otherwise damage taken -5%
+///  - Spring: move speed +20% at first; every 30 s that falls by 2% (4% a minute), 12% in all: down to +8% after
+///    three minutes. Each spring has its own clock.
+///  - Thermometer: while the four meters add up to more than 200, all damage +7%; otherwise damage taken -5%
 ///    (for each thermometer held).
 public class ItemEffects : MonoBehaviour
 {
-    public const float SpringStart = 0.20f, SpringStep = 0.02f, SpringEvery = 30f, SpringFloor = 0.12f;
-    public const float ThermometerLine = 200f, ThermometerBonus = 0.05f;
+    public const float SpringStart = 0.20f, SpringStep = 0.02f, SpringEvery = 30f, SpringFloor = 0.08f;
+    public const float ThermometerLine = 200f, ThermometerAttack = 0.07f, ThermometerDefence = 0.05f;
 
     private readonly List<float> springAges = new List<float>();
     private float speedApplied = 1f;
@@ -53,8 +54,8 @@ public class ItemEffects : MonoBehaviour
         if (pollution != null)
             for (int i = 0; i < PollutionManager.TypeCount; i++) sum += pollution.Get((PollutionType)i);
         bool hot = sum > ThermometerLine;
-        float attack = hot ? ThermometerBonus * thermometers : 0f;
-        float defence = hot ? 0f : ThermometerBonus * thermometers;
+        float attack = hot ? ThermometerAttack * thermometers : 0f;
+        float defence = hot ? 0f : ThermometerDefence * thermometers;
         if (!Mathf.Approximately(attack, attackApplied))
         {
             PlayerStats stats = PlayerStats.For(gameObject);

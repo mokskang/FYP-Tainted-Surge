@@ -168,13 +168,14 @@ public class ItemSystem : MonoBehaviour
         // A free spot on the ground somewhere round the player.
         Transform p = Player().transform;
         float ground = PlayerMove.FeetY(p);
-        for (int tries = 0; tries < 12; tries++)
+        for (int tries = 0; tries < 30; tries++)
         {
             float angle = Random.Range(0f, Mathf.PI * 2f);
             float distance = Random.Range(Mathf.Min(chestDistance.x, chestDistance.y), Mathf.Max(chestDistance.x, chestDistance.y));
             var spot = new Vector3(p.position.x + Mathf.Cos(angle) * distance, ground, p.position.z + Mathf.Sin(angle) * distance);
             if (Physics.CheckSphere(spot + Vector3.up * 1.2f, 1f, ~0, QueryTriggerInteraction.Ignore)) continue;   // something stands there
             if (!Physics.Raycast(spot + Vector3.up * 3f, Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore)) continue;   // no ground under it
+            if (!WalkableGround.Reachable(spot, p.position, 1.2f)) continue;   // in a river, or where the player cannot walk to
             ItemChest.Create(spot, chestPrefab, chestOpenRadius);
             sinceChest = 0f;
             return;
@@ -266,12 +267,12 @@ public class ItemSystem : MonoBehaviour
                        apply = () => { var h = Health(); if (h != null) h.ApplyDamageReduction(0.05f); } },
             new Item { name = "Adrenaline", description = "Invincibility after a hit lasts 20% longer. Max HP -10.", pollution = new PollutionChange[0],
                        apply = () => { var h = Health(); if (h != null) { h.invincibleDuration *= 1.2f; h.ApplyMaxHpBonus(-10f); } } },
-            new Item { name = "Energy Drink", description = "Heal 0.5% of max HP every second.", pollution = new PollutionChange[0],
-                       apply = () => { var h = Health(); if (h != null) h.regenPercentPerSecond += 0.005f; } },
+            new Item { name = "Energy Drink", description = "Heal 0.3% of max HP every second.", pollution = new PollutionChange[0],
+                       apply = () => { var h = Health(); if (h != null) h.regenPercentPerSecond += 0.003f; } },
             new Item { name = "Sample Tube", description = "5% fewer enemies.", pollution = new[] { P(PollutionType.Air, 1), P(PollutionType.Water, 1), P(PollutionType.Waste, 1), P(PollutionType.Soil, 1) },
                        apply = () => { var sp = FindObjectOfType<EnemySpawner>(); if (sp != null) sp.spawnRateMultiplier *= 0.95f; } },
-            new Item { name = "Glue Trap", description = "Enemies move 7% slower.", pollution = new[] { P(PollutionType.Soil, 1) },
-                       apply = () => { var st = Stats(); if (st != null) st.enemySlow += 0.07f; } },
+            new Item { name = "Glue Trap", description = "Enemies move 5% slower.", pollution = new[] { P(PollutionType.Soil, 1) },
+                       apply = () => { var st = Stats(); if (st != null) st.enemySlow += 0.05f; } },
             new Item { name = "Eco Poster", description = "Gems give +20% XP.", pollution = new PollutionChange[0],
                        apply = () => { var xp = Player() != null ? Player().GetComponent<PlayerXP>() : null; if (xp != null) xp.gemXpMultiplier += 0.2f; } },
 
@@ -306,14 +307,14 @@ public class ItemSystem : MonoBehaviour
                            if (xp != null) xp.xpGainMultiplier += 0.5f;
                        } },
 
-            new Item { name = "Tissue", description = "All damage +2%. Every other Tissue you hold makes each of them worth 1% more.", pollution = new[] { P(PollutionType.Waste, 2) },
-                       // n of them are worth n x (2 + (n - 1))% together: the n-th adds 2n%.
-                       apply = () => { var st = Stats(); if (st != null) st.damageBonus += 0.02f * Mathf.Max(1, CountOf("Tissue")); } },
+            new Item { name = "Tissue", description = "All damage +3%. Every other Tissue you hold makes each of them worth 1% more.", pollution = new[] { P(PollutionType.Waste, 2) },
+                       // n of them are each worth 3% + 1% for each of the others: n x (n + 2)% together, so the n-th adds (2n + 1)%.
+                       apply = () => { var st = Stats(); if (st != null) st.damageBonus += 0.01f * (2 * Mathf.Max(1, CountOf("Tissue")) + 1); } },
             new Item { name = "Expired Perfume", description = "5% fewer enemies. Damage taken +2%.", pollution = new[] { P(PollutionType.Water, 2) },
                        apply = () => { var sp = FindObjectOfType<EnemySpawner>(); if (sp != null) sp.spawnRateMultiplier *= 0.95f; var h = Health(); if (h != null) h.ApplyDamageReduction(-0.02f); } },
             new Item { name = "Wine Glass", description = "Experience gained +15%. Damage taken +3%.", pollution = new PollutionChange[0],
                        apply = () => { var xp = Player() != null ? Player().GetComponent<PlayerXP>() : null; if (xp != null) xp.xpGainMultiplier += 0.15f; var h = Health(); if (h != null) h.ApplyDamageReduction(-0.03f); } },
-            new Item { name = "Spring", description = "Move speed +20%. Every 30 s it loses 2%, down to +12%.", pollution = new[] { P(PollutionType.Waste, 1) },
+            new Item { name = "Spring", description = "Move speed +20%. Every 30 s it loses 2%, down to +8%.", pollution = new[] { P(PollutionType.Waste, 1) },
                        apply = () => { var fx = ItemEffects.For(Player()); if (fx != null) fx.AddSpring(); } },
             new Item { name = "Small Hammer", description = "Critical hits deal +5% more (x1.5 becomes x1.55).", pollution = new PollutionChange[0],
                        apply = () => { var st = Stats(); if (st != null) st.critMultiplier += 0.05f; } },
@@ -331,7 +332,7 @@ public class ItemSystem : MonoBehaviour
                        apply = () => { var sp = FindObjectOfType<EnemySpawner>(); if (sp != null) sp.spawnRateMultiplier *= 0.95f; var st = Stats(); if (st != null) st.flatDamage -= 2f; } },
             new Item { name = "Mercury", description = "Skill areas +8%.", pollution = new[] { P(PollutionType.Water, 3), P(PollutionType.Soil, 1) },
                        apply = () => { var st = Stats(); if (st != null) st.areaMultiplier += 0.08f; } },
-            new Item { name = "Thermometer", description = "While the four pollution meters add up to more than 200: all damage +5%. Otherwise: damage taken -5%.", pollution = new PollutionChange[0],
+            new Item { name = "Thermometer", description = "While the four pollution meters add up to more than 200: all damage +7%. Otherwise: damage taken -5%.", pollution = new PollutionChange[0],
                        apply = () => { var fx = ItemEffects.For(Player()); if (fx != null) fx.AddThermometer(); } },
         };
 
@@ -346,9 +347,9 @@ public class ItemSystem : MonoBehaviour
         Say("Face Mask", new[] { "Pollution rises 5% slower" }, new string[0]);
         Say("Antibiotics", new[] { "Damage taken -5%" }, new string[0]);
         Say("Adrenaline", new[] { "Invincibility after a hit +20%" }, new[] { "Max HP -10" });
-        Say("Energy Drink", new[] { "Heal 0.5% of max HP a second" }, new string[0]);
+        Say("Energy Drink", new[] { "Heal 0.3% of max HP a second" }, new string[0]);
         Say("Sample Tube", new[] { "Enemies -5%" }, new string[0]);
-        Say("Glue Trap", new[] { "Enemies move 7% slower" }, new string[0]);
+        Say("Glue Trap", new[] { "Enemies move 5% slower" }, new string[0]);
         Say("Eco Poster", new[] { "Gems give +20% experience" }, new string[0]);
         Say("Disinfectant", new[] { "+15% damage to enemies above 70% health" }, new string[0]);
         Say("Trash Bag", new[] { "Every hit deals +3 damage" }, new[] { "Max HP -5" });
@@ -362,16 +363,16 @@ public class ItemSystem : MonoBehaviour
         Say("Cactus", new string[0], new[] { "Damage taken +5%" });
         Say("Banana Peel", new[] { "Dodge chance +5%" }, new string[0]);
         Say("Mok's Rotten Egg", new[] { "Experience +50%" }, new[] { "Enemies +10%", "Enemy damage +10%" });
-        Say("Tissue", new[] { "All damage +2%", "+1% more for every other Tissue held" }, new string[0]);
+        Say("Tissue", new[] { "All damage +3%", "+1% more for every other Tissue held" }, new string[0]);
         Say("Expired Perfume", new[] { "Enemies -5%" }, new[] { "Damage taken +2%" });
         Say("Wine Glass", new[] { "Experience +15%" }, new[] { "Damage taken +3%" });
-        Say("Spring", new[] { "Move speed +20%" }, new[] { "Loses 2% every 30 s, down to +12%" });
+        Say("Spring", new[] { "Move speed +20%" }, new[] { "Loses 2% every 30 s, down to +8%" });
         Say("Small Hammer", new[] { "Critical damage +5%" }, new string[0]);
         Say("Sledgehammer", new[] { "Critical chance +7%", "Critical damage +10%" }, new[] { "Move speed -8%", "Skill cooldowns +5%" });
         Say("Power Bank", new[] { "Skill cooldowns -8%" }, new string[0]);
         Say("Deodorant", new[] { "Enemies -5%" }, new[] { "Every hit deals -2 damage" });
         Say("Mercury", new[] { "Skill areas +8%" }, new string[0]);
-        Say("Thermometer", new[] { "Pollution total above 200: all damage +5%", "Otherwise: damage taken -5%" }, new string[0]);
+        Say("Thermometer", new[] { "Pollution total above 200: all damage +7%", "Otherwise: damage taken -5%" }, new string[0]);
     }
 
     private void Rank(Tier tier, params string[] itemNames)
@@ -405,6 +406,8 @@ public class ItemSystem : MonoBehaviour
     /// The item-carrying enemy fell at 'at': what it carried is left there (a chest to open, like any other).
     public void DropFromCarrier(Vector3 at)
     {
+        // (one that flew may have fallen over a river, or over a roof: what it leaves lands on the nearest ground the player can walk to)
+        if (Player() != null) at = WalkableGround.Nearest(at, Player().transform.position);
         if (!carriersLeaveChests) { DropAt(at, true); return; }
         if (Player() != null) at.y = PlayerMove.FeetY(Player().transform);   // on the floor, even under one that flew
         ItemChest.Create(at, chestPrefab, chestOpenRadius, false);
