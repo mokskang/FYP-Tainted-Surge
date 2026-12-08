@@ -1,10 +1,13 @@
 using UnityEngine;
 
 /// A chest standing in the level (ItemSystem puts them there, now and then): a beam of gold light stands over it
-/// so that it is seen from far off. Walk up to it and it opens - three items to choose from.
+/// so that it is seen from far off, and an arrow at the screen's edge shows the way to it (ChestPointer). Walk up
+/// to it and it opens - three items to choose from.
 public class ItemChest : MonoBehaviour
 {
     public static int Standing { get; private set; }
+    /// Every chest standing in the level now (ChestPointer shows the way to the nearest).
+    public static readonly System.Collections.Generic.List<ItemChest> All = new System.Collections.Generic.List<ItemChest>();
 
     public float openRadius = 2.6f;
     public float beamHeight = 14f;
@@ -26,6 +29,7 @@ public class ItemChest : MonoBehaviour
         chest.openRadius = openRadius;
         chest.counted = counted;
         if (counted) Standing++;
+        ChestPointer.EnsureExists();
 
         if (modelPrefab != null)
         {
@@ -85,7 +89,8 @@ public class ItemChest : MonoBehaviour
     }
 
     private bool counted;
-    private void OnDisable() { if (counted) Standing = Mathf.Max(0, Standing - 1); }
+    private void OnEnable() { if (!All.Contains(this)) All.Add(this); }
+    private void OnDisable() { All.Remove(this); if (counted) Standing = Mathf.Max(0, Standing - 1); }
 
     private void Update()
     {

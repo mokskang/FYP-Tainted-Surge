@@ -132,7 +132,7 @@ public class ObjectivePointer : MonoBehaviour
     private static Sprite arrowSprite;
 
     /// A solid arrow pointing right, with a dark rim so that it shows on any ground.
-    private static Sprite ArrowSprite()
+    public static Sprite ArrowSprite()
     {
         if (arrowSprite != null) return arrowSprite;
         const int n = 128;

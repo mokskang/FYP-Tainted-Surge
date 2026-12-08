@@ -164,6 +164,14 @@ MonoBehaviour:
     picture: {fileID: 2800000, guid: d96ce9b7874b4f0fb776752bd561448c, type: 3}
   - item: Jeff's Ember Soul
     picture: {fileID: 2800000, guid: 3294fbbde06d45868d9c57b5acfde72e, type: 3}
+  - item: Clay
+    picture: {fileID: 2800000, guid: 9adca038cb054620ab9e8498ea1fdaca, type: 3}
+  - item: Cement Brick
+    picture: {fileID: 2800000, guid: 3fed2ab89f4546e1b0a5386f05e980cd, type: 3}
+  - item: Clockwork
+    picture: {fileID: 2800000, guid: d9573c6bc6e64d2588dfa05ab242e24f, type: 3}
+  - item: Playing Cards
+    picture: {fileID: 2800000, guid: 1b9ffd0fa17944259973972666844296, type: 3}
   pickupPictureSize: 1.7
   fireVfxPrefab: {fileID: 8852380287587554198, guid: 81a49288c24c456fbf00398e85271e52, type: 3}
   bottlePrefab: {fileID: 7258388522492300863, guid: 14fc70e71f1f04240a9d8f325e7ae18e, type: 3}

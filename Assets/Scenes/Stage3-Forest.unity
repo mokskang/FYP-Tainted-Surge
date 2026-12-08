@@ -7533,7 +7533,7 @@ MonoBehaviour:
   xp: 0
   firstLevelXp: 40
   xpIncreasePerLevel: 22
-  itemEveryLevels: 5
+  itemEveryLevels: 0
   skillUpgradeUI: {fileID: 242504845}
   xpGainMultiplier: 1
   pickupRadius: 3

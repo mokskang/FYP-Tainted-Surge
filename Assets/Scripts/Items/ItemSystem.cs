@@ -64,6 +64,8 @@ public class ItemSystem : MonoBehaviour
         public string pollutionNote;
         /// Never dealt on a card: it comes only by way of another item (Schrodinger's Handkerchief, Useless Scrap).
         public bool hidden;
+        /// For each one of it held, this much more chance (0.05 = 5 in 100) that an item card offers it (the Tissue).
+        public float offeredMorePerHeld;
         public System.Action apply;
 
         public const string GainColour = "#4FE3E3", LossColour = "#FF6B6B";
@@ -115,7 +117,7 @@ public class ItemSystem : MonoBehaviour
     public float chestChancePerMinute = 0.1f;
     public float chestRollEvery = 10f;
     [Tooltip("A chest appears between these distances from the player, in metres.")]
-    public Vector2 chestDistance = new Vector2(22f, 38f);
+    public Vector2 chestDistance = new Vector2(60f, 85f);
     public float chestOpenRadius = 2.6f;
     [Tooltip("No new chest while this many are still standing unopened.")]
     public int chestsAtOnce = 2;
@@ -152,6 +154,14 @@ public class ItemSystem : MonoBehaviour
             }
             dealt.Add(left[i]);
             left.RemoveAt(i);
+        }
+
+        // An item that comes up more often the more of it is held (the Tissue): by that chance it takes one of the
+        // places on this card, if the draw has not put it there already.
+        foreach (Item each in items)
+        {
+            if (each.offeredMorePerHeld <= 0f || each.hidden || dealt.Count == 0 || dealt.Contains(each)) continue;
+            if (Random.value < each.offeredMorePerHeld * Count(each)) dealt[Random.Range(0, dealt.Count)] = each;
         }
         return dealt.ToArray();
     }
@@ -315,6 +325,7 @@ public class ItemSystem : MonoBehaviour
                        } },
 
             new Item { name = "Tissue", description = "All damage +3%. Every other Tissue you hold makes each of them worth 1% more.", pollution = new[] { P(PollutionType.Waste, 2) },
+                       offeredMorePerHeld = 0.05f,
                        // n of them are each worth 3% + 1% for each of the others: n x (n + 2)% together, so the n-th adds (2n + 1)%.
                        apply = () => { var st = Stats(); if (st != null) st.damageBonus += 0.01f * (2 * Mathf.Max(1, CountOf("Tissue")) + 1); } },
             new Item { name = "Expired Perfume", description = "5% fewer enemies. Damage taken +2%.", pollution = new[] { P(PollutionType.Water, 2) },
@@ -464,7 +475,7 @@ public class ItemSystem : MonoBehaviour
         Say("Cactus", new string[0], new[] { "Damage taken +5%" });
         Say("Banana Peel", new[] { "Dodge chance +5%" }, new string[0]);
         Say("Mok's Rotten Egg", new[] { "Experience +50%" }, new[] { "Enemies +10%", "Enemy damage +10%" });
-        Say("Tissue", new[] { "All damage +3%", "+1% more for every other Tissue held" }, new string[0]);
+        Say("Tissue", new[] { "All damage +3%", "+1% per other Tissue held", "Offered 5% more often per Tissue" }, new string[0]);
         Say("Expired Perfume", new[] { "Enemies -5%" }, new[] { "Damage taken +2%" });
         Say("Wine Glass", new[] { "Experience +15%" }, new[] { "Damage taken +3%" });
         Say("Spring", new[] { "Move speed +20%" }, new[] { "Loses 2% every 30 s, down to +8%" });

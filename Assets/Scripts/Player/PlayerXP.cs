@@ -15,8 +15,8 @@ public class PlayerXP : MonoBehaviour
 
     [Tooltip("How much more XP each following level needs than the one before.")]
     public float xpIncreasePerLevel = 22f;
-    [Tooltip("An item is given at every this-many-th level (5 = at levels 5, 10, 15...). 0 = never.")]
-    public int itemEveryLevels = 5;
+    [Tooltip("An item is given at every this-many-th level (5 = at levels 5, 10, 15...). 0 = never: items come from chests and from the enemies that carry them.")]
+    public int itemEveryLevels = 0;
 
     public SkillUpgradeUI skillUpgradeUI;
     public float xpGainMultiplier = 1f;
@@ -65,7 +65,7 @@ public class PlayerXP : MonoBehaviour
         var health = GetComponent<PlayerHealth>();
         if (health != null) health.OnLevelUp();
         if (skillUpgradeUI != null) skillUpgradeUI.OnPlayerLevelUp();
-        // An item at every fifth level (its card waits for the skill cards to be done with).
+        // An item at every so many levels, where the level is set up so (its card waits for the skill cards to be done with).
         if (itemEveryLevels > 0 && level % itemEveryLevels == 0 && ItemSystem.Instance != null)
             ItemRewardCard.Show(ItemSystem.Instance.RandomUnowned(), "Level " + level);
     }
