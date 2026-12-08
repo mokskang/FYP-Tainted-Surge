@@ -483,7 +483,7 @@ public class ItemSystem : MonoBehaviour
         Say("Sandpaper", new[] { "Critical damage +7%" }, new string[0]);
         Say("Jonathan's Pocket", new[] { "Gain 3 items: common, rare and top", "Then reach in up to 3 times more" }, new[] { "40% of reaches find Useless Scrap" });
         Say("Useless Scrap", new string[0], new[] { "A random stat 8% worse" });
-        Say("Yuu's Fist", new[] { "Critical damage +500%", "Critical chance over 35% becomes critical damage" }, new[] { "Critical chance capped at 35%" });
+        Say("Yuu's Fist", new[] { "Critical damage +500%", "Each 1% critical chance over 35%: critical hits +1% more" }, new[] { "Critical chance capped at 35%" });
         Say("Jeff's Ember Soul", new[] { "Max HP +5", "Every stat 3% better", "Goes past the usual limits" }, new string[0]);
     }
 

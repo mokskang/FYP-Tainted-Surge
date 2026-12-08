@@ -31,7 +31,7 @@ public class PlayerStats : MonoBehaviour
     [Tooltip("Rusty Nail: chance (0-1) that a hit is critical, and what a critical hit is multiplied by.")]
     public float critChance;
     public float critMultiplier = 1.5f;
-    [Tooltip("Yuu's Fist: critical chance can't go past this (0 = no such limit); what it has past it is added to what a critical hit is multiplied by.")]
+    [Tooltip("Yuu's Fist: critical chance can't go past this (0 = no such limit); a critical hit is bigger by what the chance has past it (25% over = 25% more).")]
     public float critCapLock;
     [Tooltip("Jeff's Ember Soul: the limit above is this much higher.")]
     public float critCapBonus;
@@ -62,8 +62,9 @@ public class PlayerStats : MonoBehaviour
     public float Dodge => Mathf.Clamp(dodgeChance, 0f, maxDodgeChance);
     /// The chance of a critical hit as it is rolled: never past Yuu's Fist's limit while that is held.
     public float Crit => Mathf.Clamp(critChance, 0f, critCapLock > 0f ? critCapLock + critCapBonus : 1f);
-    /// What a critical hit is multiplied by: with Yuu's Fist, the chance over its limit is added (1% over = +1%).
-    public float CritTimes => Mathf.Max(1f, critMultiplier + (critCapLock > 0f ? Mathf.Max(0f, critChance - (critCapLock + critCapBonus)) : 0f));
+    /// What a critical hit is multiplied by. With Yuu's Fist, the chance over its limit makes the whole critical hit
+    /// that much bigger again (25% over: a hit of 20 at x6.5 is 130, and 25% more - 162.5).
+    public float CritTimes => Mathf.Max(1f, critMultiplier) * (1f + (critCapLock > 0f ? Mathf.Max(0f, critChance - (critCapLock + critCapBonus)) : 0f));
 
     /// The Player's stats, added if it has none yet.
     public static PlayerStats For(GameObject player)
