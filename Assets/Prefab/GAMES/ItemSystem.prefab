@@ -112,6 +112,34 @@ MonoBehaviour:
     picture: {fileID: 2800000, guid: 8f194803a96f404184a19569b3a23da7, type: 3}
   - item: Mok's Rotten Egg
     picture: {fileID: 2800000, guid: e2f772b2e106481180b1e0af7f93eb6b, type: 3}
+  - item: Cushion
+    picture: {fileID: 2800000, guid: c0fdf77b39bb4d00a6f397f3cdee569f, type: 3}
+  - item: Wallet
+    picture: {fileID: 2800000, guid: a11d874d56754712a41c5f458a602724, type: 3}
+  - item: Cockroach
+    picture: {fileID: 2800000, guid: e6850df1ef3b451db78f41aef3972f11, type: 3}
+  - item: Mosquito
+    picture: {fileID: 2800000, guid: 4c9c7a2022ca4788bfea6c1f4d65e700, type: 3}
+  - item: Stray Hair
+    picture: {fileID: 2800000, guid: cb2948a0207145b781637962c89905a5, type: 3}
+  - item: Wig
+    picture: {fileID: 2800000, guid: 78ed1e58ffa444608eaecf0704a2bbf8, type: 3}
+  - item: Bubble Gum
+    picture: {fileID: 2800000, guid: cd0d100304e24559871a09f675b37eaa, type: 3}
+  - item: Cleaning Brush
+    picture: {fileID: 2800000, guid: fc64472366af43b4b467d4f060336bd5, type: 3}
+  - item: Soap
+    picture: {fileID: 2800000, guid: a935334ea1f94895a84b4c24582423d2, type: 3}
+  - item: Potted Plant
+    picture: {fileID: 2800000, guid: b15c2b51cefb44bea0fdc2a65e476689, type: 3}
+  - item: Eco Bag
+    picture: {fileID: 2800000, guid: 125c1e832abb461691b1263a7867bb52, type: 3}
+  - item: Plastic Bag
+    picture: {fileID: 2800000, guid: f1bc0d09d8e84899b83d012e0dfa25ac, type: 3}
+  - item: Basket
+    picture: {fileID: 2800000, guid: 75aaa575f8b242dab07ef36fac9fc3b2, type: 3}
+  - item: Mushroom
+    picture: {fileID: 2800000, guid: 79b170e756c6406d865c874714d53faf, type: 3}
   pickupPictureSize: 1.7
   fireVfxPrefab: {fileID: 8852380287587554198, guid: 81a49288c24c456fbf00398e85271e52, type: 3}
   bottlePrefab: {fileID: 7258388522492300863, guid: 14fc70e71f1f04240a9d8f325e7ae18e, type: 3}
