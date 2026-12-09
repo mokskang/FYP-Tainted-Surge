@@ -35,6 +35,9 @@ public class OccluderFader : MonoBehaviour
     [Tooltip("Only objects at least this wide across the screen fade (the whole model is measured, so a tree counts by its crown). Lamp posts, poles and thin trunks are narrower than the player and cannot hide them: they stay solid. 0 = no check.")]
     public float minWidth = 1.6f;
 
+    [Tooltip("Things that never fade, as 'Scene:Parent': everything under an object of that name in that scene stays solid.")]
+    public string[] alwaysSolid = { "Stage3-Forest:Trees", "Stage3-Forest:Rocks", "Stage3-Forest:Bridges" };
+
     [Tooltip("Layers that can fade.")]
     public LayerMask layers = ~0;
 
@@ -44,6 +47,8 @@ public class OccluderFader : MonoBehaviour
     private readonly List<GameObject> finished = new List<GameObject>();
     // How big each thing met so far is (its renderers' bounds), measured once.
     private readonly Dictionary<GameObject, Bounds> sizes = new Dictionary<GameObject, Bounds>();
+    // Whether each thing met so far is under one of this scene's 'alwaysSolid' parents.
+    private readonly Dictionary<GameObject, bool> solid = new Dictionary<GameObject, bool>();
 
     /// One faded object: its renderers, their own materials and the
     /// see-through copies used while fading.
@@ -125,9 +130,23 @@ public class OccluderFader : MonoBehaviour
                 if (col.bounds.max.y < feet + minHeight) continue; // ground, pavements, low props
 
                 GameObject owner = Owner(col);
-                if (owner != null && WideEnough(owner)) blocking.Add(owner);
+                if (owner != null && !AlwaysSolid(owner) && WideEnough(owner)) blocking.Add(owner);
             }
         }
+    }
+
+    /// True if 'owner' is under one of this scene's 'alwaysSolid' parents.
+    private bool AlwaysSolid(GameObject owner)
+    {
+        bool known;
+        if (solid.TryGetValue(owner, out known)) return known;
+        string scene = owner.scene.name + ":";
+        if (alwaysSolid != null)
+            for (Transform t = owner.transform; t != null && !known; t = t.parent)
+                foreach (string entry in alwaysSolid)
+                    if (entry != null && entry.StartsWith(scene) && entry.Substring(scene.Length) == t.name) { known = true; break; }
+        solid[owner] = known;
+        return known;
     }
 
     /// True if 'owner' is wide enough, seen from the camera, to hide the player.
