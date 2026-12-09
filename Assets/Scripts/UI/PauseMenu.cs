@@ -140,7 +140,7 @@ public class PauseMenu : MonoBehaviour
     private static void SetButtonLabel(Button button, string label)
     {
         var text = button.GetComponentInChildren<TMP_Text>(true);
-        if (text != null) text.text = label;
+        if (text != null) Loc.Set(text, label);
     }
 
     private Transform Overlay()
@@ -411,7 +411,7 @@ public class PauseMenu : MonoBehaviour
     private static string ItemsOwned()
     {
         var items = ItemSystem.Instance;
-        if (items == null || items.Owned.Count == 0) return "No items yet. Enemies with a golden mark carry one, and chests hold one - an arrow at the edge of the screen shows the way to the nearest.";
+        if (items == null || items.Owned.Count == 0) return Loc.T("No items yet. Enemies with a golden mark carry one, and chests hold one - an arrow at the edge of the screen shows the way to the nearest.");
         var sb = new System.Text.StringBuilder();
         foreach (var i in items.Owned)
         {
@@ -485,7 +485,7 @@ public class PauseMenu : MonoBehaviour
             if (s.chosenBranch != null) sb.Append(" > ").Append(s.chosenBranch.branchName);
             sb.AppendLine();
         }
-        return sb.Length > 0 ? sb.ToString().TrimEnd() : "No skills yet";
+        return sb.Length > 0 ? sb.ToString().TrimEnd() : Loc.T("No skills yet");
     }
 
     /// What the tooltip says: the skill (both halves of a pair), its max

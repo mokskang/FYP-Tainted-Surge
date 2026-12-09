@@ -176,7 +176,7 @@ public class WeaponIntroCard : MonoBehaviour
     private static TMP_Text Line(Transform card, string words, float size, Color color, float top, float tall)
     {
         TMP_Text text = HudBuilder.CreateText("Text", card, size, TextAlignmentOptions.Center, color);
-        text.text = words;
+        text.text = Loc.T(words);
         text.enableWordWrapping = true;
         RectTransform rt = text.rectTransform;
         rt.anchorMin = new Vector2(0f, 1f); rt.anchorMax = new Vector2(1f, 1f);

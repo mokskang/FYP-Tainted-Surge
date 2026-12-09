@@ -315,8 +315,8 @@ public class PauseLook : MonoBehaviour
                 tiles[i].root.SetActive(i < itemCount);
                 if (i < itemCount) FillItem(tiles[i], items.Owned[i], items);
             }
-            idleTitle = itemCount > 0 ? "Point at an item to see what it does" : "No items yet";
-            idleText = itemCount > 0 ? "" : "Elites sometimes drop one; pollution bosses always do; so does getting on with the mission.";
+            idleTitle = Loc.T(itemCount > 0 ? "Point at an item to see what it does" : "No items yet");
+            idleText = itemCount > 0 ? "" : Loc.T("Enemies with a golden mark carry one, and chests hold one.");
         }
         else
         {
@@ -329,8 +329,8 @@ public class PauseLook : MonoBehaviour
                 tiles[i].root.SetActive(used);
                 if (used) Fill(tiles[i], taken[i - first], ui);
             }
-            idleTitle = taken.Count > 0 ? "Point at a skill to see what it does" : weapon ? "No skills yet - point at your weapon to read about it" : "No skills yet";
-            idleText = itemCount > 0 ? itemCount + (itemCount == 1 ? " item" : " items") + " owned - see the Items page." : "";
+            idleTitle = Loc.T(taken.Count > 0 ? "Point at a skill to see what it does" : weapon ? "No skills yet - point at your weapon to read about it" : "No skills yet");
+            idleText = itemCount > 0 ? Loc.T(itemCount + (itemCount == 1 ? " item" : " items") + " owned - see the Items page.") : "";
         }
         Idle();
     }
@@ -479,7 +479,7 @@ public class PauseLook : MonoBehaviour
         tile.halves.text = "";
 
         string heading = Loc.T(weaponName) + "   <color=#8FA0A6>" + Loc.T("COMPANION WEAPON") + "</color>";
-        string text = line + "   <i>" + note + "</i>";
+        string text = Loc.T(line) + "   <i>" + Loc.T(note) + "</i>";
         tile.hover.enter = () =>
         {
             detailTitle.text = heading;
