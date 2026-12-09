@@ -90,7 +90,7 @@ public class PauseLook : MonoBehaviour
         // The talents chosen for this run, beside the heading.
         talentText = Text("Talents", window, 10.5f, TextAlignmentOptions.TopLeft, Soft, false);
         talentText.enableWordWrapping = false;
-        talentText.overflowMode = TextOverflowModes.Ellipsis;
+        talentText.overflowMode = TextOverflowModes.Overflow;
         Place(talentText.rectTransform, Pad + 150f, -21f, 360f, 16f);
         // (each talent's name is a text of its own: under the mouse, the box below says what it does)
         for (int i = 0; i < talentNames.Length; i++)
@@ -159,7 +159,7 @@ public class PauseLook : MonoBehaviour
 
         RectTransform detail = Card("Detail", window, left, -270f, wide, 70f);
         detailTitle = Text("Title", detail, 11.5f, TextAlignmentOptions.TopLeft, Color.white, true);
-        Place(detailTitle.rectTransform, 10f, -7f, wide - 20f, 16f);
+        Place(detailTitle.rectTransform, 10f, -5f, wide - 20f, 20f);
         detailText = Text("Text", detail, 9.5f, TextAlignmentOptions.TopLeft, Soft, false);
         detailText.enableWordWrapping = true;
         detailText.overflowMode = TextOverflowModes.Ellipsis;
@@ -167,7 +167,8 @@ public class PauseLook : MonoBehaviour
         detailText.enableAutoSizing = true;
         detailText.fontSizeMin = 6.5f;
         detailText.fontSizeMax = 9.5f;
-        detailTitle.overflowMode = TextOverflowModes.Ellipsis;
+        // (not cut short: a line that is taller than its box - Chinese is, in its own font - would not be drawn at all)
+        detailTitle.overflowMode = TextOverflowModes.Overflow;
         Place(detailText.rectTransform, 10f, -24f, wide - 20f, 42f);
 
         // Bottom: the buttons.
@@ -529,7 +530,7 @@ public class PauseLook : MonoBehaviour
             // This half only: what it does, and what it adds at the top level.
             text = Loc.T(shown.description);
             if (maxed && shown.chosenBranch != null) text += "   <b>" + Loc.T(shown.chosenBranch.branchName) + ":</b> " + Loc.T(shown.chosenBranch.description);
-            else if (maxed && !string.IsNullOrEmpty(shown.maxBonus)) text += "   <b>MAX:</b> " + shown.maxBonus;
+            else if (maxed && !string.IsNullOrEmpty(shown.maxBonus)) text += "   <b>" + Loc.T("MAX") + ":</b> " + Loc.T(shown.maxBonus);
         }
         else text = PauseMenu.Describe(s).Replace("\n\n", "   ").Replace("\n", "   ");
 
