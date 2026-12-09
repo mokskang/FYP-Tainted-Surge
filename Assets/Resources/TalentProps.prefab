@@ -98,9 +98,9 @@ MonoBehaviour:
     attach: 
     placedAs: AntennaRod
     model: {fileID: 919132149155446097, guid: 49af7668dea858849be3e9c5d3fbcc69, type: 3}
-    position: {x: -0.583, y: 0.46, z: 0.15}
+    position: {x: -0.625, y: 0.635, z: 0.15}
     rotation: {x: -0.68591, y: -0.17185, z: 0.17185, w: 0.68591}
-    scale: {x: 22.5, y: 22.5, z: 7.5}
+    scale: {x: 30, y: 30, z: 10}
     follows: 0
     floats: 0
     hopHeight: 0.45
