@@ -8,14 +8,14 @@ using UnityEngine;
 ///    (for each thermometer held).
 ///  - Dirty Handkerchief: +1 attack for every 15 of the highest pollution meter, up to +3. Clean Handkerchief: 2%
 ///    less damage taken for every 5 of the lowest meter, up to 6%. (Schrodinger's counts as two of each.)
-///  - Mosquito: dodge +3%, and +1% for every 2% of move speed the player has gained since the level began.
+///  - Mosquito: dodge +3%, and +1% for every 1% of move speed the player has gained since the level began.
 ///  - Mushroom: a level, given as soon as the game is running again (never under an item card).
 public class ItemEffects : MonoBehaviour
 {
     public const float SpringStart = 0.20f, SpringStep = 0.02f, SpringEvery = 30f, SpringFloor = 0.08f;
     public const float ThermometerLine = 200f, ThermometerAttack = 0.08f, ThermometerDefence = 0.08f;
     public const float DirtyEvery = 15f, DirtyMost = 3f, CleanEvery = 5f, CleanStep = 0.02f, CleanMost = 0.06f;
-    public const float MosquitoDodge = 0.03f, MosquitoPerSpeed = 0.5f;   // (dodge for each 100% of speed gained: 1% for 2%)
+    public const float MosquitoDodge = 0.03f, MosquitoPerSpeed = 1f;   // (dodge for each 100% of speed gained: 1% for 1%)
 
     private readonly List<float> springAges = new List<float>();
     private float speedApplied = 1f;
