@@ -335,6 +335,7 @@ public class PauseMenu : MonoBehaviour
 
             if (xp != null)
             {
+                Tag(StatIcons.Stat.Level, 0f);
                 Line("Level", xp.level.ToString());
                 Tag(StatIcons.Stat.Xp, 0f);
                 Line("XP", Mathf.FloorToInt(xp.xp) + " / " + Mathf.CeilToInt(xp.XpToNextLevel));

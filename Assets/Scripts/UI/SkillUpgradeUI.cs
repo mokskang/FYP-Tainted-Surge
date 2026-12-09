@@ -1535,14 +1535,14 @@ public class SkillUpgradeUI : MonoBehaviour
             if (ownedFull) foreach (var s in pool) if (DealWeight(s) <= 1f) { others = true; break; }
             bool skipOwned = ownedFull && others;
             float total = 0f;
-            foreach (var s in pool) if (!(skipOwned && DealWeight(s) > 1f)) total += DealWeight(s);
+            foreach (var s in pool) if (!(skipOwned && DealWeight(s) > 1f)) total += DealWeight(s) * TalentBias(s);
             float roll = Random.value * total;
             int idx = -1;
             for (int k = 0; k < pool.Count; k++)
             {
                 if (skipOwned && DealWeight(pool[k]) > 1f) continue;
                 idx = k;
-                roll -= DealWeight(pool[k]);
+                roll -= DealWeight(pool[k]) * TalentBias(pool[k]);
                 if (roll < 0f) break;
             }
             if (idx < 0) idx = pool.Count - 1;
@@ -1635,6 +1635,12 @@ public class SkillUpgradeUI : MonoBehaviour
     /// How likely 'entry' is to be dealt next to the others in the pool:
     /// more when the player has it already (for a group's card, any skill
     /// of the group; a pair shares its level).
+    /// The Purifier talent: Sustainable skills are dealt more often.
+    private static float TalentBias(SkillOption entry)
+    {
+        return entry.category == Category.Sustainable ? Mathf.Max(0.01f, Talents.SustainableBias) : 1f;
+    }
+
     private float DealWeight(SkillOption entry)
     {
         bool owned = entry.level > 0;

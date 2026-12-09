@@ -280,6 +280,11 @@ public class ItemSystem : MonoBehaviour
 
     private static PollutionChange P(PollutionType t, float a) => new PollutionChange(t, a);
 
+    private void Start()
+    {
+        TalentPicker.Begin();   // (the run's talents: chosen in its first level, put on the player in every one)
+    }
+
     private void Awake()
     {
         Instance = this;

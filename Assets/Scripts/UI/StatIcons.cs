@@ -8,7 +8,7 @@ using UnityEngine.UI;
 /// line is good for the player, red where it is bad, white where it is neither.
 public static class StatIcons
 {
-    public enum Stat { None = -1, Xp, Hp, Regen, DamageTaken, Dodge, MoveSpeed, Cooldown, Area, Damage, Attack, CritChance, CritDamage, XpGain, Pickup, Enemies, EnemyDamage, EnemySpeed, Pollution }
+    public enum Stat { None = -1, Xp, Hp, Regen, DamageTaken, Dodge, MoveSpeed, Cooldown, Area, Damage, Attack, CritChance, CritDamage, XpGain, Pickup, Enemies, EnemyDamage, EnemySpeed, Pollution, Level }
 
     public struct Mark
     {
@@ -45,6 +45,7 @@ public static class StatIcons
     {
         if (string.IsNullOrEmpty(line)) return Stat.None;
         string s = line.ToLowerInvariant();
+        if (s.StartsWith("level ") || s.StartsWith("level up")) return Stat.Level;
         if (s.Contains("enemy damage")) return Stat.EnemyDamage;
         if (s.Contains("enemy speed") || s.Contains("enemies move") || s.Contains("slow enemies")) return Stat.EnemySpeed;
         if (s.StartsWith("enemies ")) return Stat.Enemies;
