@@ -38,7 +38,7 @@ public class PauseLook : MonoBehaviour
     // (both columns are given the same line height outright: Chinese characters come from another font, whose own
     //  line is taller, and the names would drift down from their numbers)
     private const string LineHeight = "<line-height=1.32em>";
-    private TMP_Text levelText, statNames, statValues, skillsHeading, detailTitle, detailText;
+    private TMP_Text levelText, talentText, statNames, statValues, skillsHeading, detailTitle, detailText;
     private RectTransform grid;
     private readonly List<Tile> tiles = new List<Tile>();
     private string idleTitle = "", idleText = "";
@@ -85,6 +85,11 @@ public class PauseLook : MonoBehaviour
         title.text = Loc.T("PAUSED");
         title.characterSpacing = 6f;
         Place(title.rectTransform, Pad + 2f, -12f, 300f, 28f);
+        // The talents chosen for this run, beside the heading.
+        talentText = Text("Talents", window, 10.5f, TextAlignmentOptions.TopLeft, Soft, false);
+        talentText.enableWordWrapping = false;
+        talentText.overflowMode = TextOverflowModes.Ellipsis;
+        Place(talentText.rectTransform, Pad + 150f, -21f, 360f, 16f);
         levelText = Text("Level", window, 12f, TextAlignmentOptions.TopRight, Soft, true);
         Place(levelText.rectTransform, Width - Pad - 400f, -19f, 400f, 18f);
         Image line = HudBuilder.CreateImage("Line", window, new Color(Accent.r, Accent.g, Accent.b, 0.7f));
@@ -233,6 +238,9 @@ public class PauseLook : MonoBehaviour
         statValues.text = values;
         var level = LevelManager.Instance;
         levelText.text = level != null && level.Level != null ? level.Level.name.ToUpper() : "";
+        string talents = "";
+        foreach (Talents.Talent t in Talents.Chosen) talents += (talents.Length > 0 ? "  |  " : "") + Loc.T(t.name);
+        talentText.text = talents.Length > 0 ? "<color=#" + ColorUtility.ToHtmlStringRGB(Accent) + ">" + Loc.T("TALENTS:") + "</color>  " + talents : "";
         FillGrid();
         statsHigh = statNames.preferredHeight + 6f;
         ScrollStats(0f);

@@ -198,7 +198,7 @@ public class LoadingScreen : MonoBehaviour
         if (!withTip) return;
         TMP_Text tip = HudBuilder.CreateText("Tip", canvas.transform, 11f, TextAlignmentOptions.Center, new Color(1f, 1f, 1f, 0.5f));
         tip.fontStyle = FontStyles.Italic;
-        tip.text = Tips[Random.Range(0, Tips.Length)];
+        tip.text = Loc.T(Tips[Random.Range(0, Tips.Length)]);
         HudBuilder.Pin(tip.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 46f), new Vector2(640f, 22f));
     }
 

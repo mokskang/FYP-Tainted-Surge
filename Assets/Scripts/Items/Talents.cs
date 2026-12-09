@@ -129,6 +129,8 @@ public class TalentPicker : MonoBehaviour
     private const float TileW = 150f, TileH = 124f, Gap = 6f;
     private const int Columns = 5;
     private static readonly Color Dim = new Color(0.04f, 0.06f, 0.07f, 0.96f);
+    // A chosen tile: light blue, apart from the green of the numbers on it.
+    private static readonly Color Picked = new Color(0.45f, 0.72f, 1f, 1f);
 
     private class Tile
     {
@@ -187,13 +189,9 @@ public class TalentPicker : MonoBehaviour
         fit.localScale = new Vector3(size, size, 1f);
 
         TMP_Text heading = HudBuilder.CreateText("Heading", fit, 15f, TextAlignmentOptions.Center, Color.white);
-        HudBuilder.Pin(heading.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, high * 0.5f + 34f), new Vector2(600f, 22f));
+        HudBuilder.Pin(heading.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, high * 0.5f + 24f), new Vector2(600f, 22f));
         heading.characterSpacing = 8f;
         heading.fontStyle = FontStyles.Bold;
-        TMP_Text sub = HudBuilder.CreateText("Sub", fit, 9.5f, TextAlignmentOptions.Center, new Color(1f, 1f, 1f, 0.6f));
-        HudBuilder.Pin(sub.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, high * 0.5f + 14f), new Vector2(700f, 14f));
-        sub.characterSpacing = 3f;
-        sub.text = Loc.T("THEY STAY WITH YOU FOR THE WHOLE RUN");
 
         var tiles = new List<Tile>();
         for (int i = 0; i < all.Length; i++)
@@ -242,9 +240,9 @@ public class TalentPicker : MonoBehaviour
             Time.timeScale = 0f;   // (held still under it)
             up += Time.unscaledDeltaTime;
             group.alpha = Mathf.Max(group.alpha, Mathf.Clamp01(up / 0.3f));
-            heading.text = Loc.T("CHOOSE") + " " + Talents.Count + " " + Loc.T("TALENTS") + "   " + chosen.Count + " / " + Talents.Count;
-            bool ready = chosen.Count == Talents.Count;
-            goText.text = ready ? Loc.T("START") : Loc.T("CHOOSE") + " " + (Talents.Count - chosen.Count) + " " + Loc.T("MORE");
+            heading.text = Loc.T("CHOOSE UP TO") + " " + Talents.Count + " " + Loc.T("TALENTS") + "   " + chosen.Count + " / " + Talents.Count;
+            bool ready = chosen.Count >= 1;   // (one is enough: up to Talents.Count may be taken)
+            goText.text = Loc.T("ENTER");
             bool overGo = RectTransformUtility.RectangleContainsScreenPoint(go.rectTransform, Input.mousePosition, null);
             go.color = ready ? Color.Lerp(Dim, StatIcons.Good, overGo ? 0.55f : 0.35f) : Dim;
             goText.color = ready ? Color.white : new Color(1f, 1f, 1f, 0.45f);
@@ -256,8 +254,8 @@ public class TalentPicker : MonoBehaviour
                 if (!t.placed) { t.placed = true; StatIcons.Place(t.lines, t.marks, 0.9f); }
                 bool over = RectTransformUtility.RectangleContainsScreenPoint(t.root, Input.mousePosition, null);
                 bool on = chosen.Contains(i);
-                t.edge.color = on ? StatIcons.Good : new Color(1f, 1f, 1f, over ? 0.7f : 0.25f);
-                t.fill.color = on ? Color.Lerp(Dim, StatIcons.Good, 0.22f) : Dim;
+                t.edge.color = on ? Picked : new Color(1f, 1f, 1f, over ? 0.7f : 0.25f);
+                t.fill.color = on ? Color.Lerp(Dim, Picked, 0.32f) : Dim;
                 t.root.localScale = Vector3.Lerp(t.root.localScale, Vector3.one * (over ? 1.04f : 1f), 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
                 if (click && over)
                 {
