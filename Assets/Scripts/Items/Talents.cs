@@ -55,6 +55,7 @@ public static class Talents
         SustainableBias = 1f;
         if (player == null) return;
         foreach (Talent t in Chosen) if (t.apply != null) t.apply(player);
+        TalentProps.Wear(player);
     }
 
     private static Talent T(string name, string[] gains, string[] losses, System.Action<GameObject> apply)
@@ -144,6 +145,7 @@ public class TalentPicker : MonoBehaviour
     /// Called at the start of every level (ItemSystem): chooses, or puts on what was chosen.
     public static void Begin()
     {
+        TalentProps.ClearPlaced();
         if (EndingSequence.Active || FindObjectOfType<VoidScene>() != null) return;
         var go = new GameObject("TalentPicker");
         go.AddComponent<TalentPicker>().StartCoroutine("Run");

@@ -262,6 +262,7 @@ public class PlayerBoomerang : MonoBehaviour
         model.transform.localPosition = Vector3.zero;
         model.transform.localRotation = Quaternion.Euler(modelTilt) * (saplingPrefab != null ? saplingPrefab.transform.localRotation : Quaternion.identity);
         f.model = model.transform;
+        TalentProps.Thrown(body.transform);   // (the anvil of Iron Will rides on it)
 
         var trail = body.AddComponent<TrailRenderer>();
         trail.time = 0.3f;
