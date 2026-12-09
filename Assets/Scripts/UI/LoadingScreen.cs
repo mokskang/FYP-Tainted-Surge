@@ -225,6 +225,7 @@ public class LoadingScreen : MonoBehaviour
 
         GameObject copy = Instantiate(source.gameObject, rig);
         copy.SetActive(true);
+        TalentProps.Strip(copy.transform);   // (the runner goes bare: what the talents put on is for the level)
         model = copy.transform;
         model.localPosition = Vector3.zero;
         model.rotation = Quaternion.identity;      // facing +Z: to the right in the camera below

@@ -93,10 +93,21 @@ public class TalentProps : MonoBehaviour
             if (p.model != null && p.attach == OnBoomerang && Chosen(p.talent)) Make(p, sapling);
     }
 
+    private const string Named = "Talent - ";
+
+    /// Takes the talents' objects off a copy of the player's body (the loading screen's runner).
+    public static void Strip(Transform copy)
+    {
+        var found = new List<GameObject>();
+        foreach (Transform t in copy.GetComponentsInChildren<Transform>(true))
+            if (t != copy && t.name.StartsWith(Named)) found.Add(t.gameObject);
+        foreach (GameObject g in found) if (g != null) { g.SetActive(false); Destroy(g); }
+    }
+
     private static GameObject Make(Prop p, Transform on)
     {
         GameObject made = Instantiate(p.model, on);
-        made.name = "Talent - " + p.talent;
+        made.name = Named + p.talent;
         made.transform.localPosition = p.position;
         made.transform.localRotation = p.rotation;
         made.transform.localScale = p.scale;
