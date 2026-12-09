@@ -45,6 +45,17 @@ public static class StatIcons
     {
         if (string.IsNullOrEmpty(line)) return Stat.None;
         string s = line.ToLowerInvariant();
+        // (the same in Chinese: a skill's words are already in the player's language when they come here)
+        if (s.Contains("\u53d7\u5230\u4f24\u5bb3")) return Stat.DamageTaken;                                   // 受到伤害
+        if (s.Contains("\u66b4\u51fb\u7387")) return Stat.CritChance;                                           // 暴击率
+        if (s.Contains("\u66b4\u51fb\u4f24\u5bb3")) return Stat.CritDamage;                                    // 暴击伤害
+        if (s.StartsWith("\u4f24\u5bb3 ")) return Stat.Damage;                                                   // 伤害 ...
+        if (s.StartsWith("\u6700\u5927\u751f\u547d")) return Stat.Hp;                                          // 最大生命
+        if (s.StartsWith("\u751f\u547d\u6062\u590d")) return Stat.Regen;                                       // 生命恢复
+        if (s.StartsWith("\u95ea\u907f")) return Stat.Dodge;                                                     // 闪避
+        if (s.StartsWith("\u79fb\u901f")) return Stat.MoveSpeed;                                                 // 移速
+        if (s.StartsWith("\u6280\u80fd\u51b7\u5374")) return Stat.Cooldown;                                    // 技能冷却
+        if (s.StartsWith("\u62fe\u53d6\u8303\u56f4")) return Stat.Pickup;                                      // 拾取范围
         if (s.StartsWith("level ") || s.StartsWith("level up")) return Stat.Level;
         if (s.Contains("enemy damage")) return Stat.EnemyDamage;
         if (s.Contains("enemy speed") || s.Contains("enemies move") || s.Contains("slow enemies")) return Stat.EnemySpeed;

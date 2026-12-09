@@ -420,7 +420,7 @@ public class PauseLook : MonoBehaviour
         foreach (Image pip in tile.pips) pip.color = Color.clear;
         tile.halves.text = "";
 
-        string heading = weaponName + "   <color=#8FA0A6>COMPANION WEAPON</color>";
+        string heading = Loc.T(weaponName) + "   <color=#8FA0A6>" + Loc.T("COMPANION WEAPON") + "</color>";
         string text = line + "   <i>" + note + "</i>";
         tile.hover.enter = () =>
         {
@@ -462,15 +462,15 @@ public class PauseLook : MonoBehaviour
             tile.pips[i].color = i < s.level ? lit : new Color(1f, 1f, 1f, 0.14f);
         tile.halves.text = pair ? (other ? "2/2" : "1/2") : "";
 
-        string heading = shown.skillName + "   " + (maxed ? "MAX" : "Lv " + s.level)
-                       + (shown.chosenBranch != null ? "   >  " + shown.chosenBranch.branchName : "")
-                       + (pair ? "      <color=#8FA0A6>click for " + (other ? s.pair.fast : s.pair.sustainable).skillName + "</color>" : "");
+        string heading = Loc.T(shown.skillName) + "   " + (maxed ? Loc.T("MAX") : "Lv " + s.level)
+                       + (shown.chosenBranch != null ? "   >  " + Loc.T(shown.chosenBranch.branchName) : "")
+                       + (pair ? "      <color=#8FA0A6>" + Loc.T("click for ") + Loc.T((other ? s.pair.fast : s.pair.sustainable).skillName) + "</color>" : "");
         string text;
         if (pair)
         {
             // This half only: what it does, and what it adds at the top level.
-            text = shown.description;
-            if (maxed && shown.chosenBranch != null) text += "   <b>" + shown.chosenBranch.branchName + ":</b> " + shown.chosenBranch.description;
+            text = Loc.T(shown.description);
+            if (maxed && shown.chosenBranch != null) text += "   <b>" + Loc.T(shown.chosenBranch.branchName) + ":</b> " + Loc.T(shown.chosenBranch.description);
             else if (maxed && !string.IsNullOrEmpty(shown.maxBonus)) text += "   <b>MAX:</b> " + shown.maxBonus;
         }
         else text = PauseMenu.Describe(s).Replace("\n\n", "   ").Replace("\n", "   ");

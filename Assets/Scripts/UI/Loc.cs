@@ -7,7 +7,7 @@ using UnityEngine;
 /// the name alone is put into Chinese.
 /// The Chinese characters come from a font of their own: a TextMesh Pro font asset made from Noto Sans SC in the
 /// editor and listed under Fallback Font Assets in the TMP Settings, so the Latin letters keep their own face.
-public static class Loc
+public static partial class Loc
 {
     private const string Key = "Language";
     private static int chinese = -1;
@@ -24,6 +24,7 @@ public static class Loc
         if (!Chinese || string.IsNullOrEmpty(english)) return english;
         string known;
         if (Words.TryGetValue(english, out known)) return known;
+        if (Skills.TryGetValue(english, out known)) return known;
         // "Move Speed +3%": the stat's name, then the number as it stands.
         for (int i = 0; i < Stats.Length; i += 2)
         {
@@ -35,6 +36,7 @@ public static class Loc
             }
             if (english == name) return Stats[i + 1];
         }
+        if (Skills.TryGetValue(english, out known)) return known;
         return english;
     }
 

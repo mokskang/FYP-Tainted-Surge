@@ -1373,9 +1373,9 @@ public class SkillUpgradeUI : MonoBehaviour
             if (partner != null && partner.chosenBranch != null)
             {
                 if (partner.chosenBranch.branchName != otherBranch) continue;   // that way is closed
-                return FusionMark("<b>FUSION READY: " + f.fusionName + "</b>\nyou have " + otherSkill + " - " + otherBranch);
+                return FusionMark("<b>" + Loc.T("FUSION READY: ") + Loc.T(f.fusionName) + "</b>\n" + Loc.T("you have ") + Loc.T(otherSkill) + " - " + Loc.T(otherBranch));
             }
-            return FusionMark("<b>FUSION: " + f.fusionName + "</b>\nwith " + otherSkill + " - " + otherBranch);
+            return FusionMark("<b>" + Loc.T("FUSION: ") + Loc.T(f.fusionName) + "</b>\n" + Loc.T("with ") + Loc.T(otherSkill) + " - " + Loc.T(otherBranch));
         }
         return "";
     }
@@ -1393,10 +1393,10 @@ public class SkillUpgradeUI : MonoBehaviour
     private void FusionCard(int middle, Fusion fusion)
     {
         SetPairLayout(middle, false);
-        if (nameTexts[middle] != null) nameTexts[middle].text = fusion.fusionName;
+        if (nameTexts[middle] != null) nameTexts[middle].text = Loc.T(fusion.fusionName);
         SetCardIcon(middle, fusion.fusionName, Category.Neutral, true);
         SetShown(At(levelBallRows, middle), false);
-        FillParts(middle, Category.Neutral, "FUSION", "<b>" + fusion.FirstName + "  +  " + fusion.SecondName + "</b>\n\n" + fusion.description, NoPollution);
+        FillParts(middle, Category.Neutral, Loc.T("FUSION"), "<b>" + Loc.T(fusion.FirstName) + "  +  " + Loc.T(fusion.SecondName) + "</b>\n\n" + Loc.T(fusion.description), NoPollution);
         DressCard(middle, Category.Neutral);
 
         // Gold: the line round it, a warmer panel, its name, and the disc of a card without an icon.
@@ -1473,7 +1473,7 @@ public class SkillUpgradeUI : MonoBehaviour
             fusionSkip.onClick.AddListener(AudioManager.Click);
             fusionSkip.onClick.AddListener(DeclineFusion);
             TMP_Text label = HudBuilder.CreateText("Label", back.transform, 14f, TextAlignmentOptions.Center, flatTextColor);
-            label.text = "Not now  -  choose a skill";
+            label.text = Loc.T("Not now  -  choose a skill");
             HudBuilder.Stretch(label.rectTransform, 0f, 0f, 0f, 0f);
         }
         fusionSkip.gameObject.SetActive(show);
@@ -1591,7 +1591,7 @@ public class SkillUpgradeUI : MonoBehaviour
             rerollHint.characterSpacing = 6f;
         }
         rerollHint.gameObject.SetActive(show);
-        if (show) rerollHint.text = "R  -  DEAL OTHER CARDS (" + rerollsLeft + " LEFT)";
+        if (show) rerollHint.text = Loc.T("R  -  DEAL OTHER CARDS") + " (" + rerollsLeft + " " + Loc.T("LEFT") + ")";
     }
 
     /// The cards arrive as streaks of light flown out of the player (LevelUpReveal).
@@ -1673,10 +1673,10 @@ public class SkillUpgradeUI : MonoBehaviour
             shown++;
 
             SetPairLayout(i, false);
-            if (nameTexts[i] != null) nameTexts[i].text = pick.skillName;
+            if (nameTexts[i] != null) nameTexts[i].text = Loc.T(pick.skillName);
             SetCardIcon(i, pick.skillName, pick.category);
             ShowLevelBalls(i, pick.level, -1, pick.category);   // the skill's own level stays as it is
-            FillParts(i, pick.category, "<b>BONUS</b>", pick.smallText, NoPollution);
+            FillParts(i, pick.category, "<b>" + Loc.T("BONUS") + "</b>", Loc.T(pick.smallText), NoPollution);
             DressCard(i, pick.category);
             cardButtons[i].onClick.RemoveAllListeners();
             cardButtons[i].onClick.AddListener(() =>
@@ -1743,7 +1743,7 @@ public class SkillUpgradeUI : MonoBehaviour
 
     private void FillCard(int i, SkillOption pick)
     {
-        if (nameTexts[i] != null) nameTexts[i].text = pick.skillName;
+        if (nameTexts[i] != null) nameTexts[i].text = Loc.T(pick.skillName);
         // The pick that takes a skill to Lv 5 wears its diamond icon, if it has one.
         string iconName = IconNameAt(pick, pick.level + 1);
         SetCardIcon(i, iconName, pick.category, iconName != pick.skillName);
@@ -1762,7 +1762,7 @@ public class SkillUpgradeUI : MonoBehaviour
         // with balls on the halves the header is just what they upgrade.
         bool balls = At(topBallRows, i) != null || At(bottomBallRows, i) != null;
         if (At(pairHeaders, i) != null)
-            pairHeaders[i].text = (balls || !pair.sharedLevel) && !string.IsNullOrEmpty(pair.weapon) ? pair.weapon : pair.title + "  " + LevelText(pair.fast);
+            pairHeaders[i].text = (balls || !pair.sharedLevel) && !string.IsNullOrEmpty(pair.weapon) ? Loc.T(pair.weapon) : Loc.T(pair.title) + "  " + LevelText(pair.fast);
 
         DressCard(i, Category.Neutral);
         if (flatCards) DressPairTray(i, pair);
@@ -1810,7 +1810,7 @@ public class SkillUpgradeUI : MonoBehaviour
 
     private void FillHalf(Button button, Image artImage, TMP_Text nameText, TMP_Text descText, Image icon, Transform ballRow, Transform chips, SkillOption skill)
     {
-        if (nameText != null) nameText.text = skill.skillName;
+        if (nameText != null) nameText.text = Loc.T(skill.skillName);
         string iconName = IconNameAt(skill, skill.level + 1);
         SetIcon(icon, iconName);
         if (icon != null) icon.rectTransform.localScale = Vector3.one * (iconName != skill.skillName ? branchIconScale : 1f);
@@ -1874,7 +1874,7 @@ public class SkillUpgradeUI : MonoBehaviour
         TMP_Text categoryText = At(categoryTexts, i), levelText = At(levelTexts, i), pollutionText = At(pollutionTexts, i);
 
         string head = "";
-        if (categoryText != null) categoryText.text = category.ToString().ToUpper();
+        if (categoryText != null) categoryText.text = Loc.T(category.ToString().ToUpper());
         else if (categoryInDescription) head += "[" + category.ToString().ToUpper() + "]  ";
         if (levelText != null) levelText.text = level;
         else if (At(levelBallRows, i) == null) head += level; // the balls show it otherwise
@@ -1885,7 +1885,7 @@ public class SkillUpgradeUI : MonoBehaviour
         {
             // With chips the text only speaks up when nothing changes.
             bool none = pollution == null || pollution.Length == 0;
-            pollutionText.text = chips == null ? ColoredPollution(pollution) : none ? "No pollution change" : "";
+            pollutionText.text = chips == null ? ColoredPollution(pollution) : none ? Loc.T("No pollution change") : "";
         }
 
         Image emblem = At(categoryImages, i);
@@ -2280,8 +2280,8 @@ public class SkillUpgradeUI : MonoBehaviour
     public static string DescriptionOnPick(SkillOption skill)
     {
         if (skill.maxOnly && skill.level + 1 >= MaxLevel && !string.IsNullOrEmpty(skill.maxBonus))
-            return "<b>MAX:</b> " + skill.maxBonus;
-        return skill.description + MaxBonusText(skill);
+            return "<b>" + Loc.T("MAX") + ":</b> " + Loc.T(skill.maxBonus);
+        return Loc.T(skill.description) + MaxBonusText(skill);
     }
 
     /// What picking 'skill' now does to pollution: its usual change, plus its
@@ -2310,9 +2310,9 @@ public class SkillUpgradeUI : MonoBehaviour
     private static string MaxBonusText(SkillOption skill)
     {
         if (skill.level + 1 < MaxLevel) return "";
-        if (skill.branches != null && skill.branches.Length > 0) return "\n<b>MAX:</b> choose a branch next.";
+        if (skill.branches != null && skill.branches.Length > 0) return "\n<b>" + Loc.T("MAX") + ":</b> " + Loc.T("choose a branch next.");
         if (string.IsNullOrEmpty(skill.maxBonus)) return "";
-        return "\n<b>MAX:</b> " + skill.maxBonus;
+        return "\n<b>" + Loc.T("MAX") + ":</b> " + Loc.T(skill.maxBonus);
     }
 
     private void PickSkill(SkillOption skill)
@@ -2377,10 +2377,10 @@ public class SkillUpgradeUI : MonoBehaviour
     private void FillBranchCard(int i, SkillOption skill, SkillBranch branch)
     {
         SetPairLayout(i, false);
-        if (nameTexts[i] != null) nameTexts[i].text = branch.branchName;
+        if (nameTexts[i] != null) nameTexts[i].text = Loc.T(branch.branchName);
         SetCardIcon(i, branch.branchName, branch.category, true);
         ShowLevelBalls(i, MaxLevel, MaxLevel - 1, branch.category);   // all lit; the last one (the diamond) is the one this pick stands for, so it pulses
-        FillParts(i, branch.category, skill.skillName + " MAX", branch.description + FusionHint(skill, branch), branch.pollution);
+        FillParts(i, branch.category, Loc.T(skill.skillName) + " " + Loc.T("MAX"), Loc.T(branch.description) + FusionHint(skill, branch), branch.pollution);
         DressCard(i, branch.category);
         cardButtons[i].onClick.RemoveAllListeners();
     }
