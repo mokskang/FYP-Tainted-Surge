@@ -177,11 +177,20 @@ public class TalentPicker : MonoBehaviour
         int rows = (all.Length + Columns - 1) / Columns;
         float wide = Columns * TileW + (Columns - 1) * Gap, high = rows * TileH + (rows - 1) * Gap;
 
-        TMP_Text heading = HudBuilder.CreateText("Heading", canvas.transform, 15f, TextAlignmentOptions.Center, Color.white);
+        // Everything hangs from one point in the middle, shrunk until the heading above the tiles and the button
+        // under them are on the screen too (the canvas is 800 wide: on a 16:9 screen only 450 high).
+        var fit = new GameObject("Fit", typeof(RectTransform)).GetComponent<RectTransform>();
+        fit.SetParent(canvas.transform, false);
+        HudBuilder.Pin(fit, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        float room = HudBuilder.ReferenceResolution.x * Screen.height / Mathf.Max(1f, Screen.width);
+        float size = Mathf.Min(1f, (room - 16f) / (high + 104f), (HudBuilder.ReferenceResolution.x - 16f) / wide);
+        fit.localScale = new Vector3(size, size, 1f);
+
+        TMP_Text heading = HudBuilder.CreateText("Heading", fit, 15f, TextAlignmentOptions.Center, Color.white);
         HudBuilder.Pin(heading.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, high * 0.5f + 34f), new Vector2(600f, 22f));
         heading.characterSpacing = 8f;
         heading.fontStyle = FontStyles.Bold;
-        TMP_Text sub = HudBuilder.CreateText("Sub", canvas.transform, 9.5f, TextAlignmentOptions.Center, new Color(1f, 1f, 1f, 0.6f));
+        TMP_Text sub = HudBuilder.CreateText("Sub", fit, 9.5f, TextAlignmentOptions.Center, new Color(1f, 1f, 1f, 0.6f));
         HudBuilder.Pin(sub.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, high * 0.5f + 14f), new Vector2(700f, 14f));
         sub.characterSpacing = 3f;
         sub.text = Loc.T("THEY STAY WITH YOU FOR THE WHOLE RUN");
@@ -191,7 +200,7 @@ public class TalentPicker : MonoBehaviour
         {
             int col = i % Columns, row = i / Columns;
             var tile = new Tile();
-            tile.fill = HudBuilder.CreateImage("Talent", canvas.transform, Dim);
+            tile.fill = HudBuilder.CreateImage("Talent", fit, Dim);
             tile.fill.sprite = FlatCardArt.Panel;
             tile.fill.type = Image.Type.Sliced;
             tile.root = tile.fill.rectTransform;
@@ -216,7 +225,7 @@ public class TalentPicker : MonoBehaviour
             tiles.Add(tile);
         }
 
-        Image go = HudBuilder.CreateImage("Start", canvas.transform, Dim);
+        Image go = HudBuilder.CreateImage("Start", fit, Dim);
         go.sprite = FlatCardArt.Panel;
         go.type = Image.Type.Sliced;
         HudBuilder.Pin(go.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -high * 0.5f - 30f), new Vector2(240f, 34f));
