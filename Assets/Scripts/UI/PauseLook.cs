@@ -38,6 +38,8 @@ public class PauseLook : MonoBehaviour
     // (both columns are given the same line height outright: Chinese characters come from another font, whose own
     //  line is taller, and the names would drift down from their numbers)
     private const string LineHeight = "<line-height=1.32em>";
+    private readonly TMP_Text[] talentNames = new TMP_Text[Talents.Count];
+    private readonly PauseTile[] talentHovers = new PauseTile[Talents.Count];
     private TMP_Text levelText, talentText, statNames, statValues, skillsHeading, detailTitle, detailText;
     private RectTransform grid;
     private readonly List<Tile> tiles = new List<Tile>();
@@ -90,6 +92,16 @@ public class PauseLook : MonoBehaviour
         talentText.enableWordWrapping = false;
         talentText.overflowMode = TextOverflowModes.Ellipsis;
         Place(talentText.rectTransform, Pad + 150f, -21f, 360f, 16f);
+        // (each talent's name is a text of its own: under the mouse, the box below says what it does)
+        for (int i = 0; i < talentNames.Length; i++)
+        {
+            TMP_Text name = Text("Talent" + i, window, 10.5f, TextAlignmentOptions.TopLeft, Soft, false);
+            name.raycastTarget = true;
+            Place(name.rectTransform, Pad + 200f + i * 90f, -21f, 90f, 16f);
+            talentNames[i] = name;
+            talentHovers[i] = name.gameObject.AddComponent<PauseTile>();
+            name.gameObject.SetActive(false);
+        }
         levelText = Text("Level", window, 12f, TextAlignmentOptions.TopRight, Soft, true);
         Place(levelText.rectTransform, Width - Pad - 400f, -19f, 400f, 18f);
         Image line = HudBuilder.CreateImage("Line", window, new Color(Accent.r, Accent.g, Accent.b, 0.7f));
@@ -238,9 +250,7 @@ public class PauseLook : MonoBehaviour
         statValues.text = values;
         var level = LevelManager.Instance;
         levelText.text = level != null && level.Level != null ? level.Level.name.ToUpper() : "";
-        string talents = "";
-        foreach (Talents.Talent t in Talents.Chosen) talents += (talents.Length > 0 ? "  |  " : "") + Loc.T(t.name);
-        talentText.text = talents.Length > 0 ? "<color=#" + ColorUtility.ToHtmlStringRGB(Accent) + ">" + Loc.T("TALENTS:") + "</color>  " + talents : "";
+        ShowTalents();
         FillGrid();
         statsHigh = statNames.preferredHeight + 6f;
         ScrollStats(0f);
@@ -336,6 +346,46 @@ public class PauseLook : MonoBehaviour
     public void Hide()
     {
         gameObject.SetActive(false);
+    }
+
+    /// The talents chosen for this run, in a row beside the heading. The mouse on one: what it gives and costs, in the box.
+    private void ShowTalents()
+    {
+        int chosen = Mathf.Min(Talents.Chosen.Count, talentNames.Length);
+        talentText.text = chosen > 0 ? "<color=#" + ColorUtility.ToHtmlStringRGB(Accent) + ">" + Loc.T("TALENTS:") + "</color>" : "";
+        talentText.ForceMeshUpdate();
+        float x = Pad + 150f + talentText.preferredWidth + 8f;
+        for (int i = 0; i < talentNames.Length; i++)
+        {
+            TMP_Text name = talentNames[i];
+            name.gameObject.SetActive(i < chosen);
+            if (i >= chosen) continue;
+            Talents.Talent talent = Talents.Chosen[i];
+            name.text = (i > 0 ? "<color=#5A666B>|</color>  " : "") + Loc.T(talent.name);
+            name.color = Soft;
+            name.ForceMeshUpdate();
+            float wide = name.preferredWidth + 10f;
+            Place(name.rectTransform, x, -21f, wide, 16f);
+            x += wide;
+
+            string heading = Loc.T(talent.name) + "   <color=#8FA0A6>" + Loc.T("TALENT") + "</color>";
+            var lines = new System.Text.StringBuilder();
+            foreach (string g in talent.gains) lines.Append(lines.Length > 0 ? "\n" : "").Append("<color=").Append(ItemSystem.Item.GainColour).Append('>').Append(Loc.T(g)).Append("</color>");
+            foreach (string l in talent.losses) lines.Append(lines.Length > 0 ? "\n" : "").Append("<color=").Append(ItemSystem.Item.LossColour).Append('>').Append(Loc.T(l)).Append("</color>");
+            string text = lines.ToString();
+            talentHovers[i].enter = () =>
+            {
+                detailTitle.text = heading;
+                detailTitle.color = Accent;
+                detailText.text = text;
+                name.color = Color.white;
+            };
+            talentHovers[i].exit = () =>
+            {
+                name.color = Soft;
+                Idle();
+            };
+        }
     }
 
     private void Idle()

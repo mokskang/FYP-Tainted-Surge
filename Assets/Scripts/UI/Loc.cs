@@ -245,6 +245,7 @@ public static partial class Loc
         { "MORE", "个" },
         { "START", "开始" },
         { "TALENTS:", "天赋：" },
+        { "TALENT", "天赋" },
         { "CHOOSE UP TO", "选择最多" },
         { "ENTER", "进入" },
         { "STATS", "属性" },
