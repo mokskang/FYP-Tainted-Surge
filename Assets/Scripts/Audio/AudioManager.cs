@@ -261,6 +261,8 @@ public class AudioManager : MonoBehaviour
         musicBlend = 0f;
     }
 
+    private bool loopsHeld;
+
     private void Update()
     {
         if (musicBlend < 1f) musicBlend = Mathf.Min(1f, musicBlend + Time.unscaledDeltaTime / Mathf.Max(0.05f, musicFade));
@@ -268,6 +270,19 @@ public class AudioManager : MonoBehaviour
         musicA.volume = level * musicBlend;
         musicB.volume = level * (1f - musicBlend);
         if (musicBlend >= 1f && musicB.isPlaying) musicB.Stop();
+
+        // Sounds that go on and on (the boomerang's whirr, the rain) hold their breath while the game stands still -
+        // the pause screen, a level-up's cards, an item's - and go on from where they were.
+        bool still = Time.timeScale == 0f;
+        if (still != loopsHeld)
+        {
+            loopsHeld = still;
+            foreach (var loop in loops)
+            {
+                if (loop.Value == null) continue;
+                if (still) loop.Value.Pause(); else loop.Value.UnPause();
+            }
+        }
 
         if (fading.Count == 0) return;
         faded.Clear();

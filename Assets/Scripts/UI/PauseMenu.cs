@@ -354,7 +354,6 @@ public class PauseMenu : MonoBehaviour
             Line("Dodge", Percent(stats != null ? stats.Dodge : 0f, false));
             if (move != null) Tag(StatIcons.Stat.MoveSpeed, move.SpeedGain);
             if (move != null) Line("Move Speed", Percent(move.SpeedGain));   // (what has been gained over the speed they began with)
-            Gap();
 
             Tag(StatIcons.Stat.Cooldown, stats != null ? 1f - stats.CooldownMultiplier : 0f);
             Line("Skill Cooldown", Percent(stats != null ? stats.CooldownMultiplier - 1f : 0f));
@@ -377,6 +376,7 @@ public class PauseMenu : MonoBehaviour
             }
 
             // Below a line of their own: what items have done to the enemies and to the pollution - not the player's own stats.
+            Gap();
             Line(PauseLook.WorldHeading, "");
             var spawner = FindObjectOfType<EnemySpawner>();
             float enemies = spawner != null ? spawner.spawnRateMultiplier : 1f, enemyDamage = spawner != null ? spawner.enemyDamageMultiplier : 1f;

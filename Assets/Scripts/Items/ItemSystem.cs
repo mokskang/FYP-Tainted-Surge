@@ -41,7 +41,7 @@ public class ItemSystem : MonoBehaviour
     public float topWeight = 0.25f;
     public float developerWeight = 0.1f;
     [Tooltip("FOR TESTING: every item card offers a developer's item the player does not have yet (while any is left). Off for the real game.")]
-    public bool alwaysOfferDeveloper = false;
+    [System.NonSerialized] public bool alwaysOfferDeveloper = false;   // (not kept with the scene or the prefab: a value left ticked there would go on offering them)
 
     private float WeightOf(Item item)
     {
@@ -70,7 +70,7 @@ public class ItemSystem : MonoBehaviour
         public float offeredMorePerHeld;
         public System.Action apply;
 
-        public const string GainColour = "#3CF2C4", LossColour = "#FF6B6B";
+        public const string GainColour = "#2EF5B4", LossColour = "#FF6B6B";
 
         /// The lines above for a card or a list: gains in cyan, then losses in red, each on a line of its own.
         public string Lines
