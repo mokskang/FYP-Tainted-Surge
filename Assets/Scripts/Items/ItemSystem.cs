@@ -84,7 +84,7 @@ public class ItemSystem : MonoBehaviour
                 return sb.ToString();
             }
         }
-        public string pollutionText => !string.IsNullOrEmpty(pollutionNote) ? pollutionNote : PollutionChange.Describe(pollution);
+        public string pollutionText => !string.IsNullOrEmpty(pollutionNote) ? Loc.T(pollutionNote) : PollutionChange.Describe(pollution);
         /// Does it change the pollution at all?
         public bool HasCost => !string.IsNullOrEmpty(pollutionNote) || (pollution != null && pollution.Length > 0);
     }

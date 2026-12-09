@@ -2004,7 +2004,7 @@ public class SkillUpgradeUI : MonoBehaviour
     /// "Waste +8  Soil -1", each type in its HUD colour.
     public static string ColoredPollution(PollutionChange[] changes)
     {
-        if (changes == null || changes.Length == 0) return "No pollution change";
+        if (changes == null || changes.Length == 0) return Loc.T("No pollution change");
         var parts = new string[changes.Length];
         for (int i = 0; i < changes.Length; i++)
         {

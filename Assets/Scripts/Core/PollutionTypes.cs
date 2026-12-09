@@ -25,13 +25,13 @@ public struct PollutionChange
     /// Card / Codex text, e.g. "Air +5 / Waste +5".
     public static string Describe(PollutionChange[] changes)
     {
-        if (changes == null || changes.Length == 0) return "No pollution change";
+        if (changes == null || changes.Length == 0) return Loc.T("No pollution change");
 
         var sb = new StringBuilder();
         for (int i = 0; i < changes.Length; i++)
         {
             if (i > 0) sb.Append(" / ");
-            sb.Append(changes[i].type.ToString());
+            sb.Append(Loc.T(changes[i].type.ToString()));   // (the type's name in the language chosen)
             sb.Append(changes[i].amount >= 0f ? " +" : " -");
             sb.Append(Mathf.Abs(changes[i].amount).ToString("0.#", CultureInfo.InvariantCulture));
         }

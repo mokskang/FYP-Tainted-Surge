@@ -406,7 +406,7 @@ public class PollutionHUD : MonoBehaviour
             }
             labels[i] = HudBuilder.CreateText("Label", row.transform, 9.5f, TextAlignmentOptions.Left, DimText);
             HudBuilder.Stretch(labels[i].rectTransform, nameAt, 0f, rowWidth - LabelWidth, 0f);
-            labels[i].text = type.ToString().ToUpper();
+            labels[i].text = Loc.T(type.ToString().ToUpper());
             labels[i].fontStyle = FontStyles.Bold;
 
             // The bar: frame, trough (darker along its top), fill.

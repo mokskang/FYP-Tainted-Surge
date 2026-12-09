@@ -306,7 +306,7 @@ public class LevelHUD : MonoBehaviour
         {
             LevelObjective failed = missions[Mathf.Min(level.FinalObjectiveIndex, missions.Length - 1)];
             resultSub.text = Loc.T(failed.Describe()) + "   (" + Loc.T(failed.ProgressText(stats)) + ")";
-            resultReason.text = string.IsNullOrEmpty(level.LossReason) ? "" : level.LossReason;
+            resultReason.text = string.IsNullOrEmpty(level.LossReason) ? "" : Loc.T(level.LossReason);
         }
 
         // (a level to survive: the time stops at what had to be survived)
@@ -546,7 +546,7 @@ public class LevelHUD : MonoBehaviour
             Color c = PollutionPalette.ColorOf(type);
             float x = 12f + i * (colW + 10f);
             TMP_Text name = Words("Name" + i, meters, 10f, TextAlignmentOptions.TopLeft, c, x, -24f, colW, 13f);
-            name.text = type.ToString().ToUpper();
+            name.text = Loc.T(type.ToString().ToUpper());
             name.fontStyle = FontStyles.Bold;
             meterValues[i] = Words("Value" + i, meters, 10f, TextAlignmentOptions.TopRight, Color.white, x, -24f, colW, 13f);
             Image back = HudBuilder.CreateImage("Bar" + i, meters, BarBg);
