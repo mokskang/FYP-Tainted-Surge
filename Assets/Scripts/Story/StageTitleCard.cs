@@ -18,7 +18,7 @@ public class StageTitleCard : MonoBehaviour
     private static readonly Dictionary<string, Card> Cards = new Dictionary<string, Card>
     {
         { "Stage1-City",   new Card { number = "STAGE 1", title = "THE CITY",          line = "Find a way out" } },
-        { "Stage2-Sewer",  new Card { number = "STAGE 2", title = "THE SEWERS",        line = "Activate the altars" } },
+        { "Stage2-Sewer",  new Card { number = "STAGE 2", title = "THE SEWERS",        line = "Awaken the altars" } },
         { "Stage3-Forest", new Card { number = "STAGE 3", title = "THE SICK FOREST",   line = "Clear the sources" } },
         { "Stage4-Source", new Card { number = "STAGE 4", title = "THE SOURCE",        line = "The land of the source" } },
     };

@@ -38,7 +38,7 @@ public static partial class Loc
         { "THE SICK FOREST", "病林" },
         { "THE SOURCE", "源头" },
         { "Find a way out", "寻找出路" },
-        { "Activate the altars", "启动祭坛" },
+        { "Awaken the altars", "启动祭坛" },
         { "Clear the sources", "清除源头" },
         { "The land of the source", "源头之地" },
         { "MISSION", "任务" },
