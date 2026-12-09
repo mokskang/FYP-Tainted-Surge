@@ -72,11 +72,11 @@ Shader "TaintedSurge/ItemTier"
                 float t = _Clock;
 
                 // The plain kind: a glow from the foot, a little at the top, and the band of light.
-                float glow = pow(saturate(1.0 - p.y), 1.6) * 0.55 + pow(saturate(p.y), 4.0) * 0.18;
+                float glow = pow(saturate(1.0 - p.y), 1.6) * 0.36 + pow(saturate(p.y), 4.0) * 0.10;
                 float band = sin((p.x + p.y * 0.7) * 5.0 - t * 1.7) * 0.5 + 0.5;
-                band = pow(band, 8.0) * 0.22;
+                band = pow(band, 8.0) * 0.10;
                 float3 plain = _Color.rgb * (1.0 + band * 1.5);
-                float plainAlpha = glow + band + 0.07;
+                float plainAlpha = glow + band + 0.04;
 
                 // Every colour: bands of it sliding across, rippling, with glints.
                 float hue = p.x * 0.55 + p.y * 0.85 - t * 0.22 + 0.07 * sin(p.y * 9.0 + t * 2.1) + 0.05 * sin(p.x * 7.0 - t * 1.3);

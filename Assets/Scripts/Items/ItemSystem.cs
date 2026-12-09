@@ -33,13 +33,15 @@ public class ItemSystem : MonoBehaviour
 
     public static string NameOf(Tier tier)
     {
-        return tier == Tier.Developer ? "DEVELOPER" : tier.ToString().ToUpper();
+        return tier == Tier.Developer ? "UNIQUE" : tier == Tier.Top ? "EPIC" : tier.ToString().ToUpper();
     }
 
     [Tooltip("How likely each tier is to be dealt, beside a common item's 1.")]
     public float rareWeight = 0.5f;
     public float topWeight = 0.25f;
     public float developerWeight = 0.1f;
+    [Tooltip("FOR TESTING: every item card offers a developer's item the player does not have yet (while any is left). Off for the real game.")]
+    public bool alwaysOfferDeveloper = true;
 
     private float WeightOf(Item item)
     {
@@ -160,6 +162,16 @@ public class ItemSystem : MonoBehaviour
             }
             dealt.Add(left[i]);
             left.RemoveAt(i);
+        }
+
+        // (testing) a developer's item on every card, while there is one the player has not got
+        if (alwaysOfferDeveloper && dealt.Count > 0)
+        {
+            var some = new List<Item>();
+            foreach (Item each in items) if (each.tier == Tier.Developer && Dealt(each) && !dealt.Contains(each)) some.Add(each);
+            bool there = false;
+            foreach (Item each in dealt) if (each.tier == Tier.Developer) there = true;
+            if (!there && some.Count > 0) dealt[0] = some[Random.Range(0, some.Count)];
         }
 
         // An item that comes up more often the more of it is held (the Tissue): by that chance it takes one of the
