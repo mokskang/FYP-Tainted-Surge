@@ -89,12 +89,38 @@ public class ItemChest : MonoBehaviour
     }
 
     private bool counted;
+
+    // Popping out (a chest an enemy has just left): it springs up out of nothing, a little too big, and settles.
+    private const float PopSeconds = 0.5f;
+    private float pop = -1f;
+    private Vector3 restAt;
+
+    /// The chest springs out where it stands, with a burst of gold (for one an enemy leaves as it dies).
+    public void Pop()
+    {
+        pop = 0f;
+        restAt = transform.position;
+        transform.localScale = Vector3.one * 0.2f;
+        for (int i = 0; i < 18; i++)
+            Twinkles.Emit(restAt + Vector3.up * 0.5f, Random.onUnitSphere * Random.Range(1.5f, 5f) + Vector3.up * 2.5f,
+                          Random.Range(0.35f, 0.7f), Random.Range(0.5f, 0.9f), Color.Lerp(Gold, Color.white, Random.value * 0.5f));
+    }
     private void OnEnable() { if (!All.Contains(this)) All.Add(this); }
     private void OnDisable() { All.Remove(this); if (counted) Standing = Mathf.Max(0, Standing - 1); }
 
     private void Update()
     {
         age += Time.deltaTime;
+        if (pop >= 0f)
+        {
+            pop += Time.deltaTime;
+            float k = Mathf.Clamp01(pop / PopSeconds);
+            // 0.2 -> 1.18 -> 1, with a small hop off the ground on the way
+            float s = k < 0.65f ? Mathf.Lerp(0.2f, 1.18f, Mathf.SmoothStep(0f, 1f, k / 0.65f)) : Mathf.Lerp(1.18f, 1f, (k - 0.65f) / 0.35f);
+            transform.localScale = Vector3.one * s;
+            transform.position = restAt + Vector3.up * (4f * k * (1f - k) * 0.7f);
+            if (k >= 1f) { pop = -1f; transform.localScale = Vector3.one; transform.position = restAt; }
+        }
         if (beamLook != null)
         {
             Color c = Gold * (0.35f + 0.12f * Mathf.Sin(age * 3f));
@@ -117,7 +143,7 @@ public class ItemChest : MonoBehaviour
         }
         Vector3 d = player.position - transform.position;
         d.y = 0f;
-        if (d.magnitude > openRadius) return;
+        if (d.magnitude > openRadius || pop >= 0f) return;   // (not opened while it is still popping out)
 
         // Opened.
         for (int i = 0; i < 30; i++)

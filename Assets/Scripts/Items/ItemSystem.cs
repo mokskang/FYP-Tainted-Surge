@@ -714,7 +714,7 @@ public class ItemSystem : MonoBehaviour
         if (Player() != null) at = WalkableGround.Nearest(at, Player().transform.position);
         if (!carriersLeaveChests) { DropAt(at, true); return; }
         if (Player() != null) at.y = PlayerMove.FeetY(Player().transform);   // on the floor, even under one that flew
-        ItemChest.Create(at, chestPrefab, chestOpenRadius, false);
+        ItemChest.Create(at, chestPrefab, chestOpenRadius, false).Pop();
     }
 
     /// Levels without one of their own still get items (a plain golden box,
