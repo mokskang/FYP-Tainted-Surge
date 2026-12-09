@@ -267,7 +267,7 @@ public class ItemSystem : MonoBehaviour
         Instance = this;
         items = new Item[]
         {
-            new Item { name = "Vacuum Cleaner", description = "All damage +3%.", pollution = new[] { P(PollutionType.Air, 4) },
+            new Item { name = "Vacuum Cleaner", description = "All damage +3%.", pollution = new[] { P(PollutionType.Air, 2) },
                        apply = () => { var st = Stats(); if (st != null) st.damageBonus += 0.03f; } },
             new Item { name = "Fuel Bottle", description = "Every 5 s, throws a fuel bottle at an enemy: the spot burns for 3 s, 20 damage a second. Each one more: 20% more often.",
                        pollution = new[] { P(PollutionType.Air, 2), P(PollutionType.Waste, 1) },
@@ -282,11 +282,11 @@ public class ItemSystem : MonoBehaviour
                        apply = () => { if (PollutionManager.Instance != null) PollutionManager.Instance.riseRateMultiplier *= 0.97f; } },
             new Item { name = "Antibiotics", description = "Damage taken -3%.", pollution = new PollutionChange[0],
                        apply = () => { var h = Health(); if (h != null) h.ApplyDamageReduction(0.03f); } },
-            new Item { name = "Adrenaline", description = "Invincibility after a hit lasts 1 s longer. Max HP -10.", pollution = new PollutionChange[0],
-                       apply = () => { var h = Health(); if (h != null) { h.invincibleDuration += 1f; h.ApplyMaxHpBonus(-10f); } } },
+            new Item { name = "Adrenaline", description = "Invincibility after a hit lasts 0.5 s longer. Max HP -7.", pollution = new PollutionChange[0],
+                       apply = () => { var h = Health(); if (h != null) { h.invincibleDuration += 0.5f; h.ApplyMaxHpBonus(-7f); } } },
             new Item { name = "Energy Drink", description = "Heal 0.2% of max HP every second.", pollution = new[] { P(PollutionType.Waste, 1) },
                        apply = () => { var h = Health(); if (h != null) h.regenPercentPerSecond += 0.002f; } },
-            new Item { name = "Sample Tube", description = "7% fewer enemies.", pollution = new[] { P(PollutionType.Air, 3), P(PollutionType.Water, 3), P(PollutionType.Waste, 3), P(PollutionType.Soil, 3) },
+            new Item { name = "Sample Tube", description = "7% fewer enemies.", pollution = new[] { P(PollutionType.Air, 2), P(PollutionType.Water, 2), P(PollutionType.Waste, 2), P(PollutionType.Soil, 2) },
                        apply = () => { var sp = FindObjectOfType<EnemySpawner>(); if (sp != null) sp.spawnRateMultiplier *= 0.93f; } },
             new Item { name = "Glue Trap", description = "Enemies move 5% slower.", pollution = new[] { P(PollutionType.Soil, 2) },
                        apply = () => { var st = Stats(); if (st != null) st.enemySlow += 0.05f; } },
@@ -328,8 +328,8 @@ public class ItemSystem : MonoBehaviour
                        offeredMorePerHeld = 0.05f,
                        // n of them are each worth 4% + 1% for each of the others: n x (n + 3)% together, so the n-th adds (2n + 2)%.
                        apply = () => { var st = Stats(); if (st != null) st.damageBonus += 0.01f * (2 * Mathf.Max(1, CountOf("Tissue")) + 2); } },
-            new Item { name = "Expired Perfume", description = "5% fewer enemies. Damage taken +5%.", pollution = new[] { P(PollutionType.Water, 2) },
-                       apply = () => { var sp = FindObjectOfType<EnemySpawner>(); if (sp != null) sp.spawnRateMultiplier *= 0.95f; var h = Health(); if (h != null) h.ApplyDamageReduction(-0.05f); } },
+            new Item { name = "Expired Perfume", description = "5% fewer enemies. Damage taken +2%.", pollution = new[] { P(PollutionType.Water, 2) },
+                       apply = () => { var sp = FindObjectOfType<EnemySpawner>(); if (sp != null) sp.spawnRateMultiplier *= 0.95f; var h = Health(); if (h != null) h.ApplyDamageReduction(-0.02f); } },
             new Item { name = "Wine Glass", description = "Experience gained +15%. Damage taken +3%.", pollution = new PollutionChange[0],
                        apply = () => { var xp = Player() != null ? Player().GetComponent<PlayerXP>() : null; if (xp != null) xp.xpGainMultiplier += 0.15f; var h = Health(); if (h != null) h.ApplyDamageReduction(-0.03f); } },
             new Item { name = "Spring", description = "Move speed +20%. Every 30 s it loses 2%, down to +8%.", pollution = new[] { P(PollutionType.Waste, 1) },
@@ -458,7 +458,7 @@ public class ItemSystem : MonoBehaviour
         Say("Fuel Bottle", new[] { "Every 5 s a fuel bottle is thrown", "It burns 3 s for 20 damage a second", "Each one more: 20% more often" }, new string[0]);
         Say("Face Mask", new[] { "Pollution rises 3% slower" }, new string[0]);
         Say("Antibiotics", new[] { "Damage taken -3%" }, new string[0]);
-        Say("Adrenaline", new[] { "Invincibility after a hit +1 s" }, new[] { "Max HP -10" });
+        Say("Adrenaline", new[] { "Invincibility after a hit +0.5 s" }, new[] { "Max HP -7" });
         Say("Energy Drink", new[] { "Heal 0.2% of max HP a second" }, new string[0]);
         Say("Sample Tube", new[] { "Enemies -7%" }, new string[0]);
         Say("Glue Trap", new[] { "Enemies move 5% slower" }, new string[0]);
@@ -476,7 +476,7 @@ public class ItemSystem : MonoBehaviour
         Say("Banana Peel", new[] { "Dodge chance +3%" }, new string[0]);
         Say("Mok's Rotten Egg", new[] { "Experience +50%" }, new[] { "Enemies +10%", "Enemy damage +10%" });
         Say("Tissue", new[] { "All damage +4%", "+1% per other Tissue held", "Offered 5% more often per Tissue" }, new string[0]);
-        Say("Expired Perfume", new[] { "Enemies -5%" }, new[] { "Damage taken +5%" });
+        Say("Expired Perfume", new[] { "Enemies -5%" }, new[] { "Damage taken +2%" });
         Say("Wine Glass", new[] { "Experience +15%" }, new[] { "Damage taken +3%" });
         Say("Spring", new[] { "Move speed +20%" }, new[] { "Loses 2% every 30 s, down to +8%" });
         Say("Small Hammer", new[] { "Critical damage +5%" }, new string[0]);
@@ -489,7 +489,7 @@ public class ItemSystem : MonoBehaviour
         Say("Cushion", new[] { "Heal 0.1% of max HP a second", "Skill cooldowns -3%" }, new string[0]);
         Say("Wallet", new[] { "Gem pickup range +30%" }, new string[0]);
         Say("Cockroach", new[] { "Gem pickup range +50%", "Gems +20%" }, new string[0]);
-        Say("Mosquito", new[] { "Dodge chance +3%", "+1% per 1% move speed gained" }, new string[0]);
+        Say("Mosquito", new[] { "Dodge chance +5%", "+1% per 2% move speed gained" }, new string[0]);
         Say("Stray Hair", new[] { "Hits slow enemies 5% for 2 s" }, new string[0]);
         Say("Wig", new[] { "Hits slow enemies 8% for 3 s" }, new[] { "Every hit deals -1 damage" });
         Say("Eco Bag", new[] { "Max HP +3" }, new string[0]);
