@@ -4220,6 +4220,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   skillCardsUntilLevel: 30
   ownedSkillWeight: 3
+  ownedCardsAtMost: 1
+  skillRerolls: 1
+  offerFusions: 0
   testSkills: 0
   testBranchSkill: 
   testPollution: 0
@@ -7509,6 +7512,9 @@ MonoBehaviour:
   regenPerSecond: 0
   damageReduction: 0
   maxDamageReduction: 0.6
+  storedHp: 0
+  storedHpPerGem: 0
+  storedHpCap: 0.2
   regenPercentPerSecond: 0
   lowHpRegenPercent: 0
   lowHpThreshold: 0.2
