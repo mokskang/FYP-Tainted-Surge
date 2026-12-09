@@ -110,7 +110,14 @@ public class SkillUpgradeUI : MonoBehaviour
     public int skillCardsUntilLevel = 30;
 
     [Tooltip("A skill the player already has is this many times as likely to be dealt as one they don't have. 1 = all alike.")]
-    public float ownedSkillWeight = 2f;
+    public float ownedSkillWeight = 3f;
+    [Tooltip("At most this many of the cards dealt at a level-up are skills the player already has (while there are others to deal).")]
+    public int ownedCardsAtMost = 1;
+    [Tooltip("How many times, at each level-up, the player may have the skill cards dealt again (R).")]
+    public int skillRerolls = 1;
+    private int rerollsLeft;
+    private bool rerollOpen, rerolling;
+    private TMPro.TMP_Text rerollHint;
 
     private static PollutionChange Air(float amount)   { return new PollutionChange(PollutionType.Air, amount); }
     private static PollutionChange Water(float amount) { return new PollutionChange(PollutionType.Water, amount); }
@@ -1473,6 +1480,12 @@ public class SkillUpgradeUI : MonoBehaviour
 
     private void ShowPanel()
     {
+        // (each level-up has its own swaps; the cards can be swapped only while they are the ordinary skill cards)
+        if (!rerolling) rerollsLeft = Mathf.Max(0, skillRerolls);
+        rerolling = false;
+        rerollOpen = false;
+        ShowRerollHint();
+
         // A fusion comes first, by itself (unless it was just turned down for this level-up).
         List<Fusion> ready = fusionDeclined ? null : FusionsReady();
         fusionDeclined = false;
@@ -1509,19 +1522,29 @@ public class SkillUpgradeUI : MonoBehaviour
         if (panel != null) panel.SetActive(true);
 
         var picks = new List<SkillOption>();
+        int ownedDealt = 0;
 
         while (picks.Count < cardButtons.Length && pool.Count > 0)
         {
-            // A skill the player already has comes up more often.
+            // A skill the player already has comes up more often - but only so many of the cards may be such skills
+            // (or a player with several would see nothing else), while there are others left to deal.
+            bool ownedFull = ownedDealt >= Mathf.Max(0, ownedCardsAtMost);
+            bool others = false;
+            if (ownedFull) foreach (var s in pool) if (DealWeight(s) <= 1f) { others = true; break; }
+            bool skipOwned = ownedFull && others;
             float total = 0f;
-            foreach (var s in pool) total += DealWeight(s);
+            foreach (var s in pool) if (!(skipOwned && DealWeight(s) > 1f)) total += DealWeight(s);
             float roll = Random.value * total;
-            int idx = pool.Count - 1;
+            int idx = -1;
             for (int k = 0; k < pool.Count; k++)
             {
+                if (skipOwned && DealWeight(pool[k]) > 1f) continue;
+                idx = k;
                 roll -= DealWeight(pool[k]);
-                if (roll < 0f) { idx = k; break; }
+                if (roll < 0f) break;
             }
+            if (idx < 0) idx = pool.Count - 1;
+            if (DealWeight(pool[idx]) > 1f) ownedDealt++;
             picks.Add(pool[idx]);
             pool.RemoveAt(idx);
         }
@@ -1548,7 +1571,25 @@ public class SkillUpgradeUI : MonoBehaviour
 
         ShowTestBranch();
 
+        rerollOpen = true;
+        ShowRerollHint();
+
         if (levelUpReveal) RevealCards(picks.Count);
+    }
+
+    /// "R - other cards", under the skill cards while they can be dealt again.
+    private void ShowRerollHint()
+    {
+        bool show = rerollOpen && rerollsLeft > 0;
+        if (rerollHint == null)
+        {
+            if (!show || panel == null) return;
+            rerollHint = HudBuilder.CreateText("RerollHint", panel.transform, 12f, TMPro.TextAlignmentOptions.Center, new Color(1f, 0.9f, 0.4f));
+            HudBuilder.Pin(rerollHint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 26f), new Vector2(520f, 18f));
+            rerollHint.characterSpacing = 6f;
+        }
+        rerollHint.gameObject.SetActive(show);
+        if (show) rerollHint.text = "R  -  DEAL OTHER CARDS (" + rerollsLeft + " LEFT)";
     }
 
     /// The cards arrive as streaks of light flown out of the player (LevelUpReveal).
@@ -2003,6 +2044,15 @@ public class SkillUpgradeUI : MonoBehaviour
         if (testSkills) ApplyTestPicks();   // something ticked while playing
 #endif
         if (panel != null && !panel.activeSelf) return;
+        // The skill cards dealt again, once a level-up.
+        if (rerollOpen && rerollsLeft > 0 && Input.GetKeyDown(KeyCode.R))
+        {
+            rerollsLeft--;
+            rerolling = true;
+            AudioManager.Click();
+            ShowPanel();
+            return;
+        }
         float grow = 1f + ballPulseSize * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * ballPulseSpeed));
         foreach (var ball in pulsingBalls.Values)
             if (ball != null) ball.transform.localScale = Vector3.one * (grow * (ballRest.TryGetValue(ball, out float size) ? size : 1f));
@@ -2243,6 +2293,8 @@ public class SkillUpgradeUI : MonoBehaviour
 
     private void PickSkill(SkillOption skill)
     {
+        rerollOpen = false;
+        ShowRerollHint();
         AudioManager.Play("SkillPick");
         // A pair shares its level; only the picked half's effects apply,
         // including the max bonus when this pick reaches MaxLevel.

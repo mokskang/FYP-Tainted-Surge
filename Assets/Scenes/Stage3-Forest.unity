@@ -4219,7 +4219,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   skillCardsUntilLevel: 30
-  ownedSkillWeight: 2
+  ownedSkillWeight: 3
   testSkills: 0
   testBranchSkill: 
   testPollution: 0

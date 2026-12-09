@@ -41,7 +41,7 @@ public class ItemSystem : MonoBehaviour
     public float topWeight = 0.25f;
     public float developerWeight = 0.1f;
     [Tooltip("FOR TESTING: every item card offers a developer's item the player does not have yet (while any is left). Off for the real game.")]
-    public bool alwaysOfferDeveloper = true;
+    public bool alwaysOfferDeveloper = false;
 
     private float WeightOf(Item item)
     {
