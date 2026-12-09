@@ -40993,27 +40993,27 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 49af7668dea858849be3e9c5d3fbcc69,
         type: 3}
       propertyPath: m_LocalScale.x
-      value: 45
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 49af7668dea858849be3e9c5d3fbcc69,
         type: 3}
       propertyPath: m_LocalScale.y
-      value: 45
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 49af7668dea858849be3e9c5d3fbcc69,
         type: 3}
       propertyPath: m_LocalScale.z
-      value: 15
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 49af7668dea858849be3e9c5d3fbcc69,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 86.534
+      value: 86.45
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 49af7668dea858849be3e9c5d3fbcc69,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 13.73
+      value: 14.08
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 49af7668dea858849be3e9c5d3fbcc69,
         type: 3}
