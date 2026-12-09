@@ -83,10 +83,10 @@ Shader "TaintedSurge/ItemTier"
                 float3 every = lerp(float3(1, 1, 1), Hue(frac(hue)), 0.8);
                 float2 cell = floor(p * float2(14.0, 18.0));
                 float glint = TierHash(cell);
-                glint = step(0.9, glint) * pow(saturate(sin(t * 3.0 + glint * 40.0)), 6.0);
+                glint = step(0.9, glint) * pow(saturate(sin(t * 1.2 + glint * 40.0)), 6.0);     // (few, slow and faint: the words over it must stay easy to read)
                 float sweep = pow(saturate(sin((p.x - p.y * 0.5) * 3.0 - t * 1.1) * 0.5 + 0.5), 10.0);
-                every += glint * 0.9 + sweep * 0.45;
-                float everyAlpha = 0.42 + 0.14 * sin(p.y * 6.0 - t * 1.6) + glint * 0.4 + sweep * 0.2;
+                every += glint * 0.12 + sweep * 0.2;
+                float everyAlpha = 0.30 + 0.08 * sin(p.y * 6.0 - t * 1.6) + glint * 0.04 + sweep * 0.08;
 
                 float3 rgb = lerp(plain, every, saturate(_Rainbow));
                 float a = lerp(plainAlpha, everyAlpha, saturate(_Rainbow));

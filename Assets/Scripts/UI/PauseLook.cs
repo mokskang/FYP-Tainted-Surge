@@ -297,6 +297,8 @@ public class PauseLook : MonoBehaviour
         Color rank = ItemSystem.ColourOf(item.tier, 1.3f);   // (the developer's: one of its colours)
         Color ring = new Color(rank.r, rank.g, rank.b, 0.6f);
         tile.edge.color = ring;
+        // The developer's: its ring turns through every colour, as its card does.
+        tile.hover.rainbow = item.tier == ItemSystem.Tier.Developer ? tile.edge : null;
         foreach (Image pip in tile.pips) pip.color = Color.clear;
         int have = items.Count(item);
         tile.halves.text = have > 1 ? "x" + have : "";
@@ -344,6 +346,7 @@ public class PauseLook : MonoBehaviour
             tile.edge.color = ring;
             Idle();
         };
+        tile.hover.rainbow = null;
         tile.hover.click = null;
     }
 
@@ -397,6 +400,7 @@ public class PauseLook : MonoBehaviour
             tile.edge.color = normal;
             Idle();
         };
+        tile.hover.rainbow = null;
         tile.hover.click = null;
         if (pair)
             tile.hover.click = () =>
@@ -464,6 +468,8 @@ public class PauseTile : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     }
 
     public RectTransform grows;
+    /// A ring to turn through every colour (a developer's item), or none.
+    public Image rainbow;
     private bool over;
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -486,6 +492,12 @@ public class PauseTile : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
 
     private void Update()
     {
+        if (rainbow != null)
+        {
+            Color c = ItemSystem.ColourOf(ItemSystem.Tier.Developer, Time.unscaledTime);
+            c.a = over ? 1f : 0.75f;
+            rainbow.color = c;
+        }
         if (grows == null) return;
         float want = over ? 1.1f : 1f;
         grows.localScale = Vector3.one * Mathf.MoveTowards(grows.localScale.x, want, Time.unscaledDeltaTime * 1.2f);

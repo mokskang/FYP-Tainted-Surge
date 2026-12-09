@@ -134,11 +134,17 @@ public class ItemSystem : MonoBehaviour
         return true;
     }
 
+    /// May a card offer it? Not the hidden ones; and a developer's item only until the player has it - there is one of each.
+    private bool Dealt(Item item)
+    {
+        return !item.hidden && !(item.tier == Tier.Developer && Count(item) > 0);
+    }
+
     /// 'count' different items, at random (fewer if there are fewer): what an item card offers.
     public Item[] Deal(int count)
     {
         var left = new List<Item>();
-        foreach (Item each in items) if (!each.hidden) left.Add(each);
+        foreach (Item each in items) if (Dealt(each)) left.Add(each);
         var dealt = new List<Item>();
         while (dealt.Count < count && left.Count > 0)
         {
@@ -733,7 +739,7 @@ public class ItemSystem : MonoBehaviour
     public Item AnotherUnowned(Item not)
     {
         var left = new List<Item>();
-        foreach (var i in items) if (i != not && !i.hidden) left.Add(i);
+        foreach (var i in items) if (i != not && Dealt(i)) left.Add(i);
         return left.Count > 0 ? left[Random.Range(0, left.Count)] : null;
     }
 
