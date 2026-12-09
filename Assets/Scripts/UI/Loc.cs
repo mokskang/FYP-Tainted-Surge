@@ -225,7 +225,7 @@ public static partial class Loc
         { "YOU HAVE", "已有" },
         { "CHOOSE ONE", "选择一个" },
         { "ITEM", "道具" },
-        { "CLICK A CARD OR PRESS 1 - ", "点击卡片或按 1 - " },
+        { "CLICK A CARD", "点击卡片选择" },
         { "R TO SWAP ALL", "按 R 全部刷新" },
         { "LEFT", "次" },
         { "JONATHAN'S POCKET  -  YOU FOUND", "Jonathan的口袋  -  你找到了" },

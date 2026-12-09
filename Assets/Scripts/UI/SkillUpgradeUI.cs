@@ -2070,6 +2070,10 @@ public class SkillUpgradeUI : MonoBehaviour
         if (cardMarks != null)
             for (int i = 0; i < cardMarks.Length && i < descTexts.Length; i++)
                 if (cardMarks[i] != null && descTexts[i] != null && descTexts[i].gameObject.activeInHierarchy) StatIcons.Place(descTexts[i], cardMarks[i]);
+        // A card is taken by a click only. (A button clicked once stays the 'selected' one, and Unity then presses
+        // it again for Space or Enter - the altar's key - so nothing is left selected while the cards are up.)
+        var events = UnityEngine.EventSystems.EventSystem.current;
+        if (events != null && events.currentSelectedGameObject != null) events.SetSelectedGameObject(null);
         // The skill cards dealt again, once a level-up.
         if (rerollOpen && rerollsLeft > 0 && Input.GetKeyDown(KeyCode.R))
         {

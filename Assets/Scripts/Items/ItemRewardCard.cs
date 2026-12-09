@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// An item for the player to choose: the game stands still on three cards - three different items, each with its
-/// picture, its name, what it does and what it costs - until one is clicked (or 1 / 2 / 3 pressed). Once on each
+/// picture, its name, what it does and what it costs - until one is clicked. Once on each
 /// showing, R deals three others instead.
 /// It waits its turn: never over a level-up's skill cards, the pause screen, a title card or another of these.
 /// (The item is given here, when its card is chosen - not by whoever asks for the cards.)
@@ -96,7 +96,7 @@ public class ItemRewardCard : MonoBehaviour
                 cards.Add(Build(holder.transform, dealt[i], items, -span * 0.5f + CardWidth * 0.5f + i * (CardWidth + CardGap)));
             // (this card's own swaps first, then the ones kept from Playing Cards)
             bool canSwap = swapsLeft > 0 || items.extraSwaps > 0;
-            hint.text = Loc.T("CLICK A CARD OR PRESS 1 - ") + dealt.Length
+            hint.text = Loc.T("CLICK A CARD")
                       + (canSwap ? "     " + Loc.T("R TO SWAP ALL") + " (" + (swapsLeft + items.extraSwaps) + " " + Loc.T("LEFT") + ")" : "");
 
             // In, then wait for a choice (or a swap).
@@ -115,9 +115,7 @@ public class ItemRewardCard : MonoBehaviour
                 if (up > 0.45f)
                 {
                     int pick = -1;
-                    if (Input.GetMouseButtonDown(0) && over >= 0) pick = over;
-                    for (int i = 0; i < cards.Count; i++)
-                        if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i)) pick = i;
+                    if (Input.GetMouseButtonDown(0) && over >= 0) pick = over;   // (by a click only: no key picks a card)
                     if (pick >= 0) { chosen = cards[pick].item; AudioManager.Click(); }
                     else if (canSwap && Input.GetKeyDown(KeyCode.R))
                     {
