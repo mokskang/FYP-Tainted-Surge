@@ -31,7 +31,7 @@ public class GuideTour : MonoBehaviour
         var tour = canvas.gameObject.AddComponent<GuideTour>();
         tour.guide = guide;
         tour.unit = Screen.width / HudBuilder.ReferenceResolution.x;   // one canvas unit, in pixels
-        Color colour = guide.glow;
+        Color colour = Color.white;   // (as the ball is: white, though the light it casts is blue)
         for (int i = Ghosts - 1; i >= 0; i--)
         {
             float k = 1f - i / (float)Ghosts;
