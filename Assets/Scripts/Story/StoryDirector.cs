@@ -146,8 +146,43 @@ public class StoryDirector : MonoBehaviour
             else Debug.LogWarning("Test Jim Defeated: no hand in the void to beat.");
         }
         else if (skipToVoid) Say("void");
-        else if (!skipIntro) ui.Say(story.intro);
+        else if (!skipIntro)
+        {
+            ui.Say(story.intro);
+            if (scene == "Stage1-City" && guide != null) StartCoroutine(Tour());
+        }
         started = true;
+    }
+
+    /// The first level: as the guide says its first lines it flies to what each is about - round its own words
+    /// (so the light beside the player is known for the one talking), the mission list, the pollution meters -
+    /// and, the first time the skill cards come up, round them.
+    private IEnumerator Tour()
+    {
+        string[] intro = story.intro;
+        for (int i = 0; i < intro.Length && i < 3; i++)
+        {
+            for (float t = 0f; t < 40f && ui.Line != intro[i]; t += Time.unscaledDeltaTime) yield return null;
+            if (ui.Line != intro[i] || guide == null) yield break;
+            yield return new WaitForSecondsRealtime(0.35f);
+
+            RectTransform about = null;
+            if (i == 0) about = ui.Bar;
+            else if (i == 1) { var hud = FindObjectOfType<LevelHUD>(); about = hud != null ? hud.Tracker : null; }
+            else { GameObject meters = GameObject.Find("PollutionPanel"); about = meters != null ? meters.transform as RectTransform : null; }
+            if (about != null) yield return GuideTour.Around(guide, i == 0 ? 1.25f : 1.5f, about);
+        }
+
+        var skills = FindObjectOfType<SkillUpgradeUI>(true);
+        if (skills == null || skills.panel == null) yield break;
+        while (skills != null && !skills.panel.activeInHierarchy) yield return null;
+        if (skills == null || guide == null) yield break;
+        yield return new WaitForSecondsRealtime(0.7f);   // (the cards have come in)
+        if (!skills.panel.activeInHierarchy || guide == null) yield break;
+        var cards = new System.Collections.Generic.List<RectTransform>();
+        foreach (UnityEngine.UI.Button card in skills.cardButtons)
+            if (card != null) cards.Add(card.transform as RectTransform);
+        yield return GuideTour.Around(guide, 2f, cards.ToArray());
     }
 
     private void Say(string key)

@@ -13,7 +13,7 @@ using UnityEngine;
 public class TalentFollowers : MonoBehaviour
 {
     [Tooltip("How far behind the player the first one is, and how far each is behind the one before, in metres.")]
-    public float firstGap = 2.2f, gap = 1.7f;
+    public float firstGap = 3f, gap = 2.5f;
     [Tooltip("Hops a second at hop speed 1.")]
     public float hopsPerSecond = 2.2f;
     [Tooltip("How quickly they close on their place in the line.")]

@@ -11,8 +11,7 @@ public static class SettingsPanel
 {
     public const string ControlsText =
         "W A S D - move     |     Q / E - turn the view\n" +
-        "Mouse - aim     |     Stand near an altar to activate it\n" +
-        "ESC - pause";
+        "Mouse - aim     |     ESC - pause";
 
     /// Opens the page on 'canvas'; onClose runs when Back is pressed.
     public static GameObject Open(Transform canvas, System.Action onClose = null, MenuBuilder.Style style = null)

@@ -161,7 +161,7 @@ public static partial class Loc
         { "MAX", "满级" },
         { "No pollution change", "无污染变化" },
         { "Not now  -  choose a skill", "暂不融合  -  选择技能" },
-        { "R  -  DEAL OTHER CARDS", "R  -  重新发牌" },
+        { "R  -  REFRESH", "R  -  刷新" },
         { "FUSION READY: ", "可融合：" },
         { "FUSION: ", "融合：" },
         { "you have ", "已有 " },

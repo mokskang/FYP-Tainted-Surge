@@ -72,6 +72,8 @@ public class LevelHUD : MonoBehaviour
 
     private MissionRow[] rows;
     private RectTransform trackerPanel;
+    /// The mission list's panel (the guide points it out in the first level).
+    public RectTransform Tracker { get { return trackerPanel; } }
     private int panelRows = -1;
     private float[] rowBottom;   // how far below the first row's top each row ends
 

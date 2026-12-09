@@ -12,7 +12,10 @@ public class GuideSpirit : MonoBehaviour
     public float follow = 4f;
     public float bobHeight = 0.25f;
     public float bobSpeed = 2.2f;
-    public float size = 0.45f;
+    public float size = 0.65f;
+    // The size the story's scenes were made for: where it swells there (taking the altars' power, bursting), it
+    // grows from this, so it ends as big as it always did however big it is made beside the player.
+    private const float StorySize = 0.45f;
     public Color glow = new Color(0.55f, 0.95f, 1f);
 
     private Transform player;
@@ -66,7 +69,7 @@ public class GuideSpirit : MonoBehaviour
         main.duration = 1f;
         main.startLifetime = new ParticleSystem.MinMaxCurve(0.7f, 1.4f);
         main.startSpeed = new ParticleSystem.MinMaxCurve(0f, 0.4f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.14f, 0.38f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.18f, 0.48f);
         main.startColor = new ParticleSystem.MinMaxGradient(glow, Color.white);
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.gravityModifier = -0.03f;
@@ -98,6 +101,7 @@ public class GuideSpirit : MonoBehaviour
         psRend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
         ps.Play();
+        sparkles = ps;
 
         // A ribbon of light behind it as it moves, thinning to nothing.
         tail = sphere.AddComponent<TrailRenderer>();
@@ -112,6 +116,7 @@ public class GuideSpirit : MonoBehaviour
     }
 
     private TrailRenderer tail;
+    private ParticleSystem sparkles;
 
     private void TailColour(Color color)
     {
@@ -142,7 +147,7 @@ public class GuideSpirit : MonoBehaviour
         if (ball != null)
         {
             ball.localPosition = Vector3.up * (Mathf.Sin(Time.unscaledTime * bobSpeed) * bobHeight);
-            ball.localScale = Vector3.one * size * swell;
+            ball.localScale = Vector3.one * Across();
         }
     }
 
@@ -154,11 +159,25 @@ public class GuideSpirit : MonoBehaviour
         freeSpeed = speed;
     }
 
+    /// How wide the ball is now.
+    private float Across()
+    {
+        return Mathf.Max(size * Mathf.Min(swell, 1f), StorySize * swell);
+    }
+
+    /// Out of sight (its light stays) while its likeness flies over the screen (GuideTour), and back.
+    public void Show(bool on)
+    {
+        if (ball != null) { var rend = ball.GetComponent<Renderer>(); if (rend != null) rend.enabled = on; }
+        if (tail != null) { tail.emitting = on; if (on) tail.Clear(); }
+        if (sparkles != null) { var emission = sparkles.emission; emission.enabled = on; }
+    }
+
     /// Grows (1 = its usual size) and shines brighter with it.
     public void Swell(float scale)
     {
         swell = scale;
-        if (tail != null) tail.widthMultiplier = size * 0.85f * scale;
+        if (tail != null) tail.widthMultiplier = Across() * 0.85f;
         if (lamp != null)
         {
             lamp.intensity = 2.5f * scale;

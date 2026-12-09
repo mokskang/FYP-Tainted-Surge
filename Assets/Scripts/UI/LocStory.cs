@@ -140,7 +140,7 @@ public static partial class Loc
         { "On", "开" },
         { "Off", "关" },
         { "CONTROLS", "操作" },
-        { "W A S D - move     |     Q / E - turn the view\nMouse - aim     |     Stand near an altar to activate it\nESC - pause", "W A S D - 移动     |     Q / E - 旋转视角\n鼠标 - 瞄准     |     站在祭坛旁即可激活\nESC - 暂停" },
+        { "W A S D - move     |     Q / E - turn the view\nMouse - aim     |     ESC - pause", "W A S D - 移动     |     Q / E - 旋转视角\n鼠标 - 瞄准     |     ESC - 暂停" },
         { "Quit the game?", "要退出游戏吗？" },
         { "Quit", "退出" },
         { "Cancel", "取消" },

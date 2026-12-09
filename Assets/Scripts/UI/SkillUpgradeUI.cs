@@ -1589,11 +1589,11 @@ public class SkillUpgradeUI : MonoBehaviour
         {
             if (!show || panel == null) return;
             rerollHint = HudBuilder.CreateText("RerollHint", panel.transform, 12f, TMPro.TextAlignmentOptions.Center, new Color(1f, 0.9f, 0.4f));
-            HudBuilder.Pin(rerollHint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 26f), new Vector2(520f, 18f));
+            HudBuilder.Pin(rerollHint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(520f, 18f));
             rerollHint.characterSpacing = 6f;
         }
         rerollHint.gameObject.SetActive(show);
-        if (show) rerollHint.text = Loc.T("R  -  DEAL OTHER CARDS") + " (" + rerollsLeft + " " + Loc.T("LEFT") + ")";
+        if (show) rerollHint.text = Loc.T("R  -  REFRESH") + " (" + rerollsLeft + " " + Loc.T("LEFT") + ")";
     }
 
     /// The cards arrive as streaks of light flown out of the player (LevelUpReveal).

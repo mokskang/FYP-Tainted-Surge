@@ -48,6 +48,11 @@ public class StoryUI : MonoBehaviour
     public bool WaitForKey { get; set; }
 
     /// A subtitle is on screen or waiting.
+    /// The line on the bar now, or the last one that was, as written in StoryScript (English, with its speaker).
+    public string Line { get; private set; }
+    /// The bar the lines are shown on.
+    public RectTransform Bar { get { return barGroup != null ? (RectTransform)barGroup.transform : null; } }
+
     public bool Talking { get { return showing || queue.Count > 0; } }
 
     private void Awake()
@@ -136,7 +141,9 @@ public class StoryUI : MonoBehaviour
 
         if (!showing && queue.Count > 0)
         {
-            string line = Loc.T(queue.Dequeue());
+            string raw = queue.Dequeue();
+            Line = raw;
+            string line = Loc.T(raw);
             string speaker = "";
             int cut = line.IndexOf(": ");
             if (cut > 0 && cut <= 12)
