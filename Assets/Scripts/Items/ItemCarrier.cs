@@ -28,7 +28,7 @@ public class ItemCarrier : MonoBehaviour
 
     private void Start()
     {
-        headHeight = (chase != null ? chase.bodyRadius * 2f : 1.6f) + 1.3f;
+        headHeight = (chase != null ? chase.bodyRadius * 2f : 1.6f) + 2.2f;   // (well clear of the head: some of them hop)
 
         // The mark: a golden exclamation mark (the prefab Resources/ItemMark - a cube over a ball, lit by nothing
         // but itself), turning over the head. Its own object (not a child): it keeps its size and stands
