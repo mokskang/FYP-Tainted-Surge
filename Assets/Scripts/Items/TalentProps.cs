@@ -8,6 +8,7 @@ using UnityEngine;
 /// measure, with the player facing forward). When the talents are put on (Talents.Apply) the objects of the
 /// chosen ones are made and hung on the body of the character played - or on the part named in 'attach'
 /// (the gun's pivot, so the anvil turns with the aim) - and from then on they move and turn with it.
+/// The entries marked 'follows' are not worn at all: they come along behind the player (TalentFollowers).
 /// An entry with attach "Boomerang" is not worn: one is put on every sapling GAGA throws (PlayerBoomerang).
 public class TalentProps : MonoBehaviour
 {
@@ -28,6 +29,16 @@ public class TalentProps : MonoBehaviour
         public Vector3 position;
         public Quaternion rotation = Quaternion.identity;
         public Vector3 scale = Vector3.one;
+
+        [Header("Following")]
+        [Tooltip("Not worn: it comes along behind the player, hopping (TalentFollowers). Position is then only its height off the ground, and attach is not used.")]
+        public bool follows;
+        [Tooltip("It does not hop: it hangs in the air and drifts up and down.")]
+        public bool floats;
+        [Tooltip("How high each hop goes, in metres.")]
+        public float hopHeight = 0.45f;
+        [Tooltip("How fast it hops (1 = as the others).")]
+        public float hopSpeed = 1f;
     }
 
     public Prop[] props;
@@ -74,14 +85,19 @@ public class TalentProps : MonoBehaviour
         int character = who != null ? who.current : -1;
         Transform body = who != null && who.Current != null && who.Current.model != null ? who.Current.model : player.transform;
 
-        foreach (Prop p in all.props)
-        {
-            if (p.model == null || p.attach == OnBoomerang || !Chosen(p.talent)) continue;
-            if (p.character >= 0 && p.character != character) continue;
-            Transform on = string.IsNullOrEmpty(p.attach) ? body : Deep(player.transform, p.attach);
-            if (on == null) continue;
-            worn.Add(Make(p, on));
-        }
+        // In the order the talents were chosen: the ones that follow line up behind the player in that order.
+        var behind = new List<Prop>();
+        foreach (Talents.Talent t in Talents.Chosen)
+            foreach (Prop p in all.props)
+            {
+                if (p.model == null || p.talent != t.name) continue;
+                if (p.character >= 0 && p.character != character) continue;
+                if (p.follows) { behind.Add(p); break; }
+                if (p.attach == OnBoomerang) continue;
+                Transform on = string.IsNullOrEmpty(p.attach) ? body : Deep(player.transform, p.attach);
+                if (on != null) worn.Add(Make(p, on));
+            }
+        if (behind.Count > 0) worn.Add(TalentFollowers.Begin(player.transform, body, behind).gameObject);
     }
 
     /// A sapling has been thrown: the objects that ride on it (the anvil) are put on 'sapling'.
@@ -90,7 +106,7 @@ public class TalentProps : MonoBehaviour
         TalentProps all = List;
         if (all == null || all.props == null || sapling == null) return;
         foreach (Prop p in all.props)
-            if (p.model != null && p.attach == OnBoomerang && Chosen(p.talent)) Make(p, sapling);
+            if (p.model != null && !p.follows && p.attach == OnBoomerang && Chosen(p.talent)) Make(p, sapling);
     }
 
     private const string Named = "Talent - ";
