@@ -20,9 +20,9 @@ public static class StoryScript
     /// Black screen after JIM falls.
     public static readonly string[] Ending =
     {
-        "With the last of his power, JIM does what he once set out to do. It washes over the world.",
+        "JIM releases the last of his power. Purifying energy washes over the whole world.",
         "The air clears. The water runs. The soil breathes.",
-        "Thank you for what you did for this world.",
+        "Thank \"you\" for what you did for this world.",
         "The world is slowly becoming clean again.",
     };
 
@@ -131,15 +131,14 @@ public static class StoryScript
                         "DUDU: It is all because of you pollutants that our human world became like this...",
                         "DUDU: But you really are easy to fool... carrying out my plan without a second thought.",
                         "DUDU: Now, all the energy you purified is mine.",
-                        "DUDU: Once I destroy you, I will remake this world.",
                     } },
-                { "hand", new[] { "JIM: My name was JIM. Come - see what I will make of this world." } },
+                { "hand", new[] { "JIM: Once I destroy you, I will remake this world." } },
                 // In the void, where the hand is fought.
                 { "void", new[]
                     {
                         "JIM: I will remake this world with my own hand. You are only a tool I used.",
                     } },
-                { "hand_half", new[] { "JIM: You were born from my waste. You cannot undo me!" } },
+                { "hand_half", new[] { "JIM: I am the one who brought you into being. You cannot destroy me!" } },
                 { "hand_dead", new[]
                     {
                         "JIM: ......",
