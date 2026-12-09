@@ -55,8 +55,9 @@ public static class SettingsPanel
             Button b = null;
             b = MenuBuilder.Button(r, Loc.Chinese ? "\u4e2d\u6587" : "English", () =>
             {
-                // (what is on the screen now keeps its words: the next screen opened speaks the language chosen)
+                // (the menus change at once; in a level, what is on the screen keeps its words until it is shown again)
                 Loc.Chinese = !Loc.Chinese;
+                Loc.ApplyAll(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == MainMenu.SceneName);
                 MenuBuilder.SetLabel(b, Loc.Chinese ? "\u4e2d\u6587" : "English");
             }, new Vector2(200f, 30f), style);
             b.gameObject.name = "LanguageButton";

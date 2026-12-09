@@ -18,10 +18,42 @@ public static partial class Loc
         set { chinese = value ? 1 : 0; PlayerPrefs.SetInt(Key, chinese); PlayerPrefs.Save(); }
     }
 
+    // The English of the words put on screen with Set, to say them again when the language changes.
+    private static readonly Dictionary<TMPro.TMP_Text, string> Shown = new Dictionary<TMPro.TMP_Text, string>();
+
+    /// Puts 'english' on 'text' in the language chosen, and remembers it: ApplyAll says it again after a change of language.
+    public static void Set(TMPro.TMP_Text text, string english)
+    {
+        if (text == null) return;
+        Shown[text] = english;
+        text.text = T(english);
+    }
+
+    /// Says every remembered text again in the language chosen. With 'adopt', the other texts in the scene whose
+    /// words are known (the ones a scene was saved with, such as the main menu's buttons) are taken in as well.
+    public static void ApplyAll(bool adopt)
+    {
+        var gone = new List<TMPro.TMP_Text>();
+        foreach (KeyValuePair<TMPro.TMP_Text, string> s in Shown) if (s.Key == null) gone.Add(s.Key);
+        foreach (TMPro.TMP_Text g in gone) Shown.Remove(g);
+
+        foreach (TMPro.TMP_Text text in Object.FindObjectsOfType<TMPro.TMP_Text>(true))
+        {
+            string english;
+            if (Shown.TryGetValue(text, out english)) text.text = T(english);
+            else if (adopt && !string.IsNullOrEmpty(text.text) && InChinese(text.text) != text.text) Set(text, text.text);
+        }
+    }
+
     /// 'english' in the language the player has chosen.
     public static string T(string english)
     {
-        if (!Chinese || string.IsNullOrEmpty(english)) return english;
+        return Chinese ? InChinese(english) : english;
+    }
+
+    private static string InChinese(string english)
+    {
+        if (string.IsNullOrEmpty(english)) return english;
         string known;
         if (Words.TryGetValue(english, out known)) return known;
         if (Skills.TryGetValue(english, out known)) return known;

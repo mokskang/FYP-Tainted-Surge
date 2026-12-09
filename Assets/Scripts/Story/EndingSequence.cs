@@ -93,7 +93,7 @@ public class EndingSequence : MonoBehaviour
 
         credits = HudBuilder.CreateText("Credits", canvas.transform, 13f, TextAlignmentOptions.Top, Color.white);
         HudBuilder.Pin(credits.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-24f, 0f), new Vector2(250f, 900f));
-        credits.text = string.Join("\n", StoryScript.Credits);
+        credits.text = string.Join("\n", System.Array.ConvertAll(StoryScript.Credits, new System.Converter<string, string>(Loc.T)));
         credits.gameObject.SetActive(false);
 
         caption = HudBuilder.CreateText("Caption", canvas.transform, 18f, TextAlignmentOptions.Center, new Color(1f, 1f, 1f, 0f));

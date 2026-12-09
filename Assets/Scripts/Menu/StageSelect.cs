@@ -54,7 +54,7 @@ public class StageSelect : MonoBehaviour
             string who = menu.characterSelect != null && menu.characterSelect.characters != null && menu.Character < menu.characterSelect.characters.Length
                 ? menu.characterSelect.characters[menu.Character].name
                 : (menu.characters != null && menu.Character < menu.characters.Length ? menu.characters[menu.Character] : "");
-            playingAs.text = who != "" ? "Playing as  <b>" + who + "</b>" : "";
+            Loc.Set(playingAs, who != "" ? "Playing as  <b>" + who + "</b>" : "");
         }
     }
 
@@ -73,7 +73,7 @@ public class StageSelect : MonoBehaviour
         MenuBuilder.Backdrop(transform, backdrop).transform.SetAsFirstSibling();
 
         TMP_Text title = HudBuilder.CreateText("Heading", transform, 26f, TextAlignmentOptions.Center, style.accent);
-        title.text = heading;
+        Loc.Set(title, heading);
         title.fontStyle = FontStyles.Bold;
         title.characterSpacing = 8f;
         HudBuilder.StretchFraction(title.rectTransform, 0.1f, rowMax.y + 0.07f, 0.9f, rowMax.y + 0.16f);
@@ -168,7 +168,7 @@ public class StageSelect : MonoBehaviour
             name.gameObject.AddComponent<GlitchText>();
             var small = label.gameObject.AddComponent<GlitchText>();
             small.jump = 2f; small.junk = 0.5f;
-            blurb.text = "";
+            Loc.Set(blurb, "");
         }
 
         if (!ready)
@@ -176,7 +176,7 @@ public class StageSelect : MonoBehaviour
             Image dim = HudBuilder.CreateImage("Locked", frame.transform, new Color(0f, 0f, 0f, 0.7f));
             HudBuilder.Stretch(dim.rectTransform, 0f, 0f, 0f, 0f);
             TMP_Text locked = HudBuilder.CreateText("LockedText", dim.transform, 14f, TextAlignmentOptions.Center, new Color(0.8f, 0.8f, 0.8f));
-            locked.text = "LOCKED";
+            Loc.Set(locked, "LOCKED");
             locked.characterSpacing = 8f;
             HudBuilder.Stretch(locked.rectTransform, 0f, 0f, 0f, 0f);
             return;
@@ -192,7 +192,7 @@ public class StageSelect : MonoBehaviour
     private static TMP_Text Line(Transform card, string name, string text, float size, Color color, float yMin, float yMax)
     {
         TMP_Text t = HudBuilder.CreateText(name, card, size, TextAlignmentOptions.Left, color);
-        t.text = text;
+        Loc.Set(t, text);
         t.enableWordWrapping = false;
         t.overflowMode = TextOverflowModes.Ellipsis;
         // Cards get narrow on a small window: the words shrink before they are cut.

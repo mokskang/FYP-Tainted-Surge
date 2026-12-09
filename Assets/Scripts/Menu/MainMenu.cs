@@ -117,6 +117,7 @@ public class MainMenu : MonoBehaviour
 
         RefreshCharacter();
         ShowMain();
+        Loc.ApplyAll(true);
     }
 
     /// Back from the stage page: to the characters, when there is such a page.
@@ -155,7 +156,7 @@ public class MainMenu : MonoBehaviour
     {
         TMP_Text label = characterLabel;
         if (label == null && characterButton != null) label = characterButton.GetComponentInChildren<TMP_Text>(true);
-        if (label != null && characters.Length > 0) label.text = "Character:  " + characters[Character];
+        if (label != null && characters.Length > 0) Loc.Set(label, "Character:  " + characters[Character]);
     }
 
     public void StartStage(string sceneName)

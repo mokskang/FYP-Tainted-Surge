@@ -65,7 +65,7 @@ public static class MenuBuilder
         style = style ?? DefaultStyle;
         TMP_Text t = HudBuilder.CreateText("Label", parent, size, align, style.textColor);
         if (style.font != null) t.font = style.font;
-        t.text = text;
+        Loc.Set(t, text);
         return t;
     }
 
@@ -99,7 +99,7 @@ public static class MenuBuilder
     public static void SetLabel(Button button, string label)
     {
         var t = button != null ? button.GetComponentInChildren<TMP_Text>() : null;
-        if (t != null) t.text = label;
+        Loc.Set(t, label);
     }
 
     /// A 0-1 slider, 'size' wide and high.

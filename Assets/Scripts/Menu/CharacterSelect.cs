@@ -291,7 +291,7 @@ public class CharacterSelect : MonoBehaviour
 
         Entry e = characters[index];
         if (nameLabel != null) nameLabel.text = e.name;
-        if (infoLabel != null) infoLabel.text = e.description;
+        if (infoLabel != null) Loc.Set(infoLabel, e.description);
         AudioManager.Play("CharacterSwitch", 0.8f, 0f);
         clock = opening ? -Mathf.Max(0f, openDelay) : 0f;
         heard = clock - 1f;

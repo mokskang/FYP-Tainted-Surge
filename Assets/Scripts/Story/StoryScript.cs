@@ -12,10 +12,9 @@ public static class StoryScript
     /// Black screen before Level 1 (once each time the game is started).
     public static readonly string[] Opening =
     {
-        "The world choked on what people threw away.",
-        "The people are gone. Their pollution stayed.",
+        "The human world was severely polluted.",
+        "The humans are gone. The pollution they left behind never faded.",
         "From it, spirits were born - most of them twisted, a few of them kind.",
-        "You are one of the kind ones.",
     };
 
     /// Black screen after JIM falls.
@@ -23,8 +22,8 @@ public static class StoryScript
     {
         "With the last of his power, JIM does what he once set out to do. It washes over the world.",
         "The air clears. The water runs. The soil breathes.",
-        "No one is left. But thank you.",
-        "The world is clean anyway.",
+        "Thank you for what you did for this world.",
+        "The world is slowly becoming clean again.",
     };
 
     /// The levels the ending flies over, in order (scene names). One line of
@@ -102,13 +101,13 @@ public static class StoryScript
             intro = new[]
             {
                 "DUDU: The forest is sick. The sources of it are scattered across the river.",
-                "DUDU: Destroy every source. I will gather what is purified.",
-                "DUDU: When the last one is gone, the altar at the heart of the forest will wake. Activate it.",
+                "DUDU: Destroy every source. What is purified will be of great use.",
+                "DUDU: When the last source is gone, the altar at the heart of the forest will wake. Activate it.",
             },
             events =
             {
-                { "source_first", new[] { "DUDU: Purified. Give it to me - it would only fade here." } },
-                { "source_last",  new[] { "DUDU: That was the last one. I have never held this much." } },
+                { "source_first", new[] { "DUDU: Purified. I will keep it for you - it would only fade here." } },
+                { "source_last",  new[] { "DUDU: That was the last one. I can sense so much purified energy." } },
                 { "won",          new[] { "DUDU: One place left. The place it all came from." } },
             } } },
 
@@ -122,30 +121,34 @@ public static class StoryScript
             events =
             {
                 { "wave_half",  new[] { "DUDU: Halfway. The source is sending its strongest now." } },
-                { "altar_open", new[] { "DUDU: It is quiet. The cave, to the north - go. Quickly." } },
+                { "altar_open", new[] { "DUDU: It is quiet. Let's hurry to the cave and activate the altar!" } },
                 { "ambush",     new[] { "DUDU: They are guarding it. Activate it - it will only take a moment!" } },
                 // The turn: said over the repaired altar, just before the hand appears.
                 { "betrayal", new[]
                     {
                         "DUDU: Finally. The last one.",
-                        "DUDU: Did you never wonder why a spirit knew so much about people?",
-                        "DUDU: I am not a spirit. I am the last of them. And now I have everything you cleansed.",
+                        "DUDU: Did you never wonder why I had you activate these altars?",
+                        "DUDU: It is all because of you pollutants that our human world became like this...",
+                        "DUDU: But you really are easy to fool... carrying out my plan without a second thought.",
+                        "DUDU: Now, all the energy you purified is mine.",
+                        "DUDU: Once I destroy you, I will remake this world.",
                     } },
                 { "hand", new[] { "JIM: My name was JIM. Come - see what I will make of this world." } },
                 // In the void, where the hand is fought.
                 { "void", new[]
                     {
-                        "JIM: Nothing here but you and me.",
-                        "JIM: I will remake the world with my own hand. You were only ever the tool.",
+                        "JIM: I will remake this world with my own hand. You are only a tool I used.",
                     } },
                 { "hand_half", new[] { "JIM: You were born from my waste. You cannot undo me!" } },
                 { "hand_dead", new[]
                     {
-                        "JIM: ...So this is what it feels like. To be cleansed.",
-                        "JIM: I only wanted to fix it. All of it. I forgot it was never mine to hold.",
-                        "JIM: You were born from my waste... and you still chose to clean it.",
-                        "JIM: There is a little power left in me. Let it do what I could not.",
-                        "JIM: And let me be the last thing the world has to wash away.",
+                        "JIM: ......",
+                        "JIM: So this is what it feels like to be purified.",
+                        "JIM: I only wanted to purify everything, and bring the world back to how it was.",
+                        "JIM: I am sorry. You were born from the pollution we humans made.",
+                        "JIM: ......",
+                        "JIM: There is a little power left in me...",
+                        "JIM: Let me do one last thing for this world.",
                     } },
             } } },
     };
