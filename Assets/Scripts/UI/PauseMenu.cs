@@ -382,13 +382,13 @@ public class PauseMenu : MonoBehaviour
             float enemies = spawner != null ? spawner.spawnRateMultiplier : 1f, enemyDamage = spawner != null ? spawner.enemyDamageMultiplier : 1f;
             float enemySpeed = 1f - (stats != null ? stats.enemySlow : 0f);
             float rise = PollutionManager.Instance != null ? PollutionManager.Instance.riseRateMultiplier : 1f;
-            Tag(StatIcons.Stat.None, 1f - enemies);
+            Tag(StatIcons.Stat.Enemies, 1f - enemies);
             Line("Enemies", Percent(enemies - 1f));
-            Tag(StatIcons.Stat.None, 1f - enemyDamage);
+            Tag(StatIcons.Stat.EnemyDamage, 1f - enemyDamage);
             Line("Enemy Damage", Percent(enemyDamage - 1f));
-            Tag(StatIcons.Stat.None, 1f - enemySpeed);
+            Tag(StatIcons.Stat.EnemySpeed, 1f - enemySpeed);
             Line("Enemy Speed", Percent(enemySpeed - 1f));
-            Tag(StatIcons.Stat.None, 1f - rise);
+            Tag(StatIcons.Stat.Pollution, 1f - rise);
             Line("Pollution Rate", Percent(rise - 1f));
         }
 

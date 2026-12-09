@@ -30,7 +30,7 @@ public class PauseLook : MonoBehaviour
     private static readonly Color TileColor = new Color(0.12f, 0.14f, 0.17f, 1f);
 
     private PauseMenu menu;
-    /// The row of the stats' list that heads the enemies' and the pollution's numbers (a line is drawn over it).
+    /// The row of the stats' list that parts the player's own numbers from the enemies' and the pollution's (a line is drawn across it).
     public const string WorldHeading = "WORLD";
     private Image worldLine;
     private TMP_Text levelText, statNames, statValues, skillsHeading, detailTitle, detailText;
@@ -173,7 +173,7 @@ public class PauseLook : MonoBehaviour
             string[] own = names.Replace("\r", "").Split('\n');
             for (int i = 0; i < own.Length; i++)
             {
-                if (own[i] == WorldHeading) { worldRow = i; own[i] = "<size=85%><cspace=0.25em><color=#" + ColorUtility.ToHtmlStringRGB(Accent) + ">" + WorldHeading + "</color></cspace></size>"; }
+                if (own[i] == WorldHeading) { worldRow = i; own[i] = "<size=45%> </size>"; }   // (a thin row: only the line across it)
                 else own[i] = StatIcons.Room + own[i];
             }
             names = string.Join("\n", own);
@@ -190,13 +190,14 @@ public class PauseLook : MonoBehaviour
                 if (i < rows.Length && rows[i].Length > 0 && marks[i].colour != StatIcons.Plain)
                     rows[i] = "<color=#" + ColorUtility.ToHtmlStringRGB(marks[i].colour) + ">" + rows[i] + "</color>";
             }
+            if (worldRow >= 0 && worldRow < rows.Length) rows[worldRow] = "<size=45%> </size>";   // (as thin as the names' own row there)
             values = string.Join("\n", rows);
             StatIcons.Place(statNames, white, 0.8f);
         }
         // A line across, over the heading of what is not the player's own.
         if (worldLine == null)
         {
-            worldLine = HudBuilder.CreateImage("WorldLine", statNames.transform, new Color(Accent.r, Accent.g, Accent.b, 0.45f));
+            worldLine = HudBuilder.CreateImage("WorldLine", statNames.transform, new Color(1f, 1f, 1f, 0.7f));
             worldLine.raycastTarget = false;
         }
         worldLine.gameObject.SetActive(worldRow >= 0);
@@ -208,7 +209,7 @@ public class PauseLook : MonoBehaviour
             rt.anchorMin = rt.anchorMax = of.pivot;
             rt.pivot = new Vector2(0f, 0.5f);
             rt.sizeDelta = new Vector2(of.rect.width, 1f);
-            float y = worldRow < info.lineCount ? info.lineInfo[worldRow].ascender + 1.5f : 0f;
+            float y = worldRow < info.lineCount ? (info.lineInfo[worldRow].ascender + info.lineInfo[worldRow].descender) * 0.5f : 0f;
             rt.anchoredPosition = new Vector2(-of.pivot.x * of.rect.width, y);
         }
         statValues.text = values;
