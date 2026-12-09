@@ -13,6 +13,9 @@ using UnityEngine.Rendering;
 /// copies of their URP Lit materials while they fade; when they are fully
 /// solid again their own materials go back on.
 ///
+/// Narrow things (lamp posts, poles: under 'minWidth' across the screen) never
+/// fade either: they cannot hide the player, and flickered as the player walked past.
+///
 /// Needs colliders on the things that should fade (it finds them with
 /// physics). SystemsBootstrap puts one on the main camera automatically.
 public class OccluderFader : MonoBehaviour
@@ -29,6 +32,9 @@ public class OccluderFader : MonoBehaviour
     [Tooltip("Only objects whose top is at least this far above the player's feet fade.")]
     public float minHeight = 1.5f;
 
+    [Tooltip("Only objects at least this wide across the screen fade (the whole model is measured, so a tree counts by its crown). Lamp posts, poles and thin trunks are narrower than the player and cannot hide them: they stay solid. 0 = no check.")]
+    public float minWidth = 1.6f;
+
     [Tooltip("Layers that can fade.")]
     public LayerMask layers = ~0;
 
@@ -36,6 +42,8 @@ public class OccluderFader : MonoBehaviour
     private readonly Dictionary<GameObject, Faded> faded = new Dictionary<GameObject, Faded>();
     private readonly HashSet<GameObject> blocking = new HashSet<GameObject>();
     private readonly List<GameObject> finished = new List<GameObject>();
+    // How big each thing met so far is (its renderers' bounds), measured once.
+    private readonly Dictionary<GameObject, Bounds> sizes = new Dictionary<GameObject, Bounds>();
 
     /// One faded object: its renderers, their own materials and the
     /// see-through copies used while fading.
@@ -117,9 +125,31 @@ public class OccluderFader : MonoBehaviour
                 if (col.bounds.max.y < feet + minHeight) continue; // ground, pavements, low props
 
                 GameObject owner = Owner(col);
-                if (owner != null) blocking.Add(owner);
+                if (owner != null && WideEnough(owner)) blocking.Add(owner);
             }
         }
+    }
+
+    /// True if 'owner' is wide enough, seen from the camera, to hide the player.
+    private bool WideEnough(GameObject owner)
+    {
+        if (minWidth <= 0f) return true;
+        Bounds size;
+        if (!sizes.TryGetValue(owner, out size))
+        {
+            bool any = false;
+            foreach (Renderer r in owner.GetComponentsInChildren<Renderer>())
+            {
+                if (!(r is MeshRenderer) && !(r is SkinnedMeshRenderer)) continue;
+                if (any) size.Encapsulate(r.bounds); else { size = r.bounds; any = true; }
+            }
+            if (!any) size = new Bounds(owner.transform.position, Vector3.zero);
+            sizes[owner] = size;
+        }
+        // Its box, laid across the view (left to right on the screen).
+        Vector3 across = transform.right;
+        float wide = Mathf.Abs(across.x) * size.size.x + Mathf.Abs(across.y) * size.size.y + Mathf.Abs(across.z) * size.size.z;
+        return wide >= minWidth;
     }
 
     /// The object whose renderers belong to this collider: the collider's

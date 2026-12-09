@@ -244,7 +244,7 @@ public class TalentPicker : MonoBehaviour
             bool ready = chosen.Count >= 1;   // (one is enough: up to Talents.Count may be taken)
             goText.text = Loc.T("ENTER");
             bool overGo = RectTransformUtility.RectangleContainsScreenPoint(go.rectTransform, Input.mousePosition, null);
-            go.color = ready ? Color.Lerp(Dim, StatIcons.Good, overGo ? 0.55f : 0.35f) : Dim;
+            go.color = ready ? Color.Lerp(Dim, Picked, overGo ? 0.6f : 0.4f) : Dim;
             goText.color = ready ? Color.white : new Color(1f, 1f, 1f, 0.45f);
 
             bool click = up > 0.35f && Input.GetMouseButtonDown(0);
