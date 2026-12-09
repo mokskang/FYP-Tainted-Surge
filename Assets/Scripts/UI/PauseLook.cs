@@ -32,7 +32,12 @@ public class PauseLook : MonoBehaviour
     private PauseMenu menu;
     /// The row of the stats' list that parts the player's own numbers from the enemies' and the pollution's (a line is drawn across it).
     public const string WorldHeading = "WORLD";
-    private Image worldLine;
+    private Image worldLine, statsBar;
+    private RectTransform statsView, statsContent;
+    private float statsScroll, statsHigh;
+    // (both columns are given the same line height outright: Chinese characters come from another font, whose own
+    //  line is taller, and the names would drift down from their numbers)
+    private const string LineHeight = "<line-height=1.32em>";
     private TMP_Text levelText, statNames, statValues, skillsHeading, detailTitle, detailText;
     private RectTransform grid;
     private readonly List<Tile> tiles = new List<Tile>();
@@ -92,10 +97,22 @@ public class PauseLook : MonoBehaviour
         statsHeading.text = "STATS";
         statsHeading.characterSpacing = 8f;
         Place(statsHeading.rectTransform, 10f, -8f, 150f, 14f);
+        // The list is in a window of its own: longer than the window (it is, in Chinese), it is turned with the mouse's wheel.
+        var view = new GameObject("StatsView", typeof(RectTransform), typeof(RectMask2D));
+        view.transform.SetParent(stats, false);
+        statsView = (RectTransform)view.transform;
+        Place(statsView, 6f, -26f, 198f, 254f);
+        var content = new GameObject("Content", typeof(RectTransform));
+        content.transform.SetParent(statsView, false);
+        statsContent = (RectTransform)content.transform;
+        HudBuilder.Pin(statsContent, new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(198f, 254f));
+        statsBar = HudBuilder.CreateImage("ScrollBar", stats, new Color(1f, 1f, 1f, 0.45f));
+        statsBar.raycastTarget = false;
+        stats = statsContent;
         statNames = Text("Names", stats, 9.6f, TextAlignmentOptions.TopLeft, Soft, false);
-        Place(statNames.rectTransform, 10f, -26f, 190f, 254f);
+        Place(statNames.rectTransform, 4f, 0f, 186f, 700f);
         statValues = Text("Values", stats, 9.6f, TextAlignmentOptions.TopRight, Color.white, false);   // (the same weight as the names: a bold face has its own line height and the two columns would drift apart)
-        Place(statValues.rectTransform, 10f, -26f, 190f, 254f);
+        Place(statValues.rectTransform, 4f, 0f, 186f, 700f);
         statNames.lineSpacing = statValues.lineSpacing = 0f;   // (the list is longer now: the enemies' and the pollution's numbers stand under the player's)
 
         // Right: the skills, and what the hovered one does.
@@ -176,8 +193,9 @@ public class PauseLook : MonoBehaviour
                 if (own[i] == WorldHeading) { worldRow = i; own[i] = "<size=45%> </size>"; }   // (a thin row: only the line across it)
                 else own[i] = StatIcons.Room + Loc.T(own[i]);
             }
-            names = string.Join("\n", own);
+            names = LineHeight + string.Join("\n", own);
         }
+        if (marks == null) values = LineHeight + values;
         statNames.text = names;
         // The icons are white; it is the number that tells: cyan where the stat stands better than it began, red where worse.
         if (marks != null)
@@ -191,7 +209,7 @@ public class PauseLook : MonoBehaviour
                     rows[i] = "<color=#" + ColorUtility.ToHtmlStringRGB(marks[i].colour) + ">" + rows[i] + "</color>";
             }
             if (worldRow >= 0 && worldRow < rows.Length) rows[worldRow] = "<size=45%> </size>";   // (as thin as the names' own row there)
-            values = string.Join("\n", rows);
+            values = LineHeight + string.Join("\n", rows);
             StatIcons.Place(statNames, white, 0.8f);
         }
         // A line across, over the heading of what is not the player's own.
@@ -216,6 +234,28 @@ public class PauseLook : MonoBehaviour
         var level = LevelManager.Instance;
         levelText.text = level != null && level.Level != null ? level.Level.name.ToUpper() : "";
         FillGrid();
+        statsHigh = statNames.preferredHeight + 6f;
+        ScrollStats(0f);
+    }
+
+    /// Turns the stats' list by 'by' (canvas units; 0 = only puts it and its bar where they belong).
+    private void ScrollStats(float by)
+    {
+        if (statsView == null) return;
+        float window = statsView.rect.height, most = Mathf.Max(0f, statsHigh - window);
+        statsScroll = Mathf.Clamp(statsScroll + by, 0f, most);
+        statsContent.anchoredPosition = new Vector2(0f, statsScroll);
+        statsBar.gameObject.SetActive(most > 0.5f);
+        if (most <= 0.5f) return;
+        float bar = window * window / statsHigh;
+        Place(statsBar.rectTransform, 206f, -26f - (window - bar) * (statsScroll / most), 2f, bar);
+    }
+
+    private void LateUpdate()
+    {
+        if (statsView == null) return;
+        float wheel = Input.mouseScrollDelta.y;
+        if (Mathf.Abs(wheel) > 0.01f && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)statsView.parent, Input.mousePosition, null)) ScrollStats(-wheel * 26f);
     }
 
     /// The other page of the grid.
