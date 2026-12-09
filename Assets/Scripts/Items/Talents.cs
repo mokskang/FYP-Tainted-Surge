@@ -271,7 +271,7 @@ public class TalentPicker : MonoBehaviour
                     AudioManager.Click();
                 }
             }
-            if (ready && up > 0.35f && ((click && overGo) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space))) { done = true; AudioManager.Click(); }
+            if (ready && click && overGo) { done = true; AudioManager.Click(); }   // (by a click only: no key starts the run)
             yield return null;
         }
 
