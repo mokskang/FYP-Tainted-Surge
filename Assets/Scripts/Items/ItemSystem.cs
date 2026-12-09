@@ -70,7 +70,7 @@ public class ItemSystem : MonoBehaviour
         public float offeredMorePerHeld;
         public System.Action apply;
 
-        public const string GainColour = "#4FE3E3", LossColour = "#FF6B6B";
+        public const string GainColour = "#3CF2C4", LossColour = "#FF6B6B";
 
         /// The lines above for a card or a list: gains in cyan, then losses in red, each on a line of its own.
         public string Lines

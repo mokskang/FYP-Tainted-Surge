@@ -376,6 +376,20 @@ public class PauseMenu : MonoBehaviour
                 Line("Pickup Range", N(xp.PickupRadius));
             }
 
+            // Below a line of their own: what items have done to the enemies and to the pollution - not the player's own stats.
+            Line(PauseLook.WorldHeading, "");
+            var spawner = FindObjectOfType<EnemySpawner>();
+            float enemies = spawner != null ? spawner.spawnRateMultiplier : 1f, enemyDamage = spawner != null ? spawner.enemyDamageMultiplier : 1f;
+            float enemySpeed = 1f - (stats != null ? stats.enemySlow : 0f);
+            float rise = PollutionManager.Instance != null ? PollutionManager.Instance.riseRateMultiplier : 1f;
+            Tag(StatIcons.Stat.None, 1f - enemies);
+            Line("Enemies", Percent(enemies - 1f));
+            Tag(StatIcons.Stat.None, 1f - enemyDamage);
+            Line("Enemy Damage", Percent(enemyDamage - 1f));
+            Tag(StatIcons.Stat.None, 1f - enemySpeed);
+            Line("Enemy Speed", Percent(enemySpeed - 1f));
+            Tag(StatIcons.Stat.None, 1f - rise);
+            Line("Pollution Rate", Percent(rise - 1f));
         }
 
         lastNames = twoNames.ToString().TrimEnd();

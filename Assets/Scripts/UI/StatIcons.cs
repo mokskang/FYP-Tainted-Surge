@@ -17,7 +17,7 @@ public static class StatIcons
         public Mark(Stat stat, Color colour) { this.stat = stat; this.colour = colour; }
     }
 
-    public static readonly Color Good = new Color(0.31f, 0.89f, 0.89f), Bad = new Color(1f, 0.42f, 0.42f), Plain = new Color(0.86f, 0.9f, 0.9f);
+    public static readonly Color Good = new Color(0.235f, 0.95f, 0.77f), Bad = new Color(1f, 0.42f, 0.42f), Plain = new Color(0.86f, 0.9f, 0.9f);
     /// Put at the start of a line of text that is to have an icon: the room the icon stands in.
     public const string Room = "<space=1.45em>";
 

@@ -38,7 +38,7 @@ public class HealthBarUI : MonoBehaviour
             shownHp = hp;
             shownMax = max;
             shownStored = stored;
-            skin.number.text = hp + " / " + max + (stored > 0 ? "  <color=#4FE3E3>+" + stored + "</color>" : "");
+            skin.number.text = hp + " / " + max + (stored > 0 ? "  <color=#3CF2C4>+" + stored + "</color>" : "");
         }
     }
 }

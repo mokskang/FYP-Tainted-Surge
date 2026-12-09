@@ -30,6 +30,9 @@ public class PauseLook : MonoBehaviour
     private static readonly Color TileColor = new Color(0.12f, 0.14f, 0.17f, 1f);
 
     private PauseMenu menu;
+    /// The row of the stats' list that heads the enemies' and the pollution's numbers (a line is drawn over it).
+    public const string WorldHeading = "WORLD";
+    private Image worldLine;
     private TMP_Text levelText, statNames, statValues, skillsHeading, detailTitle, detailText;
     private RectTransform grid;
     private readonly List<Tile> tiles = new List<Tile>();
@@ -89,11 +92,11 @@ public class PauseLook : MonoBehaviour
         statsHeading.text = "STATS";
         statsHeading.characterSpacing = 8f;
         Place(statsHeading.rectTransform, 10f, -8f, 150f, 14f);
-        statNames = Text("Names", stats, 10.5f, TextAlignmentOptions.TopLeft, Soft, false);
+        statNames = Text("Names", stats, 9.6f, TextAlignmentOptions.TopLeft, Soft, false);
         Place(statNames.rectTransform, 10f, -26f, 190f, 254f);
-        statValues = Text("Values", stats, 10.5f, TextAlignmentOptions.TopRight, Color.white, false);   // (the same weight as the names: a bold face has its own line height and the two columns would drift apart)
+        statValues = Text("Values", stats, 9.6f, TextAlignmentOptions.TopRight, Color.white, false);   // (the same weight as the names: a bold face has its own line height and the two columns would drift apart)
         Place(statValues.rectTransform, 10f, -26f, 190f, 254f);
-        statNames.lineSpacing = statValues.lineSpacing = 6f;
+        statNames.lineSpacing = statValues.lineSpacing = 0f;   // (the list is longer now: the enemies' and the pollution's numbers stand under the player's)
 
         // Right: the skills, and what the hovered one does.
         float left = Pad + 210f + 14f, wide = Width - Pad - left;
@@ -164,7 +167,17 @@ public class PauseLook : MonoBehaviour
     {
         gameObject.SetActive(true);
         // (every name stands the same way in from the edge, with or without an icon before it)
-        if (marks != null) names = StatIcons.Room + names.Replace("\r", "").Replace("\n", "\n" + StatIcons.Room);
+        int worldRow = -1;
+        if (marks != null)
+        {
+            string[] own = names.Replace("\r", "").Split('\n');
+            for (int i = 0; i < own.Length; i++)
+            {
+                if (own[i] == WorldHeading) { worldRow = i; own[i] = "<size=85%><cspace=0.25em><color=#" + ColorUtility.ToHtmlStringRGB(Accent) + ">" + WorldHeading + "</color></cspace></size>"; }
+                else own[i] = StatIcons.Room + own[i];
+            }
+            names = string.Join("\n", own);
+        }
         statNames.text = names;
         // The icons are white; it is the number that tells: cyan where the stat stands better than it began, red where worse.
         if (marks != null)
@@ -179,6 +192,24 @@ public class PauseLook : MonoBehaviour
             }
             values = string.Join("\n", rows);
             StatIcons.Place(statNames, white, 0.8f);
+        }
+        // A line across, over the heading of what is not the player's own.
+        if (worldLine == null)
+        {
+            worldLine = HudBuilder.CreateImage("WorldLine", statNames.transform, new Color(Accent.r, Accent.g, Accent.b, 0.45f));
+            worldLine.raycastTarget = false;
+        }
+        worldLine.gameObject.SetActive(worldRow >= 0);
+        if (worldRow >= 0)
+        {
+            statNames.ForceMeshUpdate();
+            TMP_TextInfo info = statNames.textInfo;
+            RectTransform rt = worldLine.rectTransform, of = statNames.rectTransform;
+            rt.anchorMin = rt.anchorMax = of.pivot;
+            rt.pivot = new Vector2(0f, 0.5f);
+            rt.sizeDelta = new Vector2(of.rect.width, 1f);
+            float y = worldRow < info.lineCount ? info.lineInfo[worldRow].ascender + 1.5f : 0f;
+            rt.anchoredPosition = new Vector2(-of.pivot.x * of.rect.width, y);
         }
         statValues.text = values;
         var level = LevelManager.Instance;
