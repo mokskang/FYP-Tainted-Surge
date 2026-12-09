@@ -1,14 +1,12 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
-using UnityEngine.TextCore.LowLevel;
 
 /// The game's second language. What is shown is still written in English in the code; Loc.T puts it into Chinese
 /// where the player has chosen Chinese (Settings) and the words are known, and leaves it as it is otherwise.
 /// A line that begins with a stat's name and goes on with a number ("Move Speed +3%") needs no entry of its own:
 /// the name alone is put into Chinese.
-/// The Chinese characters come from a font of their own (Resources/Fonts/NotoSansSC-Medium), made a fallback of
-/// every TextMesh Pro font when the game starts: the Latin letters keep their own face.
+/// The Chinese characters come from a font of their own: a TextMesh Pro font asset made from Noto Sans SC in the
+/// editor and listed under Fallback Font Assets in the TMP Settings, so the Latin letters keep their own face.
 public static class Loc
 {
     private const string Key = "Language";
@@ -18,20 +16,6 @@ public static class Loc
     {
         get { if (chinese < 0) chinese = PlayerPrefs.GetInt(Key, 0); return chinese == 1; }
         set { chinese = value ? 1 : 0; PlayerPrefs.SetInt(Key, chinese); PlayerPrefs.Save(); }
-    }
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    private static void LoadFont()
-    {
-        Font font = Resources.Load<Font>("Fonts/NotoSansSC-Medium");
-        if (font == null) { Debug.LogWarning("Loc: the Chinese font is missing (Resources/Fonts/NotoSansSC-Medium)."); return; }
-        TMP_FontAsset asset = TMP_FontAsset.CreateFontAsset(font, 64, 6, GlyphRenderMode.SDFAA, 2048, 2048, AtlasPopulationMode.Dynamic, true);
-        if (asset == null) return;
-        asset.name = "NotoSansSC (fallback)";
-        asset.hideFlags = HideFlags.HideAndDontSave;
-        List<TMP_FontAsset> fallbacks = TMP_Settings.fallbackFontAssets;
-        if (fallbacks == null) { fallbacks = new List<TMP_FontAsset>(); TMP_Settings.fallbackFontAssets = fallbacks; }
-        if (!fallbacks.Contains(asset)) fallbacks.Add(asset);
     }
 
     /// 'english' in the language the player has chosen.
