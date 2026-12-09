@@ -82,7 +82,7 @@ public class PauseLook : MonoBehaviour
 
         // Heading.
         TMP_Text title = Text("Title", window, 22f, TextAlignmentOptions.TopLeft, Color.white, true);
-        title.text = "PAUSED";
+        title.text = Loc.T("PAUSED");
         title.characterSpacing = 6f;
         Place(title.rectTransform, Pad + 2f, -12f, 300f, 28f);
         levelText = Text("Level", window, 12f, TextAlignmentOptions.TopRight, Soft, true);
@@ -94,7 +94,7 @@ public class PauseLook : MonoBehaviour
         // Left: the numbers.
         RectTransform stats = Card("Stats", window, Pad, -54f, 210f, 286f);
         TMP_Text statsHeading = Text("Heading", stats, 10f, TextAlignmentOptions.TopLeft, Accent, true);
-        statsHeading.text = "STATS";
+        statsHeading.text = Loc.T("STATS");
         statsHeading.characterSpacing = 8f;
         Place(statsHeading.rectTransform, 10f, -8f, 150f, 14f);
         // The list is in a window of its own: longer than the window (it is, in Chinese), it is turned with the mouse's wheel.
@@ -290,7 +290,7 @@ public class PauseLook : MonoBehaviour
 
         if (showItems)
         {
-            skillsHeading.text = "ITEMS  <color=#B8C2C7>" + itemCount + "</color>";
+            skillsHeading.text = Loc.T("ITEMS") + "  <color=#B8C2C7>" + itemCount + "</color>";
             while (tiles.Count < itemCount) tiles.Add(MakeTile(tiles.Count));
             for (int i = 0; i < tiles.Count; i++)
             {
@@ -302,7 +302,7 @@ public class PauseLook : MonoBehaviour
         }
         else
         {
-            skillsHeading.text = "SKILLS  <color=#B8C2C7>" + taken.Count + "</color>";
+            skillsHeading.text = Loc.T("SKILLS") + "  <color=#B8C2C7>" + taken.Count + "</color>";
             while (tiles.Count < taken.Count + first) tiles.Add(MakeTile(tiles.Count));
             if (weapon) FillWeapon(tiles[0], ui, weaponName, weaponLine, weaponNote, weaponColor);
             for (int i = first; i < tiles.Count; i++)

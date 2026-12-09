@@ -96,7 +96,7 @@ public class ChestPointer : MonoBehaviour
         if (metres != shownMetres)
         {
             shownMetres = metres;
-            label.text = "CHEST  " + metres + " m";
+            label.text = Loc.T("CHEST  " + metres + " m");
         }
     }
 

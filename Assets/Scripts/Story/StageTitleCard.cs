@@ -82,9 +82,9 @@ public class StageTitleCard : MonoBehaviour
         lineText.fontStyle = FontStyles.Italic;
         HudBuilder.Pin(lineText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -48f), new Vector2(700f, 28f));
 
-        numberText.text = card.number;
-        titleText.text = card.title;
-        lineText.text = card.line;
+        numberText.text = Loc.T(card.number);
+        titleText.text = Loc.T(card.title);
+        lineText.text = Loc.T(card.line);
     }
 
     /// The words come in, stay, and the card lifts off the level. Yield on it.

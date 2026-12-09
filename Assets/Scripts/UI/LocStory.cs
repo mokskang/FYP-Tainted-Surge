@@ -1,0 +1,156 @@
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+/// The story's lines and the level's own words (HUD, banners, title cards, the result screen) in Chinese (see Loc).
+/// Words made up as the game goes ("WAVE 3 CLEARED") are known by their pattern: $1 is what stood there, {1} is that too, put into Chinese itself.
+public static partial class Loc
+{
+    private static readonly Dictionary<string, string> Story = new Dictionary<string, string>
+    {
+        { "The world choked on what people threw away.", "世界被人们丢弃的东西呛得喘不过气。" },
+        { "The people are gone. Their pollution stayed.", "人已经不在了，他们的污染却留了下来。" },
+        { "From it, spirits were born - most of them twisted, a few of them kind.", "精灵从污染中诞生，大多扭曲，少数善良。" },
+        { "You are one of the kind ones.", "你是善良的那一个。" },
+        { "With the last of his power, JIM does what he once set out to do. It washes over the world.", "JIM 用尽最后的力量，完成了他当初想做的事。那股力量席卷了整个世界。" },
+        { "The air clears. The water runs. The soil breathes.", "空气清了，水流了，土壤开始呼吸。" },
+        { "No one is left. But thank you.", "已经没有人了。但还是谢谢你。" },
+        { "The world is clean anyway.", "世界终究干净了。" },
+        { "DUDU: You're awake. Good. I'm DUDU - I'll guide you.", "DUDU: 你醒了，很好。我是 DUDU，我来为你引路。" },
+        { "DUDU: This city is drowning in pollution. Hold out until the way down opens.", "DUDU: 这座城市正被污染淹没。撑住，直到向下的路打开。" },
+        { "DUDU: Careful what power you take. The fast kind feeds the meters.", "DUDU: 选择力量时要当心，来得快的那种会喂饱污染。" },
+        { "DUDU: A meter is full - the pollution has taken a body. Bring it down!", "DUDU: 有一项污染满了，污染有了实体。打倒它！" },
+        { "DUDU: The manhole is open. Run for it!", "DUDU: 井盖打开了，快跑过去！" },
+        { "DUDU: Well done. What you cleansed, I will keep safe.", "DUDU: 做得好。你净化的东西，我会好好保管。" },
+        { "DUDU: The sewers. Four altars once kept this water clean.", "DUDU: 这里是下水道。曾经有四座祭坛让这里的水保持洁净。" },
+        { "DUDU: Activate them all. Stand close and hold on - they take time.", "DUDU: 把它们全部激活。站近一点，坚持住，这需要时间。" },
+        { "DUDU: It works. I can feel its power... let me hold on to it.", "DUDU: 成功了。我能感觉到它的力量……让我来保管吧。" },
+        { "DUDU: All four. So much power in one place.", "DUDU: 四座都齐了。这么多力量聚在一处。" },
+        { "DUDU: Don't worry about where it goes. Trust me.", "DUDU: 别担心它去了哪里。相信我。" },
+        { "DUDU: The forest is sick. The sources of it are scattered across the river.", "DUDU: 森林病了，污染源散落在河的两岸。" },
+        { "DUDU: Destroy every source. I will gather what is purified.", "DUDU: 摧毁每一个污染源。净化出来的东西由我来收集。" },
+        { "DUDU: When the last one is gone, the altar at the heart of the forest will wake. Activate it.", "DUDU: 最后一个消失后，森林中心的祭坛会苏醒。去激活它。" },
+        { "DUDU: Purified. Give it to me - it would only fade here.", "DUDU: 净化了。把它给我吧，留在这里只会消散。" },
+        { "DUDU: That was the last one. I have never held this much.", "DUDU: 这是最后一个了。我从没拥有过这么多。" },
+        { "DUDU: One place left. The place it all came from.", "DUDU: 只剩一个地方了，一切开始的地方。" },
+        { "DUDU: This is where the pollution was born.", "DUDU: 这里就是污染诞生的地方。" },
+        { "DUDU: Survive twenty waves. If any meter fills here, a horde comes for you.", "DUDU: 撑过二十波。在这里只要有一项污染满了，就会有一大群怪物扑向你。" },
+        { "DUDU: When it falls quiet, there is an altar in the cave to the north.", "DUDU: 等它安静下来，北边的洞穴里有一座祭坛。" },
+        { "DUDU: Halfway. The source is sending its strongest now.", "DUDU: 过半了。源头现在派出的是它最强的东西。" },
+        { "DUDU: It is quiet. The cave, to the north - go. Quickly.", "DUDU: 安静了。北边的洞穴，快去。" },
+        { "DUDU: They are guarding it. Activate it - it will only take a moment!", "DUDU: 它们在守着祭坛。激活它，只需要一会儿！" },
+        { "DUDU: Finally. The last one.", "DUDU: 终于，最后一座。" },
+        { "DUDU: Did you never wonder why a spirit knew so much about people?", "DUDU: 你从没想过，一个精灵为什么对人类这么了解吗？" },
+        { "DUDU: I am not a spirit. I am the last of them. And now I have everything you cleansed.", "DUDU: 我不是精灵。我是最后一个人类。而现在，你净化的一切都在我手里。" },
+        { "JIM: My name was JIM. Come - see what I will make of this world.", "JIM: 我的名字曾经是 JIM。来吧，看看我会把这个世界变成什么样。" },
+        { "JIM: Nothing here but you and me.", "JIM: 这里只有你和我。" },
+        { "JIM: I will remake the world with my own hand. You were only ever the tool.", "JIM: 我要亲手重塑这个世界。你从头到尾只是工具。" },
+        { "JIM: You were born from my waste. You cannot undo me!", "JIM: 你是从我的废弃物里诞生的，你消灭不了我！" },
+        { "JIM: ...So this is what it feels like. To be cleansed.", "JIM: ……原来被净化是这种感觉。" },
+        { "JIM: I only wanted to fix it. All of it. I forgot it was never mine to hold.", "JIM: 我只是想修好它，修好一切。我忘了，它从来不该由我握在手里。" },
+        { "JIM: You were born from my waste... and you still chose to clean it.", "JIM: 你从我的废弃物里诞生……却还是选择了清理它。" },
+        { "JIM: There is a little power left in me. Let it do what I could not.", "JIM: 我身上还剩一点力量。让它去完成我没能做到的事吧。" },
+        { "JIM: And let me be the last thing the world has to wash away.", "JIM: 也让我成为这个世界需要洗去的最后一样东西。" },
+        { "STAGE 1", "第 1 关" },
+        { "STAGE 2", "第 2 关" },
+        { "STAGE 3", "第 3 关" },
+        { "STAGE 4", "第 4 关" },
+        { "THE CHOKING CITY", "窒息之城" },
+        { "THE SEWERS", "下水道" },
+        { "THE SICK FOREST", "病林" },
+        { "THE SOURCE", "源头" },
+        { "Hold out until the way down opens.", "撑住，直到向下的路打开。" },
+        { "Four altars once kept this water clean.", "曾经有四座祭坛让这里的水保持洁净。" },
+        { "Its sources lie scattered across the river.", "污染源散落在河的两岸。" },
+        { "Where the pollution was born.", "污染诞生的地方。" },
+        { "MISSION", "任务" },
+        { "LEVEL COMPLETE", "关卡完成" },
+        { "GAME OVER", "游戏结束" },
+        { "FINAL POLLUTION", "最终污染" },
+        { "DONE", "完成" },
+        { "LOCKED", "未解锁" },
+        { "Done", "完成" },
+        { "Locked", "未解锁" },
+        { "Sealed", "封印中" },
+        { "Go to the cave", "前往洞穴" },
+        { "Defeat the boss", "击败 Boss" },
+        { "Activate the altar in the cave", "激活洞穴中的祭坛" },
+        { "Purify the sources", "净化污染源" },
+        { "Activate the altar", "激活祭坛" },
+        { "Activate the altars", "激活祭坛" },
+        { "TIME SURVIVED", "生存时间" },
+        { "KILLS", "击杀" },
+        { "BOSSES DEFEATED", "击败 Boss" },
+        { "Play again", "再玩一次" },
+        { "Retry", "重试" },
+        { "Next level", "下一关" },
+        { "Main menu", "主菜单" },
+        { "<b>RESTORER PATH</b>\nYou chose restraint at the edge of ruin - the world remembers every act of purification.", "<b>修复者之路</b>\n你在毁灭的边缘选择了克制，世界会记住每一次净化。" },
+        { "<b>BALANCER PATH</b>\nYou swung between power and cost, just as we did before the collapse.", "<b>平衡者之路</b>\n你在力量与代价之间摇摆，就像崩溃之前的我们。" },
+        { "<b>SCORCHED EARTH PATH</b>\nYou lasted longer, but the world coughs harder. Power is never free.", "<b>焦土之路</b>\n你撑得更久，世界却咳得更厉害。力量从来不是免费的。" },
+        { "POLLUTION", "污染" },
+        { "PAUSED", "已暂停" },
+        { "ITEMS", "道具" },
+        { "SKILLS", "技能" },
+        { "Press any key", "按任意键" },
+        { "LOADING", "加载中" },
+        { "THE ALTAR AWAKENS - ACTIVATE IT", "祭坛苏醒了 - 去激活它" },
+        { "THE SOURCE FALLS QUIET - ACTIVATE THE ALTAR IN THE CAVE", "源头安静了 - 去激活洞穴中的祭坛" },
+        { "AMBUSH! THE SOURCE GUARDS ITS ALTAR", "伏击！源头在守护它的祭坛" },
+        { "THE ALTAR'S LIGHT SCATTERS THE SWARM", "祭坛的光驱散了怪群" },
+        { "A HORDE IS COMING", "怪物潮来了" },
+        { "THE SOURCE HAS WON", "源头赢了" },
+        { "a boss has appeared!", "Boss 出现了！" },
+        { "manhole", "井盖" },
+        { "MANHOLE", "井盖" },
+        { "exit", "出口" },
+        { "EXIT", "出口" },
+        { "Thank you for playing", "感谢游玩" },
+        { "BREAK FREE!", "挣脱！" },
+    };
+
+    private static readonly KeyValuePair<Regex, string>[] Patterns =
+    {
+        new KeyValuePair<Regex, string>(new Regex(@"^Survive (\d+:\d+)$"), "生存 $1"),
+        new KeyValuePair<Regex, string>(new Regex(@"^(\d+:\d+) left$"), "剩余 $1"),
+        new KeyValuePair<Regex, string>(new Regex(@"^Survive (\d+) waves$"), "撑过 $1 波"),
+        new KeyValuePair<Regex, string>(new Regex(@"^Wave (\d+)/(\d+)$"), "第 $1/$2 波"),
+        new KeyValuePair<Regex, string>(new Regex(@"^(\d+)% HP$"), "生命 $1%"),
+        new KeyValuePair<Regex, string>(new Regex(@"^Reach the (.+)$"), "到达{1}"),
+        new KeyValuePair<Regex, string>(new Regex(@"^Defeat (.+)$"), "击败 $1"),
+        new KeyValuePair<Regex, string>(new Regex(@"^Going down\.\.\. (\d+)%$"), "正在下去… $1%"),
+        new KeyValuePair<Regex, string>(new Regex(@"^Stand on the (\w+)  (\d+)%$"), "站在{1}上  $2%"),
+        new KeyValuePair<Regex, string>(new Regex(@"^Stand on the (\w+)$"), "站在{1}上"),
+        new KeyValuePair<Regex, string>(new Regex(@"^Activating\.\.\. (\d+)%$"), "激活中… $1%"),
+        new KeyValuePair<Regex, string>(new Regex(@"^\[(\w+)\] Continue  (\d+)%$"), "[$1] 继续  $2%"),
+        new KeyValuePair<Regex, string>(new Regex(@"^\[(\w+)\] Activate$"), "[$1] 激活"),
+        new KeyValuePair<Regex, string>(new Regex(@"^ALTAR ACTIVATED \((\d+)/(\d+)\)$"), "祭坛已激活（$1/$2）"),
+        new KeyValuePair<Regex, string>(new Regex(@"^WAVE (\d+) CLEARED  -  \+(\d+) HP$"), "第 $1 波已清除  -  生命 +$2"),
+        new KeyValuePair<Regex, string>(new Regex(@"^WAVE (\d+) CLEARED$"), "第 $1 波已清除"),
+        new KeyValuePair<Regex, string>(new Regex(@"^WAVE (\d+) / (\d+) - ELITES ARE COMING$"), "第 $1 / $2 波 - 精英怪来了"),
+        new KeyValuePair<Regex, string>(new Regex(@"^WAVE (\d+) / (\d+)$"), "第 $1 / $2 波"),
+        new KeyValuePair<Regex, string>(new Regex(@"^AMBUSH! HOLD THE (\w+) FOR (\d+) SECONDS$"), "伏击！守住{1} $2 秒"),
+        new KeyValuePair<Regex, string>(new Regex(@"^THE (\w+) IS OPEN - GET THERE!$"), "{1}打开了 - 快过去！"),
+        new KeyValuePair<Regex, string>(new Regex(@"^(AIR|WATER|WASTE|SOIL) POLLUTION CRITICAL - boss absorbed (\d+) enem(?:y|ies)!$"), "$1 污染已达临界 - Boss 吸收了 $2 个敌人！"),
+        new KeyValuePair<Regex, string>(new Regex(@"^(AIR|WATER|WASTE|SOIL) POLLUTION CRITICAL - (.+)$"), "$1 污染已达临界 - {2}"),
+        new KeyValuePair<Regex, string>(new Regex(@"^(AIR|WATER|WASTE|SOIL) BOSS HAS RISEN FROM THE SOURCE!$"), "$1 Boss 从源头升起！"),
+        new KeyValuePair<Regex, string>(new Regex(@"^SOURCE PURIFIED \((\d+)/(\d+)\) - (\w+) pollution -(.+)$"), "污染源已净化（$1/$2） - $3 污染 -$4"),
+        new KeyValuePair<Regex, string>(new Regex(@"^(\w+) boss defeated - (\w+) pollution -(.+)$"), "$1 Boss 已击败 - $2 污染 -$3"),
+        new KeyValuePair<Regex, string>(new Regex(@"^(.+) HAS FALLEN$"), "$1 倒下了"),
+        new KeyValuePair<Regex, string>(new Regex(@"^CHEST  (\d+) m$"), "宝箱  $1 米"),
+    };
+
+    /// 'english' by one of the patterns, or null if none fits.
+    private static string ByPattern(string english)
+    {
+        foreach (KeyValuePair<Regex, string> p in Patterns)
+        {
+            Match m = p.Key.Match(english);
+            if (!m.Success) continue;
+            string made = p.Value;
+            for (int g = m.Groups.Count - 1; g >= 1; g--)
+                made = made.Replace("$" + g, m.Groups[g].Value).Replace("{" + g + "}", T(m.Groups[g].Value));
+            return made;
+        }
+        return null;
+    }
+}

@@ -192,7 +192,7 @@ public class LoadingScreen : MonoBehaviour
 
         words = HudBuilder.CreateText("Loading", canvas.transform, 13f, TextAlignmentOptions.Center, new Color(1f, 1f, 1f, 0.85f));
         words.characterSpacing = 12f;
-        words.text = "LOADING";
+        words.text = Loc.T("LOADING");
         HudBuilder.Pin(words.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -66f), new Vector2(400f, 22f));
 
         if (!withTip) return;

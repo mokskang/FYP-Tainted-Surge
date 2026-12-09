@@ -118,6 +118,8 @@ public class SkillUpgradeUI : MonoBehaviour
     private int rerollsLeft;
     private bool rerollOpen, rerolling;
     private TMPro.TMP_Text rerollHint;
+    [Tooltip("Fusions are offered at a level-up when two skills are ready for one (and the cards say which skills fuse). Off: they are still in the game, but never come up.")]
+    public bool offerFusions = false;
     private List<StatIcons.Mark>[] cardMarks;
 
     private static PollutionChange Air(float amount)   { return new PollutionChange(PollutionType.Air, amount); }
@@ -408,7 +410,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 apply = () => { if (playerMove != null) playerMove.moveSpeed *= 1.05f; },
                 smallText = "Move speed +2%.",
                 small = () => { if (playerMove != null) playerMove.moveSpeed *= 1.02f; },
-                maxBonus = "Every 5 s, a burst of +50% move speed for 2 s.",
+                maxBonus = "Every 5 s: Move Speed +50% for 2 s.",
                 applyMax = () => { if (playerMove != null) { playerMove.burstEvery = 5f; playerMove.burstBonus = 0.5f; playerMove.burstSeconds = 2f; } }
             },
             new SkillOption {
@@ -419,7 +421,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 apply = () => { var st = Stats(); if (st != null) st.cooldownReduction += 0.05f; },
                 smallText = "Skill cooldowns -2%.",
                 small = () => { var st = Stats(); if (st != null) st.cooldownReduction += 0.02f; },
-                maxBonus = "Every 5th use of a skill, that use's cooldown is 2 s shorter.",
+                maxBonus = "Every 5th cast: Cooldown -2 s.",
                 applyMax = () => { var st = Stats(); if (st != null) { st.castCut = 2f; st.castsPerCut = 5; } }
             },
             new SkillOption {
@@ -430,7 +432,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 apply = () => { if (playerXP != null) playerXP.pickupRadiusMultiplier += 0.33f; },
                 smallText = "Gem pickup range +2%.",
                 small = () => { if (playerXP != null) playerXP.pickupRadiusMultiplier += 0.02f; },
-                maxBonus = "Gain a level at once, and every gem on the field flies to you.",
+                maxBonus = "Level +1. Collect all gems.",
                 applyMax = () =>
                 {
                     foreach (var gem in FindObjectsOfType<ExpGem>()) gem.Attract();
@@ -445,7 +447,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 apply = () => { var st = Stats(); if (st != null) st.damageBonus += 0.05f; },
                 smallText = "All damage +2%.",
                 small = () => { var st = Stats(); if (st != null) st.damageBonus += 0.02f; },
-                maxBonus = "+15% damage to enemies above half their health.",
+                maxBonus = "Damage +15% vs enemies above 50% HP.",
                 applyMax = () => { var st = Stats(); if (st != null) st.bonusVsHealthy = 0.15f; }
             },
             new SkillOption {
@@ -456,18 +458,18 @@ public class SkillUpgradeUI : MonoBehaviour
                 apply = () => { var st = Stats(); if (st != null) st.dodgeChance += 0.05f; },
                 smallText = "Dodge chance +2%.",
                 small = () => { var st = Stats(); if (st != null) st.dodgeChance += 0.02f; },
-                maxBonus = "Every 30 s, the next hit is dodged for sure.",
+                maxBonus = "Every 30 s: dodge the next hit.",
                 applyMax = () => { var st = Stats(); if (st != null) st.sureDodgeEvery = 30f; }
             },
             new SkillOption {
                 skillName = "Regenerate",
-                description = "Heal 0.5% of max HP every second.",
+                description = "HP Regen +0.5%.",
                 category = Category.Neutral,
                 pollution = NoPollution,
                 apply = () => { if (playerHealth != null) playerHealth.regenPercentPerSecond += 0.005f; },
-                smallText = "Heal 0.1% more of max HP every second.",
+                smallText = "HP Regen +0.1%.",
                 small = () => { if (playerHealth != null) playerHealth.regenPercentPerSecond += 0.001f; },
-                maxBonus = "Dropping below 20% HP heals 8% of max HP a second for 4 s.",
+                maxBonus = "Below 20% HP: HP Regen +8% for 4 s.",
                 applyMax = () => { if (playerHealth != null) { playerHealth.lowHpRegenPercent = 0.08f; playerHealth.lowHpThreshold = 0.2f; playerHealth.lowHpRegenSeconds = 4f; } }
             },
             new SkillOption {
@@ -478,7 +480,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 apply = () => { if (playerHealth != null) playerHealth.ApplyMaxHpBonus(playerHealth.maxHp * 0.05f); },
                 smallText = "Max HP +2%.",
                 small = () => { if (playerHealth != null) playerHealth.ApplyMaxHpBonus(playerHealth.maxHp * 0.02f); },
-                maxBonus = "Every level-up heals 30% of max HP.",
+                maxBonus = "Level up: heal 30% Max HP.",
                 applyMax = () => { if (playerHealth != null) playerHealth.levelUpHeal = 0.3f; }
             },
             new SkillOption {
@@ -489,14 +491,14 @@ public class SkillUpgradeUI : MonoBehaviour
                 apply = () => { if (playerHealth != null) playerHealth.ApplyDamageReduction(0.05f); },
                 smallText = "Damage taken -2%.",
                 small = () => { if (playerHealth != null) playerHealth.ApplyDamageReduction(0.02f); },
-                maxBonus = "Taking a hit deals 50% of it to the enemies around you.",
+                maxBonus = "When hit: reflect 50% to nearby enemies.",
                 applyMax = () => { if (playerHealth != null) { playerHealth.thornsFraction = 0.5f; playerHealth.thornsRadius = 3f; } }
             },
             // ---- auto-shot: fire rate (Fast / Sustainable pair) ----
             new SkillOption {
                 skillName = "Rapid Fire",
                 available = BlasterOn,
-                description = "Auto-shot fire rate +25%.",
+                description = "Fire Rate +25%.",
                 category = Category.Fast,
                 pollution = new[] { Waste(1f), Water(1f) },     // x Pollution Rise Scale (3): the card says +3 and +3
                 apply = () => { if (playerShoot != null) playerShoot.fireRateMultiplier += 0.25f; },
@@ -506,28 +508,28 @@ public class SkillUpgradeUI : MonoBehaviour
             new SkillOption {
                 skillName = "Efficient Loader",
                 available = BlasterOn,
-                description = "Auto-shot fire rate +12%.",
+                description = "Fire Rate +12%.",
                 category = Category.Sustainable,
                 pollution = new[] { Waste(-1.5f), Water(-1.5f) },   // x Pollution Drop Scale (2): the card says -3 and -3
                 apply = () => { if (playerShoot != null) playerShoot.fireRateMultiplier += 0.12f; },
-                maxBonus = "Fire rate +45% after standing still for 2 s.",
+                maxBonus = "Standing still 2 s: Fire Rate +45%.",
                 applyMax = () => { if (playerShoot != null) playerShoot.stillFireRateBonus = 0.45f; }
             },
             // ---- auto-shot: damage (Fast / Sustainable pair) ----
             new SkillOption {
                 skillName = "Piercing Rounds",
                 available = BlasterOn,
-                description = "Auto-shot damage +20%, bullets pierce +1 more enemy.",
+                description = "Shot Damage +20%. Pierce +1.",
                 category = Category.Fast,
                 pollution = new[] { Soil(4f / 3f), Air(4f / 3f) },   // x3: the card says +4 and +4
                 apply = () => { if (playerShoot != null) { playerShoot.damageMultiplier += 0.20f; playerShoot.pierceLevel += 1; } },
-                maxBonus = "Bullets pierce every enemy in line, +10% damage per enemy pierced (up to +50%).",
+                maxBonus = "Pierce all. Damage +10% per pierce (max +50%).",
                 applyMax = () => { if (playerShoot != null) playerShoot.pierceAll = true; }
             },
             new SkillOption {
                 skillName = "Recycled Rounds",
                 available = BlasterOn,
-                description = "Auto-shot damage +15%.",
+                description = "Shot Damage +15%.",
                 category = Category.Sustainable,
                 pollution = new[] { Waste(-2.5f), Air(-1f) },    // x2: the card says -5 and -2
                 apply = () => { if (playerShoot != null) playerShoot.damageMultiplier += 0.15f; },
@@ -536,7 +538,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Floating Shards",
-                description = "Shards circle you and hurt enemies they touch. +1 shard per level.",
+                description = "Orbiting shards. Shard +1 per level.",
                 category = Category.Fast,
                 pollution = new[] { Waste(2) },
                 apply = () => { if (playerOrbShield != null) playerOrbShield.level += 1; },
@@ -544,21 +546,21 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Tainted Core",
-                        description = "All shards merge into one big spinning shard: +200% damage.",
+                        description = "Shards merge into one. Damage +200%.",
                         category = Category.Fast,
                         pollution = new[] { Waste(4), Soil(3) },
                         apply = () => { if (playerOrbShield != null) { playerOrbShield.merged = true; playerOrbShield.damageMultiplier = 3f; } }
                     },
                     new SkillBranch {
                         branchName = "Shard Collector",
-                        description = "+2 shards, spinning twice as fast.",
+                        description = "Shard +2. Spin Speed x2.",
                         category = Category.Neutral,
                         pollution = new[] { Waste(1), Soil(-1) },
                         apply = () => { if (playerOrbShield != null) { playerOrbShield.extraShards = 2; playerOrbShield.speedMultiplier = 2f; } }
                     },
                     new SkillBranch {
                         branchName = "Pure Shards",
-                        description = "-1 shard. The rest split into an inner and an outer ring turning opposite ways, 50% faster.",
+                        description = "Shard -1. Two counter-spinning rings. Spin Speed +50%.",
                         category = Category.Sustainable,
                         pollution = new[] { Waste(-2) },
                         apply = () => { if (playerOrbShield != null) { playerOrbShield.extraShards = -1; playerOrbShield.twoRings = true; playerOrbShield.speedMultiplier = 1.5f; } }
@@ -568,16 +570,16 @@ public class SkillUpgradeUI : MonoBehaviour
             new SkillOption {
                 skillName = "Scrap Scatter",
                 available = BlasterOn,
-                description = "Auto-shot fires at +1 more enemy per shot.",
+                description = "Shot Targets +1.",
                 category = Category.Fast,
                 pollution = new[] { Waste(4f / 3f), Air(1f) },   // x3: the card says +4 and +3
                 apply = () => { if (playerShoot != null) playerShoot.extraTargets += 1; },
-                maxBonus = "Bullets burst into 3 fragments on hit.",
+                maxBonus = "On hit: split into 3 fragments.",
                 applyMax = () => { if (playerShoot != null) playerShoot.fragmentCount = 3; }
             },
             new SkillOption {
                 skillName = "Land Mine",
-                description = "Every 2 s a mine is laid at your feet that blows up when enemies touch it. Up to 3 wait at once; as you move on, a new one replaces the oldest. More damage and blast area per level.",
+                description = "Mine every 2 s (max 3). Explodes on touch. Damage and Area up per level.",
                 category = Category.Fast,
                 pollution = new[] { Soil(4f / 3f), Waste(1) },   // x Pollution Rise Scale (3): the card says +4 and +3
                 apply = () => { if (playerMineDropper != null) playerMineDropper.level += 1; },
@@ -585,7 +587,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Nuclear Blast",
-                        description = "One mine at a time, laid half as often, twice as big. Its blast does 3x damage over 2x the area and leaves radiation for 1.5 s.",
+                        description = "Max 1 mine, laid half as often. Damage x3, Area x2. Radiation 1.5 s.",
                         category = Category.Fast,
                         pollution = new[] { Air(7f / 3f), Soil(7f / 3f) },   // x3: the card says +7 and +7
                         apply = () =>
@@ -601,14 +603,14 @@ public class SkillUpgradeUI : MonoBehaviour
                     },
                     new SkillBranch {
                         branchName = "Modified Mine",
-                        description = "Blast area x1.3.",
+                        description = "Blast Area x1.3.",
                         category = Category.Neutral,
                         pollution = new[] { Soil(1), Waste(1), Air(1) },
                         apply = () => { if (playerMineDropper != null) playerMineDropper.blastRadiusMultiplier = 1.3f; }
                     },
                     new SkillBranch {
                         branchName = "Purifying Mine",
-                        description = "Blasts stun enemies for 2 s.",
+                        description = "Blast: stun 2 s.",
                         category = Category.Sustainable,
                         pollution = new[] { Air(-2), Soil(-2) },
                         apply = () => { if (playerMineDropper != null) playerMineDropper.stunSeconds = 2f; }
@@ -617,7 +619,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Corrosive Cloud",
-                description = "Toxic clouds settle near you for 4 s, hurting enemies inside; the next ones come 1.5 s after they fade. Clouds by level: 1 / 1 / 2 / 2 / 3 - a level without a new cloud gives +20% damage. Bigger every level.",
+                description = "Toxic cloud: 4 s, then 1.5 s rest. Clouds by level: 1 / 1 / 2 / 2 / 3. No new cloud: Damage +20%. Area up per level.",
                 category = Category.Fast,
                 pollution = new[] { Air(4f / 3f), Soil(1) },   // x3: the card says +4 and +3
                 apply = () => { if (playerCloud != null) playerCloud.level += 1; },
@@ -625,21 +627,21 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Corrosion Fog",
-                        description = "All clouds merge into one: 1.5x the size, 1.5x the damage.",
+                        description = "Clouds merge into one. Area x1.5, Damage x1.5.",
                         category = Category.Fast,
                         pollution = new[] { Air(4) },
                         apply = () => { if (playerCloud != null) { playerCloud.merged = true; playerCloud.radiusMultiplier = 1.5f; playerCloud.damageMultiplier = 1.5f; } }
                     },
                     new SkillBranch {
                         branchName = "Miasma Zone",
-                        description = "+1 cloud.",
+                        description = "Cloud +1.",
                         category = Category.Neutral,
                         pollution = new[] { Air(1) },
                         apply = () => { if (playerCloud != null) playerCloud.extraClouds += 1; }
                     },
                     new SkillBranch {
                         branchName = "Carbon Capture",
-                        description = "Cloud damage -20%. Clouds pull enemies toward their middle; every 3 clouds that fade: Air -1.",
+                        description = "Cloud Damage -20%. Clouds pull enemies in. Every 3 clouds: Air -1.",
                         category = Category.Sustainable,
                         pollution = new[] { Air(-2) },
                         apply = () => { if (playerCloud != null) { playerCloud.damageMultiplier = 0.8f; playerCloud.pullSpeed = 1.5f; playerCloud.cloudsPerAirRecovery = 3; } }
@@ -648,7 +650,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Vine Spirit",
-                description = "A glowing spirit floats above you and shoots spikes of light at the nearest enemy. Spike damage 10 (+5 per level), shots 20% faster every level.",
+                description = "A spirit shoots spikes at the nearest enemy. Damage 10 (+5 per level). Fire Rate +20% per level.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
                 apply = () => { if (playerVines != null) playerVines.level += 1; },
@@ -656,21 +658,21 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Acid Spikes",
-                        description = "Spike damage +50%. Each hit also deals the same damage to the enemies within 3 m of it.",
+                        description = "Spike Damage +50%. Hits splash the same damage within 3 m.",
                         category = Category.Fast,
                         pollution = new[] { Soil(2), Water(2) },
                         apply = () => { if (playerVines != null) { playerVines.damageMultiplier = 1.5f; playerVines.splashFraction = 1f; playerVines.splashRadius = 3f; } }
                     },
                     new SkillBranch {
                         branchName = "Rapid Growth",
-                        description = "The spirit splits in two; each one aims at a different enemy and deals 75% of the damage.",
+                        description = "Spirit +1. Each aims at a different enemy. Damage 75%.",
                         category = Category.Neutral,
                         pollution = NoPollution,
                         apply = () => { if (playerVines != null) { playerVines.extraPods = 1; playerVines.damageMultiplier = 0.75f; } }
                     },
                     new SkillBranch {
                         branchName = "Healing Bloom",
-                        description = "Enemies killed by spikes leave a flower for 6 s; walk over it to heal 3 HP. Every 5 flowers picked: Soil -1.",
+                        description = "Spike kills drop a flower (6 s): heal 3 HP. Every 5 flowers: Soil -1.",
                         category = Category.Sustainable,
                         pollution = new[] { Water(-2), Soil(-1) },
                         apply = () => { if (playerVines != null) playerVines.healingBloom = true; }
@@ -679,7 +681,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Air Pulse",
-                description = "Every 3 s a blast of air bursts out around you, damaging and knocking back enemies within 15 m (+1 m per level). Damage 10 (+5 per level).",
+                description = "Every 3 s: blast and knockback within 15 m (+1 m per level). Damage 10 (+5 per level).",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-3) },
                 apply = () => { if (playerPulse != null) playerPulse.level += 1; },
@@ -687,21 +689,21 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Compressed Air Blades",
-                        description = "The blast no longer knocks back: it becomes 12 air blades flying out every way, 25% further, cutting through enemies. Damage +200%.",
+                        description = "No knockback. 12 piercing air blades. Range +25%. Damage +200%.",
                         category = Category.Fast,
                         pollution = new[] { Air(2), Soil(2) },
                         apply = () => { if (playerPulse != null) playerPulse.blades = true; }
                     },
                     new SkillBranch {
                         branchName = "Aftershock",
-                        description = "After each blast a smaller one follows, at 60% of its size and damage.",
+                        description = "Second blast: 60% Area and Damage.",
                         category = Category.Neutral,
                         pollution = NoPollution,
                         apply = () => { if (playerPulse != null) playerPulse.aftershock = true; }
                     },
                     new SkillBranch {
                         branchName = "Tailwind",
-                        description = "Each blast gives you +10% move speed for 4 s.",
+                        description = "Each blast: Move Speed +10% for 4 s.",
                         category = Category.Sustainable,
                         pollution = new[] { Air(-3), Soil(-2) },
                         apply = () => { if (playerPulse != null) playerPulse.tailwindBonus = 0.1f; }
@@ -710,7 +712,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Guardian Drone",
-                description = "Builds a suicide drone every 4 s (up to 4 stored) and launches one every 2 s at the nearest enemy. Pick up the scrap it leaves to build faster.",
+                description = "Builds a drone every 4 s (max 4). Launches one every 2 s. Pick up its scrap: build faster.",
                 category = Category.Fast,
                 pollution = new[] { Waste(1f), Water(4f / 3f) },   // x Pollution Rise Scale (3): the card says +3 and +4
                 apply = () => { var d = Drones(); if (d != null) d.level += 1; },
@@ -718,7 +720,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Scorched Earth Strike",
-                        description = "No more scrap. Store 8 drones, built 8x faster; when full, they launch one after another, every 0.25 s.",
+                        description = "No scrap. Max 8 drones. Build Speed x8. When full: launch all, one per 0.25 s.",
                         category = Category.Fast,
                         pollution = new[] { Waste(4) },
                         apply = () =>
@@ -733,14 +735,14 @@ public class SkillUpgradeUI : MonoBehaviour
                     },
                     new SkillBranch {
                         branchName = "Mass Production",
-                        description = "Build time -10%, store 1 more drone.",
+                        description = "Build Time -10%. Max drones +1.",
                         category = Category.Neutral,
                         pollution = NoPollution,
                         apply = () => { var d = Drones(); if (d != null) { d.buildTimeMultiplier = 0.9f; d.extraStorage = 1; } }
                     },
                     new SkillBranch {
                         branchName = "Closed-Loop Recycling",
-                        description = "Scrap is recovered by itself when a drone explodes; every 2 recoveries: Waste -1.",
+                        description = "Scrap is recovered automatically. Every 2 recoveries: Waste -1.",
                         category = Category.Sustainable,
                         pollution = NoPollution,
                         apply = () => { var d = Drones(); if (d != null) { d.autoRecover = true; d.recoveriesPerWaste = 2; } }
@@ -749,7 +751,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Rainfall",
-                description = "Every few seconds a rain cloud gathers over you and rains for 4 s on a circle that follows you, hurting and slowing the enemies in it. 5 damage a second (+3 per level); the circle widens every level.",
+                description = "Rain follows you for 4 s: damages and slows. Damage 5 / s (+3 per level). Area up per level.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Soil(-1), Water(-1) },
                 apply = () => { var r = Rain(); if (r != null) r.level += 1; },
@@ -757,21 +759,21 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Sulfur Rain",
-                        description = "Rain damage x3, but it no longer slows.",
+                        description = "Rain Damage x3. No slow.",
                         category = Category.Fast,
                         pollution = new[] { Air(3), Water(3) },
                         apply = () => { var r = Rain(); if (r != null) { r.damageMultiplier = 3f; r.noSlow = true; r.sulfur = true; } }
                     },
                     new SkillBranch {
                         branchName = "Cloud Seeding",
-                        description = "The rain's circle is much wider (about 55% more ground).",
+                        description = "Rain Area +55%.",
                         category = Category.Neutral,
                         pollution = new[] { Waste(1), Water(1) },
                         apply = () => { var r = Rain(); if (r != null) r.extraClouds = 4; }
                     },
                     new SkillBranch {
                         branchName = "Blessed Rain",
-                        description = "All your damage +10%. Every 2 waves of rain that end: Soil -1, Air -1.",
+                        description = "Damage +10%. Every 2 rains: Soil -1, Air -1.",
                         category = Category.Sustainable,
                         pollution = NoPollution,
                         apply = () => { var r = Rain(); if (r != null) { r.Bless(0.1f); r.wavesPerRecovery = 2; } }
@@ -780,7 +782,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Purifying Shield",
-                description = "A shield blocks one hit completely, then recharges in 20 s (10% faster every level). From Lv 3 you hold 2 shields (3 at most).",
+                description = "Blocks 1 hit. Recharge 20 s (-10% per level). Lv 3: Shield +1 (max 3).",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
                 apply = () => { var sh = Shield(); if (sh != null) sh.level += 1; },
@@ -788,21 +790,21 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Energy Backlash",
-                        description = "When a shield takes a hit it blasts every enemy within 3 m for 30 damage.",
+                        description = "Shield hit: 30 Damage within 3 m.",
                         category = Category.Fast,
                         pollution = new[] { Air(4) },
                         apply = () => { var sh = Shield(); if (sh != null) sh.burstDamage = 30f; }
                     },
                     new SkillBranch {
                         branchName = "Energy Frame",
-                        description = "Hold 1 more shield.",
+                        description = "Shield +1.",
                         category = Category.Neutral,
                         pollution = NoPollution,
                         apply = () => { var sh = Shield(); if (sh != null) sh.extraShields = 1; }
                     },
                     new SkillBranch {
                         branchName = "Energy Feedback",
-                        description = "A hit that would kill you is blocked and you heal 50% HP. Ready again once all shields are recharged; the next shield takes 20% longer.",
+                        description = "Blocks a lethal hit: heal 50% HP. Ready again when all shields are charged. Next recharge +20%.",
                         category = Category.Sustainable,
                         pollution = new[] { Air(-2) },
                         apply = () => { var sh = Shield(); if (sh != null) sh.lastStand = true; }
@@ -820,7 +822,7 @@ public class SkillUpgradeUI : MonoBehaviour
                 maxOnly = true,
                 pollution = new[] { Air(2f) },                 // x Pollution Rise Scale (3): the card says +6
                 apply = () => { var f = Flamethrower(); if (f != null) f.damageMultiplier += 0.3f; },
-                maxBonus = "High-Pressure Butane: the flame becomes a straight jet. Width -33%, spray time -20%, damage +200%.",
+                maxBonus = "High-Pressure Butane: straight jet. Width -33%, Spray Time -20%, Damage +200%.",
                 maxPollution = new[] { Air(10f / 3f) },      // x3: +10
                 applyMax = () =>
                 {
@@ -834,40 +836,40 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Refined Nozzle",
-                description = "Flame reach +10%, width +10%.",
+                description = "Flame Range +10%, Width +10%.",
                 category = Category.Fast,
                 group = "Flamethrower",
                 available = FlamethrowerOn,
                 maxOnly = true,
                 pollution = new[] { Air(2f) },                 // x Pollution Rise Scale (3): the card says +6
                 apply = () => { var f = Flamethrower(); if (f != null) { f.lengthMultiplier += 0.1f; f.widthMultiplier += 0.1f; } },
-                maxBonus = "Don't Play with Fire!: two small flames spray beside the main one, a third as long and as wide.",
+                maxBonus = "Don't Play with Fire!: +2 side flames at 1/3 size.",
                 maxPollution = new[] { Air(10f / 3f) },      // x3: +10
                 applyMax = () => { var f = Flamethrower(); if (f != null) f.sideFlames = true; }
             },
             new SkillOption {
                 skillName = "Accelerant",
-                description = "Flame cooldown -20%, spray time +20%.",
+                description = "Flame Cooldown -20%, Spray Time +20%.",
                 category = Category.Fast,
                 group = "Flamethrower",
                 available = FlamethrowerOn,
                 maxOnly = true,
                 pollution = new[] { Air(4f / 3f), Water(1f) },   // x3: +4 and +3
                 apply = () => { var f = Flamethrower(); if (f != null) { f.cooldownMultiplier *= 0.8f; f.durationMultiplier += 0.2f; } },
-                maxBonus = "Flame damage keeps climbing while it sprays, up to +50% after 3 s.",
+                maxBonus = "Flame Damage rises while spraying (max +50% at 3 s).",
                 maxPollution = new[] { Air(2f), Water(2f) },   // x3: +6 and +6
                 applyMax = () => { var f = Flamethrower(); if (f != null) { f.rampBonus = 0.5f; f.rampSeconds = 3f; } }
             },
             new SkillOption {
                 skillName = "Sticky Fuel",
-                description = "Flames set enemies burning for 3 s: +50% of the flame's damage every second.",
+                description = "Burn 3 s: 50% Flame Damage per second.",
                 category = Category.Fast,
                 group = "Flamethrower",
                 available = FlamethrowerOn,
                 maxOnly = true,
                 pollution = new[] { Air(2f / 3f), Soil(2f / 3f), Water(2f / 3f) },   // x3: +2, +2 and +2
                 apply = () => { var f = Flamethrower(); if (f != null) f.burnFraction += 0.5f; },
-                maxBonus = "Overheat Detonation: enemies the fire kills blow up in a dust blast, dealing 50% damage to the others nearby.",
+                maxBonus = "Overheat Detonation: fire kills explode for 50% Damage nearby.",
                 maxPollution = new[] { Air(4f / 3f), Soil(4f / 3f), Waste(4f / 3f) },   // x3: +4, +4 and +4
                 applyMax = () => { var f = Flamethrower(); if (f != null) f.blastFraction = 0.5f; }
             },
@@ -875,7 +877,7 @@ public class SkillUpgradeUI : MonoBehaviour
             //      of the four share a card, drawn at random ----
             new SkillOption {
                 skillName = "Second Sprout",
-                description = "Sapling damage +10%. At Lv 3 and Lv 5: saplings +1.",
+                description = "Sapling Damage +10%. Lv 3 and Lv 5: Sapling +1.",
                 category = Category.Sustainable,
                 group = "Sapling Boomerang",
                 available = BoomerangOn,
@@ -889,7 +891,7 @@ public class SkillUpgradeUI : MonoBehaviour
                     sproutPicks++;
                     if (sproutPicks == 3) b.count += 1;
                 },
-                maxBonus = "Take Root: at its farthest a sapling stops and whirls on the spot for 2 s before it comes back. (Damage +10% and saplings +1 as well.)",
+                maxBonus = "Take Root: saplings whirl 2 s at max range. Damage +10%, Sapling +1.",
                 maxPollution = new[] { Soil(-2), Water(-2) },
                 applyMax = () =>
                 {
@@ -909,33 +911,33 @@ public class SkillUpgradeUI : MonoBehaviour
                 maxOnly = true,
                 pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
                 apply = () => { var b = Boomerang(); if (b != null) b.cooldownMultiplier *= 0.8f; },
-                maxBonus = "Photosynthesis: every sapling caught gives 1 health back.",
+                maxBonus = "Photosynthesis: each sapling caught heals 1 HP.",
                 maxPollution = new[] { Soil(-1), Water(-1), Waste(-1), Air(-3) },
                 applyMax = () => { var b = Boomerang(); if (b != null) b.healOnCatch = 1f; }
             },
             new SkillOption {
                 skillName = "Thorned Leaves",
-                description = "Saplings can hit the same enemy again 25% sooner.",
+                description = "Sapling re-hit delay -25%.",
                 category = Category.Sustainable,
                 group = "Sapling Boomerang",
                 available = BoomerangOn,
                 maxOnly = true,
                 pollution = new[] { Waste(-2) },
                 apply = () => { var b = Boomerang(); if (b != null) b.rehitMultiplier *= 0.75f; },
-                maxBonus = "Entangle: enemies a sapling hits are slowed by 35% for 3 s.",
+                maxBonus = "Entangle: hit enemies are slowed 35% for 3 s.",
                 maxPollution = new[] { Waste(-3) },
                 applyMax = () => { var b = Boomerang(); if (b != null) { b.slowFactor = 0.65f; b.slowSeconds = 3f; } }
             },
             new SkillOption {
                 skillName = "Gliding Leaf",
-                description = "Sapling speed +20%, range +20%.",
+                description = "Sapling Speed +20%, Range +20%.",
                 category = Category.Sustainable,
                 group = "Sapling Boomerang",
                 available = BoomerangOn,
                 maxOnly = true,
                 pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
                 apply = () => { var b = Boomerang(); if (b != null) b.rangeMultiplier += 0.2f; },   // (20% further in the same time: 20% faster too)
-                maxBonus = "Fallen Leaves: every 10 kills, all pollution -1.",
+                maxBonus = "Fallen Leaves: every 10 kills: All Pollution -1.",
                 maxPollution = NoPollution,
                 applyMax = () => { leafKills = true; }
             },
@@ -1489,7 +1491,7 @@ public class SkillUpgradeUI : MonoBehaviour
         ShowRerollHint();
 
         // A fusion comes first, by itself (unless it was just turned down for this level-up).
-        List<Fusion> ready = fusionDeclined ? null : FusionsReady();
+        List<Fusion> ready = fusionDeclined || !offerFusions ? null : FusionsReady();
         fusionDeclined = false;
         if (ready != null && ready.Count > 0) { ShowFusions(ready); return; }
         ShowFusionSkip(false);

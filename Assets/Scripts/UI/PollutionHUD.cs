@@ -368,7 +368,7 @@ public class PollutionHUD : MonoBehaviour
 
         TMP_Text header = HudBuilder.CreateText("Header", panel.transform, 9f, TextAlignmentOptions.Left, DimText);
         HudBuilder.Stretch(header.rectTransform, PanelPadding, panelHeight - HeaderHeight + 1f, PanelPadding, 2f);
-        header.text = "POLLUTION";
+        header.text = Loc.T("POLLUTION");
         header.fontStyle = FontStyles.Bold;
         header.characterSpacing = 8f;
 

@@ -66,7 +66,7 @@ public class StoryUI : MonoBehaviour
         HudBuilder.StretchFraction(pageText.rectTransform, 0.12f, 0.25f, 0.88f, 0.85f);
         pageHint = HudBuilder.CreateText("PageHint", pageBack.transform, 13f, TextAlignmentOptions.Center, new Color(1f, 1f, 1f, 0.6f));
         HudBuilder.StretchFraction(pageHint.rectTransform, 0.2f, 0.1f, 0.8f, 0.16f);
-        pageHint.text = "Press any key";
+        pageHint.text = Loc.T("Press any key");
         pageBack.gameObject.SetActive(false);
 
         var bar = HudBuilder.CreateImage("SubtitleBar", canvas.transform, new Color(0f, 0f, 0f, 0.72f));
@@ -82,7 +82,7 @@ public class StoryUI : MonoBehaviour
         HudBuilder.StretchFraction(lineText.rectTransform, 0.03f, 0.06f, 0.97f, 0.62f);
         keyHint = HudBuilder.CreateText("KeyHint", bar.transform, 11f, TextAlignmentOptions.BottomRight, new Color(1f, 1f, 1f, 0.6f));
         HudBuilder.StretchFraction(keyHint.rectTransform, 0.6f, 0.04f, 0.98f, 0.4f);
-        keyHint.text = "Press any key";
+        keyHint.text = Loc.T("Press any key");
         keyHint.gameObject.SetActive(false);
     }
 
@@ -136,7 +136,7 @@ public class StoryUI : MonoBehaviour
 
         if (!showing && queue.Count > 0)
         {
-            string line = queue.Dequeue();
+            string line = Loc.T(queue.Dequeue());
             string speaker = "";
             int cut = line.IndexOf(": ");
             if (cut > 0 && cut <= 12)
@@ -202,7 +202,7 @@ public class StoryUI : MonoBehaviour
         bool skip = false;
         foreach (string line in lines)
         {
-            shown += (shown.Length > 0 ? "\n\n" : "") + line;
+            shown += (shown.Length > 0 ? "\n\n" : "") + Loc.T(line);
             pageText.text = shown;
             // The next line after a pause - at once if a key is pressed.
             for (float t = 0f; t < 1.8f && !skip; t += Time.unscaledDeltaTime)

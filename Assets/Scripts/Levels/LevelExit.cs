@@ -289,9 +289,9 @@ public class LevelExit : MonoBehaviour
         Canvas own = promptRoot.GetComponentInParent<Canvas>();
         float scale = own != null && own.scaleFactor > 0f ? own.scaleFactor : 1f;
         promptRoot.anchoredPosition = new Vector2(sp.x / scale, sp.y / scale);
-        promptText.text = on ? "Going down... " + Mathf.FloorToInt(entering * 100f) + "%"
+        promptText.text = Loc.T(on ? "Going down... " + Mathf.FloorToInt(entering * 100f) + "%"
                         : entering > 0f ? "Stand on the " + label + "  " + Mathf.FloorToInt(entering * 100f) + "%"
-                        : "Stand on the " + label;
+                        : "Stand on the " + label);
         promptFill.rectTransform.anchorMax = new Vector2(entering, 1f);
     }
 

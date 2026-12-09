@@ -240,9 +240,9 @@ public class Altar : MonoBehaviour
 
         int pct = Mathf.FloorToInt(Progress * 100f);
         string key = repairKey == KeyCode.Space ? "SPACE" : repairKey.ToString().ToUpper();
-        promptText.text = Repairing ? "Activating... " + pct + "%"
+        promptText.text = Loc.T(Repairing ? "Activating... " + pct + "%"
                         : Progress > 0f ? "[" + key + "] Continue  " + pct + "%"
-                        : "[" + key + "] Activate";
+                        : "[" + key + "] Activate");
         barFill.rectTransform.anchorMax = new Vector2(Progress, 1f);
     }
 

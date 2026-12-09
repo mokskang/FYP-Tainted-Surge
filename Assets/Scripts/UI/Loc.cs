@@ -25,6 +25,7 @@ public static partial class Loc
         string known;
         if (Words.TryGetValue(english, out known)) return known;
         if (Skills.TryGetValue(english, out known)) return known;
+        if (Story.TryGetValue(english, out known)) return known;
         // "Move Speed +3%": the stat's name, then the number as it stands.
         for (int i = 0; i < Stats.Length; i += 2)
         {
@@ -36,8 +37,7 @@ public static partial class Loc
             }
             if (english == name) return Stats[i + 1];
         }
-        if (Skills.TryGetValue(english, out known)) return known;
-        return english;
+        return ByPattern(english) ?? english;
     }
 
     // (longer names first: "Damage Taken" before "Damage")

@@ -183,7 +183,7 @@ public class LevelHUD : MonoBehaviour
 
             RowState state = i < active ? RowState.Done : i > active ? RowState.Locked : RowState.Active;
             float progress = state == RowState.Done ? 1f : state == RowState.Locked ? 0f : missions[i].Progress(stats);
-            string status = state == RowState.Done ? "DONE" : state == RowState.Locked ? "LOCKED" : missions[i].ProgressText(stats);
+            string status = Loc.T(state == RowState.Done ? "DONE" : state == RowState.Locked ? "LOCKED" : missions[i].ProgressText(stats));
 
             row.fill.rectTransform.anchorMax = new Vector2(progress, 1f);
 
@@ -214,7 +214,7 @@ public class LevelHUD : MonoBehaviour
         if (!introRetitled && StageTitleCard.Shown)
         {
             introRetitled = true;
-            introTitle.text = "MISSION";          // the card has already given the level's name
+            introTitle.text = Loc.T("MISSION");          // the card has already given the level's name
         }
 
         introTimer -= dt;
@@ -286,7 +286,7 @@ public class LevelHUD : MonoBehaviour
         bool won = state == LevelState.Won;
         Color tone = won ? WinColor : LoseColor;
 
-        resultTitle.text = won ? "LEVEL COMPLETE" : "GAME OVER";
+        resultTitle.text = Loc.T(won ? "LEVEL COMPLETE" : "GAME OVER");
         resultTitle.color = tone;
         resultEdge.color = new Color(tone.r, tone.g, tone.b, 0.55f);
         resultLine.color = new Color(tone.r, tone.g, tone.b, 0.8f);
@@ -296,14 +296,14 @@ public class LevelHUD : MonoBehaviour
         if (won)
         {
             var goals = new string[missions.Length];
-            for (int i = 0; i < missions.Length; i++) goals[i] = missions[i].Describe();
+            for (int i = 0; i < missions.Length; i++) goals[i] = Loc.T(missions[i].Describe());
             resultSub.text = string.Join("   +   ", goals);
             resultReason.text = "";
         }
         else
         {
             LevelObjective failed = missions[Mathf.Min(level.FinalObjectiveIndex, missions.Length - 1)];
-            resultSub.text = failed.Describe() + "   (" + failed.ProgressText(stats) + ")";
+            resultSub.text = Loc.T(failed.Describe()) + "   (" + Loc.T(failed.ProgressText(stats)) + ")";
             resultReason.text = string.IsNullOrEmpty(level.LossReason) ? "" : level.LossReason;
         }
 
@@ -327,9 +327,9 @@ public class LevelHUD : MonoBehaviour
         }
         else resultVerdict.text = "";
 
-        string prompt = "<b>[R]</b>  " + (won ? "Play again" : "Retry");
-        if (won && level.HasNextLevel) prompt += "          <b>[Enter]</b>  Next level";
-        if (MainMenu.Available) prompt += "          <b>[M]</b>  Main menu";
+        string prompt = "<b>[R]</b>  " + Loc.T(won ? "Play again" : "Retry");
+        if (won && level.HasNextLevel) prompt += "          <b>[Enter]</b>  " + Loc.T("Next level");
+        if (MainMenu.Available) prompt += "          <b>[M]</b>  " + Loc.T("Main menu");
         resultPrompt.text = prompt;
 
         resultFade = 0f;
@@ -341,10 +341,10 @@ public class LevelHUD : MonoBehaviour
     private static string Verdict(float averagePollution)
     {
         if (averagePollution < RestorerBelow)
-            return "<b>RESTORER PATH</b>\nYou chose restraint at the edge of ruin - the world remembers every act of purification.";
+            return Loc.T("<b>RESTORER PATH</b>\nYou chose restraint at the edge of ruin - the world remembers every act of purification.");
         if (averagePollution < BalancerBelow)
-            return "<b>BALANCER PATH</b>\nYou swung between power and cost, just as we did before the collapse.";
-        return "<b>SCORCHED EARTH PATH</b>\nYou lasted longer, but the world coughs harder. Power is never free.";
+            return Loc.T("<b>BALANCER PATH</b>\nYou swung between power and cost, just as we did before the collapse.");
+        return Loc.T("<b>SCORCHED EARTH PATH</b>\nYou lasted longer, but the world coughs harder. Power is never free.");
     }
 
     private static string FormatClock(float seconds)
@@ -393,7 +393,7 @@ public class LevelHUD : MonoBehaviour
             row.group.blocksRaycasts = false;
 
             // Its name: on as many lines as it needs (a long one goes on to the next line, never cut short).
-            string goal = missions[i].Describe();
+            string goal = Loc.T(missions[i].Describe());
             TMP_Text title = HudBuilder.CreateText("Goal", box.transform, 11f, TextAlignmentOptions.TopLeft, TitleText);
             title.fontStyle = FontStyles.Bold;
             title.fontSize = 10f;
@@ -449,7 +449,7 @@ public class LevelHUD : MonoBehaviour
         LevelObjective[] missions = level.Level.objectives;
         var goals = new System.Collections.Generic.List<string>();
         for (int i = 0; i < missions.Length; i++)
-            if (!missions[i].Hidden) goals.Add(missions[i].Describe());
+            if (!missions[i].Hidden) goals.Add(Loc.T(missions[i].Describe()));
 
         introObjective = HudBuilder.CreateText("IntroObjective", parent, 18f, TextAlignmentOptions.Top, Color.clear);
         introObjective.text = string.Join("\n", goals);
@@ -527,7 +527,7 @@ public class LevelHUD : MonoBehaviour
             statValues[i] = Words("Value", card, 22f, TextAlignmentOptions.Center, Color.white, 0f, -7f, cardW, 28f);
             statValues[i].fontStyle = FontStyles.Bold;
             TMP_Text label = Words("Name", card, 8.5f, TextAlignmentOptions.Center, DimText, 0f, -36f, cardW, 12f);
-            label.text = names[i];
+            label.text = Loc.T(names[i]);
             label.characterSpacing = 8f;
         }
 
@@ -535,7 +535,7 @@ public class LevelHUD : MonoBehaviour
         RectTransform meters = Card("Pollution", resultWindow, side, -186f, inner, 58f);
         meterCard = meters.gameObject;
         TMP_Text heading = Words("Heading", meters, 8.5f, TextAlignmentOptions.TopLeft, DimText, 12f, -8f, 200f, 12f);
-        heading.text = "FINAL POLLUTION";
+        heading.text = Loc.T("FINAL POLLUTION");
         heading.characterSpacing = 8f;
         float colW = (inner - 24f - 10f * 3f) / 4f;
         for (int i = 0; i < PollutionManager.TypeCount; i++)

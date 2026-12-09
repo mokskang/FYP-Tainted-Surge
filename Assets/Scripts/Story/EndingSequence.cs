@@ -106,7 +106,7 @@ public class EndingSequence : MonoBehaviour
 
         theEnd = HudBuilder.CreateText("TheEnd", canvas.transform, 30f, TextAlignmentOptions.Center, new Color(1f, 1f, 1f, 0f));
         HudBuilder.StretchFraction(theEnd.rectTransform, 0.1f, 0.35f, 0.9f, 0.65f);
-        theEnd.text = StoryScript.EndingTitle;
+        theEnd.text = Loc.Chinese ? StoryScript.EndingTitle.Replace("Thank you for playing", Loc.T("Thank you for playing")) : StoryScript.EndingTitle;
 
         music = gameObject.AddComponent<AudioSource>();
         music.loop = true;
@@ -256,7 +256,7 @@ public class EndingSequence : MonoBehaviour
                 menuLoad = MainMenu.Available ? Preload(MainMenu.SceneName) : SceneManager.LoadSceneAsync(0);
             if (next == null && menuLoad != null) menuLoad.allowSceneActivation = false;
 
-            string line = i < StoryScript.Ending.Length ? StoryScript.Ending[i] : "";
+            string line = i < StoryScript.Ending.Length ? Loc.T(StoryScript.Ending[i]) : "";
             yield return Shot(line, ShotLength(scenes.Count - i));
         }
 

@@ -659,7 +659,7 @@ public class HandBoss : EliteMover
         if (promptText != null) promptText.rectTransform.localScale = Vector3.one * (1f + 0.07f * Mathf.Sin(Time.unscaledTime * 16f));
 
         if (Input.GetKeyDown(breakKey)) mashes++;
-        if (promptText != null) promptText.text = "[" + KeyName() + "]  BREAK FREE!   " + mashes + " / " + mashNeeded;
+        if (promptText != null) promptText.text = "[" + KeyName() + "]  " + Loc.T("BREAK FREE!") + "   " + mashes + " / " + mashNeeded;
 
         if (mashes >= mashNeeded || holdTimer <= 0f)
         {

@@ -216,7 +216,7 @@ public class PollutionManager : MonoBehaviour
 
     public void Announce(string message, Color color)
     {
-        if (Announced != null) Announced(message, color);
+        if (Announced != null) Announced(Loc.T(message), color);
     }
 
     /// The level's finale has begun (LevelManager calls this when the exit
