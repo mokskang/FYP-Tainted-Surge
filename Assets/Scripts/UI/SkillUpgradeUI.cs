@@ -118,6 +118,7 @@ public class SkillUpgradeUI : MonoBehaviour
     private int rerollsLeft;
     private bool rerollOpen, rerolling;
     private TMPro.TMP_Text rerollHint;
+    private List<StatIcons.Mark>[] cardMarks;
 
     private static PollutionChange Air(float amount)   { return new PollutionChange(PollutionType.Air, amount); }
     private static PollutionChange Water(float amount) { return new PollutionChange(PollutionType.Water, amount); }
@@ -1481,6 +1482,7 @@ public class SkillUpgradeUI : MonoBehaviour
     private void ShowPanel()
     {
         // (each level-up has its own swaps; the cards can be swapped only while they are the ordinary skill cards)
+        bool dealtAgain = rerolling;   // (cards dealt again come as they are: no flight of light a second time)
         if (!rerolling) rerollsLeft = Mathf.Max(0, skillRerolls);
         rerolling = false;
         rerollOpen = false;
@@ -1574,7 +1576,7 @@ public class SkillUpgradeUI : MonoBehaviour
         rerollOpen = true;
         ShowRerollHint();
 
-        if (levelUpReveal) RevealCards(picks.Count);
+        if (levelUpReveal && !dealtAgain) RevealCards(picks.Count);
     }
 
     /// "R - other cards", under the skill cards while they can be dealt again.
@@ -1895,11 +1897,14 @@ public class SkillUpgradeUI : MonoBehaviour
         if (stat != StatIcons.Stat.None)
         {
             if (head.Length > 0) marks.Add(new StatIcons.Mark(StatIcons.Stat.None, StatIcons.Plain));
-            marks.Add(new StatIcons.Mark(stat, StatIcons.IsGood(description, stat) ? StatIcons.Good : StatIcons.Bad));
+            marks.Add(new StatIcons.Mark(stat, Color.white));
             description = StatIcons.Room + description;
         }
         descTexts[i].text = (head.Length > 0 ? head + "\n" : "") + description +
                             (pollutionText == null && chips == null ? "\n\nPollution: " + PollutionChange.Describe(pollution) : ""); // chips or the text show it otherwise
+        // (put there now, and again every frame while the cards are up: a card flies in and is laid out after this)
+        if (cardMarks == null || cardMarks.Length != descTexts.Length) cardMarks = new List<StatIcons.Mark>[descTexts.Length];
+        cardMarks[i] = marks;
         StatIcons.Place(descTexts[i], marks);
     }
 
@@ -2054,6 +2059,9 @@ public class SkillUpgradeUI : MonoBehaviour
         if (testSkills) ApplyTestPicks();   // something ticked while playing
 #endif
         if (panel != null && !panel.activeSelf) return;
+        if (cardMarks != null)
+            for (int i = 0; i < cardMarks.Length && i < descTexts.Length; i++)
+                if (cardMarks[i] != null && descTexts[i] != null && descTexts[i].gameObject.activeInHierarchy) StatIcons.Place(descTexts[i], cardMarks[i]);
         // The skill cards dealt again, once a level-up.
         if (rerollOpen && rerollsLeft > 0 && Input.GetKeyDown(KeyCode.R))
         {

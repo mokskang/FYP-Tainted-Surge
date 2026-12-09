@@ -166,7 +166,20 @@ public class PauseLook : MonoBehaviour
         // (every name stands the same way in from the edge, with or without an icon before it)
         if (marks != null) names = StatIcons.Room + names.Replace("\r", "").Replace("\n", "\n" + StatIcons.Room);
         statNames.text = names;
-        StatIcons.Place(statNames, marks);
+        // The icons are white; it is the number that tells: cyan where the stat stands better than it began, red where worse.
+        if (marks != null)
+        {
+            string[] rows = values.Replace("\r", "").Split('\n');
+            var white = new System.Collections.Generic.List<StatIcons.Mark>();
+            for (int i = 0; i < marks.Count; i++)
+            {
+                white.Add(new StatIcons.Mark(marks[i].stat, Color.white));
+                if (i < rows.Length && rows[i].Length > 0 && marks[i].colour != StatIcons.Plain)
+                    rows[i] = "<color=#" + ColorUtility.ToHtmlStringRGB(marks[i].colour) + ">" + rows[i] + "</color>";
+            }
+            values = string.Join("\n", rows);
+            StatIcons.Place(statNames, white);
+        }
         statValues.text = values;
         var level = LevelManager.Instance;
         levelText.text = level != null && level.Level != null ? level.Level.name.ToUpper() : "";
