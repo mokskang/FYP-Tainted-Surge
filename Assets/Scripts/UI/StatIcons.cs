@@ -91,7 +91,8 @@ public static class StatIcons
 
     /// Puts each mark's icon before its line of 'text' (marks[i] is for the text's i-th line as written: a line that
     /// wraps is still one). The line must begin with Room. Icons from an earlier call are used again or put away.
-    public static void Place(TMP_Text text, IList<Mark> marks)
+    /// 'scale': the icons' size beside the usual (which is a little over the letters' height).
+    public static void Place(TMP_Text text, IList<Mark> marks, float scale = 1f)
     {
         if (text == null) return;
         var icons = new List<Image>();
@@ -127,12 +128,12 @@ public static class StatIcons
                 }
                 used++;
                 TMP_LineInfo on = info.lineInfo[c.lineNumber];
-                float size = c.pointSize * 1.15f;
+                float size = c.pointSize * 1.15f * scale;
                 RectTransform rt = icon.rectTransform;
                 rt.anchorMin = rt.anchorMax = text.rectTransform.pivot;
                 rt.pivot = new Vector2(0.5f, 0.5f);
                 rt.sizeDelta = new Vector2(size, size);
-                rt.anchoredPosition = new Vector2(c.bottomLeft.x - size * 0.72f, (on.ascender + on.descender) * 0.5f);
+                rt.anchoredPosition = new Vector2(c.bottomLeft.x - c.pointSize * 1.15f * 0.72f, (on.ascender + on.descender) * 0.5f);
                 icon.sprite = sprite;
                 icon.color = marks[line].colour;
                 icon.gameObject.SetActive(true);

@@ -178,7 +178,7 @@ public class PauseLook : MonoBehaviour
                     rows[i] = "<color=#" + ColorUtility.ToHtmlStringRGB(marks[i].colour) + ">" + rows[i] + "</color>";
             }
             values = string.Join("\n", rows);
-            StatIcons.Place(statNames, white);
+            StatIcons.Place(statNames, white, 0.8f);
         }
         statValues.text = values;
         var level = LevelManager.Instance;
