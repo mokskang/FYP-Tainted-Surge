@@ -1889,8 +1889,18 @@ public class SkillUpgradeUI : MonoBehaviour
         }
 
         if (descTexts[i] == null) return;
+        // A skill that changes one of the player's stats wears that stat's icon before its words.
+        StatIcons.Stat stat = StatIcons.Find(description);
+        var marks = new List<StatIcons.Mark>();
+        if (stat != StatIcons.Stat.None)
+        {
+            if (head.Length > 0) marks.Add(new StatIcons.Mark(StatIcons.Stat.None, StatIcons.Plain));
+            marks.Add(new StatIcons.Mark(stat, StatIcons.IsGood(description, stat) ? StatIcons.Good : StatIcons.Bad));
+            description = StatIcons.Room + description;
+        }
         descTexts[i].text = (head.Length > 0 ? head + "\n" : "") + description +
                             (pollutionText == null && chips == null ? "\n\nPollution: " + PollutionChange.Describe(pollution) : ""); // chips or the text show it otherwise
+        StatIcons.Place(descTexts[i], marks);
     }
 
     /// Card i's look for a category: its base art in its own colours when

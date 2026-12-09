@@ -77,6 +77,7 @@ public class PauseMenu : MonoBehaviour
 
     private PauseLook look;
     private string lastNames = "", lastValues = "";
+    private System.Collections.Generic.List<StatIcons.Mark> lastMarks;
 
     /// Quit goes back to a menu (and doesn't close the game).
     public bool LeavesToMenu { get { return QuitScene != null; } }
@@ -247,7 +248,7 @@ public class PauseMenu : MonoBehaviour
         if (builtLook)
         {
             if (look == null) look = PauseLook.Build(this);
-            look.Show(lastNames, lastValues);
+            look.Show(lastNames, lastValues, lastMarks);
             if (panel != null) panel.SetActive(false);
         }
         else if (panel != null)
@@ -309,14 +310,20 @@ public class PauseMenu : MonoBehaviour
         var values = new StringBuilder();
         var twoNames = new StringBuilder();
         var twoValues = new StringBuilder();
+        // (each line's icon, and its colour: cyan where the stat stands better than it began, red where worse)
+        var marks = new System.Collections.Generic.List<StatIcons.Mark>();
+        var next = new StatIcons.Mark(StatIcons.Stat.None, StatIcons.Plain);
+        System.Action<StatIcons.Stat, float> Tag = (stat, better) => { next = new StatIcons.Mark(stat, StatIcons.ColourOf(better)); };
         System.Action<string, string> Line = (name, value) =>
         {
+            marks.Add(next);
+            next = new StatIcons.Mark(StatIcons.Stat.None, StatIcons.Plain);
             twoNames.AppendLine(name);
             twoValues.AppendLine(value);
             if (statValues != null) { names.AppendLine(name); values.AppendLine(value); }
             else names.AppendLine(name + "  " + value);
         };
-        System.Action Gap = () => { names.AppendLine(); if (statValues != null) values.AppendLine(); twoNames.AppendLine(); twoValues.AppendLine(); };
+        System.Action Gap = () => { marks.Add(new StatIcons.Mark(StatIcons.Stat.None, StatIcons.Plain)); names.AppendLine(); if (statValues != null) values.AppendLine(); twoNames.AppendLine(); twoValues.AppendLine(); };
 
         if (player != null)
         {
@@ -329,28 +336,43 @@ public class PauseMenu : MonoBehaviour
             if (xp != null)
             {
                 Line("Level", xp.level.ToString());
+                Tag(StatIcons.Stat.Xp, 0f);
                 Line("XP", Mathf.FloorToInt(xp.xp) + " / " + Mathf.CeilToInt(xp.XpToNextLevel));
             }
             if (health != null)
             {
+                Tag(StatIcons.Stat.Hp, health.StartMaxHp > 0f ? health.maxHp - health.StartMaxHp : 0f);
                 Line("HP", Mathf.CeilToInt(health.Hp) + " / " + Mathf.CeilToInt(health.maxHp));
+                Tag(StatIcons.Stat.Regen, health.regenPerSecond + health.maxHp * health.regenPercentPerSecond);
                 Line("HP Regen", N(health.regenPerSecond + health.maxHp * health.regenPercentPerSecond) + " /s");
+                if (health.storedHp > 0f) Tag(StatIcons.Stat.Hp, 1f);
                 if (health.storedHp > 0f) Line("Stored HP", Mathf.CeilToInt(health.storedHp).ToString());
+                Tag(StatIcons.Stat.DamageTaken, health.DamageReduction);
                 Line("Damage Taken", Percent(-health.DamageReduction));
             }
+            Tag(StatIcons.Stat.Dodge, stats != null ? stats.dodgeChance : 0f);
             Line("Dodge", Percent(stats != null ? stats.Dodge : 0f, false));
+            if (move != null) Tag(StatIcons.Stat.MoveSpeed, move.SpeedGain);
             if (move != null) Line("Move Speed", Percent(move.SpeedGain));   // (what has been gained over the speed they began with)
             Gap();
 
+            Tag(StatIcons.Stat.Cooldown, stats != null ? 1f - stats.CooldownMultiplier : 0f);
             Line("Skill Cooldown", Percent(stats != null ? stats.CooldownMultiplier - 1f : 0f));
+            Tag(StatIcons.Stat.Area, stats != null ? stats.Area - 1f : 0f);
             Line("Skill Area", Percent(stats != null ? stats.Area - 1f : 0f));
+            Tag(StatIcons.Stat.Damage, (1f + (stats != null ? stats.damageBonus : 0f)) * EnemyChase.playerDamageMultiplier - 1f);
             Line("All Damage", Percent((1f + (stats != null ? stats.damageBonus : 0f)) * EnemyChase.playerDamageMultiplier - 1f));
-            Line("Attack", "+" + N(stats != null ? stats.flatDamage : 0f));
+            Tag(StatIcons.Stat.Attack, stats != null ? stats.flatDamage : 0f);
+            Line("Attack", (stats != null && stats.flatDamage < 0f ? "" : "+") + N(stats != null ? stats.flatDamage : 0f));
+            Tag(StatIcons.Stat.CritChance, stats != null ? stats.critChance : 0f);
             Line("Crit Chance", Percent(stats != null ? stats.Crit : 0f, false));
+            Tag(StatIcons.Stat.CritDamage, stats != null ? stats.CritTimes - 1.5f : 0f);
             Line("Crit Damage", "x" + N(stats != null ? stats.CritTimes : 1.5f));
             if (xp != null)
             {
+                Tag(StatIcons.Stat.XpGain, xp.xpGainMultiplier - 1f);
                 Line("XP Gain", Percent(xp.xpGainMultiplier - 1f));
+                Tag(StatIcons.Stat.Pickup, xp.pickupRadiusMultiplier - 1f);
                 Line("Pickup Range", N(xp.PickupRadius));
             }
 
@@ -358,6 +380,7 @@ public class PauseMenu : MonoBehaviour
 
         lastNames = twoNames.ToString().TrimEnd();
         lastValues = twoValues.ToString().TrimEnd();
+        lastMarks = marks;
 
         // One stat a line in both columns, or the values drift off their names.
         if (statNames != null) statNames.enableWordWrapping = false;

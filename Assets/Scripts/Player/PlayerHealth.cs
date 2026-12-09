@@ -52,8 +52,12 @@ public class PlayerHealth : MonoBehaviour
     public float HpRatio => maxHp > 0f ? hp / maxHp : 0f;
     public bool IsDead => isDead;
 
+    /// The most health the player began the level with (before any skill or item changed it).
+    public float StartMaxHp { get; private set; }
+
     private void Start()
     {
+        StartMaxHp = maxHp;
         hp = maxHp;
     }
 

@@ -45,6 +45,9 @@ public class ItemRewardCard : MonoBehaviour
         public Image light;
         public TMP_Text name;
         public Material ground;   // the moving ground of a top or developer's card (null on the others)
+        public TMP_Text lines;
+        public List<StatIcons.Mark> marks;
+        public bool iconsPlaced;
     }
 
     private IEnumerator Run(string reason)
@@ -203,6 +206,8 @@ public class ItemRewardCard : MonoBehaviour
             if (on) over = i;
             float size = Mathf.Lerp(0.86f, 1f, 1f - (1f - k) * (1f - k)) * (on ? 1.05f : 1f);
             cards[i].root.localScale = Vector3.Lerp(cards[i].root.localScale, Vector3.one * size, 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
+            // (the icons before its lines: put there once the card is on the screen and its text laid out)
+            if (!cards[i].iconsPlaced) { cards[i].iconsPlaced = true; StatIcons.Place(cards[i].lines, cards[i].marks); }
             // In its tier's colour (the developer's turns through every colour); the ground moves by this clock,
             // the game's own standing still.
             Color tint = ItemSystem.ColourOf(cards[i].item.tier, Time.unscaledTime + i * 0.6f);
@@ -287,7 +292,12 @@ public class ItemRewardCard : MonoBehaviour
         name.fontSizeMax = 16f;
         Words(card.transform, "Have", ItemSystem.NameOf(item.tier) + "   -   " + (have > 0 ? "YOU HAVE " + have : "NEW"), 9f,
               item.tier == ItemSystem.Tier.Common ? new Color(1f, 1f, 1f, 0.55f) : Color.Lerp(tint, Color.white, 0.35f), -178f, 14f).characterSpacing = 4f;
-        Words(card.transform, "Line", item.Lines, 11.5f, Color.white, -196f, 66f);
+        // What it does, a line each, with the icon of the stat a line speaks of before it.
+        var marks = new List<StatIcons.Mark>();
+        TMP_Text lines = Words(card.transform, "Line", StatIcons.Lines(item.gains, item.losses, marks), 11.5f, Color.white, -196f, 66f);
+        if (item.gains.Length == 0 && item.losses.Length == 0) lines.text = item.Lines;
+        made.lines = lines;
+        made.marks = marks;
         string cost = item.HasCost ? item.pollutionText : "";
         TMP_Text note = Words(card.transform, "Cost", cost, 11f, new Color(0.85f, 0.85f, 0.8f), -264f, 28f);
         note.fontStyle = FontStyles.Italic;

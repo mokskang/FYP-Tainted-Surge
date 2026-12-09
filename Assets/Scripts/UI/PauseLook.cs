@@ -160,10 +160,13 @@ public class PauseLook : MonoBehaviour
 
     // ---------- showing ----------
 
-    public void Show(string names, string values)
+    public void Show(string names, string values, System.Collections.Generic.IList<StatIcons.Mark> marks = null)
     {
         gameObject.SetActive(true);
+        // (every name stands the same way in from the edge, with or without an icon before it)
+        if (marks != null) names = StatIcons.Room + names.Replace("\r", "").Replace("\n", "\n" + StatIcons.Room);
         statNames.text = names;
+        StatIcons.Place(statNames, marks);
         statValues.text = values;
         var level = LevelManager.Instance;
         levelText.text = level != null && level.Level != null ? level.Level.name.ToUpper() : "";
