@@ -174,6 +174,7 @@ public class Tumble : MonoBehaviour
 public static class WasteShards
 {
     private static GameObject ball;
+    private static readonly Color Warning = new Color(1.7f, 0.2f, 0.12f);
 
     public static void Burst(Vector3 at, int count, float speed, float radius, float damage, float range, Color color, float size)
     {
@@ -183,7 +184,7 @@ public static class WasteShards
         {
             Vector3 dir = Quaternion.Euler(0f, first + 360f * i / count, 0f) * Vector3.forward;
             BossShot shot = BossShot.Fire(at, dir, speed, radius, damage, range, color, 0f, "Scrap");
-            if (ball == null) continue;
+            if (ball == null) { OutlineHull.Add(shot.gameObject, Warning, 0.004f); continue; }
             // The ball of mud, small and tumbling, carried by the shot in place of its plain sphere.
             var plain = shot.GetComponent<Renderer>();
             if (plain != null) plain.enabled = false;
@@ -192,6 +193,8 @@ public static class WasteShards
             look.transform.localScale = ball.transform.localScale * size;
             look.transform.SetParent(shot.transform, true);
             look.AddComponent<Tumble>();
+            // A red line round it: dark scrap is lost against dark ground (the sewers, the source).
+            OutlineHull.Add(look, Warning, 0.004f);
         }
     }
 }

@@ -342,7 +342,7 @@ public class EnemySpawner : MonoBehaviour
     [Header("Waste enemies: pieces thrown off as they die")]
     public int wasteShards = 4;
     public float wasteShardSpeed = 9f;
-    public float wasteShardRange = 8f;
+    public float wasteShardRange = 13f;
     [Tooltip("A piece's damage, x the enemy's touch damage.")]
     public float wasteShardDamage = 0.5f;
 

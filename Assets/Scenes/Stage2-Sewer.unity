@@ -33944,7 +33944,7 @@ MonoBehaviour:
   minEliteChance: 0.15
   wasteShards: 4
   wasteShardSpeed: 9
-  wasteShardRange: 8
+  wasteShardRange: 13
   wasteShardDamage: 0.5
   popperSpread: 8
 --- !u!4 &1208519689
