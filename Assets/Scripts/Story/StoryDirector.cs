@@ -115,6 +115,8 @@ public class StoryDirector : MonoBehaviour
         StartCoroutine(Begin(scene));
     }
 
+    private static bool toured;   // the guide's tour of the screen has been given (once each time the game is started)
+
     private IEnumerator Begin(string scene)
     {
         // The level opens on its title card (black from the first frame; not when a test starts part-way in).
@@ -131,6 +133,9 @@ public class StoryDirector : MonoBehaviour
         if (card != null) yield return card.Run();
         // (nothing is said until the weapon's card, if one came up, has been clicked away: the level has not begun before that)
         while (WeaponIntroCard.Waiting) yield return null;
+        // (nor before the talents have been chosen: their screen comes up as soon as the card is gone)
+        yield return null;
+        while (TalentPicker.Choosing) yield return null;
 
         yield return new WaitForSecondsRealtime(1.5f);
         if (skipToVoid && WaveDirector.Instance != null && WaveDirector.Instance.FellHand)
@@ -149,29 +154,36 @@ public class StoryDirector : MonoBehaviour
         else if (!skipIntro)
         {
             ui.Say(story.intro);
-            if (scene == "Stage1-City" && guide != null) StartCoroutine(Tour());
+            if (scene == "Stage1-City" && guide != null && !toured) { toured = true; StartCoroutine(Tour()); }
         }
         started = true;
     }
 
-    /// The first level: as the guide says its first lines it flies to what each is about - round its own words
-    /// (so the light beside the player is known for the one talking), the mission list, the pollution meters -
-    /// and, the first time the skill cards come up, round them.
+    /// The first level, the first time it is played after the game is started: as the guide says its first
+    /// lines it drifts over to what each is about and waits there - by its own words (so the light beside the
+    /// player is known for the one talking), the mission list, the pollution meters - then goes back to the
+    /// player; and the first time the skill cards come up, it goes and waits over them for a moment.
     private IEnumerator Tour()
     {
         string[] intro = story.intro;
+        GuideTour tour = null;
         for (int i = 0; i < intro.Length && i < 3; i++)
         {
             for (float t = 0f; t < 40f && ui.Line != intro[i]; t += Time.unscaledDeltaTime) yield return null;
-            if (ui.Line != intro[i] || guide == null) yield break;
-            yield return new WaitForSecondsRealtime(0.35f);
+            if (ui.Line != intro[i] || guide == null) break;
+            yield return new WaitForSecondsRealtime(0.3f);
 
             RectTransform about = null;
             if (i == 0) about = ui.Bar;
             else if (i == 1) { var hud = FindObjectOfType<LevelHUD>(); about = hud != null ? hud.Tracker : null; }
             else { GameObject meters = GameObject.Find("PollutionPanel"); about = meters != null ? meters.transform as RectTransform : null; }
-            if (about != null) yield return GuideTour.Around(guide, i == 0 ? 1.25f : 1.5f, about);
+            if (about == null) continue;
+            if (tour == null) tour = GuideTour.Begin(guide);
+            if (tour != null) tour.Go(about);
         }
+        // It stays by the last one until the guide has finished speaking.
+        for (float t = 0f; t < 12f && ui.Talking; t += Time.unscaledDeltaTime) yield return null;
+        if (tour != null) tour.End();
 
         var skills = FindObjectOfType<SkillUpgradeUI>(true);
         if (skills == null || skills.panel == null) yield break;
@@ -182,7 +194,11 @@ public class StoryDirector : MonoBehaviour
         var cards = new System.Collections.Generic.List<RectTransform>();
         foreach (UnityEngine.UI.Button card in skills.cardButtons)
             if (card != null) cards.Add(card.transform as RectTransform);
-        yield return GuideTour.Around(guide, 2f, cards.ToArray());
+        tour = GuideTour.Begin(guide);
+        if (tour == null) yield break;
+        if (tour.Go(cards.ToArray()))
+            for (float t = 0f; t < 3.5f && skills != null && skills.panel.activeInHierarchy; t += Time.unscaledDeltaTime) yield return null;
+        if (tour != null) tour.End();
     }
 
     private void Say(string key)

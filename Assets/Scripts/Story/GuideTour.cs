@@ -1,87 +1,112 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// DUDU pointing something on the screen out: the guide leaves the player's side, flies over the screen to a
-/// piece of the HUD (the line it is saying, the mission list, the pollution meters, the skill cards), goes round
-/// it and comes back. That is how a new player learns that the white light beside them is the one talking.
+/// DUDU pointing something on the screen out: the guide leaves the player's side, drifts over the screen to a
+/// piece of the HUD (the line it is saying, the mission list, the pollution meters, the skill cards), waits
+/// beside it for a while - never quite still - then drifts on to the next, and at the end goes back to the
+/// player. That is how a new player learns that the white light beside them is the one talking.
 ///
 /// The guide itself is a ball in the level, behind every panel; what flies over the screen is its likeness - a
 /// dot of light with a fading tail on a canvas of its own, above the rest - while the ball is out of sight.
-/// It runs on real time, so it also flies while the skill cards hold the game still.
-public static class GuideTour
+/// It runs on real time, so it also moves while the skill cards hold the game still.
+public class GuideTour : MonoBehaviour
 {
-    public static bool Busy { get; private set; }
-
-    private const float FlyTime = 0.45f, LapTime = 1.3f;
-    private const int Ghosts = 14;
+    private const int Ghosts = 12;
     private static Sprite glow;
 
-    /// Flies round 'targets' (one box drawn round all of them) 'laps' times, then back to the guide.
-    public static IEnumerator Around(GuideSpirit guide, float laps, params RectTransform[] targets)
+    private GuideSpirit guide;
+    private Image core, halo;
+    private readonly Image[] ghosts = new Image[Ghosts];
+    private readonly List<Vector2> past = new List<Vector2>();
+    private Vector2 at, speed, beside;
+    private float unit, leaving = -1f;
+    private bool placed;
+
+    /// The guide's likeness comes out of the guide, ready to be sent somewhere with Go.
+    public static GuideTour Begin(GuideSpirit guide)
     {
-        while (Busy) yield return null;
-        Rect box;
-        if (guide == null || !Box(targets, out box)) yield break;
-        Busy = true;
-
+        if (guide == null) return null;
         Canvas canvas = HudBuilder.CreateCanvas(null, "GuideTour", 400);
-        float unit = Screen.width / HudBuilder.ReferenceResolution.x;   // one canvas unit, in pixels
+        var tour = canvas.gameObject.AddComponent<GuideTour>();
+        tour.guide = guide;
+        tour.unit = Screen.width / HudBuilder.ReferenceResolution.x;   // one canvas unit, in pixels
         Color colour = guide.glow;
-
-        var ghosts = new Image[Ghosts];
         for (int i = Ghosts - 1; i >= 0; i--)
         {
             float k = 1f - i / (float)Ghosts;
-            ghosts[i] = Dot(canvas.transform, Mathf.Lerp(6f, 20f, k), new Color(colour.r, colour.g, colour.b, 0.5f * k * k));
+            tour.ghosts[i] = Dot(canvas.transform, Mathf.Lerp(6f, 20f, k), new Color(colour.r, colour.g, colour.b, 0.45f * k * k));
         }
-        Image halo = Dot(canvas.transform, 46f, new Color(colour.r, colour.g, colour.b, 0.55f));
-        Image core = Dot(canvas.transform, 20f, Color.white);
-
+        tour.halo = Dot(canvas.transform, 46f, new Color(colour.r, colour.g, colour.b, 0.55f));
+        tour.core = Dot(canvas.transform, 20f, Color.white);
+        tour.at = tour.beside = OnScreen(guide);
         guide.Show(false);
-        Vector2 start = OnScreen(guide);
-        Vector2 centre = box.center;
-        float wide = box.width * 0.5f + 16f * unit, high = box.height * 0.5f + 16f * unit;
-        // It joins the ring at the point nearest to where it comes from.
-        float from = Mathf.Atan2((start.y - centre.y) / high, (start.x - centre.x) / wide);
-        float turn = laps * Mathf.PI * 2f, ringTime = laps * LapTime;
-
-        var past = new List<Vector2>();
-        float total = FlyTime + ringTime + FlyTime;
-        for (float t = 0f; t < total; t += Time.unscaledDeltaTime)
-        {
-            Vector2 at;
-            if (t < FlyTime) at = Vector2.Lerp(start, Ring(centre, wide, high, from), Mathf.SmoothStep(0f, 1f, t / FlyTime));
-            else if (t < FlyTime + ringTime) at = Ring(centre, wide, high, from - turn * Mathf.SmoothStep(0f, 1f, (t - FlyTime) / ringTime));
-            else
-            {
-                Vector2 home = guide != null ? OnScreen(guide) : start;
-                at = Vector2.Lerp(Ring(centre, wide, high, from - turn), home, Mathf.SmoothStep(0f, 1f, (t - FlyTime - ringTime) / FlyTime));
-            }
-
-            past.Insert(0, at);
-            if (past.Count > Ghosts * 2 + 2) past.RemoveAt(past.Count - 1);
-            float pulse = 1f + 0.12f * Mathf.Sin(Time.unscaledTime * 9f);
-            Put(core, at, unit, 1f);
-            Put(halo, at, unit, pulse);
-            for (int i = 0; i < Ghosts; i++) Put(ghosts[i], past[Mathf.Min(past.Count - 1, (i + 1) * 2)], unit, 1f);
-            yield return null;
-        }
-
-        if (guide != null) guide.Show(true);
-        Object.Destroy(canvas.gameObject);
-        Busy = false;
+        return tour;
     }
 
-    /// A point on the ring round the box: a rounded box rather than an oval, so it keeps close to a long, low panel.
-    private static Vector2 Ring(Vector2 centre, float wide, float high, float angle)
+    /// Drifts over to 'targets' (one box drawn round all of them) and waits beside it. False if none is on the screen.
+    public bool Go(params RectTransform[] targets)
     {
-        float c = Mathf.Cos(angle), s = Mathf.Sin(angle);
-        return centre + new Vector2(wide * Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), 0.6f), high * Mathf.Sign(s) * Mathf.Pow(Mathf.Abs(s), 0.6f));
+        Rect box;
+        if (!Box(targets, out box)) return false;
+        float gap = 26f * unit;
+        float off = (Screen.width * 0.5f - box.center.x) / Screen.width;
+        if (Mathf.Abs(off) > 0.2f)
+            // A panel at the side of the screen: beside it, on the side the middle of the screen is.
+            beside = new Vector2(off > 0f ? box.xMax + gap : box.xMin - gap, box.center.y);
+        else
+        {
+            // One in the middle: over it (under it, if it is at the top); by a long bar's left end, where its words begin.
+            float x = box.width > Screen.width * 0.6f && box.height < Screen.height * 0.25f ? box.xMin + box.width * 0.2f : box.center.x;
+            bool low = box.center.y < Screen.height * 0.6f;
+            beside = new Vector2(x, low ? box.yMax + gap : box.yMin - gap);
+        }
+        beside.x = Mathf.Clamp(beside.x, gap, Screen.width - gap);
+        beside.y = Mathf.Clamp(beside.y, gap, Screen.height - gap);
+        placed = true;
+        return true;
     }
 
-    private static void Put(Image image, Vector2 pixels, float unit, float scale)
+    /// Goes back to the guide and is gone.
+    public void End()
+    {
+        if (leaving < 0f) leaving = 0f;
+    }
+
+    private void Update()
+    {
+        float dt = Time.unscaledDeltaTime;
+        if (guide == null) { Destroy(gameObject); return; }
+
+        Vector2 want;
+        if (leaving >= 0f)
+        {
+            leaving += dt;
+            want = OnScreen(guide);
+            if (leaving > 1.6f || Vector2.Distance(at, want) < 10f * unit) { Destroy(gameObject); return; }
+        }
+        else
+        {
+            // Never quite still: a slow wander about its place.
+            float t = Time.unscaledTime;
+            Vector2 wander = placed ? new Vector2(Mathf.Sin(t * 1.3f) * 9f + Mathf.Sin(t * 2.9f) * 3f, Mathf.Sin(t * 1.9f + 1f) * 7f) * unit : Vector2.zero;
+            want = (placed ? beside : OnScreen(guide)) + wander;
+        }
+        at = Vector2.SmoothDamp(at, want, ref speed, leaving >= 0f ? 0.22f : 0.4f, Mathf.Infinity, dt);
+
+        past.Insert(0, at);
+        if (past.Count > Ghosts * 2 + 2) past.RemoveAt(past.Count - 1);
+        Put(core, at, 1f);
+        Put(halo, at, 1f + 0.12f * Mathf.Sin(Time.unscaledTime * 6f));
+        for (int i = 0; i < Ghosts; i++) Put(ghosts[i], past[Mathf.Min(past.Count - 1, (i + 1) * 2)], 1f);
+    }
+
+    private void OnDestroy()
+    {
+        if (guide != null) guide.Show(true);
+    }
+
+    private void Put(Image image, Vector2 pixels, float scale)
     {
         image.rectTransform.anchoredPosition = pixels / unit;
         image.rectTransform.localScale = Vector3.one * scale;

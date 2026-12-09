@@ -147,13 +147,18 @@ public class TalentPicker : MonoBehaviour
     {
         TalentProps.ClearPlaced();
         if (EndingSequence.Active || FindObjectOfType<VoidScene>() != null) return;
+        Choosing = !Talents.Picked;
         var go = new GameObject("TalentPicker");
         go.AddComponent<TalentPicker>().StartCoroutine("Run");
     }
 
+    /// The talents are still to be chosen in this level: their screen is up, or about to be (the story waits for it).
+    public static bool Choosing { get; private set; }
+
     private bool mine;
     private void OnDestroy()
     {
+        Choosing = false;
         if (mine && Time.timeScale == 0f) Time.timeScale = 1f;
     }
 
