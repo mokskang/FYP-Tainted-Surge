@@ -184,7 +184,7 @@ public class TalentPicker : MonoBehaviour
         TMP_Text sub = HudBuilder.CreateText("Sub", canvas.transform, 9.5f, TextAlignmentOptions.Center, new Color(1f, 1f, 1f, 0.6f));
         HudBuilder.Pin(sub.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, high * 0.5f + 14f), new Vector2(700f, 14f));
         sub.characterSpacing = 3f;
-        sub.text = "THEY STAY WITH YOU FOR THE WHOLE RUN";
+        sub.text = Loc.T("THEY STAY WITH YOU FOR THE WHOLE RUN");
 
         var tiles = new List<Tile>();
         for (int i = 0; i < all.Length; i++)
@@ -205,7 +205,7 @@ public class TalentPicker : MonoBehaviour
             TMP_Text name = HudBuilder.CreateText("Name", tile.root, 11f, TextAlignmentOptions.Top, Color.white);
             HudBuilder.Pin(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(TileW - 12f, 16f));
             name.fontStyle = FontStyles.Bold;
-            name.text = all[i].name.ToUpper();
+            name.text = Loc.T(all[i].name).ToUpper();
 
             tile.marks = new List<StatIcons.Mark>();
             tile.lines = HudBuilder.CreateText("Lines", tile.root, 8.6f, TextAlignmentOptions.Top, Color.white);
@@ -233,9 +233,9 @@ public class TalentPicker : MonoBehaviour
             Time.timeScale = 0f;   // (held still under it)
             up += Time.unscaledDeltaTime;
             group.alpha = Mathf.Max(group.alpha, Mathf.Clamp01(up / 0.3f));
-            heading.text = "CHOOSE " + Talents.Count + " TALENTS   " + chosen.Count + " / " + Talents.Count;
+            heading.text = Loc.T("CHOOSE") + " " + Talents.Count + " " + Loc.T("TALENTS") + "   " + chosen.Count + " / " + Talents.Count;
             bool ready = chosen.Count == Talents.Count;
-            goText.text = ready ? "START" : "CHOOSE " + (Talents.Count - chosen.Count) + " MORE";
+            goText.text = ready ? Loc.T("START") : Loc.T("CHOOSE") + " " + (Talents.Count - chosen.Count) + " " + Loc.T("MORE");
             bool overGo = RectTransformUtility.RectangleContainsScreenPoint(go.rectTransform, Input.mousePosition, null);
             go.color = ready ? Color.Lerp(Dim, StatIcons.Good, overGo ? 0.55f : 0.35f) : Dim;
             goText.color = ready ? Color.white : new Color(1f, 1f, 1f, 0.45f);

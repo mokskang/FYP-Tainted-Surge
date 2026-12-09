@@ -33,7 +33,7 @@ public class ItemSystem : MonoBehaviour
 
     public static string NameOf(Tier tier)
     {
-        return tier == Tier.Developer ? "UNIQUE" : tier == Tier.Top ? "EPIC" : tier.ToString().ToUpper();
+        return Loc.T(tier == Tier.Developer ? "UNIQUE" : tier == Tier.Top ? "EPIC" : tier.ToString().ToUpper());
     }
 
     [Tooltip("How likely each tier is to be dealt, beside a common item's 1.")]
@@ -79,8 +79,8 @@ public class ItemSystem : MonoBehaviour
             {
                 if (gains.Length == 0 && losses.Length == 0) return description;
                 var sb = new System.Text.StringBuilder();
-                foreach (string g in gains) sb.Append(sb.Length > 0 ? "\n" : "").Append("<color=").Append(GainColour).Append('>').Append(g).Append("</color>");
-                foreach (string l in losses) sb.Append(sb.Length > 0 ? "\n" : "").Append("<color=").Append(LossColour).Append('>').Append(l).Append("</color>");
+                foreach (string g in gains) sb.Append(sb.Length > 0 ? "\n" : "").Append("<color=").Append(GainColour).Append('>').Append(Loc.T(g)).Append("</color>");
+                foreach (string l in losses) sb.Append(sb.Length > 0 ? "\n" : "").Append("<color=").Append(LossColour).Append('>').Append(Loc.T(l)).Append("</color>");
                 return sb.ToString();
             }
         }

@@ -73,7 +73,7 @@ public class ItemRewardCard : MonoBehaviour
         TMP_Text heading = HudBuilder.CreateText("Heading", canvas.transform, 13f, TextAlignmentOptions.Center, new Color(1f, 1f, 1f, 0.7f));
         HudBuilder.Pin(heading.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, CardHeight * 0.5f + 34f), new Vector2(600f, 20f));
         heading.characterSpacing = 6f;
-        heading.text = (string.IsNullOrEmpty(reason) ? "ITEM" : reason.ToUpper()) + "  -  CHOOSE ONE";
+        heading.text = (string.IsNullOrEmpty(reason) ? Loc.T("ITEM") : Loc.T(reason).ToUpper()) + "  -  " + Loc.T("CHOOSE ONE");
 
         TMP_Text hint = HudBuilder.CreateText("Hint", canvas.transform, 10f, TextAlignmentOptions.Center, new Color(1f, 0.9f, 0.4f));
         HudBuilder.Pin(hint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -CardHeight * 0.5f - 30f), new Vector2(600f, 16f));
@@ -96,8 +96,8 @@ public class ItemRewardCard : MonoBehaviour
                 cards.Add(Build(holder.transform, dealt[i], items, -span * 0.5f + CardWidth * 0.5f + i * (CardWidth + CardGap)));
             // (this card's own swaps first, then the ones kept from Playing Cards)
             bool canSwap = swapsLeft > 0 || items.extraSwaps > 0;
-            hint.text = "CLICK A CARD OR PRESS 1 - " + dealt.Length
-                      + (canSwap ? "     R TO SWAP ALL (" + (swapsLeft + items.extraSwaps) + " LEFT)" : "");
+            hint.text = Loc.T("CLICK A CARD OR PRESS 1 - ") + dealt.Length
+                      + (canSwap ? "     " + Loc.T("R TO SWAP ALL") + " (" + (swapsLeft + items.extraSwaps) + " " + Loc.T("LEFT") + ")" : "");
 
             // In, then wait for a choice (or a swap).
             float up = 0f;
@@ -139,7 +139,7 @@ public class ItemRewardCard : MonoBehaviour
             given = true;
             ItemSystem.Item[] found = items.TakeFromPocket();
             int reaches = Mathf.Max(0, items.pocketReaches);
-            string said = "JONATHAN'S POCKET  -  YOU FOUND";
+            string said = Loc.T("JONATHAN'S POCKET  -  YOU FOUND");
             bool closed = false;
             while (!closed)
             {
@@ -149,7 +149,7 @@ public class ItemRewardCard : MonoBehaviour
                 for (int i = 0; i < found.Length; i++)
                     cards.Add(Build(holder.transform, found[i], items, -span * 0.5f + CardWidth * 0.5f + i * (CardWidth + CardGap)));
                 heading.text = said;
-                hint.text = reaches > 0 ? "E TO REACH IN AGAIN (" + reaches + " LEFT)     SPACE TO CLOSE THE POCKET" : "SPACE TO GO ON";
+                hint.text = reaches > 0 ? Loc.T("E TO REACH IN AGAIN") + " (" + reaches + " " + Loc.T("LEFT") + ")     " + Loc.T("SPACE TO CLOSE THE POCKET") : Loc.T("SPACE TO GO ON");
 
                 float up = 0f;
                 bool again = false;
@@ -172,9 +172,9 @@ public class ItemRewardCard : MonoBehaviour
                 ItemSystem.Item got = items.ReachIntoPocket();
                 AudioManager.Play("ItemPickup");
                 found = got != null ? new[] { got } : new ItemSystem.Item[0];
-                said = got == null ? "THE POCKET IS EMPTY"
-                     : got.name == "Useless Scrap" ? "USELESS SCRAP  -  " + (items.LastScrap ?? "").ToUpper()
-                     : "YOU FOUND  -  " + got.name.ToUpper();
+                said = got == null ? Loc.T("THE POCKET IS EMPTY")
+                     : got.name == "Useless Scrap" ? Loc.T("USELESS SCRAP") + "  -  " + Loc.T(items.LastScrap ?? "").ToUpper()
+                     : Loc.T("YOU FOUND") + "  -  " + Loc.T(got.name).ToUpper();
             }
         }
 
@@ -284,13 +284,13 @@ public class ItemRewardCard : MonoBehaviour
         }
 
         int have = items.Count(item);
-        TMP_Text name = Words(card.transform, "Name", item.name.ToUpper(), 16f, item.tier == ItemSystem.Tier.Common ? Color.white : tint, -138f, 40f);
+        TMP_Text name = Words(card.transform, "Name", Loc.T(item.name).ToUpper(), 16f, item.tier == ItemSystem.Tier.Common ? Color.white : tint, -138f, 40f);
         made.name = name;
         name.fontStyle = FontStyles.Bold;
         name.enableAutoSizing = true;
         name.fontSizeMin = 10f;
         name.fontSizeMax = 16f;
-        Words(card.transform, "Have", ItemSystem.NameOf(item.tier) + "   -   " + (have > 0 ? "YOU HAVE " + have : "NEW"), 9f,
+        Words(card.transform, "Have", ItemSystem.NameOf(item.tier) + "   -   " + (have > 0 ? Loc.T("YOU HAVE") + " " + have : Loc.T("NEW")), 9f,
               item.tier == ItemSystem.Tier.Common ? new Color(1f, 1f, 1f, 0.55f) : Color.Lerp(tint, Color.white, 0.35f), -178f, 14f).characterSpacing = 4f;
         // What it does, a line each, with the icon of the stat a line speaks of before it.
         var marks = new List<StatIcons.Mark>();

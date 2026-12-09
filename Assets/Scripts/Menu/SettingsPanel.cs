@@ -19,7 +19,7 @@ public static class SettingsPanel
     {
         style = style ?? MenuBuilder.DefaultStyle;
         RectTransform box;
-        GameObject root = MenuBuilder.Box(canvas, new Vector2(420f, 352f), out box, style);
+        GameObject root = MenuBuilder.Box(canvas, new Vector2(420f, 396f), out box, style);
         root.name = "SettingsPage";
 
         TMP_Text title = MenuBuilder.Label(box, "SETTINGS", 24f, TextAlignmentOptions.Center, style);
@@ -47,6 +47,19 @@ public static class SettingsPanel
                 MenuBuilder.SetLabel(b, GameSettings.Fullscreen ? "On" : "Off");
             }, new Vector2(200f, 30f), style);
             b.gameObject.name = "FullscreenButton";
+            return (RectTransform)b.transform;
+        });
+
+        Row(box, "Language", ref y, style, r =>
+        {
+            Button b = null;
+            b = MenuBuilder.Button(r, Loc.Chinese ? "\u4e2d\u6587" : "English", () =>
+            {
+                // (what is on the screen now keeps its words: the next screen opened speaks the language chosen)
+                Loc.Chinese = !Loc.Chinese;
+                MenuBuilder.SetLabel(b, Loc.Chinese ? "\u4e2d\u6587" : "English");
+            }, new Vector2(200f, 30f), style);
+            b.gameObject.name = "LanguageButton";
             return (RectTransform)b.transform;
         });
 

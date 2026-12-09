@@ -89,7 +89,7 @@ public static class StatIcons
                 marks.Add(new Mark(stat, pass == 0 ? Good : Bad));
                 if (sb.Length > 0) sb.Append('\n');
                 if (stat != Stat.None) sb.Append(Room);
-                sb.Append("<color=").Append(pass == 0 ? ItemSystem.Item.GainColour : ItemSystem.Item.LossColour).Append('>').Append(line).Append("</color>");
+                sb.Append("<color=").Append(pass == 0 ? ItemSystem.Item.GainColour : ItemSystem.Item.LossColour).Append('>').Append(Loc.T(line)).Append("</color>");
             }
         return sb.ToString();
     }

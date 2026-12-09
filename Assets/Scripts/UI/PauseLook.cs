@@ -174,7 +174,7 @@ public class PauseLook : MonoBehaviour
             for (int i = 0; i < own.Length; i++)
             {
                 if (own[i] == WorldHeading) { worldRow = i; own[i] = "<size=45%> </size>"; }   // (a thin row: only the line across it)
-                else own[i] = StatIcons.Room + own[i];
+                else own[i] = StatIcons.Room + Loc.T(own[i]);
             }
             names = string.Join("\n", own);
         }
@@ -351,7 +351,7 @@ public class PauseLook : MonoBehaviour
         int have = items.Count(item);
         tile.halves.text = have > 1 ? "x" + have : "";
 
-        string heading = item.name + (have > 1 ? "  x" + have : "") + "   <color=#8FA0A6>ITEM</color>";
+        string heading = Loc.T(item.name) + (have > 1 ? "  x" + have : "") + "   <color=#8FA0A6>" + Loc.T("ITEM") + "</color>";
         string text = item.Lines + (item.HasCost ? "\n<i>" + item.pollutionText + "</i>" : "");
         tile.hover.enter = () =>
         {
