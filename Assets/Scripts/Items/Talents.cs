@@ -72,7 +72,7 @@ public static class Talents
         string[] none = new string[0];
         return new[]
         {
-            T("Sharpshooter", new[] { "Crit Chance +10%", "Crit Damage +20%" }, new[] { "Damage -5%" },
+            T("Cowboy", new[] { "Crit Chance +10%", "Crit Damage +20%" }, new[] { "Damage -5%" },
               p => { var s = St(p); s.critChance += 0.10f; s.critMultiplier += 0.2f; s.damageBonus -= 0.05f; }),
             T("Juggernaut", new[] { "Max HP +30", "Damage Taken -5%" }, new[] { "Move Speed -8%" },
               p => { var h = Hp(p); if (h != null) { h.ApplyMaxHpBonus(30f); h.ApplyDamageReduction(0.05f); } Speed(p, 0.92f); }),

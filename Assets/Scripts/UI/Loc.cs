@@ -202,7 +202,7 @@ public static partial class Loc
         { "Useless Scrap", "无用的废料" },
         { "Yuu's Fist", "Yuu的拳头" },
         { "Jeff's Ember Soul", "Jeff的余烬魂魄" },
-        { "Sharpshooter", "神射手" },
+        { "Cowboy", "牛仔" },
         { "Juggernaut", "重装" },
         { "Windrunner", "疾风" },
         { "Purifier", "净化者" },
