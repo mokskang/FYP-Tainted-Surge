@@ -472,68 +472,68 @@ public class ItemSystem : MonoBehaviour
         Rank(Tier.Developer, "Mok's Rotten Egg", "Jonathan's Pocket", "Yuu's Fist", "Jeff's Ember Soul");
 
         // What each one says of itself on a card: gains (cyan) and losses (red), a line each.
-        Say("Vacuum Cleaner", new[] { "All damage +3%" }, new string[0]);
+        Say("Vacuum Cleaner", new[] { "Damage +3%" }, new string[0]);
         Say("Fuel Bottle", new[] { "Every 5 s a fuel bottle is thrown", "It burns 3 s for 20 damage a second", "Each one more: 20% more often" }, new string[0]);
-        Say("Face Mask", new[] { "Pollution rises 3% slower" }, new string[0]);
-        Say("Antibiotics", new[] { "Damage taken -3%" }, new string[0]);
-        Say("Adrenaline", new[] { "Invincibility after a hit +0.5 s" }, new[] { "Max HP -7" });
-        Say("Energy Drink", new[] { "Heal 0.2% of max HP a second" }, new string[0]);
+        Say("Face Mask", new[] { "Pollution Rate -3%" }, new string[0]);
+        Say("Antibiotics", new[] { "Damage Taken -3%" }, new string[0]);
+        Say("Adrenaline", new[] { "Invincibility +0.5 s" }, new[] { "Max HP -7" });
+        Say("Energy Drink", new[] { "HP Regen +0.2%" }, new string[0]);
         Say("Sample Tube", new[] { "Enemies -7%" }, new string[0]);
-        Say("Glue Trap", new[] { "Enemies move 5% slower" }, new string[0]);
-        Say("Eco Poster", new[] { "Gems give +20% experience" }, new string[0]);
-        Say("Disinfectant", new[] { "+15% damage to enemies above 70% health" }, new string[0]);
-        Say("Trash Bag", new[] { "Every hit deals +2 damage" }, new[] { "Max HP -10", "All damage -3%" });
-        Say("Rusty Nail", new[] { "Critical chance +3%" }, new string[0]);
-        Say("Megaphone", new[] { "All damage +5%" }, new[] { "Enemies +5%" });
+        Say("Glue Trap", new[] { "Enemy Speed -5%" }, new string[0]);
+        Say("Eco Poster", new[] { "Gem XP +20%" }, new string[0]);
+        Say("Disinfectant", new[] { "Damage +15% vs enemies above 70% HP" }, new string[0]);
+        Say("Trash Bag", new[] { "Attack +2" }, new[] { "Max HP -10", "Damage -3%" });
+        Say("Rusty Nail", new[] { "Crit Chance +3%" }, new string[0]);
+        Say("Megaphone", new[] { "Damage +5%" }, new[] { "Enemies +5%" });
         Say("Petri Dish", new[] { "Gems +35%" }, new string[0]);
-        Say("Old Sneakers", new[] { "Move speed +3%" }, new string[0]);
-        Say("Used Battery", new[] { "Skill cooldowns -5%" }, new string[0]);
-        Say("Spray Can", new[] { "Skill areas +5%" }, new string[0]);
-        Say("Withered Flower", new[] { "Experience +10%" }, new[] { "All damage -2%" });
-        Say("Cactus", new string[0], new[] { "Damage taken +5%" });
-        Say("Banana Peel", new[] { "Dodge chance +3%" }, new string[0]);
-        Say("Mok's Rotten Egg", new[] { "Experience +50%" }, new[] { "Enemies +10%", "Enemy damage +10%" });
-        Say("Tissue", new[] { "All damage +4%", "+1% per other Tissue held", "Offered 5% more often per Tissue" }, new string[0]);
-        Say("Expired Perfume", new[] { "Enemies -5%" }, new[] { "Damage taken +2%" });
-        Say("Wine Glass", new[] { "Experience +15%" }, new[] { "Damage taken +3%" });
-        Say("Spring", new[] { "Move speed +20%" }, new[] { "Loses 2% every 30 s, down to +8%" });
-        Say("Small Hammer", new[] { "Critical damage +5%" }, new string[0]);
-        Say("Sledgehammer", new[] { "Critical chance +7%", "Critical damage +10%" }, new[] { "Move speed -8%", "Skill cooldowns +5%" });
-        Say("Power Bank", new[] { "Skill cooldowns -7%" }, new string[0]);
-        Say("Deodorant", new[] { "Enemies -5%" }, new[] { "Every hit deals -1 damage" });
-        Say("Mercury", new[] { "Skill areas +8%" }, new string[0]);
-        Say("Thermometer", new[] { "Pollution total above 200: all damage +8%", "Otherwise: damage taken -8%" }, new string[0]);
+        Say("Old Sneakers", new[] { "Move Speed +3%" }, new string[0]);
+        Say("Used Battery", new[] { "Skill Cooldown -5%" }, new string[0]);
+        Say("Spray Can", new[] { "Skill Area +5%" }, new string[0]);
+        Say("Withered Flower", new[] { "XP Gain +10%" }, new[] { "Damage -2%" });
+        Say("Cactus", new string[0], new[] { "Damage Taken +5%" });
+        Say("Banana Peel", new[] { "Dodge +3%" }, new string[0]);
+        Say("Mok's Rotten Egg", new[] { "XP Gain +50%" }, new[] { "Enemies +10%", "Enemy Damage +10%" });
+        Say("Tissue", new[] { "Damage +4%", "+1% per other Tissue", "Offer chance +5% per Tissue" }, new string[0]);
+        Say("Expired Perfume", new[] { "Enemies -5%" }, new[] { "Damage Taken +2%" });
+        Say("Wine Glass", new[] { "XP Gain +15%" }, new[] { "Damage Taken +3%" });
+        Say("Spring", new[] { "Move Speed +20%" }, new[] { "-2% every 30 s (min +8%)" });
+        Say("Small Hammer", new[] { "Crit Damage +5%" }, new string[0]);
+        Say("Sledgehammer", new[] { "Crit Chance +7%", "Crit Damage +10%" }, new[] { "Move Speed -8%", "Skill Cooldown +5%" });
+        Say("Power Bank", new[] { "Skill Cooldown -7%" }, new string[0]);
+        Say("Deodorant", new[] { "Enemies -5%" }, new[] { "Attack -1" });
+        Say("Mercury", new[] { "Skill Area +8%" }, new string[0]);
+        Say("Thermometer", new[] { "Pollution over 200: Damage +8%", "Otherwise: Damage Taken -8%" }, new string[0]);
 
-        Say("Cushion", new[] { "Heal 0.1% of max HP a second", "Skill cooldowns -3%" }, new string[0]);
-        Say("Wallet", new[] { "Gem pickup range +30%" }, new string[0]);
-        Say("Cockroach", new[] { "Gem pickup range +50%", "Gems +20%" }, new string[0]);
-        Say("Mosquito", new[] { "Dodge chance +5%", "+1% per 2% move speed gained" }, new string[0]);
-        Say("Stray Hair", new[] { "Hits slow enemies 5% for 2 s" }, new string[0]);
-        Say("Wig", new[] { "Hits slow enemies 8% for 3 s" }, new[] { "Every hit deals -1 damage" });
+        Say("Cushion", new[] { "HP Regen +0.1%", "Skill Cooldown -3%" }, new string[0]);
+        Say("Wallet", new[] { "Pickup Range +30%" }, new string[0]);
+        Say("Cockroach", new[] { "Pickup Range +50%", "Gems +20%" }, new string[0]);
+        Say("Mosquito", new[] { "Dodge +5%", "+1% Dodge per 2% Move Speed gained" }, new string[0]);
+        Say("Stray Hair", new[] { "On hit: Enemy Speed -5% for 2 s" }, new string[0]);
+        Say("Wig", new[] { "On hit: Enemy Speed -8% for 3 s" }, new[] { "Attack -1" });
         Say("Eco Bag", new[] { "Max HP +3" }, new string[0]);
-        Say("Plastic Bag", new[] { "Max HP +8" }, new[] { "HP regen -0.2% of max HP a second" });
-        Say("Basket", new[] { "Gems store +1 HP (max 20% of HP)", "Stored HP is lost before your own" }, new[] { "Enemies +8%", "Gems give -30% experience" });
-        Say("Mushroom", new[] { "Gain a level at once" }, new string[0]);
-        Say("Bubble Gum", new[] { "Damage taken -5%", "Max HP +3" }, new string[0]);
-        Say("Cleaning Brush", new[] { "Every hit deals +1 damage" }, new string[0]);
-        Say("Soap", new[] { "Enemies -8%" }, new[] { "Enemies move 5% faster" });
-        Say("Potted Plant", new string[0], new[] { "Skill cooldowns +5%" });
-        Say("Dirty Handkerchief", new[] { "+1 attack per 15 of your highest pollution (max +3)", "Pairs with a Clean Handkerchief" }, new string[0]);
-        Say("Clean Handkerchief", new[] { "-2% damage taken per 5 of your lowest pollution (max -6%)", "Pairs with a Dirty Handkerchief" }, new string[0]);
-        Say("Schrodinger's Handkerchief", new[] { "A Dirty and a Clean Handkerchief in one", "Both count double" }, new string[0]);
-        Say("Haystack", new[] { "Dodge chance +7%" }, new[] { "Max HP -5" });
-        Say("Seed Packet", new[] { "Skill areas +5%" }, new string[0]);
-        Say("Boulder", new[] { "Damage taken -7%" }, new[] { "Move speed -5%", "Dodge chance -5%" });
-        Say("Earthworm", new string[0], new[] { "HP regen -0.1% of max HP a second" });
-        Say("Sandpaper", new[] { "Critical damage +7%" }, new string[0]);
-        Say("Clay", new[] { "Pollution rises 8% slower" }, new[] { "Move speed -3%" });
-        Say("Cement Brick", new[] { "Critical chance +6%", "Critical damage +2%" }, new string[0]);
-        Say("Clockwork", new[] { "Move speed +7%" }, new[] { "Critical chance -3%" });
-        Say("Playing Cards", new[] { "2 more swaps on item cards", "Kept until you use them" }, new string[0]);
-        Say("Jonathan's Pocket", new[] { "Gain 3 items: common, rare and top", "Then reach in up to 3 times more" }, new[] { "40% of reaches find Useless Scrap" });
+        Say("Plastic Bag", new[] { "Max HP +8" }, new[] { "HP Regen -0.2%" });
+        Say("Basket", new[] { "Each Gem stores +1 HP (max 20% HP)", "Stored HP is lost first" }, new[] { "Enemies +8%", "Gem XP -30%" });
+        Say("Mushroom", new[] { "Level +1" }, new string[0]);
+        Say("Bubble Gum", new[] { "Damage Taken -5%", "Max HP +3" }, new string[0]);
+        Say("Cleaning Brush", new[] { "Attack +1" }, new string[0]);
+        Say("Soap", new[] { "Enemies -8%" }, new[] { "Enemy Speed +5%" });
+        Say("Potted Plant", new string[0], new[] { "Skill Cooldown +5%" });
+        Say("Dirty Handkerchief", new[] { "Attack +1 per 15 highest pollution (max +3)", "Pairs with Clean Handkerchief" }, new string[0]);
+        Say("Clean Handkerchief", new[] { "Damage Taken -2% per 5 lowest pollution (max -6%)", "Pairs with Dirty Handkerchief" }, new string[0]);
+        Say("Schrodinger's Handkerchief", new[] { "Dirty + Clean Handkerchief in one", "Both count double" }, new string[0]);
+        Say("Haystack", new[] { "Dodge +7%" }, new[] { "Max HP -5" });
+        Say("Seed Packet", new[] { "Skill Area +5%" }, new string[0]);
+        Say("Boulder", new[] { "Damage Taken -7%" }, new[] { "Move Speed -5%", "Dodge -5%" });
+        Say("Earthworm", new string[0], new[] { "HP Regen -0.1%" });
+        Say("Sandpaper", new[] { "Crit Damage +7%" }, new string[0]);
+        Say("Clay", new[] { "Pollution Rate -8%" }, new[] { "Move Speed -3%" });
+        Say("Cement Brick", new[] { "Crit Chance +6%", "Crit Damage +2%" }, new string[0]);
+        Say("Clockwork", new[] { "Move Speed +7%" }, new[] { "Crit Chance -3%" });
+        Say("Playing Cards", new[] { "Item swaps +2", "Kept until used" }, new string[0]);
+        Say("Jonathan's Pocket", new[] { "Gain 3 items: Common, Rare and Epic", "Then reach in up to 3 more times" }, new[] { "40% of reaches: Useless Scrap" });
         Say("Useless Scrap", new string[0], new[] { "A random stat 8% worse" });
-        Say("Yuu's Fist", new[] { "Critical damage +500%", "Each 1% critical chance over 35%: critical hits +1% more" }, new[] { "Critical chance capped at 35%" });
-        Say("Jeff's Ember Soul", new[] { "Max HP +5", "Every stat 3% better", "Goes past the usual limits" }, new string[0]);
+        Say("Yuu's Fist", new[] { "Crit Damage +500%", "Crit Chance over 35% adds to Crit Damage" }, new[] { "Crit Chance locked at 35%" });
+        Say("Jeff's Ember Soul", new[] { "Max HP +5", "All stats +3%", "Can exceed limits" }, new string[0]);
     }
 
     // ---- the second set's workings ----
@@ -582,8 +582,8 @@ public class ItemSystem : MonoBehaviour
     /// The stats "every stat" and "a random stat" mean (Jeff's Ember Soul, Useless Scrap).
     private static readonly string[] StatNames =
     {
-        "All damage", "Critical chance", "Critical damage", "Move speed", "Max HP", "HP regen",
-        "Skill cooldowns", "Damage taken", "Dodge chance", "Pickup range", "Skill areas", "Experience",
+        "Damage", "Crit Chance", "Crit Damage", "Move Speed", "Max HP", "HP Regen",
+        "Skill Cooldown", "Damage Taken", "Dodge", "Pickup Range", "Skill Area", "XP Gain",
     };
     private const int CooldownStat = 6, DamageTakenStat = 7;
 

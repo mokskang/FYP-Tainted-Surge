@@ -46,14 +46,14 @@ public static class StatIcons
         if (string.IsNullOrEmpty(line)) return Stat.None;
         string s = line.ToLowerInvariant();
         if (s.Contains("enemy damage")) return Stat.EnemyDamage;
-        if (s.Contains("enemies move") || s.Contains("slow enemies")) return Stat.EnemySpeed;
+        if (s.Contains("enemy speed") || s.Contains("enemies move") || s.Contains("slow enemies")) return Stat.EnemySpeed;
         if (s.StartsWith("enemies ")) return Stat.Enemies;
-        if (s.Contains("pollution rises")) return Stat.Pollution;
+        if (s.Contains("pollution rate") || s.Contains("pollution rises")) return Stat.Pollution;
         if (s.Contains("critical chance") || s.Contains("crit chance")) return Stat.CritChance;
         if (s.Contains("critical damage") || s.Contains("critical hit")) return Stat.CritDamage;
         if (s.Contains("damage taken")) return Stat.DamageTaken;
-        if (s.Contains("every hit deals") || s.Contains("attack per")) return Stat.Attack;
-        if (s.Contains("all damage") || s.Contains("damage to enemies")) return Stat.Damage;
+        if (s.StartsWith("attack ") || s.Contains("every hit deals")) return Stat.Attack;
+        if (s.StartsWith("damage ") || s.Contains(": damage ") || s.Contains("all damage") || s.Contains("damage to enemies")) return Stat.Damage;
         if (s.Contains("max hp") && !s.Contains("heal") && !s.Contains("regen")) return Stat.Hp;
         if (s.Contains("heal") || s.Contains("regen")) return Stat.Regen;
         if (s.Contains("dodge")) return Stat.Dodge;
@@ -61,8 +61,8 @@ public static class StatIcons
         if (s.Contains("cooldown")) return Stat.Cooldown;
         if (s.Contains("skill area")) return Stat.Area;
         if (s.Contains("pickup range")) return Stat.Pickup;
-        if (s.Contains("experience") || s.Contains(" xp")) return Stat.XpGain;
-        if (s.Contains("gems")) return Stat.Xp;
+        if (s.Contains("experience") || s.Contains("xp gain") || s.Contains("gem xp") || s.Contains(" xp")) return Stat.XpGain;
+        if (s.Contains("gems") || s.Contains("each gem")) return Stat.Xp;
         return Stat.None;
     }
 

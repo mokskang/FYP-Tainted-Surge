@@ -346,25 +346,25 @@ public class PauseMenu : MonoBehaviour
                 Tag(StatIcons.Stat.Regen, health.regenPerSecond + health.maxHp * health.regenPercentPerSecond);
                 Line("HP Regen", N(health.regenPerSecond + health.maxHp * health.regenPercentPerSecond) + " /s");
                 if (health.storedHp > 0f) Tag(StatIcons.Stat.Hp, 1f);
-                if (health.storedHp > 0f) Line("Stored HP", Mathf.CeilToInt(health.storedHp).ToString());
+                if (health.storedHp > 0f) Line("Stored HP", Mathf.CeilToInt(health.storedHp) + Most(Mathf.CeilToInt(health.maxHp * health.storedHpCap).ToString()));
                 Tag(StatIcons.Stat.DamageTaken, health.DamageReduction);
-                Line("Damage Taken", Percent(-health.DamageReduction));
+                Line("Damage Taken", Percent(-health.DamageReduction) + Most(Percent(-health.maxDamageReduction)));
             }
             Tag(StatIcons.Stat.Dodge, stats != null ? stats.dodgeChance : 0f);
-            Line("Dodge", Percent(stats != null ? stats.Dodge : 0f, false));
+            Line("Dodge", Percent(stats != null ? stats.Dodge : 0f, false) + Most(Percent(stats != null ? stats.maxDodgeChance : 0.6f, false)));
             if (move != null) Tag(StatIcons.Stat.MoveSpeed, move.SpeedGain);
             if (move != null) Line("Move Speed", Percent(move.SpeedGain));   // (what has been gained over the speed they began with)
 
             Tag(StatIcons.Stat.Cooldown, stats != null ? 1f - stats.CooldownMultiplier : 0f);
-            Line("Skill Cooldown", Percent(stats != null ? stats.CooldownMultiplier - 1f : 0f));
+            Line("Skill Cooldown", Percent(stats != null ? stats.CooldownMultiplier - 1f : 0f) + Most(Percent(-(stats != null ? stats.maxCooldownReduction : 0.6f))));
             Tag(StatIcons.Stat.Area, stats != null ? stats.Area - 1f : 0f);
             Line("Skill Area", Percent(stats != null ? stats.Area - 1f : 0f));
             Tag(StatIcons.Stat.Damage, (1f + (stats != null ? stats.damageBonus : 0f)) * EnemyChase.playerDamageMultiplier - 1f);
-            Line("All Damage", Percent((1f + (stats != null ? stats.damageBonus : 0f)) * EnemyChase.playerDamageMultiplier - 1f));
+            Line("Damage", Percent((1f + (stats != null ? stats.damageBonus : 0f)) * EnemyChase.playerDamageMultiplier - 1f));
             Tag(StatIcons.Stat.Attack, stats != null ? stats.flatDamage : 0f);
             Line("Attack", (stats != null && stats.flatDamage < 0f ? "" : "+") + N(stats != null ? stats.flatDamage : 0f));
             Tag(StatIcons.Stat.CritChance, stats != null ? stats.critChance : 0f);
-            Line("Crit Chance", Percent(stats != null ? stats.Crit : 0f, false));
+            Line("Crit Chance", Percent(stats != null ? stats.Crit : 0f, false) + (stats != null && stats.critCapLock > 0f ? Most(Percent(stats.critCapLock + stats.critCapBonus, false)) : ""));   // (its limit shows only while Yuu's Fist locks it)
             Tag(StatIcons.Stat.CritDamage, stats != null ? stats.CritTimes - 1.5f : 0f);
             Line("Crit Damage", "x" + N(stats != null ? stats.CritTimes : 1.5f));
             if (xp != null)
@@ -528,6 +528,12 @@ public class PauseMenu : MonoBehaviour
     private static string N(float v) => v.ToString("0.#", Inv);
 
     /// +20% / -15%; 'signed' false gives a plain "10%".
+    /// " | 60%": the most a stat can come to, after its number (dimmer than the number).
+    private static string Most(string limit)
+    {
+        return " <color=#8FA0A6>| " + limit + "</color>";
+    }
+
     private static string Percent(float fraction, bool signed = true)
     {
         int p = Mathf.RoundToInt(fraction * 100f);
