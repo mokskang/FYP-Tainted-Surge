@@ -17,10 +17,10 @@ public class StageTitleCard : MonoBehaviour
     // ---------- the words (change them here) ----------
     private static readonly Dictionary<string, Card> Cards = new Dictionary<string, Card>
     {
-        { "Stage1-City",   new Card { number = "STAGE 1", title = "THE CITY",          line = "Hold out until the way down opens." } },
-        { "Stage2-Sewer",  new Card { number = "STAGE 2", title = "THE SEWERS",        line = "Four altars once kept this water clean." } },
-        { "Stage3-Forest", new Card { number = "STAGE 3", title = "THE SICK FOREST",   line = "Its sources lie scattered across the river." } },
-        { "Stage4-Source", new Card { number = "STAGE 4", title = "THE SOURCE",        line = "Where the pollution was born." } },
+        { "Stage1-City",   new Card { number = "STAGE 1", title = "THE CITY",          line = "Find a way out" } },
+        { "Stage2-Sewer",  new Card { number = "STAGE 2", title = "THE SEWERS",        line = "Activate the altars" } },
+        { "Stage3-Forest", new Card { number = "STAGE 3", title = "THE SICK FOREST",   line = "Clear the sources" } },
+        { "Stage4-Source", new Card { number = "STAGE 4", title = "THE SOURCE",        line = "The land of the source" } },
     };
 
     private const float TextIn = 0.5f;      // the words come in over this

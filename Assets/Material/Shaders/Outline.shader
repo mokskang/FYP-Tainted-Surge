@@ -8,11 +8,49 @@ Shader "TaintedSurge/Outline"
     {
         [HDR] _Color ("Colour", Color) = (1, 1, 1, 1)
         _Width ("Width (share of the screen's height)", Float) = 0.004
+        // 8 = always (a line round every part). 6 = only where the Mask pass has not drawn: with a twin of the
+        // model drawn by the Mask pass first, the line is left round the whole shape alone (OutlineHull.AddAround).
+        [HideInInspector] _StencilComp ("Stencil Comp", Float) = 8
     }
 
     SubShader
     {
         Tags { "RenderType" = "Opaque" "Queue" = "Geometry+10" "RenderPipeline" = "UniversalPipeline" }
+
+        // The model itself, drawn into the stencil only (no colour, no depth): where it shows, a line that asks
+        // for it (_StencilComp 6) is not drawn. Off unless OutlineHull switches it on for a material.
+        Pass
+        {
+            Name "Mask"
+            Tags { "LightMode" = "UniversalForward" }
+
+            Cull Back
+            ZWrite Off
+            ZTest LEqual
+            ColorMask 0
+            Stencil { Ref 64 ReadMask 64 WriteMask 64 Comp Always Pass Replace }
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Color;
+                float _Width;
+            CBUFFER_END
+
+            float4 vert(float4 positionOS : POSITION) : SV_POSITION
+            {
+                return TransformObjectToHClip(positionOS.xyz);
+            }
+
+            half4 frag() : SV_Target
+            {
+                return 0;
+            }
+            ENDHLSL
+        }
 
         Pass
         {
@@ -21,6 +59,7 @@ Shader "TaintedSurge/Outline"
 
             Cull Front
             ZWrite On
+            Stencil { Ref 64 ReadMask 64 Comp [_StencilComp] }
 
             HLSLPROGRAM
             #pragma vertex vert

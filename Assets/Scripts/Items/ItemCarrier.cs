@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// An enemy that is carrying an item: a golden mark turns over its head, gold points of light rise from it, and a
+/// An enemy that is carrying an item: a golden exclamation mark turns over its head, gold points of light rise from it, and a
 /// golden line is drawn round it - and when it is killed the item is left where it fell. (ItemSystem decides which
 /// enemies carry one.)
 public class ItemCarrier : MonoBehaviour
@@ -11,7 +11,6 @@ public class ItemCarrier : MonoBehaviour
 
     private EnemyChase chase;
     private Transform mark;
-    private Material markLook;
     private float age, owed, headHeight;
     private bool dropped;
 
@@ -31,27 +30,17 @@ public class ItemCarrier : MonoBehaviour
     {
         headHeight = (chase != null ? chase.bodyRadius * 2f : 1.6f) + 1.3f;
 
-        // The mark: a golden diamond, lit by nothing but itself, turning over the head. Its own object (not a
-        // child): it keeps its size and stands upright whatever the enemy's size and lean.
-        GameObject diamond = Primitives.Create(PrimitiveType.Cube);
-        diamond.name = "ItemMark";
-        Destroy(diamond.GetComponent<Collider>());
-        diamond.transform.localScale = Vector3.one * 0.55f;
-        var rend = diamond.GetComponent<Renderer>();
-        Material plain = Resources.Load<Material>("LoadingUnlit");
-        if (plain != null)
-        {
-            markLook = new Material(plain) { name = "ItemMark" };
-            markLook.SetTexture("_BaseMap", null);
-            markLook.SetColor("_BaseColor", Gold);
-            markLook.renderQueue = BossFx.OverAmbience;
-            rend.sharedMaterial = markLook;
-        }
-        rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        rend.receiveShadows = false;
-        mark = diamond.transform;
+        // The mark: a golden exclamation mark (the prefab Resources/ItemMark - a cube over a ball, lit by nothing
+        // but itself), turning over the head. Its own object (not a child): it keeps its size and stands
+        // upright whatever the enemy's size and lean.
+        GameObject made = Resources.Load<GameObject>("ItemMark");
+        GameObject sign = made != null ? Instantiate(made) : new GameObject();
+        sign.name = "ItemMark";
+        foreach (Collider c in sign.GetComponentsInChildren<Collider>()) Destroy(c);
+        mark = sign.transform;
 
-        OutlineHull.Add(gameObject, Gold * 1.4f, 0.0035f);
+        // The line goes round the whole enemy only: its eyes and mouth keep the lines they have.
+        OutlineHull.AddAround(gameObject, Gold * 1.4f, 0.0035f);
     }
 
     private void LateUpdate()
@@ -61,8 +50,7 @@ public class ItemCarrier : MonoBehaviour
         if (mark != null)
         {
             mark.position = over;
-            // (standing on a corner, turning)
-            mark.rotation = Quaternion.Euler(0f, age * 140f, 0f) * Quaternion.Euler(54.7f, 0f, 45f);
+            mark.rotation = Quaternion.Euler(0f, age * 140f, 0f);   // (upright, turning)
         }
 
         owed += 7f * Time.deltaTime;
@@ -84,6 +72,5 @@ public class ItemCarrier : MonoBehaviour
     private void OnDestroy()
     {
         if (mark != null) Destroy(mark.gameObject);
-        if (markLook != null) Destroy(markLook);
     }
 }

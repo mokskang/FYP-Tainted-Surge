@@ -15,11 +15,11 @@ public class LoadingScreen : MonoBehaviour
 
     private static readonly string[] Tips =
     {
-        "Fast upgrades are strong - and they feed the meters.",
-        "Sustainable upgrades are gentler, and they bring the meters down.",
-        "A full meter gives the pollution a body. Keep an eye on them.",
-        "Q and E turn the view.",
-        "Altars and sources are marked by the arrow at the edge of the screen.",
+        "Fast upgrades are strong - and they feed the meters",
+        "Sustainable upgrades are gentler, and they bring the meters down",
+        "A full meter gives the pollution a body. Keep an eye on them",
+        "Q and E turn the view",
+        "Altars and sources are marked by the arrow at the edge of the screen",
     };
 
     private static bool busy;
