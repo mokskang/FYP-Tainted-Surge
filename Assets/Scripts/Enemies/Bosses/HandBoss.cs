@@ -164,9 +164,9 @@ public class HandBoss : EliteMover
     [Tooltip("Seconds an orb takes to reach where the player stood when it set off.")]
     public float orbFlight = 0.45f;
     [Tooltip("Straight type: seconds between one orb setting off and the next. (It goes on pointing until the last has gone.)")]
-    public float orbInterval = 0.15f;
+    public float orbInterval = 0.1f;
     [Tooltip("Straight type: how many orbs.")]
-    public int orbCount = 12;
+    public int orbCount = 20;
     [Tooltip("They come down anywhere within this far of the player...")]
     public float orbScatter = 7f;
     [Tooltip("... but one in this many (orbs and ground patches alike) goes straight for where the player stands.")]
@@ -1019,7 +1019,8 @@ public static class HandMesh
 /// player it passes over - except through its gaps, which are plain to see: stand in one as it goes by.
 public class HandWave : MonoBehaviour
 {
-    private const float Thick = 1.4f;
+    // How far the hurt reaches behind the ring's front and ahead of it: the band EnergyWave draws (its trail and its lead, set in Create).
+    private const float Behind = 1.6f, Ahead = 0.8f;
 
     private float radius, reach, speed, damage, gapAngle;
     private float[] gaps;
@@ -1079,11 +1080,15 @@ public class HandWave : MonoBehaviour
         Vector3 d = player.position - transform.position;
         d.y = 0f;
         float far = d.magnitude;
-        // It has just passed over where they stand.
-        if (far < before - Thick * 0.5f || far > radius + Thick * 0.5f) return;
+        // It is over where they stand: anywhere in the band of light that is drawn, from the tail it trails to
+        // the front it pushes ahead (before, only the thin front counted, and the light could be seen to wash over
+        // the player and do nothing).
+        if (far < before - Behind || far > radius + Ahead) return;
         if (InGap(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg)) return;
-        hit = true;
         var health = player.GetComponent<PlayerHealth>();
+        // (still untouchable from the slam that sent it: it is not used up on them - it hurts as soon as that is over, if it is still on them)
+        if (health != null && health.Invincible) return;
+        hit = true;
         if (health != null) health.TakeDamage(damage);
     }
 

@@ -32405,8 +32405,8 @@ MonoBehaviour:
   orbHeight: 9
   orbSize: 1.5
   orbFlight: 0.45
-  orbInterval: 0.15
-  orbCount: 12
+  orbInterval: 0.1
+  orbCount: 20
   orbScatter: 7
   aimedEvery: 3
   orbBurst: 2.2

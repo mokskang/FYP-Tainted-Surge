@@ -51,6 +51,8 @@ public class PlayerHealth : MonoBehaviour
     public float Hp => hp;
     public float HpRatio => maxHp > 0f ? hp / maxHp : 0f;
     public bool IsDead => isDead;
+    /// Just hit: nothing can hurt them for a moment.
+    public bool Invincible => invincibleTimer > 0f;
 
     /// The most health the player began the level with (before any skill or item changed it).
     public float StartMaxHp { get; private set; }
