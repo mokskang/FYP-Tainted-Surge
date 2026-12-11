@@ -32329,7 +32329,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e20aa50b99f40de8406417ad67ecbf3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hp: 16000
+  hp: 20000
   bodyRadius: 3.5
   aimHeight: 1.5
   faceYaw: 180

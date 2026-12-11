@@ -37,7 +37,7 @@ public class HandBoss : EliteMover
     public static Quaternion LastRotation { get; private set; }
 
     [Header("Body")]
-    public float hp = 16000f;
+    public float hp = 20000f;
     [Tooltip("How big it is for the player's hits (metres).")]
     public float bodyRadius = 3.5f;
     [Tooltip("The height shots are aimed at and fly in at, in metres above the ground.")]
@@ -59,7 +59,7 @@ public class HandBoss : EliteMover
     public float turnSpeed = 220f;
     [Tooltip("However far off the player is, it is on them within about this many seconds: the further, the faster it comes (never slower than Move Speed).")]
     public float catchUpSeconds = 0.9f;
-    [Tooltip("Before a grab or a slam it hangs over the player for this long, its mark on the ground under them, following every step.")]
+    [Tooltip("Before a grab or a slam it hangs over the player for this long, following every step. (Its mark on the ground appears after that, as the grab or the slam itself begins.)")]
     public float stalkSeconds = 1.1f;
     [Tooltip("The mark (and the hand) stop following the player this long before the grab closes / the slam lands: the time there is to get out.")]
     public float lockBefore = 0.75f;
@@ -504,11 +504,12 @@ public class HandBoss : EliteMover
 
     // ---------- attacks ----------
 
-    /// The marks of the grab / slam coming up appear and it starts to shadow the player.
+    /// It starts to shadow the player for the grab / slam coming up. The mark on the ground is not shown yet: it
+    /// comes only as the hand starts to close or to fall (BeginAttack) - shown all through the stalk, it gave
+    /// twice the warning and the player was long gone.
     private void BeginStalk()
     {
         Go(Phase.Stalk);
-        MakeMarks();
     }
 
     private void MakeMarks()
