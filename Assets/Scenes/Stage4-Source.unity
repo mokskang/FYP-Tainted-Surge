@@ -32342,7 +32342,7 @@ MonoBehaviour:
   catchUpSeconds: 0.9
   stalkSeconds: 1.1
   lockBefore: 0.75
-  rageBelow: 0.5
+  rageBelow: 0.6
   rageRestTime: 1
   rageOrbMult: 1.5
   rageMoreOrbs: 2
@@ -32359,7 +32359,7 @@ MonoBehaviour:
   barrageDamage: 20
   barrageLength: 200
   barrageFrom: 95
-  barrageSwayBelow: 0.3
+  barrageSwayBelow: 0.4
   barrageSway: 4.5
   barrageSwaySeconds: 1.6
   barrageTrail: 0.25

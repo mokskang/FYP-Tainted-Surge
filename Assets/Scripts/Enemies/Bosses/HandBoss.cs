@@ -65,7 +65,7 @@ public class HandBoss : EliteMover
     public float lockBefore = 0.75f;
 
     [Header("Second half (below this share of its health)")]
-    [Range(0f, 1f)] public float rageBelow = 0.5f;
+    [Range(0f, 1f)] public float rageBelow = 0.6f;
     [Tooltip("Its rest after an attack, once enraged.")]
     public float rageRestTime = 1f;
     [Tooltip("Orbs: this many times as many volleys / patches, and this many more orbs in a volley.")]
@@ -96,7 +96,7 @@ public class HandBoss : EliteMover
     public float barrageLength = 200f;
     public float barrageFrom = 95f;
     [Tooltip("Below this share of its health every row also sways from side to side as it goes (along its own length), each row in its own time.")]
-    [Range(0f, 1f)] public float barrageSwayBelow = 0.3f;
+    [Range(0f, 1f)] public float barrageSwayBelow = 0.4f;
     [Tooltip("How far to each side it sways, in metres (small next to the gap between orbs), and how long one sway there and back takes.")]
     public float barrageSway = 4.5f;
     public float barrageSwaySeconds = 1.6f;

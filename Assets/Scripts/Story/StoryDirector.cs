@@ -247,7 +247,7 @@ public class StoryDirector : MonoBehaviour
         if (HandBoss.Instance != null)
         {
             handSeen = true;
-            if (!saidHandHalf && HandBoss.Instance.HpRatio <= 0.5f) { saidHandHalf = true; Say("hand_half"); }
+            if (!saidHandHalf && HandBoss.Instance.HpRatio <= HandBoss.Instance.rageBelow) { saidHandHalf = true; Say("hand_half"); }
         }
         if (handSeen && HandBoss.Defeated)
         {
