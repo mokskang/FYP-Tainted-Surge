@@ -773,6 +773,7 @@ public class ItemSystem : MonoBehaviour
     public Item Grant(Item item)
     {
         if (item == null) return null;
+        FourthWall.Note("I:" + item.name);   // (as asked for: made again later, the two handkerchiefs join as they did)
         string partner = item.name == "Dirty Handkerchief" ? "Clean Handkerchief" : item.name == "Clean Handkerchief" ? "Dirty Handkerchief" : null;
         if (partner != null && CountOf(partner) > 0)
         {
@@ -783,7 +784,7 @@ public class ItemSystem : MonoBehaviour
         counts[item] = Count(item) + 1;
         item.apply?.Invoke();
         var pollution = PollutionManager.Instance;
-        if (pollution != null) pollution.Apply(item.pollution);
+        if (pollution != null && !FourthWall.Regaining) pollution.Apply(item.pollution);
         return item;
     }
 

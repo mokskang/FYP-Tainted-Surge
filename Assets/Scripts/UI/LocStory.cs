@@ -85,6 +85,8 @@ public static partial class Loc
         { "EXIT", "出口" },
         { "Thank you for playing", "感谢游玩" },
         { "BREAK FREE!", "挣脱！" },
+        { "You think you can start over?", "你以为可以重来吗？" },
+        { "Leaving? You don't get to leave.", "想走？你走不了。" },
         { "2 random -4 / Soil -5", "随机两项 -4 / 土壤 -5" },
         { "Random +1", "随机一项 +1" },
         { "Fast upgrades are strong - and they feed the meters", "快速型升级很强，但会让污染上升" },

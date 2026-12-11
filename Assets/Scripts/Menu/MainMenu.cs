@@ -162,6 +162,8 @@ public class MainMenu : MonoBehaviour
     public void StartStage(string sceneName)
     {
         PlayerCharacter.chosen = Character;
+        // (from the menu JIM broke, the one stage left opens on his fight, the player as he threw them out)
+        FourthWall.TakeUpAgain();
         Time.timeScale = 1f;
         LoadingScreen.Load(sceneName);
     }

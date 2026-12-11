@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,7 +12,11 @@ using UnityEngine.UI;
 /// a set that has had its plug pulled (white, drawn in to a line, to a point,
 /// to black) and the game is thrown back to the main menu, which is now broken
 /// too: no music, only the hiss of the snow that flickers over it, and every stage's cover is nothing but snow. It stays
-/// that way until JIM is beaten (or the game is restarted).
+/// that way until JIM is beaten - closing the game does not mend it (it is kept with the player's settings).
+///
+/// From the broken menu there is one stage left to choose, his; it opens straight on his fight, with the
+/// player as they were when he threw them out: the same character, level, talents, skills and items. For
+/// that, every pick of a run is noted as it is made, and the notes are kept when he throws the player out.
 ///
 /// All of it is one setting (Settings > Fourth-wall effects); with it off
 /// the fight, the meters, the clock, losing and the menu are as usual.
@@ -21,8 +26,112 @@ public static class FourthWall
     public static bool On { get { return GameSettings.FourthWall; } }
 
     /// JIM has killed the player and has not been beaten since: the menu is broken.
-    public static bool MenuBroken { get { return On && menuBroken; } }
-    private static bool menuBroken;
+    public static bool MenuBroken { get { Recall(); return On && menuBroken; } }
+    private static bool menuBroken, recalled;
+
+    private const string BrokenKey = "jim.broken", BuildKey = "jim.build";
+
+    /// (kept between one run of the game and the next: read once)
+    private static void Recall()
+    {
+        if (recalled) return;
+        recalled = true;
+        menuBroken = PlayerPrefs.GetInt(BrokenKey, 0) == 1;
+    }
+
+    // ---------- the fight taken up again ----------
+
+    /// Every pick of the level being played, in order: "S:skill", "B:skill|branch", "M:skill" (a small bonus), "I:item".
+    private static readonly List<string> picks = new List<string>();
+    private static bool regaining;
+    /// The picks kept are being made again right now (nothing they would do to the pollution is done).
+    public static bool Regaining { get { return regaining; } }
+    private static int keptLevel = 1;
+
+    /// The level about to start is JIM's fight, taken up again from the broken menu.
+    public static bool Resuming { get; private set; }
+
+    /// A pick has just been made (SkillUpgradeUI, ItemSystem).
+    public static void Note(string pick)
+    {
+        if (!regaining && !string.IsNullOrEmpty(pick)) picks.Add(pick);
+    }
+
+    /// He throws the player out: the broken menu and the player as they are now are kept, past closing the game.
+    private static void Keep()
+    {
+        var who = Object.FindObjectOfType<PlayerCharacter>();
+        var xp = Object.FindObjectOfType<PlayerXP>();
+        var talents = new List<string>();
+        foreach (Talents.Talent t in Talents.Chosen) talents.Add(t.name);
+        string head = "1|" + (who != null ? who.current : 0) + "|" + (xp != null ? xp.level : 1) + "|" + string.Join(";", talents.ToArray());
+        PlayerPrefs.SetInt(BrokenKey, 1);
+        PlayerPrefs.SetString(BuildKey, head + "\n" + string.Join("\n", picks.ToArray()));
+        PlayerPrefs.Save();
+    }
+
+    /// Called by the menu as the one stage left is chosen. True = it is to open on his fight (the level's own
+    /// start is told by WaveDirector.CheatStart): the character, the talents and the picks kept are put back in hand.
+    public static bool TakeUpAgain()
+    {
+        if (!MenuBroken) return false;
+        string kept = PlayerPrefs.GetString(BuildKey, "");
+        string[] lines = kept.Split('\n');
+        string[] head = lines.Length > 0 ? lines[0].Split('|') : new string[0];
+        int character, level;
+        if (head.Length < 4 || head[0] != "1" || !int.TryParse(head[1], out character) || !int.TryParse(head[2], out level)) return false;
+
+        PlayerCharacter.chosen = character;
+        keptLevel = Mathf.Max(1, level);
+        var talents = new List<Talents.Talent>();
+        foreach (string name in head[3].Split(';'))
+            foreach (Talents.Talent t in Talents.All)
+                if (t.name == name) { talents.Add(t); break; }
+        Talents.Choose(talents);
+
+        picks.Clear();
+        for (int i = 1; i < lines.Length; i++) if (lines[i].Length > 2) picks.Add(lines[i]);
+        Resuming = true;
+        WaveDirector.CheatStart = 2;   // (straight to the void)
+        return true;
+    }
+
+    /// A level has started (SkillUpgradeUI, once its skills are made). An ordinary level: its notes begin
+    /// empty. JIM's fight taken up again: every pick kept is made again, without cards, sounds or pollution.
+    public static void LevelBegins(SkillUpgradeUI skills)
+    {
+        if (!Resuming) { picks.Clear(); return; }
+        Resuming = false;
+        if (skills != null) skills.StartCoroutine(Regain(skills));
+    }
+
+    private static IEnumerator Regain(SkillUpgradeUI skills)
+    {
+        // (everything else in the level has had its own start by then)
+        yield return null;
+        yield return null;
+
+        regaining = true;
+        try
+        {
+            foreach (string pick in new List<string>(picks))
+            {
+                if (pick.StartsWith("I:"))
+                {
+                    var items = ItemSystem.Instance;
+                    ItemSystem.Item item = items != null ? items.Find(pick.Substring(2)) : null;
+                    if (item != null) items.Grant(item);
+                }
+                else skills.Regain(pick);
+            }
+        }
+        finally { regaining = false; }
+
+        var xp = Object.FindObjectOfType<PlayerXP>();
+        if (xp != null) { xp.level = keptLevel; xp.xp = 0f; }
+        var health = xp != null ? xp.GetComponent<PlayerHealth>() : Object.FindObjectOfType<PlayerHealth>();
+        if (health != null) health.Heal(health.maxHp);
+    }
 
     /// JIM is being fought right now (the HUD lies).
     public static bool HandFight
@@ -33,7 +142,11 @@ public static class FourthWall
     /// JIM has fallen: the menu is whole again.
     public static void Mend()
     {
+        Recall();
         menuBroken = false;
+        PlayerPrefs.DeleteKey(BrokenKey);
+        PlayerPrefs.DeleteKey(BuildKey);
+        PlayerPrefs.Save();
     }
 
     /// A colour with its colour taken out.
@@ -62,7 +175,9 @@ public static class FourthWall
         if (kicking) return true;
         if (!HandFight || !MainMenu.Available) return false;
         kicking = true;
+        Recall();
         menuBroken = true;
+        Keep();
         new GameObject("FourthWallKick").AddComponent<Kick>().says = line;
         return true;
     }
@@ -107,9 +222,10 @@ public static class FourthWall
             HudBuilder.StretchFraction(line.rectTransform, 0.05f, 0.12f, 0.95f, 0.66f);
 
             // Letter by letter, then held; near the end it starts to break up.
-            for (int i = 1; i <= says.Length; i++)
+            string words = Loc.T(says);
+            for (int i = 1; i <= words.Length; i++)
             {
-                line.text = says.Substring(0, i);
+                line.text = words.Substring(0, i);
                 yield return new WaitForSecondsRealtime(0.045f);
             }
             yield return new WaitForSecondsRealtime(1.1f);

@@ -146,7 +146,8 @@ public class TalentPicker : MonoBehaviour
     public static void Begin()
     {
         TalentProps.ClearPlaced();
-        if (EndingSequence.Active || FindObjectOfType<VoidScene>() != null) return;
+        // (no choosing in the ending, nor in the void - but talents already chosen are put on there too: JIM's fight taken up again)
+        if (EndingSequence.Active || (FindObjectOfType<VoidScene>() != null && !Talents.Picked)) return;
         Choosing = !Talents.Picked;
         var go = new GameObject("TalentPicker");
         go.AddComponent<TalentPicker>().StartCoroutine("Run");

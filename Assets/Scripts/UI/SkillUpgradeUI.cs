@@ -966,6 +966,38 @@ public class SkillUpgradeUI : MonoBehaviour
     private void Start()
     {
         ApplyTestPicks();
+        if (allSkills == null) BuildSkills();
+        FourthWall.LevelBegins(this);
+    }
+
+    /// JIM's fight taken up again (FourthWall): one pick of the run that led to it is made once more - "S:skill",
+    /// "B:skill|branch" or "M:skill" (a small bonus) - as PickSkill and PickBranch make it, without the cards, the
+    /// sounds or the pollution.
+    public void Regain(string pick)
+    {
+        if (allSkills == null || pick == null || pick.Length < 3 || pick[1] != ':') return;
+        string what = pick.Substring(2), branchName = null;
+        int cut = what.IndexOf('|');
+        if (cut >= 0) { branchName = what.Substring(cut + 1); what = what.Substring(0, cut); }
+
+        SkillOption skill = null;
+        foreach (SkillOption s in allSkills) if (s.skillName == what) { skill = s; break; }
+        if (skill == null) return;
+
+        if (pick[0] == 'S')
+        {
+            if (skill.IsMaxed) return;
+            if (skill.pair != null) { skill.pair.fast.level++; skill.pair.sustainable.level++; }
+            else skill.level++;
+            if (!(skill.maxOnly && skill.IsMaxed)) skill.apply?.Invoke();
+            if (skill.IsMaxed) skill.applyMax?.Invoke();
+        }
+        else if (pick[0] == 'B' && skill.branches != null && skill.chosenBranch == null)
+        {
+            foreach (SkillBranch b in skill.branches)
+                if (b.branchName == branchName) { skill.chosenBranch = b; b.apply?.Invoke(); break; }
+        }
+        else if (pick[0] == 'M') skill.small?.Invoke();
     }
 
     /// Gives every ticked skill at once: the skill goes straight to Lv 5
@@ -1684,6 +1716,7 @@ public class SkillUpgradeUI : MonoBehaviour
             cardButtons[i].onClick.AddListener(() =>
             {
                 AudioManager.Play("SkillPick");
+                FourthWall.Note("M:" + pick.skillName);
                 pick.small.Invoke();
                 FinishLevelUp();
             });
@@ -2323,6 +2356,7 @@ public class SkillUpgradeUI : MonoBehaviour
 
     private void PickSkill(SkillOption skill)
     {
+        FourthWall.Note("S:" + skill.skillName);
         rerollOpen = false;
         ShowRerollHint();
         AudioManager.Play("SkillPick");
@@ -2420,6 +2454,7 @@ public class SkillUpgradeUI : MonoBehaviour
     private void PickBranch(SkillOption skill, SkillBranch branch)
     {
         AudioManager.Play("BranchPick");
+        FourthWall.Note("B:" + skill.skillName + "|" + branch.branchName);
         skill.chosenBranch = branch;
         branch.apply?.Invoke();
         if (PollutionManager.Instance != null)
