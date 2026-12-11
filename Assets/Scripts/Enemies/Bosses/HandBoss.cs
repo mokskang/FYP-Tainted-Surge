@@ -85,7 +85,7 @@ public class HandBoss : EliteMover
     [Tooltip("Enraged, rows of red orbs cross the whole field one after another - from the left, from the top, from the right, from the bottom of the screen - slowly, for as long as it lives. Seconds between one row and the next (0 = none).")]
     public float barrageEvery = 3f;
     [Tooltip("Metres a second.")]
-    public float barrageSpeed = 15f;
+    public float barrageSpeed = 18f;
     [Tooltip("Metres between one orb and the next along a row: the gaps the player goes through. Every other row from the same side is shifted by half of it.")]
     public float barrageSpacing = 10f;
     public float barrageOrbRadius = 0.7f;
@@ -95,6 +95,11 @@ public class HandBoss : EliteMover
     //  30 m short of them at the bottom, and up to 86 m to either side at the top corners)
     public float barrageLength = 200f;
     public float barrageFrom = 95f;
+    [Tooltip("Below this share of its health every row also sways from side to side as it goes (along its own length), each row in its own time.")]
+    [Range(0f, 1f)] public float barrageSwayBelow = 0.3f;
+    [Tooltip("How far to each side it sways, in metres (small next to the gap between orbs), and how long one sway there and back takes.")]
+    public float barrageSway = 2f;
+    public float barrageSwaySeconds = 2.2f;
 
     [Header("1 Grab")]
     public float dashSpeed = 26f;
@@ -532,6 +537,11 @@ public class HandBoss : EliteMover
     /// A row has no ends (BarrageRow): wherever the player goes along it, it is there.
     private void TickBarrage(float dt)
     {
+        // Near its end the rows sway (those already on their way too): it comes on over a moment, not at a jump.
+        bool sways = chase != null && chase.HpRatio <= barrageSwayBelow;
+        BarrageRow.Sway = Mathf.MoveTowards(BarrageRow.Sway, sways ? barrageSway : 0f, 1.5f * dt);
+        BarrageRow.SwaySeconds = barrageSwaySeconds;
+
         if (barrageEvery <= 0f || !Enraged || holding) return;
         barrageTimer -= dt;
         if (barrageTimer > 0f) return;
@@ -570,6 +580,7 @@ public class HandBoss : EliteMover
     {
         if (barrage != null) Destroy(barrage.gameObject);
         barrage = null;
+        BarrageRow.Sway = 0f;
     }
 
     // ---------- attacks ----------
@@ -1261,6 +1272,10 @@ public class BarrageRow : MonoBehaviour
     private Transform[] orbs;
     private readonly System.Collections.Generic.HashSet<int> spent = new System.Collections.Generic.HashSet<int>();
 
+    /// How far every row sways to each side of its line just now, in metres (0 = straight), and how long a sway takes. Set by the hand.
+    public static float Sway, SwaySeconds = 2.2f;
+    private float swayStart;   // each row is somewhere else in its sway
+
     public static BarrageRow Create(Transform parent, Transform player, Vector3 dir, Vector3 along, float shift, float from, float speed,
                                     float spacing, float half, float radius, float damage, Material look)
     {
@@ -1270,6 +1285,7 @@ public class BarrageRow : MonoBehaviour
         row.origin = new Vector3(player.position.x, 0f, player.position.z);
         row.dir = dir; row.along = along; row.shift = shift; row.from = from; row.speed = speed; row.spacing = spacing; row.radius = radius; row.damage = damage;
         row.travelled = -from;
+        row.swayStart = Random.Range(0f, Mathf.PI * 2f);
 
         int count = Mathf.Max(3, Mathf.CeilToInt(half * 2f / spacing) + 1);
         row.orbs = new Transform[count];
@@ -1304,7 +1320,8 @@ public class BarrageRow : MonoBehaviour
     {
         Vector3 rel = player.position - origin;
         float y = PlayerMove.FeetY(player) + 1f;
-        int middle = Mathf.RoundToInt((Vector3.Dot(rel, along) - shift) / spacing);
+        float sway = Sway > 0.001f ? Sway * Mathf.Sin(swayStart + Time.time * Mathf.PI * 2f / Mathf.Max(0.2f, SwaySeconds)) : 0f;
+        int middle = Mathf.RoundToInt((Vector3.Dot(rel, along) - shift - sway) / spacing);
         for (int i = 0; i < orbs.Length; i++)
         {
             int place = middle + i - orbs.Length / 2;
@@ -1312,7 +1329,7 @@ public class BarrageRow : MonoBehaviour
             if (orbs[i].gameObject.activeSelf != there) orbs[i].gameObject.SetActive(there);
             if (!there) continue;
 
-            Vector3 at = origin + dir * travelled + along * (place * spacing + shift);
+            Vector3 at = origin + dir * travelled + along * (place * spacing + shift + sway);
             at.y = y;
             orbs[i].position = at;
             if (hurts && BossFx.HurtPlayerWithin(player, at, radius + 0.5f, damage)) { spent.Add(place); orbs[i].gameObject.SetActive(false); }

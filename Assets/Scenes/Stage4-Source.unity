@@ -32353,12 +32353,15 @@ MonoBehaviour:
   waveGapAngle: 45
   waveHold: 0
   barrageEvery: 3
-  barrageSpeed: 15
+  barrageSpeed: 18
   barrageSpacing: 10
   barrageOrbRadius: 0.7
   barrageDamage: 20
   barrageLength: 200
   barrageFrom: 95
+  barrageSwayBelow: 0.3
+  barrageSway: 2
+  barrageSwaySeconds: 2.2
   dashSpeed: 26
   grabTrackUntil: 0.8
   grabCloseAt: 1.05
