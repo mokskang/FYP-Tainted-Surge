@@ -32352,7 +32352,7 @@ MonoBehaviour:
   waveGaps: 4
   waveGapAngle: 45
   waveHold: 0
-  barrageEvery: 3
+  barrageEvery: 2
   barrageSpeed: 20
   barrageSpacing: 10
   barrageOrbRadius: 0.7
@@ -32362,7 +32362,7 @@ MonoBehaviour:
   barrageSwayBelow: 0.3
   barrageSway: 3
   barrageSwaySeconds: 1.6
-  barrageTrail: 0.5
+  barrageTrail: 0.25
   dashSpeed: 26
   grabTrackUntil: 0.8
   grabCloseAt: 1.05

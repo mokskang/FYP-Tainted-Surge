@@ -83,7 +83,7 @@ public class HandBoss : EliteMover
 
     [Header("Second half: the barrage")]
     [Tooltip("Enraged, rows of red orbs cross the whole field one after another - from the left, from the top, from the right, from the bottom of the screen - slowly, for as long as it lives. Seconds between one row and the next (0 = none).")]
-    public float barrageEvery = 3f;
+    public float barrageEvery = 2f;
     [Tooltip("Metres a second.")]
     public float barrageSpeed = 20f;
     [Tooltip("Metres between one orb and the next along a row: the gaps the player goes through. Every other row from the same side is shifted by half of it.")]
@@ -100,8 +100,8 @@ public class HandBoss : EliteMover
     [Tooltip("How far to each side it sways, in metres (small next to the gap between orbs), and how long one sway there and back takes.")]
     public float barrageSway = 3f;
     public float barrageSwaySeconds = 1.6f;
-    [Tooltip("Every orb draws a streak of light behind it for this long (seconds): straight while the row goes straight, a wave once it sways - which is what shows the sway. 0 = none.")]
-    public float barrageTrail = 0.5f;
+    [Tooltip("Once the rows sway, every orb draws a streak of light behind it for this long (seconds): the wave it makes is what shows the sway. None while the rows go straight. 0 = never.")]
+    public float barrageTrail = 0.25f;
 
     [Header("1 Grab")]
     public float dashSpeed = 26f;
@@ -1320,6 +1320,7 @@ public class BarrageRow : MonoBehaviour
             tail.sharedMaterial = streak;
             tail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             tail.receiveShadows = false;
+            tail.emitting = false;   // (only while the row sways: see Place)
             row.trails[i] = tail;
         }
         row.Place(false);
@@ -1357,7 +1358,13 @@ public class BarrageRow : MonoBehaviour
             Vector3 at = origin + dir * travelled + along * (place * spacing + shift + sway);
             at.y = y;
             orbs[i].position = at;
-            if (moved && trails[i] != null) trails[i].Clear();
+            if (trails[i] != null)
+            {
+                // No streak on a straight row: it begins as the sway does.
+                bool streaks = Sway > 0.05f;
+                if (trails[i].emitting != streaks) trails[i].emitting = streaks;
+                if (moved) trails[i].Clear();
+            }
             if (hurts && BossFx.HurtPlayerWithin(player, at, radius + 0.5f, damage)) { spent.Add(place); orbs[i].gameObject.SetActive(false); }
         }
     }
