@@ -450,15 +450,15 @@ public class PauseMenu : MonoBehaviour
 
     private static void FillRow(PauseSkillRow row, SkillUpgradeUI.SkillOption s, SkillUpgradeUI ui)
     {
-        string name = IsPair(s) ? s.pair.fast.skillName + " / " + s.pair.sustainable.skillName : s.skillName;
+        string name = IsPair(s) ? Loc.T(s.pair.fast.skillName) + " / " + Loc.T(s.pair.sustainable.skillName) : Loc.T(s.skillName);
         if (row.nameText != null) row.nameText.text = name;
-        row.title = name + "  " + (s.IsMaxed ? "MAX" : "Lv " + s.level);
+        row.title = name + "  " + (s.IsMaxed ? Loc.T("MAX") : "Lv " + s.level);
         row.description = Describe(s);
-        if (row.levelText != null) row.levelText.text = s.IsMaxed ? "MAX" : "Lv " + s.level;
+        if (row.levelText != null) row.levelText.text = s.IsMaxed ? Loc.T("MAX") : "Lv " + s.level;
         if (row.branchText != null)
         {
             row.branchText.gameObject.SetActive(s.chosenBranch != null);
-            if (s.chosenBranch != null) row.branchText.text = s.chosenBranch.branchName;
+            if (s.chosenBranch != null) row.branchText.text = Loc.T(s.chosenBranch.branchName);
         }
         if (row.icon != null)
         {
@@ -479,34 +479,34 @@ public class PauseMenu : MonoBehaviour
         {
             if (s.level <= 0) continue;
             if (IsPair(s) && s.pair.sustainable == s) continue; // the pair is listed once, under its Fast half
-            string name = IsPair(s) ? s.pair.fast.skillName + " / " + s.pair.sustainable.skillName : s.skillName;
-            string level = s.IsMaxed ? "MAX" : "Lv " + s.level;
+            string name = IsPair(s) ? Loc.T(s.pair.fast.skillName) + " / " + Loc.T(s.pair.sustainable.skillName) : Loc.T(s.skillName);
+            string level = s.IsMaxed ? Loc.T("MAX") : "Lv " + s.level;
             sb.Append(name).Append("  ").Append(level);
-            if (s.chosenBranch != null) sb.Append(" > ").Append(s.chosenBranch.branchName);
+            if (s.chosenBranch != null) sb.Append(" > ").Append(Loc.T(s.chosenBranch.branchName));
             sb.AppendLine();
         }
         return sb.Length > 0 ? sb.ToString().TrimEnd() : Loc.T("No skills yet");
     }
 
     /// What the tooltip says: the skill (both halves of a pair), its max
-    /// bonus once maxed, and the branch taken.
+    /// bonus once maxed, and the branch taken - in the language chosen.
     public static string Describe(SkillUpgradeUI.SkillOption s)
     {
         var sb = new StringBuilder();
         if (IsPair(s))
         {
-            sb.Append("<b>").Append(s.pair.fast.skillName).Append(":</b> ").AppendLine(s.pair.fast.description);
-            sb.Append("<b>").Append(s.pair.sustainable.skillName).Append(":</b> ").Append(s.pair.sustainable.description);
+            sb.Append("<b>").Append(Loc.T(s.pair.fast.skillName)).Append(":</b> ").AppendLine(Loc.T(s.pair.fast.description));
+            sb.Append("<b>").Append(Loc.T(s.pair.sustainable.skillName)).Append(":</b> ").Append(Loc.T(s.pair.sustainable.description));
         }
-        else sb.Append(s.description);
+        else sb.Append(Loc.T(s.description));
 
         if (s.IsMaxed && s.chosenBranch != null)
-            sb.Append("\n\n<b>").Append(s.chosenBranch.branchName).Append(":</b> ").Append(s.chosenBranch.description);
+            sb.Append("\n\n<b>").Append(Loc.T(s.chosenBranch.branchName)).Append(":</b> ").Append(Loc.T(s.chosenBranch.description));
         else if (s.IsMaxed)
         {
             // A pair's bonus comes from the half picked at Lv 5; both are listed.
-            string bonus = IsPair(s) ? JoinBonus(s.pair.fast, s.pair.sustainable) : s.maxBonus;
-            if (!string.IsNullOrEmpty(bonus)) sb.Append("\n\n<b>MAX:</b> ").Append(bonus);
+            string bonus = IsPair(s) ? JoinBonus(s.pair.fast, s.pair.sustainable) : (string.IsNullOrEmpty(s.maxBonus) ? null : Loc.T(s.maxBonus));
+            if (!string.IsNullOrEmpty(bonus)) sb.Append("\n\n<b>").Append(Loc.T("MAX")).Append(":</b> ").Append(bonus);
         }
         return sb.ToString();
     }
@@ -522,8 +522,8 @@ public class PauseMenu : MonoBehaviour
     private static string JoinBonus(SkillUpgradeUI.SkillOption a, SkillUpgradeUI.SkillOption b)
     {
         bool hasA = !string.IsNullOrEmpty(a.maxBonus), hasB = !string.IsNullOrEmpty(b.maxBonus);
-        if (hasA && hasB) return a.skillName + ": " + a.maxBonus + " / " + b.skillName + ": " + b.maxBonus;
-        return hasA ? a.maxBonus : hasB ? b.maxBonus : null;
+        if (hasA && hasB) return Loc.T(a.skillName) + ": " + Loc.T(a.maxBonus) + " / " + Loc.T(b.skillName) + ": " + Loc.T(b.maxBonus);
+        return hasA ? Loc.T(a.maxBonus) : hasB ? Loc.T(b.maxBonus) : null;
     }
 
     private static string N(float v) => v.ToString("0.#", Inv);

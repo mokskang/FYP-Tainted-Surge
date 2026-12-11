@@ -87,6 +87,7 @@ public class PlayerDrones : MonoBehaviour
             if (carrier != null) carrier.gameObject.SetActive(false);
             return;
         }
+        DroneHUD.Ensure(this);
         UpdateCarrier();
 
         AddProgress(Time.deltaTime / BuildTime);

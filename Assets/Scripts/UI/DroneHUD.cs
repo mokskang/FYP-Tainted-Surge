@@ -6,8 +6,11 @@ using UnityEngine.UI;
 /// is built (green when the store is full), the skill's own icon inside it, and stored / max ("2/4") beside it.
 ///
 /// It makes its own picture, on a canvas of its own over the level's screens, and keeps it just under the mission
-/// panel on the left (in the middle of the left edge when there is no such panel). The picture laid out in the
-/// scene by hand before ('display') is put away: it lay under the mission panel.
+/// panel on the left (in the middle of the left edge when there is no such panel).
+///
+/// The one that does the showing is made by the skill itself (PlayerDrones -> Ensure), on an object of its own:
+/// the one put on a canvas in the scenes by hand cannot be counted on (that canvas is switched off in three of
+/// the four levels), so it only gives its colours and keeps the picture laid out with it ('display') put away.
 public class DroneHUD : MonoBehaviour
 {
     [Tooltip("Optional: found on the Player when the skill is picked if left empty.")]
@@ -23,6 +26,23 @@ public class DroneHUD : MonoBehaviour
     public Color fullColor = new Color(0.4f, 1f, 0.6f);
 
     private const string SkillName = "Guardian Drone";
+
+    private static DroneHUD made;
+    private bool mine;   // the one made by Ensure: it shows; one left in a scene does not
+
+    /// Called by the skill while it is owned: makes the HUD if this level has none yet.
+    public static void Ensure(PlayerDrones owner)
+    {
+        if (made != null) return;
+        var go = new GameObject("DroneHUD");
+        made = go.AddComponent<DroneHUD>();
+        made.mine = true;
+        made.drones = owner;
+        // (the colours set on the one in the scene, wherever it is - on an object switched off, too)
+        foreach (DroneHUD old in FindObjectsOfType<DroneHUD>(true))
+            if (old != made) { made.buildingColor = old.buildingColor; made.fullColor = old.fullColor; break; }
+    }
+
     private const float Size = 52f, Inner = 40f, IconSize = 30f, Gap = 8f;
 
     private RectTransform root;
@@ -35,7 +55,7 @@ public class DroneHUD : MonoBehaviour
 
     private void Build()
     {
-        Canvas canvas = HudBuilder.CreateCanvas(transform, "DroneHUD", 7);   // (over the level's own screens: 6)
+        Canvas canvas = HudBuilder.CreateCanvas(transform, "DroneCanvas", 7);   // (over the level's own screens: 6)
         Vector2 mid = new Vector2(0.5f, 0.5f);
 
         root = new GameObject("Drone", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -73,6 +93,7 @@ public class DroneHUD : MonoBehaviour
     private void Update()
     {
         if (display != null && display.activeSelf) display.SetActive(false);   // (the old one)
+        if (!mine) return;
 
         if (drones == null)
         {
