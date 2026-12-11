@@ -81,6 +81,19 @@ public class HandBoss : EliteMover
     [Tooltip("The ring stands round the slam for this long before it sets off: time to see where its gaps are.")]
     public float waveHold = 0f;
 
+    [Header("Second half: the barrage")]
+    [Tooltip("Enraged, rows of red orbs cross the whole field one after another - from the left, from the top, from the right, from the bottom of the screen - slowly, for as long as it lives. Seconds between one row and the next (0 = none).")]
+    public float barrageEvery = 3f;
+    [Tooltip("Metres a second: slow enough to walk between the orbs.")]
+    public float barrageSpeed = 6f;
+    [Tooltip("Metres between one orb and the next along a row: the gaps the player goes through. Every other row from the same side is shifted by half of it.")]
+    public float barrageSpacing = 5f;
+    public float barrageOrbRadius = 0.7f;
+    public float barrageDamage = 20f;
+    [Tooltip("How long a row is, and how far from the player it starts: both well past the edge of the screen.")]
+    public float barrageLength = 110f;
+    public float barrageFrom = 50f;
+
     [Header("1 Grab")]
     public float dashSpeed = 26f;
     [Tooltip("It stops following the player this long into the grab (then it is committed).")]
@@ -143,7 +156,7 @@ public class HandBoss : EliteMover
     [Tooltip("It fires between these moments (Hand_Point: 1.7 - 2.6 s).")]
     public Vector2 fireWindow = new Vector2(1.7f, 2.6f);
     public float pointClipSeconds = 3.2f;
-    public float orbDamage = 18f;
+    public float orbDamage = 30f;
     [Tooltip("Straight type: volleys, orbs in each, and the fan they spread over (degrees).")]
     public int volleys = 4;
     public int orbsPerVolley = 5;
@@ -156,7 +169,7 @@ public class HandBoss : EliteMover
     public float patchRadius = 2.6f;
     public float patchWarning = 0.9f;
     public float patchLife = 2.5f;
-    public float patchDamage = 14f;
+    public float patchDamage = 30f;
     [Tooltip("Straight type: the orbs come out round the hand, this far from it and this high, then fly at the player one after another.")]
     public float orbRing = 7f;
     public float orbHeight = 9f;
@@ -273,6 +286,7 @@ public class HandBoss : EliteMover
 
     private void OnDestroy()
     {
+        EndBarrage();
         Release();
         ClearMarks();
         DropOrbs();
@@ -368,6 +382,7 @@ public class HandBoss : EliteMover
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
         if (playerHealth != null && playerHealth.IsDead) { Release(); return; }
+        TickBarrage(dt);
 
         // For a grab it tips forward until the fingers close at the player's own height (and comes up again with
         // them in its fist, or empty-handed after).
@@ -500,6 +515,73 @@ public class HandBoss : EliteMover
             to = Quaternion.Euler(0f, -Mathf.Atan2(aimSide, Mathf.Max(0.1f, aimReach)) * Mathf.Rad2Deg, 0f) * to;
         Quaternion want = Quaternion.LookRotation(to, Vector3.up) * Quaternion.Euler(0f, faceYaw, 0f);
         transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnSpeed * dt);
+    }
+
+    // ---------- the barrage (second half) ----------
+
+    private float barrageTimer;
+    private int barrageRows;
+    private Transform barrage;
+    private static Material barrageLook;
+
+    /// Enraged: every so often a row of red orbs sets off from beyond one edge of the screen and crosses all of
+    /// it, in a straight line, at a walk. Rows come from the four sides in turn and go on coming until it falls,
+    /// so there are always a few on the field, crossing one another. An orb that touches the player hurts and is gone.
+    private void TickBarrage(float dt)
+    {
+        if (barrageEvery <= 0f || !Enraged || holding) return;
+        barrageTimer -= dt;
+        if (barrageTimer > 0f) return;
+        barrageTimer = barrageEvery;
+
+        // Along the screen's own sides, whichever way the view is turned.
+        Camera cam = Camera.main;
+        Vector3 right = cam != null ? Flat(cam.transform.right) : Vector3.right;
+        right = right.sqrMagnitude > 0.0001f ? right.normalized : Vector3.right;
+        Vector3 away = Vector3.Cross(right, Vector3.up);   // toward the top of the screen
+        int side = barrageRows % 4;
+        Vector3 dir = side == 0 ? right : side == 1 ? -away : side == 2 ? -right : away;
+        Vector3 along = Vector3.Cross(Vector3.up, dir);
+        // (every other row from the same side stands half a gap along: a place that was safe is not safe twice)
+        float shift = (barrageRows / 4) % 2 == 1 ? barrageSpacing * 0.5f : 0f;
+        barrageRows++;
+
+        if (barrage == null) barrage = new GameObject("JimBarrage").transform;
+        if (barrageLook == null)
+        {
+            Material plain = Resources.Load<Material>("LoadingUnlit");
+            if (plain != null)
+            {
+                barrageLook = new Material(plain) { name = "JimBarrage" };
+                barrageLook.SetTexture("_BaseMap", null);
+                barrageLook.SetColor("_BaseColor", new Color(1.6f, 0.12f, 0.1f, 1f));
+            }
+        }
+
+        Vector3 centre = player.position - dir * barrageFrom;
+        centre.y = GroundY + 1f;
+        float spacing = Mathf.Max(1f, barrageSpacing);
+        int count = Mathf.FloorToInt(barrageLength / spacing) + 1;
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 at = centre + along * ((i - (count - 1) * 0.5f) * spacing + shift);
+            BossShot orb = BossShot.Fire(at, dir, barrageSpeed, barrageOrbRadius, barrageDamage, barrageFrom * 2.2f, BossFx.WarningRed, 0f, "BarrageOrb");
+            orb.transform.SetParent(barrage, true);
+            var rend = orb.GetComponent<Renderer>();
+            if (rend != null)
+            {
+                if (barrageLook != null) rend.sharedMaterial = barrageLook;
+                rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                rend.receiveShadows = false;
+            }
+        }
+    }
+
+    /// Every orb of the barrage still on its way is gone (it has fallen).
+    private void EndBarrage()
+    {
+        if (barrage != null) Destroy(barrage.gameObject);
+        barrage = null;
     }
 
     // ---------- attacks ----------
@@ -886,6 +968,7 @@ public class HandBoss : EliteMover
 
     private void OnKilled()
     {
+        EndBarrage();
         Defeated = true;
         FourthWall.Mend();
         AudioManager.Play("HandDie", 1f, 0f);

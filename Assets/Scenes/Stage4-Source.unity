@@ -32389,7 +32389,7 @@ MonoBehaviour:
   gatherWindow: {x: 0.4, y: 1.4}
   fireWindow: {x: 1.7, y: 2.6}
   pointClipSeconds: 3.2
-  orbDamage: 18
+  orbDamage: 30
   volleys: 4
   orbsPerVolley: 5
   volleyFan: 50
@@ -32400,7 +32400,7 @@ MonoBehaviour:
   patchRadius: 2.6
   patchWarning: 0.9
   patchLife: 2.5
-  patchDamage: 14
+  patchDamage: 30
   orbRing: 7
   orbHeight: 9
   orbSize: 1.5
