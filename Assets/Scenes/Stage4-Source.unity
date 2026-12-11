@@ -32347,15 +32347,15 @@ MonoBehaviour:
   rageOrbMult: 1.5
   rageMoreOrbs: 2
   waveSpeed: 7.5
-  waveReach: 40
-  waveDamage: 24
+  waveReach: 50
+  waveDamage: 30
   waveGaps: 4
   waveGapAngle: 45
-  waveHold: 0.6
+  waveHold: 0
   dashSpeed: 26
   grabTrackUntil: 0.8
   grabCloseAt: 1.05
-  grabRadius: 3.6
+  grabRadius: 4.2
   grabDamage: 12
   grabTick: 0.7
   mashNeeded: 12
@@ -32372,7 +32372,7 @@ MonoBehaviour:
   grabTiltSpeed: 110
   grabSinkSpeed: 6
   slamLandsAt: 0.9
-  slamDamage: 45
+  slamDamage: 50
   slamInnerRadius: 4.5
   slamOuterRadius: 9
   slamOuterShare: 0.66
@@ -32380,7 +32380,7 @@ MonoBehaviour:
   slamSlowSeconds: 3
   slamClipSeconds: 2.6
   swipeWindow: {x: 0.8, y: 1.25}
-  swipeDamage: 35
+  swipeDamage: 50
   swipeRange: 20
   swipeHalfAngle: 85
   swipeKnockback: 22
@@ -32405,7 +32405,7 @@ MonoBehaviour:
   orbHeight: 9
   orbSize: 1.5
   orbFlight: 0.45
-  orbInterval: 0.2
+  orbInterval: 0.15
   orbCount: 12
   orbScatter: 7
   aimedEvery: 3

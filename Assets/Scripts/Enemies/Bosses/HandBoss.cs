@@ -73,13 +73,13 @@ public class HandBoss : EliteMover
     public int rageMoreOrbs = 2;
     [Tooltip("Enraged, a slam sends a ring out along the ground. It has gaps: stand in one as it passes.")]
     public float waveSpeed = 7.5f;
-    public float waveReach = 40f;
-    public float waveDamage = 24f;
+    public float waveReach = 50f;
+    public float waveDamage = 30f;
     public int waveGaps = 4;
     [Tooltip("How wide each gap is, in degrees.")]
     public float waveGapAngle = 45f;
     [Tooltip("The ring stands round the slam for this long before it sets off: time to see where its gaps are.")]
-    public float waveHold = 0.6f;
+    public float waveHold = 0f;
 
     [Header("1 Grab")]
     public float dashSpeed = 26f;
@@ -87,7 +87,7 @@ public class HandBoss : EliteMover
     public float grabTrackUntil = 0.8f;
     [Tooltip("The moment the fingers close (Hand_Grab: 1.05 s).")]
     public float grabCloseAt = 1.05f;
-    public float grabRadius = 3.6f;
+    public float grabRadius = 4.2f;
     public float grabDamage = 12f;
     public float grabTick = 0.7f;
     [Tooltip("Presses of the break key to get free.")]
@@ -117,7 +117,7 @@ public class HandBoss : EliteMover
     [Header("2 Slam")]
     [Tooltip("The moment the palm hits the ground (Hand_Slam: 0.9 s).")]
     public float slamLandsAt = 0.9f;
-    public float slamDamage = 45f;
+    public float slamDamage = 50f;
     public float slamInnerRadius = 4.5f;
     public float slamOuterRadius = 9f;
     [Range(0f, 1f)] public float slamOuterShare = 0.66f;
@@ -129,7 +129,7 @@ public class HandBoss : EliteMover
     [Header("3 Swipe")]
     [Tooltip("The sweep hurts between these moments (Hand_Swipe: 0.8 - 1.25 s).")]
     public Vector2 swipeWindow = new Vector2(0.8f, 1.25f);
-    public float swipeDamage = 35f;
+    public float swipeDamage = 50f;
     public float swipeRange = 20f;
     [Tooltip("Half the angle of the sweep in front of the hand, degrees.")]
     public float swipeHalfAngle = 85f;
@@ -164,7 +164,7 @@ public class HandBoss : EliteMover
     [Tooltip("Seconds an orb takes to reach where the player stood when it set off.")]
     public float orbFlight = 0.45f;
     [Tooltip("Straight type: seconds between one orb setting off and the next. (It goes on pointing until the last has gone.)")]
-    public float orbInterval = 0.2f;
+    public float orbInterval = 0.15f;
     [Tooltip("Straight type: how many orbs.")]
     public int orbCount = 12;
     [Tooltip("They come down anywhere within this far of the player...")]

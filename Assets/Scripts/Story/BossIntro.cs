@@ -133,8 +133,8 @@ public class BossIntro : MonoBehaviour
         Playing = true;
 
         Color bright = Color.Lerp(color, Color.white, 0.35f);
-        nameText.text = bossName;
-        titleText.text = title;
+        nameText.text = Loc.T(bossName);
+        titleText.text = Loc.T(title);
         nameText.color = titleText.color = Color.clear;
         line.GetComponent<Image>().color = Color.clear;
         bool struck = false;

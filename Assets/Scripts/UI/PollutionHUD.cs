@@ -292,7 +292,7 @@ public class PollutionHUD : MonoBehaviour
             shownHand = handUp;
             bossNameSet = true;
             Color color = handUp ? HandBoss.EnergyColor : PollutionPalette.ColorOf(type);
-            bossName.text = handUp ? HandBoss.BossName : BossIntro.NameOf(type);
+            bossName.text = Loc.T(handUp ? HandBoss.BossName : BossIntro.NameOf(type));
             bossName.color = Color.Lerp(color, Color.white, 0.45f);
             bossFill.color = color;
             bossFrame.color = new Color(color.r, color.g, color.b, 0.9f);
