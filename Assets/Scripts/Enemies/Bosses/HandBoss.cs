@@ -85,7 +85,7 @@ public class HandBoss : EliteMover
     [Tooltip("Enraged, rows of red orbs cross the whole field one after another - from the left, from the top, from the right, from the bottom of the screen - slowly, for as long as it lives. Seconds between one row and the next (0 = none).")]
     public float barrageEvery = 3f;
     [Tooltip("Metres a second.")]
-    public float barrageSpeed = 18f;
+    public float barrageSpeed = 20f;
     [Tooltip("Metres between one orb and the next along a row: the gaps the player goes through. Every other row from the same side is shifted by half of it.")]
     public float barrageSpacing = 10f;
     public float barrageOrbRadius = 0.7f;
@@ -98,8 +98,10 @@ public class HandBoss : EliteMover
     [Tooltip("Below this share of its health every row also sways from side to side as it goes (along its own length), each row in its own time.")]
     [Range(0f, 1f)] public float barrageSwayBelow = 0.3f;
     [Tooltip("How far to each side it sways, in metres (small next to the gap between orbs), and how long one sway there and back takes.")]
-    public float barrageSway = 2f;
-    public float barrageSwaySeconds = 2.2f;
+    public float barrageSway = 3f;
+    public float barrageSwaySeconds = 1.6f;
+    [Tooltip("Every orb draws a streak of light behind it for this long (seconds): straight while the row goes straight, a wave once it sways - which is what shows the sway. 0 = none.")]
+    public float barrageTrail = 0.5f;
 
     [Header("1 Grab")]
     public float dashSpeed = 26f;
@@ -572,7 +574,7 @@ public class HandBoss : EliteMover
         }
 
         BarrageRow.Create(barrage, player, dir, along, shift, barrageFrom, barrageSpeed, Mathf.Max(1f, barrageSpacing),
-                          barrageLength * 0.5f, barrageOrbRadius, barrageDamage, barrageLook);
+                          barrageLength * 0.5f, barrageOrbRadius, barrageDamage, barrageLook, barrageTrail);
     }
 
     /// Every orb of the barrage still on its way is gone (it has fallen).
@@ -1270,14 +1272,16 @@ public class BarrageRow : MonoBehaviour
     private Vector3 origin, dir, along;
     private float travelled, from, speed, spacing, shift, radius, damage;
     private Transform[] orbs;
+    private TrailRenderer[] trails;
+    private int[] places;   // which place along the line each orb stood at last frame
     private readonly System.Collections.Generic.HashSet<int> spent = new System.Collections.Generic.HashSet<int>();
 
     /// How far every row sways to each side of its line just now, in metres (0 = straight), and how long a sway takes. Set by the hand.
-    public static float Sway, SwaySeconds = 2.2f;
+    public static float Sway, SwaySeconds = 1.6f;
     private float swayStart;   // each row is somewhere else in its sway
 
     public static BarrageRow Create(Transform parent, Transform player, Vector3 dir, Vector3 along, float shift, float from, float speed,
-                                    float spacing, float half, float radius, float damage, Material look)
+                                    float spacing, float half, float radius, float damage, Material look, float trail = 0f)
     {
         var row = new GameObject("BarrageRow").AddComponent<BarrageRow>();
         row.transform.SetParent(parent, false);
@@ -1289,6 +1293,9 @@ public class BarrageRow : MonoBehaviour
 
         int count = Mathf.Max(3, Mathf.CeilToInt(half * 2f / spacing) + 1);
         row.orbs = new Transform[count];
+        row.trails = new TrailRenderer[count];
+        row.places = new int[count];
+        Material streak = trail > 0f ? Resources.Load<Material>("ShardTrail") : null;
         for (int i = 0; i < count; i++)
         {
             GameObject orb = BossFx.Ball(row.origin, radius, BossFx.WarningRed, "BarrageOrb");
@@ -1301,8 +1308,23 @@ public class BarrageRow : MonoBehaviour
                 rend.receiveShadows = false;
             }
             row.orbs[i] = orb.transform;
+            if (streak == null) continue;
+            // The streak behind it: it is what shows the row swaying.
+            var tail = orb.AddComponent<TrailRenderer>();
+            tail.time = trail;
+            tail.minVertexDistance = 0.25f;
+            tail.startWidth = radius * 1.3f;
+            tail.endWidth = 0f;
+            tail.startColor = new Color(1f, 0.25f, 0.2f, 0.85f);
+            tail.endColor = new Color(1f, 0.1f, 0.08f, 0f);
+            tail.sharedMaterial = streak;
+            tail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            tail.receiveShadows = false;
+            row.trails[i] = tail;
         }
         row.Place(false);
+        // (no streak from where they were made to where they start)
+        foreach (TrailRenderer tail in row.trails) if (tail != null) tail.Clear();
         return row;
     }
 
@@ -1326,12 +1348,16 @@ public class BarrageRow : MonoBehaviour
         {
             int place = middle + i - orbs.Length / 2;
             bool there = !spent.Contains(place);
+            // (an orb put at another place along the line, or back on show, has no streak from where it was)
+            bool moved = place != places[i] || (there && !orbs[i].gameObject.activeSelf);
+            places[i] = place;
             if (orbs[i].gameObject.activeSelf != there) orbs[i].gameObject.SetActive(there);
             if (!there) continue;
 
             Vector3 at = origin + dir * travelled + along * (place * spacing + shift + sway);
             at.y = y;
             orbs[i].position = at;
+            if (moved && trails[i] != null) trails[i].Clear();
             if (hurts && BossFx.HurtPlayerWithin(player, at, radius + 0.5f, damage)) { spent.Add(place); orbs[i].gameObject.SetActive(false); }
         }
     }
