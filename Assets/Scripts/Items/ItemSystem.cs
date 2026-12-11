@@ -124,6 +124,14 @@ public class ItemSystem : MonoBehaviour
     [Tooltip("No new chest while this many are still standing unopened.")]
     public int chestsAtOnce = 2;
 
+    [Header("The last level (enemies appear far faster there, for twice as long: with the chances above, twice the items)")]
+    [Tooltip("In this scene the four chances below take the place of the carriers' and the chests' above.")]
+    public string denseScene = "Stage4-Source";
+    [Range(0f, 1f)] public float denseCarrierChance = 0.003f;
+    public float denseCarrierChancePerMinute = 0.01f;
+    [Range(0f, 1f)] public float denseChestChance = 0.03f;
+    public float denseChestChancePerMinute = 0.05f;
+
     private float sinceCarrier, sinceChest, chestRoll;
 
     /// An enemy has just appeared: does it carry an item? (Called by the spawner for each one.)
@@ -288,6 +296,13 @@ public class ItemSystem : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == denseScene)
+        {
+            carrierChance = denseCarrierChance;
+            carrierChancePerMinute = denseCarrierChancePerMinute;
+            chestChance = denseChestChance;
+            chestChancePerMinute = denseChestChancePerMinute;
+        }
         items = new Item[]
         {
             new Item { name = "Vacuum Cleaner", description = "All damage +3%.", pollution = new[] { P(PollutionType.Air, 2) },
