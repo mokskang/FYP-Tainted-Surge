@@ -37,7 +37,7 @@ public class HandBoss : EliteMover
     public static Quaternion LastRotation { get; private set; }
 
     [Header("Body")]
-    public float hp = 6500f;
+    public float hp = 16000f;
     [Tooltip("How big it is for the player's hits (metres).")]
     public float bodyRadius = 3.5f;
     [Tooltip("The height shots are aimed at and fly in at, in metres above the ground.")]
@@ -49,7 +49,7 @@ public class HandBoss : EliteMover
 
     [Header("Rhythm")]
     [Tooltip("Seconds of panting after every attack: it neither moves nor turns.")]
-    public float restTime = 3f;
+    public float restTime = 2f;
     [Tooltip("Seconds before the first attack.")]
     public float firstDelay = 2.5f;
     [Tooltip("Metres a second while sliding up to the player before an attack.")]
@@ -67,14 +67,14 @@ public class HandBoss : EliteMover
     [Header("Second half (below this share of its health)")]
     [Range(0f, 1f)] public float rageBelow = 0.5f;
     [Tooltip("Its rest after an attack, once enraged.")]
-    public float rageRestTime = 1.5f;
+    public float rageRestTime = 1f;
     [Tooltip("Orbs: this many times as many volleys / patches, and this many more orbs in a volley.")]
     public float rageOrbMult = 1.5f;
     public int rageMoreOrbs = 2;
     [Tooltip("Enraged, a slam sends a ring out along the ground. It has gaps: stand in one as it passes.")]
-    public float waveSpeed = 6f;
-    public float waveReach = 30f;
-    public float waveDamage = 16f;
+    public float waveSpeed = 7.5f;
+    public float waveReach = 40f;
+    public float waveDamage = 24f;
     public int waveGaps = 4;
     [Tooltip("How wide each gap is, in degrees.")]
     public float waveGapAngle = 45f;
@@ -88,7 +88,7 @@ public class HandBoss : EliteMover
     [Tooltip("The moment the fingers close (Hand_Grab: 1.05 s).")]
     public float grabCloseAt = 1.05f;
     public float grabRadius = 3.6f;
-    public float grabDamage = 8f;
+    public float grabDamage = 12f;
     public float grabTick = 0.7f;
     [Tooltip("Presses of the break key to get free.")]
     public int mashNeeded = 12;
@@ -117,7 +117,7 @@ public class HandBoss : EliteMover
     [Header("2 Slam")]
     [Tooltip("The moment the palm hits the ground (Hand_Slam: 0.9 s).")]
     public float slamLandsAt = 0.9f;
-    public float slamDamage = 30f;
+    public float slamDamage = 45f;
     public float slamInnerRadius = 4.5f;
     public float slamOuterRadius = 9f;
     [Range(0f, 1f)] public float slamOuterShare = 0.66f;
@@ -129,7 +129,7 @@ public class HandBoss : EliteMover
     [Header("3 Swipe")]
     [Tooltip("The sweep hurts between these moments (Hand_Swipe: 0.8 - 1.25 s).")]
     public Vector2 swipeWindow = new Vector2(0.8f, 1.25f);
-    public float swipeDamage = 22f;
+    public float swipeDamage = 35f;
     public float swipeRange = 20f;
     [Tooltip("Half the angle of the sweep in front of the hand, degrees.")]
     public float swipeHalfAngle = 85f;
@@ -143,7 +143,7 @@ public class HandBoss : EliteMover
     [Tooltip("It fires between these moments (Hand_Point: 1.7 - 2.6 s).")]
     public Vector2 fireWindow = new Vector2(1.7f, 2.6f);
     public float pointClipSeconds = 3.2f;
-    public float orbDamage = 12f;
+    public float orbDamage = 18f;
     [Tooltip("Straight type: volleys, orbs in each, and the fan they spread over (degrees).")]
     public int volleys = 4;
     public int orbsPerVolley = 5;
@@ -164,7 +164,7 @@ public class HandBoss : EliteMover
     [Tooltip("Seconds an orb takes to reach where the player stood when it set off.")]
     public float orbFlight = 0.45f;
     [Tooltip("Straight type: seconds between one orb setting off and the next. (It goes on pointing until the last has gone.)")]
-    public float orbInterval = 0.3f;
+    public float orbInterval = 0.2f;
     [Tooltip("Straight type: how many orbs.")]
     public int orbCount = 12;
     [Tooltip("They come down anywhere within this far of the player...")]
