@@ -32352,7 +32352,7 @@ MonoBehaviour:
   waveGaps: 4
   waveGapAngle: 45
   waveHold: 0
-  barrageEvery: 2
+  barrageEvery: 3
   barrageSpeed: 20
   barrageSpacing: 10
   barrageOrbRadius: 0.7

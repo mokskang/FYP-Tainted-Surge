@@ -83,7 +83,7 @@ public class HandBoss : EliteMover
 
     [Header("Second half: the barrage")]
     [Tooltip("Enraged, rows of red orbs cross the whole field one after another - from the left, from the top, from the right, from the bottom of the screen - slowly, for as long as it lives. Seconds between one row and the next (0 = none).")]
-    public float barrageEvery = 2f;
+    public float barrageEvery = 3f;
     [Tooltip("Metres a second.")]
     public float barrageSpeed = 20f;
     [Tooltip("Metres between one orb and the next along a row: the gaps the player goes through. Every other row from the same side is shifted by half of it.")]
