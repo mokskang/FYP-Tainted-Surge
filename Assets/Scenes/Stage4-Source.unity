@@ -32400,7 +32400,7 @@ MonoBehaviour:
   patchRadius: 2.6
   patchWarning: 0.9
   patchLife: 2.5
-  patchDamage: 9
+  patchDamage: 14
   orbRing: 7
   orbHeight: 9
   orbSize: 1.5

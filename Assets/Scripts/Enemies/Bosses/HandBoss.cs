@@ -156,7 +156,7 @@ public class HandBoss : EliteMover
     public float patchRadius = 2.6f;
     public float patchWarning = 0.9f;
     public float patchLife = 2.5f;
-    public float patchDamage = 9f;
+    public float patchDamage = 14f;
     [Tooltip("Straight type: the orbs come out round the hand, this far from it and this high, then fly at the player one after another.")]
     public float orbRing = 7f;
     public float orbHeight = 9f;
