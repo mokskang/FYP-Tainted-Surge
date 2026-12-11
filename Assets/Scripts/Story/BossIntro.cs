@@ -73,7 +73,8 @@ public class BossIntro : MonoBehaviour
 
     public static void Play(Transform boss, PollutionType type)
     {
-        Play(boss, NameOf(type), TitleOf(type), PollutionPalette.ColorOf(type));
+        // (a pollution boss comes in under its name alone: only JIM has a title - TitleOf is kept, not shown)
+        Play(boss, NameOf(type), "", PollutionPalette.ColorOf(type));
     }
 
     private void OnDestroy()
