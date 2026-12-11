@@ -14,6 +14,10 @@ public class SkillUpgradeUI : MonoBehaviour
     {
         public string skillName;
         public string description;
+        // What the card of a pick after the first says: the numbers that pick adds, and nothing about what the skill
+        // is (the description is for the first pick: what the skill is, and nothing about its levels). Given the
+        // level the pick takes it to. Null = the description on every card.
+        public System.Func<int, string> upgrade;
         public Category category;
         // What picking this skill does to the real pollution meters. The
         // card / Codex text below is generated from this same list, so the
@@ -538,7 +542,8 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Floating Shards",
-                description = "Orbiting shards. Shard +1 per level.",
+                description = "Shards orbit you and damage enemies they touch.",
+                upgrade = next => "Shard +1.",
                 category = Category.Fast,
                 pollution = new[] { Waste(2) },
                 apply = () => { if (playerOrbShield != null) playerOrbShield.level += 1; },
@@ -579,7 +584,8 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Land Mine",
-                description = "Mine every 2 s (max 3). Explodes on touch. Damage and Area up per level.",
+                description = "Mine every 2 s (max 3). Explodes on touch.",
+                upgrade = next => "Damage +6. Area +0.4 m.",
                 category = Category.Fast,
                 pollution = new[] { Soil(4f / 3f), Waste(1) },   // x Pollution Rise Scale (3): the card says +4 and +3
                 apply = () => { if (playerMineDropper != null) playerMineDropper.level += 1; },
@@ -619,7 +625,8 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Corrosive Cloud",
-                description = "Toxic cloud: 4 s, then 1.5 s rest. Clouds by level: 1 / 1 / 2 / 2 / 3. No new cloud: Damage +20%. Area up per level.",
+                description = "Toxic cloud: 4 s, then 1.5 s rest.",
+                upgrade = next => next == 3 || next == 5 ? "Cloud +1. Area +0.4 m." : "Damage +20%. Area +0.4 m.",   // (PlayerCloud.cloudsByLevel: 1 / 1 / 2 / 2 / 3)
                 category = Category.Fast,
                 pollution = new[] { Air(4f / 3f), Soil(1) },   // x3: the card says +4 and +3
                 apply = () => { if (playerCloud != null) playerCloud.level += 1; },
@@ -650,7 +657,8 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Vine Spirit",
-                description = "A spirit shoots spikes at the nearest enemy. Damage 10 (+5 per level). Fire Rate +20% per level.",
+                description = "A spirit shoots spikes at the nearest enemy. Damage 10.",
+                upgrade = next => "Damage +5. Fire Rate +20%.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
                 apply = () => { if (playerVines != null) playerVines.level += 1; },
@@ -681,7 +689,8 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Air Pulse",
-                description = "Every 3 s: blast and knockback within 15 m (+1 m per level). Damage 10 (+5 per level).",
+                description = "Every 3 s: blast and knockback within 15 m. Damage 10.",
+                upgrade = next => "Damage +5. Area +1 m.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-3) },
                 apply = () => { if (playerPulse != null) playerPulse.level += 1; },
@@ -713,6 +722,7 @@ public class SkillUpgradeUI : MonoBehaviour
             new SkillOption {
                 skillName = "Guardian Drone",
                 description = "Builds a drone every 4 s (max 4). Launches one every 2 s. Pick up its scrap: build faster.",
+                upgrade = next => "Damage +6. Build Time -5%.",
                 category = Category.Fast,
                 pollution = new[] { Waste(1f), Water(4f / 3f) },   // x Pollution Rise Scale (3): the card says +3 and +4
                 apply = () => { var d = Drones(); if (d != null) d.level += 1; },
@@ -751,7 +761,8 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Rainfall",
-                description = "Rain follows you for 4 s: damages and slows. Damage 5 / s (+3 per level). Area up per level.",
+                description = "Rain follows you for 4 s: damages and slows. Damage 5 / s.",
+                upgrade = next => "Damage +3 / s. Area +33%.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Soil(-1), Water(-1) },
                 apply = () => { var r = Rain(); if (r != null) r.level += 1; },
@@ -782,7 +793,8 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Purifying Shield",
-                description = "Blocks 1 hit. Recharge 20 s (-10% per level). Lv 3: Shield +1 (max 3).",
+                description = "Blocks 1 hit. Recharge 20 s.",
+                upgrade = next => next == 3 ? "Recharge -10%. Shield +1." : "Recharge -10%.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
                 apply = () => { var sh = Shield(); if (sh != null) sh.level += 1; },
@@ -877,7 +889,8 @@ public class SkillUpgradeUI : MonoBehaviour
             //      of the four share a card, drawn at random ----
             new SkillOption {
                 skillName = "Second Sprout",
-                description = "Sapling Damage +10%. Lv 3 and Lv 5: Sapling +1.",
+                description = "Sapling Damage +10%.",
+                upgrade = next => next == 3 ? "Sapling Damage +10%. Sapling +1." : "Sapling Damage +10%.",
                 category = Category.Sustainable,
                 group = "Sapling Boomerang",
                 available = BoomerangOn,
@@ -2320,7 +2333,8 @@ public class SkillUpgradeUI : MonoBehaviour
     {
         if (skill.maxOnly && skill.level + 1 >= MaxLevel && !string.IsNullOrEmpty(skill.maxBonus))
             return "<b>" + Loc.T("MAX") + ":</b> " + Loc.T(skill.maxBonus);
-        return Loc.T(skill.description) + MaxBonusText(skill);
+        string says = skill.level > 0 && skill.upgrade != null ? skill.upgrade(skill.level + 1) : skill.description;
+        return Loc.T(says) + MaxBonusText(skill);
     }
 
     /// What picking 'skill' now does to pollution: its usual change, plus its
