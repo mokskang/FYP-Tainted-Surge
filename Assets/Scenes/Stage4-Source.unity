@@ -32360,7 +32360,7 @@ MonoBehaviour:
   barrageLength: 200
   barrageFrom: 95
   barrageSwayBelow: 0.3
-  barrageSway: 3
+  barrageSway: 4.5
   barrageSwaySeconds: 1.6
   barrageTrail: 0.25
   dashSpeed: 26

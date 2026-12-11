@@ -98,7 +98,7 @@ public class HandBoss : EliteMover
     [Tooltip("Below this share of its health every row also sways from side to side as it goes (along its own length), each row in its own time.")]
     [Range(0f, 1f)] public float barrageSwayBelow = 0.3f;
     [Tooltip("How far to each side it sways, in metres (small next to the gap between orbs), and how long one sway there and back takes.")]
-    public float barrageSway = 3f;
+    public float barrageSway = 4.5f;
     public float barrageSwaySeconds = 1.6f;
     [Tooltip("Once the rows sway, every orb draws a streak of light behind it for this long (seconds): the wave it makes is what shows the sway. None while the rows go straight. 0 = never.")]
     public float barrageTrail = 0.25f;
