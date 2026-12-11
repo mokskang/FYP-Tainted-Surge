@@ -84,15 +84,17 @@ public class HandBoss : EliteMover
     [Header("Second half: the barrage")]
     [Tooltip("Enraged, rows of red orbs cross the whole field one after another - from the left, from the top, from the right, from the bottom of the screen - slowly, for as long as it lives. Seconds between one row and the next (0 = none).")]
     public float barrageEvery = 3f;
-    [Tooltip("Metres a second: slow enough to walk between the orbs.")]
-    public float barrageSpeed = 6f;
+    [Tooltip("Metres a second.")]
+    public float barrageSpeed = 15f;
     [Tooltip("Metres between one orb and the next along a row: the gaps the player goes through. Every other row from the same side is shifted by half of it.")]
-    public float barrageSpacing = 5f;
+    public float barrageSpacing = 10f;
     public float barrageOrbRadius = 0.7f;
     public float barrageDamage = 20f;
-    [Tooltip("How long a row is, and how far from the player it starts: both well past the edge of the screen.")]
-    public float barrageLength = 110f;
-    public float barrageFrom = 50f;
+    [Tooltip("How much of a row is drawn (it follows the player along its length, so it never ends: this only has to be wider than the screen), and how far from the player a row starts and stops: both well past the edge of the screen.")]
+    // (the void's camera, 56 m up and back at 40 degrees, sees about 64 m past the player at the top of the screen,
+    //  30 m short of them at the bottom, and up to 86 m to either side at the top corners)
+    public float barrageLength = 200f;
+    public float barrageFrom = 95f;
 
     [Header("1 Grab")]
     public float dashSpeed = 26f;
@@ -525,8 +527,9 @@ public class HandBoss : EliteMover
     private static Material barrageLook;
 
     /// Enraged: every so often a row of red orbs sets off from beyond one edge of the screen and crosses all of
-    /// it, in a straight line, at a walk. Rows come from the four sides in turn and go on coming until it falls,
-    /// so there are always a few on the field, crossing one another. An orb that touches the player hurts and is gone.
+    /// it, in a straight line. Rows come from the four sides in turn and go on coming until it falls, so there
+    /// are always a few on the field, crossing one another. An orb that touches the player hurts and is gone.
+    /// A row has no ends (BarrageRow): wherever the player goes along it, it is there.
     private void TickBarrage(float dt)
     {
         if (barrageEvery <= 0f || !Enraged || holding) return;
@@ -558,23 +561,8 @@ public class HandBoss : EliteMover
             }
         }
 
-        Vector3 centre = player.position - dir * barrageFrom;
-        centre.y = GroundY + 1f;
-        float spacing = Mathf.Max(1f, barrageSpacing);
-        int count = Mathf.FloorToInt(barrageLength / spacing) + 1;
-        for (int i = 0; i < count; i++)
-        {
-            Vector3 at = centre + along * ((i - (count - 1) * 0.5f) * spacing + shift);
-            BossShot orb = BossShot.Fire(at, dir, barrageSpeed, barrageOrbRadius, barrageDamage, barrageFrom * 2.2f, BossFx.WarningRed, 0f, "BarrageOrb");
-            orb.transform.SetParent(barrage, true);
-            var rend = orb.GetComponent<Renderer>();
-            if (rend != null)
-            {
-                if (barrageLook != null) rend.sharedMaterial = barrageLook;
-                rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                rend.receiveShadows = false;
-            }
-        }
+        BarrageRow.Create(barrage, player, dir, along, shift, barrageFrom, barrageSpeed, Mathf.Max(1f, barrageSpacing),
+                          barrageLength * 0.5f, barrageOrbRadius, barrageDamage, barrageLook);
     }
 
     /// Every orb of the barrage still on its way is gone (it has fallen).
@@ -1257,5 +1245,77 @@ public class HandOrb : MonoBehaviour
     private void OnDestroy()
     {
         if (mark != null) Destroy(mark);
+    }
+}
+
+/// One row of JIM's barrage: orbs in a straight line, a set distance apart, crossing the field side on. The row
+/// has no ends: its orbs stand at fixed places along a line through the whole void, and only the stretch round
+/// the player is drawn (the same few orbs, put wherever the nearest places are) - so however far the player runs
+/// along it, the row is there, and the orbs do not slide with them. It starts 'from' metres short of the player
+/// and is gone once it is that far past them. An orb that touches the player hurts and is gone for good.
+public class BarrageRow : MonoBehaviour
+{
+    private Transform player;
+    private Vector3 origin, dir, along;
+    private float travelled, from, speed, spacing, shift, radius, damage;
+    private Transform[] orbs;
+    private readonly System.Collections.Generic.HashSet<int> spent = new System.Collections.Generic.HashSet<int>();
+
+    public static BarrageRow Create(Transform parent, Transform player, Vector3 dir, Vector3 along, float shift, float from, float speed,
+                                    float spacing, float half, float radius, float damage, Material look)
+    {
+        var row = new GameObject("BarrageRow").AddComponent<BarrageRow>();
+        row.transform.SetParent(parent, false);
+        row.player = player;
+        row.origin = new Vector3(player.position.x, 0f, player.position.z);
+        row.dir = dir; row.along = along; row.shift = shift; row.from = from; row.speed = speed; row.spacing = spacing; row.radius = radius; row.damage = damage;
+        row.travelled = -from;
+
+        int count = Mathf.Max(3, Mathf.CeilToInt(half * 2f / spacing) + 1);
+        row.orbs = new Transform[count];
+        for (int i = 0; i < count; i++)
+        {
+            GameObject orb = BossFx.Ball(row.origin, radius, BossFx.WarningRed, "BarrageOrb");
+            orb.transform.SetParent(row.transform, true);
+            var rend = orb.GetComponent<Renderer>();
+            if (rend != null)
+            {
+                if (look != null) rend.sharedMaterial = look;
+                rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                rend.receiveShadows = false;
+            }
+            row.orbs[i] = orb.transform;
+        }
+        row.Place(false);
+        return row;
+    }
+
+    private void Update()
+    {
+        if (player == null) { Destroy(gameObject); return; }
+        travelled += speed * Time.deltaTime;
+        // Past the player by as far as it started short of them: off the screen, and done.
+        if (travelled - Vector3.Dot(player.position - origin, dir) > from) { Destroy(gameObject); return; }
+        Place(true);
+    }
+
+    /// The orbs at the places nearest the player along the row; with 'hurts', one that touches them hits and is spent.
+    private void Place(bool hurts)
+    {
+        Vector3 rel = player.position - origin;
+        float y = PlayerMove.FeetY(player) + 1f;
+        int middle = Mathf.RoundToInt((Vector3.Dot(rel, along) - shift) / spacing);
+        for (int i = 0; i < orbs.Length; i++)
+        {
+            int place = middle + i - orbs.Length / 2;
+            bool there = !spent.Contains(place);
+            if (orbs[i].gameObject.activeSelf != there) orbs[i].gameObject.SetActive(there);
+            if (!there) continue;
+
+            Vector3 at = origin + dir * travelled + along * (place * spacing + shift);
+            at.y = y;
+            orbs[i].position = at;
+            if (hurts && BossFx.HurtPlayerWithin(player, at, radius + 0.5f, damage)) { spent.Add(place); orbs[i].gameObject.SetActive(false); }
+        }
     }
 }
