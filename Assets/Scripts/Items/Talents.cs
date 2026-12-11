@@ -123,23 +123,28 @@ public static class Talents
     }
 }
 
-/// The talents' own screen: all of them laid out, three to be chosen, when the run's first level begins. In the
-/// levels after it, the chosen ones are only put on the new player.
+/// The talents' own screen, when the run's first level begins: their names in a list on the left; the one under the
+/// pointer written out on the right, its object turning above the words; the chosen ones (up to three) in the slots
+/// along the bottom. In the levels after it, the chosen ones are only put on the new player.
 public class TalentPicker : MonoBehaviour
 {
-    private const float TileW = 150f, TileH = 124f, Gap = 6f;
-    private const int Columns = 5;
+    private const float Wide = 720f, High = 330f;
+    private const float ListW = 440f, PlateW = 138f, PlateH = 32f, PlateGapX = 13f, PlateGapY = 10f;
+    private const float PanelW = 250f, PanelH = 280f, ViewH = 120f;
+    private const int Columns = 3;
     private static readonly Color Dim = new Color(0.04f, 0.06f, 0.07f, 0.96f);
-    // A chosen tile: light blue, apart from the green of the numbers on it.
+    // A chosen talent: light blue, apart from the green of the numbers.
     private static readonly Color Picked = new Color(0.45f, 0.72f, 1f, 1f);
+    // Behind the object shown.
+    private static readonly Color Backdrop = new Color(0.07f, 0.11f, 0.15f, 1f);
+    // Where the object shown is made: far under the level, out of every other camera's sight.
+    private static readonly Vector3 Stage = new Vector3(0f, -2000f, 0f);
 
-    private class Tile
+    private class Plate
     {
         public RectTransform root;
-        public Image fill, edge;
-        public TMP_Text lines;
-        public List<StatIcons.Mark> marks;
-        public bool placed;
+        public Image fill, edge, dot;
+        public TMP_Text name;
     }
 
     /// Called at the start of every level (ItemSystem): chooses, or puts on what was chosen.
@@ -157,10 +162,130 @@ public class TalentPicker : MonoBehaviour
     public static bool Choosing { get; private set; }
 
     private bool mine;
+    private Camera cam;
+    private RenderTexture texture;
+    private Transform table;
+    private GameObject model;
+    private Light lamp;
+    private float pop = 1f, unit = 1f;
+
     private void OnDestroy()
     {
         Choosing = false;
         if (mine && Time.timeScale == 0f) Time.timeScale = 1f;
+        if (texture != null) { if (cam != null) cam.targetTexture = null; texture.Release(); Destroy(texture); }
+    }
+
+    private static Plate MakePlate(Transform parent, Vector2 at, Vector2 size, float letters)
+    {
+        Vector2 mid = new Vector2(0.5f, 0.5f), leftMid = new Vector2(0f, 0.5f);
+        var p = new Plate();
+        p.fill = HudBuilder.CreateImage("Plate", parent, Dim);
+        p.fill.sprite = FlatCardArt.Panel;
+        p.fill.type = Image.Type.Sliced;
+        p.root = p.fill.rectTransform;
+        HudBuilder.Pin(p.root, mid, mid, at, size);
+        p.edge = HudBuilder.CreateImage("Edge", p.root, new Color(1f, 1f, 1f, 0.2f));
+        p.edge.sprite = FlatCardArt.Outline;
+        p.edge.type = Image.Type.Sliced;
+        HudBuilder.Stretch(p.edge.rectTransform, 0f, 0f, 0f, 0f);
+        p.dot = HudBuilder.CreateImage("Dot", p.root, Color.white);
+        p.dot.sprite = FlatCardArt.Diamond;
+        HudBuilder.Pin(p.dot.rectTransform, leftMid, mid, new Vector2(15f, 0f), new Vector2(9f, 9f));
+        p.name = HudBuilder.CreateText("Name", p.root, letters, TextAlignmentOptions.Left, Color.white);
+        HudBuilder.Pin(p.name.rectTransform, leftMid, leftMid, new Vector2(28f, 0f), new Vector2(size.x - 36f, size.y - 8f));
+        p.name.fontStyle = FontStyles.Bold;
+        p.name.enableWordWrapping = false;
+        p.name.enableAutoSizing = true;
+        p.name.fontSizeMin = 7f;
+        p.name.fontSizeMax = letters;
+        return p;
+    }
+
+    private static Image Rule(Transform parent, Vector2 at, Vector2 size, Color colour)
+    {
+        Image rule = HudBuilder.CreateImage("Rule", parent, colour);
+        HudBuilder.Pin(rule.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), at, size);
+        return rule;
+    }
+
+    /// The little stage under the level, its camera and its lamp: what the picture on the right is taken of.
+    private void BuildStage(RawImage picture)
+    {
+        texture = new RenderTexture(702, 360, 24, RenderTextureFormat.ARGB32);
+        texture.antiAliasing = 4;
+        texture.name = "TalentStage";
+
+        table = new GameObject("TalentStage").transform;
+        table.SetParent(transform, false);
+        table.position = Stage;
+
+        var camObject = new GameObject("TalentStageCamera");
+        camObject.transform.SetParent(transform, false);
+        cam = camObject.AddComponent<Camera>();
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = Backdrop;
+        cam.allowHDR = false;
+        cam.fieldOfView = 28f;
+        cam.depth = -10f;
+        cam.targetTexture = texture;
+        cam.transform.position = Stage + new Vector3(0f, 1f, -6f);
+        cam.transform.LookAt(Stage);
+
+        var lampObject = new GameObject("TalentStageLamp");
+        lampObject.transform.SetParent(transform, false);
+        lamp = lampObject.AddComponent<Light>();
+        lamp.type = LightType.Point;
+        lamp.shadows = LightShadows.None;
+        lamp.enabled = false;
+
+        picture.texture = texture;
+    }
+
+    /// Puts a talent's object on the stage, in the middle of the picture and filling it.
+    private void Show(Talents.Talent talent)
+    {
+        if (model != null) { model.SetActive(false); Destroy(model); }
+        model = null;
+        lamp.enabled = false;
+        TalentProps.Prop prop = TalentProps.Of(talent.name, PlayerCharacter.chosen);
+        if (prop == null) return;
+
+        table.rotation = Quaternion.identity;
+        table.localScale = Vector3.one;
+        model = Instantiate(prop.model, table);
+        model.name = "Shown - " + talent.name;
+        model.transform.localPosition = Vector3.zero;
+        model.transform.localRotation = prop.rotation;
+        model.transform.localScale = prop.scale;
+        foreach (Collider c in model.GetComponentsInChildren<Collider>()) Destroy(c);
+
+        bool any = false;
+        Bounds all = new Bounds(Stage, Vector3.zero);
+        foreach (Renderer r in model.GetComponentsInChildren<Renderer>())
+        {
+            if (!(r is MeshRenderer) && !(r is SkinnedMeshRenderer)) continue;
+            if (!any) { all = r.bounds; any = true; } else all.Encapsulate(r.bounds);
+        }
+        if (any) model.transform.position += Stage - all.center;
+        // Whatever its size, it is shown a metre in radius (close to the camera: no fog, the same light on each).
+        unit = any ? 1f / Mathf.Max(0.02f, all.extents.magnitude) : 1f;
+        const float radius = 1f;
+
+        // Far enough back for all of it to be in the picture, from a little above.
+        float away = radius / Mathf.Sin(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 1.05f;
+        cam.transform.position = Stage + Quaternion.Euler(14f, 0f, 0f) * new Vector3(0f, 0f, -away);
+        cam.transform.LookAt(Stage);
+        cam.nearClipPlane = Mathf.Max(0.01f, away - radius * 1.6f);
+        cam.farClipPlane = away + radius * 3f;
+
+        lamp.transform.position = cam.transform.position + Vector3.up + Vector3.right;
+        lamp.range = away * 4f;
+        lamp.intensity = 0.6f * away * away;
+        lamp.enabled = true;
+
+        table.rotation = Quaternion.Euler(0f, 180f, 0f);   // (its front to the camera, to begin with)
+        pop = 0f;
     }
 
     private IEnumerator Run()
@@ -184,87 +309,135 @@ public class TalentPicker : MonoBehaviour
         HudBuilder.Stretch(dim.rectTransform, 0f, 0f, 0f, 0f);
 
         Talents.Talent[] all = Talents.All;
-        int rows = (all.Length + Columns - 1) / Columns;
-        float wide = Columns * TileW + (Columns - 1) * Gap, high = rows * TileH + (rows - 1) * Gap;
+        Vector2 mid = new Vector2(0.5f, 0.5f), topLeft = new Vector2(0f, 1f), topMid = new Vector2(0.5f, 1f);
+        float left = -Wide * 0.5f, top = High * 0.5f;
 
-        // Everything hangs from one point in the middle, shrunk until the heading above the tiles and the button
-        // under them are on the screen too (the canvas is 800 wide: on a 16:9 screen only 450 high).
+        // Everything hangs from one point in the middle, sized to the screen (the canvas is 800 wide: on a 16:9
+        // screen only 450 high).
         var fit = new GameObject("Fit", typeof(RectTransform)).GetComponent<RectTransform>();
         fit.SetParent(canvas.transform, false);
-        HudBuilder.Pin(fit, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        HudBuilder.Pin(fit, mid, mid, Vector2.zero, Vector2.zero);
         float room = HudBuilder.ReferenceResolution.x * Screen.height / Mathf.Max(1f, Screen.width);
-        float size = Mathf.Min(1f, (room - 16f) / (high + 104f), (HudBuilder.ReferenceResolution.x - 16f) / wide);
+        float size = Mathf.Min(1.1f, (room - 20f) / High, (HudBuilder.ReferenceResolution.x - 20f) / Wide);
         fit.localScale = new Vector3(size, size, 1f);
 
-        TMP_Text heading = HudBuilder.CreateText("Heading", fit, 15f, TextAlignmentOptions.Center, Color.white);
-        HudBuilder.Pin(heading.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, high * 0.5f + 24f), new Vector2(600f, 22f));
-        heading.characterSpacing = 8f;
-        heading.fontStyle = FontStyles.Bold;
+        // On the left, from the top: the heading, the names, the slots.
+        TMP_Text title = HudBuilder.CreateText("Title", fit, 22f, TextAlignmentOptions.TopLeft, Color.white);
+        HudBuilder.Pin(title.rectTransform, mid, topLeft, new Vector2(left, top), new Vector2(300f, 28f));
+        title.characterSpacing = 10f;
+        title.fontStyle = FontStyles.Bold;
+        title.text = Loc.Chinese ? Loc.T("TALENT") : "TALENTS";
 
-        var tiles = new List<Tile>();
+        TMP_Text sub = HudBuilder.CreateText("Sub", fit, 9.5f, TextAlignmentOptions.TopLeft, new Color(1f, 1f, 1f, 0.6f));
+        HudBuilder.Pin(sub.rectTransform, mid, topLeft, new Vector2(left, top - 31f), new Vector2(300f, 16f));
+        sub.text = Loc.T("CHOOSE UP TO") + " " + Talents.Count + " " + Loc.T("TALENTS");
+
+        TMP_Text count = HudBuilder.CreateText("Count", fit, 18f, TextAlignmentOptions.BottomRight, Color.white);
+        HudBuilder.Pin(count.rectTransform, mid, new Vector2(1f, 1f), new Vector2(left + ListW, top - 18f), new Vector2(120f, 28f));
+        count.fontStyle = FontStyles.Bold;
+
+        Rule(fit, new Vector2(left, top - 52f), new Vector2(ListW, 1f), new Color(1f, 1f, 1f, 0.18f));
+
+        var plates = new List<Plate>();
+        float listTop = top - 66f;
         for (int i = 0; i < all.Length; i++)
         {
             int col = i % Columns, row = i / Columns;
-            var tile = new Tile();
-            tile.fill = HudBuilder.CreateImage("Talent", fit, Dim);
-            tile.fill.sprite = FlatCardArt.Panel;
-            tile.fill.type = Image.Type.Sliced;
-            tile.root = tile.fill.rectTransform;
-            HudBuilder.Pin(tile.root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                           new Vector2(-wide * 0.5f + TileW * 0.5f + col * (TileW + Gap), high * 0.5f - TileH * 0.5f - row * (TileH + Gap)), new Vector2(TileW, TileH));
-            tile.edge = HudBuilder.CreateImage("Edge", tile.root, new Color(1f, 1f, 1f, 0.25f));
-            tile.edge.sprite = FlatCardArt.Outline;
-            tile.edge.type = Image.Type.Sliced;
-            HudBuilder.Stretch(tile.edge.rectTransform, 0f, 0f, 0f, 0f);
-
-            TMP_Text name = HudBuilder.CreateText("Name", tile.root, 11f, TextAlignmentOptions.Top, Color.white);
-            HudBuilder.Pin(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(TileW - 12f, 16f));
-            name.fontStyle = FontStyles.Bold;
-            name.text = Loc.T(all[i].name).ToUpper();
-
-            tile.marks = new List<StatIcons.Mark>();
-            tile.lines = HudBuilder.CreateText("Lines", tile.root, 8.6f, TextAlignmentOptions.Top, Color.white);
-            HudBuilder.Pin(tile.lines.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -28f), new Vector2(TileW - 14f, TileH - 34f));
-            tile.lines.enableWordWrapping = true;
-            tile.lines.overflowMode = TextOverflowModes.Truncate;
-            tile.lines.text = StatIcons.Lines(all[i].gains, all[i].losses, tile.marks);
-            tiles.Add(tile);
+            Plate p = MakePlate(fit, new Vector2(left + PlateW * 0.5f + col * (PlateW + PlateGapX), listTop - PlateH * 0.5f - row * (PlateH + PlateGapY)),
+                                new Vector2(PlateW, PlateH), 10.5f);
+            p.name.text = Loc.T(all[i].name).ToUpper();
+            plates.Add(p);
         }
+        int rows = (all.Length + Columns - 1) / Columns;
+        float listBottom = listTop - rows * PlateH - (rows - 1) * PlateGapY;
+
+        Rule(fit, new Vector2(left, listBottom - 11f), new Vector2(ListW, 1f), new Color(1f, 1f, 1f, 0.18f));
+        float slotY = listBottom - 39f;
+        var slots = new List<Plate>();
+        for (int s = 0; s < Talents.Count; s++)
+        {
+            Plate p = MakePlate(fit, new Vector2(left + PlateW * 0.5f + s * (PlateW + PlateGapX), slotY), new Vector2(PlateW, 34f), 10.5f);
+            p.name.alignment = TextAlignmentOptions.Center;
+            HudBuilder.Stretch(p.name.rectTransform, 8f, 4f, 8f, 4f);
+            p.dot.gameObject.SetActive(false);
+            slots.Add(p);
+        }
+
+        // On the right: the talent under the pointer - its object, its name, what it gives and what it costs.
+        Image panel = HudBuilder.CreateImage("Shown", fit, Dim);
+        panel.sprite = FlatCardArt.Panel;
+        panel.type = Image.Type.Sliced;
+        HudBuilder.Pin(panel.rectTransform, mid, topMid, new Vector2(Wide * 0.5f - PanelW * 0.5f, top), new Vector2(PanelW, PanelH));
+        Image panelEdge = HudBuilder.CreateImage("Edge", panel.transform, new Color(1f, 1f, 1f, 0.25f));
+        panelEdge.sprite = FlatCardArt.Outline;
+        panelEdge.type = Image.Type.Sliced;
+        HudBuilder.Stretch(panelEdge.rectTransform, 0f, 0f, 0f, 0f);
+
+        Image view = HudBuilder.CreateImage("View", panel.transform, Backdrop);
+        view.sprite = FlatCardArt.Panel;
+        view.type = Image.Type.Sliced;
+        HudBuilder.Pin(view.rectTransform, topMid, topMid, new Vector2(0f, -8f), new Vector2(PanelW - 16f, ViewH));
+        view.gameObject.AddComponent<Mask>().showMaskGraphic = true;   // (the picture keeps to its rounded corners)
+        var pictureObject = new GameObject("Picture", typeof(RectTransform));
+        pictureObject.transform.SetParent(view.transform, false);
+        RawImage picture = pictureObject.AddComponent<RawImage>();
+        picture.raycastTarget = false;
+        HudBuilder.Stretch(picture.rectTransform, 0f, 0f, 0f, 0f);
+        BuildStage(picture);
+
+        TMP_Text shownName = HudBuilder.CreateText("Name", panel.transform, 15f, TextAlignmentOptions.Center, Color.white);
+        HudBuilder.Pin(shownName.rectTransform, topMid, topMid, new Vector2(0f, -ViewH - 16f), new Vector2(PanelW - 20f, 22f));
+        shownName.fontStyle = FontStyles.Bold;
+        shownName.characterSpacing = 4f;
+        Image accent = HudBuilder.CreateImage("Accent", panel.transform, Picked);
+        HudBuilder.Pin(accent.rectTransform, topMid, topMid, new Vector2(0f, -ViewH - 42f), new Vector2(36f, 2f));
+        var marks = new List<StatIcons.Mark>();
+        TMP_Text lines = HudBuilder.CreateText("Lines", panel.transform, 10f, TextAlignmentOptions.Top, Color.white);
+        HudBuilder.Pin(lines.rectTransform, topMid, topMid, new Vector2(0f, -ViewH - 52f), new Vector2(PanelW - 24f, PanelH - ViewH - 60f));
+        lines.enableWordWrapping = true;
+        lines.overflowMode = TextOverflowModes.Truncate;
 
         Image go = HudBuilder.CreateImage("Start", fit, Dim);
         go.sprite = FlatCardArt.Panel;
         go.type = Image.Type.Sliced;
-        HudBuilder.Pin(go.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -high * 0.5f - 30f), new Vector2(240f, 34f));
+        HudBuilder.Pin(go.rectTransform, mid, mid, new Vector2(Wide * 0.5f - PanelW * 0.5f, slotY), new Vector2(PanelW, 34f));
         TMP_Text goText = HudBuilder.CreateText("Text", go.transform, 12f, TextAlignmentOptions.Center, Color.white);
         HudBuilder.Stretch(goText.rectTransform, 0f, 0f, 0f, 0f);
         goText.characterSpacing = 6f;
         goText.fontStyle = FontStyles.Bold;
+        goText.text = Loc.T("ENTER");
 
         var chosen = new List<int>();
+        int shown = -1, want = 0;
         float up = 0f;
         bool done = false;
         while (!done)
         {
             Time.timeScale = 0f;   // (held still under it)
-            up += Time.unscaledDeltaTime;
+            float dt = Time.unscaledDeltaTime;
+            up += dt;
+            float ease = 1f - Mathf.Exp(-18f * dt);
             group.alpha = Mathf.Max(group.alpha, Mathf.Clamp01(up / 0.3f));
-            heading.text = Loc.T("CHOOSE UP TO") + " " + Talents.Count + " " + Loc.T("TALENTS") + "   " + chosen.Count + " / " + Talents.Count;
+            bool click = up > 0.35f && Input.GetMouseButtonDown(0);
+
             bool ready = chosen.Count >= 1;   // (one is enough: up to Talents.Count may be taken)
-            goText.text = Loc.T("ENTER");
+            count.text = chosen.Count + " / " + Talents.Count;
+            count.color = ready ? Picked : new Color(1f, 1f, 1f, 0.45f);
             bool overGo = RectTransformUtility.RectangleContainsScreenPoint(go.rectTransform, Input.mousePosition, null);
             go.color = ready ? Color.Lerp(Dim, Picked, overGo ? 0.6f : 0.4f) : Dim;
             goText.color = ready ? Color.white : new Color(1f, 1f, 1f, 0.45f);
 
-            bool click = up > 0.35f && Input.GetMouseButtonDown(0);
-            for (int i = 0; i < tiles.Count; i++)
+            for (int i = 0; i < plates.Count; i++)
             {
-                Tile t = tiles[i];
-                if (!t.placed) { t.placed = true; StatIcons.Place(t.lines, t.marks, 0.9f); }
-                bool over = RectTransformUtility.RectangleContainsScreenPoint(t.root, Input.mousePosition, null);
+                Plate p = plates[i];
+                bool over = RectTransformUtility.RectangleContainsScreenPoint(p.root, Input.mousePosition, null);
                 bool on = chosen.Contains(i);
-                t.edge.color = on ? Picked : new Color(1f, 1f, 1f, over ? 0.7f : 0.25f);
-                t.fill.color = on ? Color.Lerp(Dim, Picked, 0.32f) : Dim;
-                t.root.localScale = Vector3.Lerp(t.root.localScale, Vector3.one * (over ? 1.04f : 1f), 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
+                if (over) want = i;
+                p.edge.color = on ? Picked : new Color(1f, 1f, 1f, over ? 0.75f : (i == shown ? 0.45f : 0.12f));
+                p.fill.color = on ? Color.Lerp(Dim, Picked, 0.32f) : new Color(Dim.r, Dim.g, Dim.b, over || i == shown ? 0.96f : 0.6f);
+                p.dot.color = on ? Picked : new Color(1f, 1f, 1f, i == shown ? 0.8f : 0.3f);
+                p.name.color = new Color(1f, 1f, 1f, on || over || i == shown ? 1f : 0.82f);
+                p.root.localScale = Vector3.Lerp(p.root.localScale, Vector3.one * (over ? 1.04f : 1f), ease);
                 if (click && over)
                 {
                     if (on) chosen.Remove(i);
@@ -272,6 +445,38 @@ public class TalentPicker : MonoBehaviour
                     AudioManager.Click();
                 }
             }
+
+            // The slots: the chosen ones in the order they were taken (a click on one puts it back).
+            for (int s = 0; s < slots.Count; s++)
+            {
+                Plate p = slots[s];
+                bool filled = s < chosen.Count;
+                bool over = filled && RectTransformUtility.RectangleContainsScreenPoint(p.root, Input.mousePosition, null);
+                if (over) want = chosen[s];
+                p.name.text = filled ? Loc.T(all[chosen[s]].name).ToUpper() : (s + 1).ToString();
+                p.name.color = new Color(1f, 1f, 1f, filled ? 1f : 0.3f);
+                p.fill.color = filled ? Color.Lerp(Dim, Picked, over ? 0.5f : 0.32f) : new Color(Dim.r, Dim.g, Dim.b, 0.35f);
+                p.edge.color = filled ? Picked : new Color(1f, 1f, 1f, 0.16f);
+                p.root.localScale = Vector3.Lerp(p.root.localScale, Vector3.one * (over ? 1.04f : 1f), ease);
+                if (click && over) { chosen.RemoveAt(s); AudioManager.Click(); break; }
+            }
+
+            if (want != shown)
+            {
+                shown = want;
+                shownName.text = Loc.T(all[shown].name).ToUpper();
+                lines.text = StatIcons.Lines(all[shown].gains, all[shown].losses, marks);
+                StatIcons.Place(lines, marks, 1f);
+                Show(all[shown]);
+            }
+            panelEdge.color = chosen.Contains(shown) ? Picked : new Color(1f, 1f, 1f, 0.25f);
+            accent.color = chosen.Contains(shown) ? Picked : new Color(1f, 1f, 1f, 0.35f);
+
+            // The object shown: it grows into its place, and keeps turning.
+            pop = Mathf.MoveTowards(pop, 1f, dt / 0.18f);
+            table.localScale = Vector3.one * unit * Mathf.Lerp(0.8f, 1f, 1f - (1f - pop) * (1f - pop));
+            table.Rotate(0f, 40f * dt, 0f, Space.World);
+
             if (ready && click && overGo) { done = true; AudioManager.Click(); }   // (by a click only: no key starts the run)
             yield return null;
         }

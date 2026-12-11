@@ -57,6 +57,16 @@ public class TalentProps : MonoBehaviour
         return false;
     }
 
+    /// The object a talent is shown by (its picture on the talents' screen): the entry for 'character', or for all.
+    public static Prop Of(string talent, int character)
+    {
+        TalentProps all = List;
+        if (all == null || all.props == null) return null;
+        foreach (Prop p in all.props)
+            if (p.model != null && p.talent == talent && (p.character < 0 || p.character == character)) return p;
+        return null;
+    }
+
     /// Takes away the objects still lying in the scene where they were laid out around the player.
     public static void ClearPlaced()
     {
