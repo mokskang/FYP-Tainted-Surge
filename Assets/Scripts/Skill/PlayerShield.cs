@@ -43,6 +43,8 @@ public class PlayerShield : MonoBehaviour
     // the player for burstDamage (0 = off).
     public float burstDamage;
     public float burstRadius = 3f;
+    [Tooltip("The burst effect is made for a burst of this radius, in metres: it is drawn bigger or smaller for another.")]
+    public float burstVfxRadius = 3f;
     // Energy Frame: one more shield.
     public int extraShields;
     // Energy Feedback: a hit that would kill the player is blocked and
@@ -186,7 +188,7 @@ public class PlayerShield : MonoBehaviour
         AudioManager.Play("ShieldBlock");
         GameObject burstFx = VfxSpawner.Spawn(burstVfxPrefab, Feet, Quaternion.identity);
         Tint(burstFx, color);
-        if (burstFx != null) burstFx.transform.localScale *= PlayerStats.AreaOf(this);
+        if (burstFx != null) burstFx.transform.localScale *= PlayerStats.AreaOf(this) * burstRadius / Mathf.Max(0.1f, burstVfxRadius);
         foreach (var e in EnemyChase.Tagged())
         {
             var chase = e.GetComponent<EnemyChase>();

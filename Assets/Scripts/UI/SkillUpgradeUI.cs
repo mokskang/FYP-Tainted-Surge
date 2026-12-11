@@ -551,17 +551,17 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Tainted Core",
-                        description = "Shards merge into one. Damage +200%.",
+                        description = "Shards merge into one. Damage +250%.",
                         category = Category.Fast,
                         pollution = new[] { Waste(4), Soil(3) },
-                        apply = () => { if (playerOrbShield != null) { playerOrbShield.merged = true; playerOrbShield.damageMultiplier = 3f; } }
+                        apply = () => { if (playerOrbShield != null) { playerOrbShield.merged = true; playerOrbShield.damageMultiplier = 3.5f; } }
                     },
                     new SkillBranch {
                         branchName = "Shard Collector",
-                        description = "Shard +2. Spin Speed x2.",
+                        description = "Shard +1.",
                         category = Category.Neutral,
                         pollution = new[] { Waste(1), Soil(-1) },
-                        apply = () => { if (playerOrbShield != null) { playerOrbShield.extraShards = 2; playerOrbShield.speedMultiplier = 2f; } }
+                        apply = () => { if (playerOrbShield != null) playerOrbShield.extraShards = 1; }
                     },
                     new SkillBranch {
                         branchName = "Pure Shards",
@@ -625,7 +625,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Corrosive Cloud",
-                description = "Toxic cloud: 4 s, then 1.5 s rest.",
+                description = "Releases a toxic cloud that deals damage over time.",
                 upgrade = next => next == 3 || next == 5 ? "Cloud +1. Area +0.4 m." : "Damage +20%. Area +0.4 m.",   // (PlayerCloud.cloudsByLevel: 1 / 1 / 2 / 2 / 3)
                 category = Category.Fast,
                 pollution = new[] { Air(4f / 3f), Soil(1) },   // x3: the card says +4 and +3
@@ -657,7 +657,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Vine Spirit",
-                description = "A spirit shoots spikes at the nearest enemy. Damage 10.",
+                description = "A spirit shoots spikes at the nearest enemy.",
                 upgrade = next => "Damage +5. Fire Rate +20%.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
@@ -689,7 +689,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Air Pulse",
-                description = "Every 3 s: blast and knockback within 15 m. Damage 10.",
+                description = "Releases a blast that knocks enemies back.",
                 upgrade = next => "Damage +5. Area +1 m.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-3) },
@@ -721,8 +721,8 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Guardian Drone",
-                description = "Builds a drone every 4 s (max 4). Launches one every 2 s. Pick up its scrap: build faster.",
-                upgrade = next => "Damage +6. Build Time -5%.",
+                description = "Launches an exploding drone at enemies at intervals. Pick up its scrap: shorter drone cooldown.",
+                upgrade = next => "Damage +6. Drone Cooldown -5%.",
                 category = Category.Fast,
                 pollution = new[] { Waste(1f), Water(4f / 3f) },   // x Pollution Rise Scale (3): the card says +3 and +4
                 apply = () => { var d = Drones(); if (d != null) d.level += 1; },
@@ -761,7 +761,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Rainfall",
-                description = "Rain follows you for 4 s: damages and slows. Damage 5 / s.",
+                description = "Rain follows you and slows enemies.",
                 upgrade = next => "Damage +3 / s. Area +33%.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Soil(-1), Water(-1) },
@@ -770,10 +770,10 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Sulfur Rain",
-                        description = "Rain Damage x3. No slow.",
+                        description = "Rain Damage x1.5. No slow.",
                         category = Category.Fast,
                         pollution = new[] { Air(3), Water(3) },
-                        apply = () => { var r = Rain(); if (r != null) { r.damageMultiplier = 3f; r.noSlow = true; r.sulfur = true; } }
+                        apply = () => { var r = Rain(); if (r != null) { r.damageMultiplier = 1.5f; r.noSlow = true; r.sulfur = true; } }
                     },
                     new SkillBranch {
                         branchName = "Cloud Seeding",
@@ -793,7 +793,7 @@ public class SkillUpgradeUI : MonoBehaviour
             },
             new SkillOption {
                 skillName = "Purifying Shield",
-                description = "Blocks 1 hit. Recharge 20 s.",
+                description = "Blocks 1 hit.",
                 upgrade = next => next == 3 ? "Recharge -10%. Shield +1." : "Recharge -10%.",
                 category = Category.Sustainable,
                 pollution = new[] { Air(-1), Water(-1), Waste(-1), Soil(-1) },
@@ -802,10 +802,10 @@ public class SkillUpgradeUI : MonoBehaviour
                 {
                     new SkillBranch {
                         branchName = "Energy Backlash",
-                        description = "Shield hit: 30 Damage within 3 m.",
+                        description = "Shield hit: 50 Damage within 10 m.",
                         category = Category.Fast,
                         pollution = new[] { Air(4) },
-                        apply = () => { var sh = Shield(); if (sh != null) sh.burstDamage = 30f; }
+                        apply = () => { var sh = Shield(); if (sh != null) { sh.burstDamage = 50f; sh.burstRadius = 10f; } }
                     },
                     new SkillBranch {
                         branchName = "Energy Frame",
