@@ -128,9 +128,9 @@ public static class Talents
 /// along the bottom. In the levels after it, the chosen ones are only put on the new player.
 public class TalentPicker : MonoBehaviour
 {
-    private const float Wide = 720f, High = 330f;
-    private const float ListW = 440f, PlateW = 138f, PlateH = 32f, PlateGapX = 13f, PlateGapY = 10f;
-    private const float PanelW = 250f, PanelH = 280f, ViewH = 120f;
+    private const float Wide = 720f, High = 346f, Pad = 12f;
+    private const float ListW = 416f, PlateW = 130f, PlateH = 32f, PlateGapX = 13f, PlateGapY = 10f;
+    private const float PanelW = 250f, PanelH = 300f, ViewH = 120f;
     private const int Columns = 3;
     private static readonly Color Dim = new Color(0.04f, 0.06f, 0.07f, 0.96f);
     // A chosen talent: light blue, apart from the green of the numbers.
@@ -310,7 +310,7 @@ public class TalentPicker : MonoBehaviour
 
         Talents.Talent[] all = Talents.All;
         Vector2 mid = new Vector2(0.5f, 0.5f), topLeft = new Vector2(0f, 1f), topMid = new Vector2(0.5f, 1f);
-        float left = -Wide * 0.5f, top = High * 0.5f;
+        float left = -Wide * 0.5f + Pad, top = High * 0.5f - Pad;
 
         // Everything hangs from one point in the middle, sized to the screen (the canvas is 800 wide: on a 16:9
         // screen only 450 high).
@@ -321,7 +321,17 @@ public class TalentPicker : MonoBehaviour
         float size = Mathf.Min(1.1f, (room - 20f) / High, (HudBuilder.ReferenceResolution.x - 20f) / Wide);
         fit.localScale = new Vector3(size, size, 1f);
 
-        // On the left, from the top: the heading, the names, the slots.
+        // On the left, on a panel of their own (the level's own words show through the dimming behind): from the
+        // top, the heading, the names, the slots.
+        Image back = HudBuilder.CreateImage("List", fit, Dim);
+        back.sprite = FlatCardArt.Panel;
+        back.type = Image.Type.Sliced;
+        HudBuilder.Pin(back.rectTransform, mid, topLeft, new Vector2(-Wide * 0.5f, High * 0.5f), new Vector2(ListW + Pad * 2f, High));
+        Image backEdge = HudBuilder.CreateImage("Edge", back.transform, new Color(1f, 1f, 1f, 0.25f));
+        backEdge.sprite = FlatCardArt.Outline;
+        backEdge.type = Image.Type.Sliced;
+        HudBuilder.Stretch(backEdge.rectTransform, 0f, 0f, 0f, 0f);
+
         TMP_Text title = HudBuilder.CreateText("Title", fit, 22f, TextAlignmentOptions.TopLeft, Color.white);
         HudBuilder.Pin(title.rectTransform, mid, topLeft, new Vector2(left, top), new Vector2(300f, 28f));
         title.characterSpacing = 10f;
@@ -367,7 +377,7 @@ public class TalentPicker : MonoBehaviour
         Image panel = HudBuilder.CreateImage("Shown", fit, Dim);
         panel.sprite = FlatCardArt.Panel;
         panel.type = Image.Type.Sliced;
-        HudBuilder.Pin(panel.rectTransform, mid, topMid, new Vector2(Wide * 0.5f - PanelW * 0.5f, top), new Vector2(PanelW, PanelH));
+        HudBuilder.Pin(panel.rectTransform, mid, topMid, new Vector2(Wide * 0.5f - PanelW * 0.5f, High * 0.5f), new Vector2(PanelW, PanelH));
         Image panelEdge = HudBuilder.CreateImage("Edge", panel.transform, new Color(1f, 1f, 1f, 0.25f));
         panelEdge.sprite = FlatCardArt.Outline;
         panelEdge.type = Image.Type.Sliced;
@@ -400,7 +410,7 @@ public class TalentPicker : MonoBehaviour
         Image go = HudBuilder.CreateImage("Start", fit, Dim);
         go.sprite = FlatCardArt.Panel;
         go.type = Image.Type.Sliced;
-        HudBuilder.Pin(go.rectTransform, mid, mid, new Vector2(Wide * 0.5f - PanelW * 0.5f, slotY), new Vector2(PanelW, 34f));
+        HudBuilder.Pin(go.rectTransform, mid, mid, new Vector2(Wide * 0.5f - PanelW * 0.5f, -High * 0.5f + 17f), new Vector2(PanelW, 34f));
         TMP_Text goText = HudBuilder.CreateText("Text", go.transform, 12f, TextAlignmentOptions.Center, Color.white);
         HudBuilder.Stretch(goText.rectTransform, 0f, 0f, 0f, 0f);
         goText.characterSpacing = 6f;
@@ -434,7 +444,7 @@ public class TalentPicker : MonoBehaviour
                 bool on = chosen.Contains(i);
                 if (over) want = i;
                 p.edge.color = on ? Picked : new Color(1f, 1f, 1f, over ? 0.75f : (i == shown ? 0.45f : 0.12f));
-                p.fill.color = on ? Color.Lerp(Dim, Picked, 0.32f) : new Color(Dim.r, Dim.g, Dim.b, over || i == shown ? 0.96f : 0.6f);
+                p.fill.color = on ? Color.Lerp(Dim, Picked, 0.32f) : new Color(1f, 1f, 1f, over ? 0.13f : (i == shown ? 0.09f : 0.05f));   // (a shade lighter than the panel under them)
                 p.dot.color = on ? Picked : new Color(1f, 1f, 1f, i == shown ? 0.8f : 0.3f);
                 p.name.color = new Color(1f, 1f, 1f, on || over || i == shown ? 1f : 0.82f);
                 p.root.localScale = Vector3.Lerp(p.root.localScale, Vector3.one * (over ? 1.04f : 1f), ease);
@@ -455,7 +465,7 @@ public class TalentPicker : MonoBehaviour
                 if (over) want = chosen[s];
                 p.name.text = filled ? Loc.T(all[chosen[s]].name).ToUpper() : (s + 1).ToString();
                 p.name.color = new Color(1f, 1f, 1f, filled ? 1f : 0.3f);
-                p.fill.color = filled ? Color.Lerp(Dim, Picked, over ? 0.5f : 0.32f) : new Color(Dim.r, Dim.g, Dim.b, 0.35f);
+                p.fill.color = filled ? Color.Lerp(Dim, Picked, over ? 0.5f : 0.32f) : new Color(1f, 1f, 1f, 0.03f);
                 p.edge.color = filled ? Picked : new Color(1f, 1f, 1f, 0.16f);
                 p.root.localScale = Vector3.Lerp(p.root.localScale, Vector3.one * (over ? 1.04f : 1f), ease);
                 if (click && over) { chosen.RemoveAt(s); AudioManager.Click(); break; }
