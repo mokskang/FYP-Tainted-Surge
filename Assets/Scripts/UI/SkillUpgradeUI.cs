@@ -1344,7 +1344,7 @@ public class SkillUpgradeUI : MonoBehaviour
     /// On a skill's card: the skills the player already has that it can be fused with (nothing if there are none).
     private string FusionHint(SkillOption pick)
     {
-        if (!fusionHints || !fusionsOn || pick == null) return "";
+        if (!fusionHints || !offerFusions || !fusionsOn || pick == null) return "";   // (no fusion is offered: none is spoken of)
         if (fusions == null) BuildFusions();
         var partners = new List<string>();
         foreach (Fusion f in fusions)
@@ -1362,7 +1362,7 @@ public class SkillUpgradeUI : MonoBehaviour
     /// that skill has already taken a different branch (then there is nothing to say).
     private string FusionHint(SkillOption skill, SkillBranch branch)
     {
-        if (!fusionHints || !fusionsOn || skill == null || branch == null) return "";
+        if (!fusionHints || !offerFusions || !fusionsOn || skill == null || branch == null) return "";
         if (fusions == null) BuildFusions();
         foreach (Fusion f in fusions)
         {
