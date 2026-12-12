@@ -87,7 +87,8 @@ public static class Talents
               p =>
               {
                   var items = ItemSystem.Instance;
-                  if (items != null) { items.itemSwaps += 1; ItemSystem.Item[] one = items.Deal(1); if (one.Length > 0) items.Grant(one[0]); }
+                  // (JIM's fight taken up again: the item this level began with is among those kept - not another one)
+                  if (items != null) { items.itemSwaps += 1; if (!FourthWall.TakenUp) { ItemSystem.Item[] one = items.Deal(1); if (one.Length > 0) items.Grant(one[0]); } }
                   var xp = p.GetComponent<PlayerXP>(); if (xp != null) xp.pickupRadiusMultiplier += 0.3f;
                   Enemies(1.08f);
               }),

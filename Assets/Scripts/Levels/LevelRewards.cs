@@ -62,6 +62,8 @@ public class LevelRewards : MonoBehaviour
         else if (mission is SurviveWavesObjective && afterWaves != null)
         {
             var waves = WaveDirector.Instance;
+            // (started straight in the void - JIM's fight taken up again, or a test: the waves were never fought here, nothing is earned for them)
+            if (waves != null && waves.StartInVoid) wavesGiven = afterWaves.Length;
             // (a wave is over when the next one has begun, or - the last - when the waves are cleared)
             if (waves != null && wavesGiven < afterWaves.Length && (waves.Wave > afterWaves[wavesGiven] || (waves.WavesCleared && waves.Wave >= afterWaves[wavesGiven])))
             {

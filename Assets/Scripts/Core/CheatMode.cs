@@ -209,6 +209,8 @@ public class CheatMode : MonoBehaviour
             MakeButton(panel.transform, stages[i], x + i * (third + 3f), y, third, h, () =>
             {
                 if (LoadingScreen.Busy || EndingSequence.Active) return;
+                // (the menu JIM broke: his fight opens with the player as he threw them out, as from the menu's one stage)
+                if (from == 2) FourthWall.TakeUpAgain();
                 WaveDirector.CheatStart = from;
                 GoTo("Stage4-Source");
             });

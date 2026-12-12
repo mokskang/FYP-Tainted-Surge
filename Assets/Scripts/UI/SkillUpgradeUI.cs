@@ -440,7 +440,8 @@ public class SkillUpgradeUI : MonoBehaviour
                 applyMax = () =>
                 {
                     foreach (var gem in FindObjectsOfType<ExpGem>()) gem.Attract();
-                    if (playerXP != null) playerXP.AddXp(Mathf.Max(0f, playerXP.XpToNextLevel - playerXP.xp) / Mathf.Max(0.01f, playerXP.xpGainMultiplier));
+                    // (JIM's fight taken up again: the level kept already has this one in it)
+                    if (playerXP != null && !FourthWall.Regaining) playerXP.AddXp(Mathf.Max(0f, playerXP.XpToNextLevel - playerXP.xp) / Mathf.Max(0.01f, playerXP.xpGainMultiplier));
                 }
             },
             new SkillOption {
@@ -1072,10 +1073,14 @@ public class SkillUpgradeUI : MonoBehaviour
 
         bool pollutes = testPollution;
         testPollution = false;
+        int had = skill.level;
         TestRaiseToMax(skill);
         testPollution = pollutes;
+        // (noted like picks made on the cards: JIM's fight taken up again gives them back too)
+        for (int i = had; i < skill.level; i++) FourthWall.Note("S:" + skill.skillName);
         if (branch != null && skill.chosenBranch == null)
         {
+            FourthWall.Note("B:" + skill.skillName + "|" + branch.branchName);
             skill.chosenBranch = branch;
             branch.apply?.Invoke();
         }

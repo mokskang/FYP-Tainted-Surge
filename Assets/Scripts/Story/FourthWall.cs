@@ -50,6 +50,9 @@ public static class FourthWall
 
     /// The level about to start is JIM's fight, taken up again from the broken menu.
     public static bool Resuming { get; private set; }
+    private static bool takenUp;
+    /// The level about to start, or the one being played, is JIM's fight taken up again.
+    public static bool TakenUp { get { return Resuming || takenUp; } }
 
     /// A pick has just been made (SkillUpgradeUI, ItemSystem).
     public static void Note(string pick)
@@ -100,6 +103,7 @@ public static class FourthWall
     /// empty. JIM's fight taken up again: every pick kept is made again, without cards, sounds or pollution.
     public static void LevelBegins(SkillUpgradeUI skills)
     {
+        takenUp = Resuming;
         if (!Resuming) { picks.Clear(); return; }
         Resuming = false;
         if (skills != null) skills.StartCoroutine(Regain(skills));
@@ -116,13 +120,22 @@ public static class FourthWall
         {
             foreach (string pick in new List<string>(picks))
             {
-                if (pick.StartsWith("I:"))
+                // (one pick that fails must not cost the player all the ones after it)
+                try
                 {
-                    var items = ItemSystem.Instance;
-                    ItemSystem.Item item = items != null ? items.Find(pick.Substring(2)) : null;
-                    if (item != null) items.Grant(item);
+                    if (pick.StartsWith("I:"))
+                    {
+                        var items = ItemSystem.Instance;
+                        ItemSystem.Item item = items != null ? items.Find(pick.Substring(2)) : null;
+                        if (item != null) items.Grant(item);
+                        else Debug.LogWarning("JIM's fight taken up again: no item '" + pick.Substring(2) + "' to give back.");
+                    }
+                    else skills.Regain(pick);
                 }
-                else skills.Regain(pick);
+                catch (System.Exception e)
+                {
+                    Debug.LogWarning("JIM's fight taken up again: '" + pick + "' could not be given back - " + e);
+                }
             }
         }
         finally { regaining = false; }
@@ -131,6 +144,7 @@ public static class FourthWall
         if (xp != null) { xp.level = keptLevel; xp.xp = 0f; }
         var health = xp != null ? xp.GetComponent<PlayerHealth>() : Object.FindObjectOfType<PlayerHealth>();
         if (health != null) health.Heal(health.maxHp);
+        Debug.Log("JIM's fight taken up again: " + picks.Count + " picks given back, level " + keptLevel + ".");
     }
 
     /// JIM is being fought right now (the HUD lies).

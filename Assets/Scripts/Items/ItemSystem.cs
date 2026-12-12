@@ -415,7 +415,7 @@ public class ItemSystem : MonoBehaviour
                            var xp = Xp(); if (xp != null) xp.gemXpMultiplier -= 0.3f;
                        } },
             new Item { name = "Mushroom", pollution = new[] { P(PollutionType.Soil, 3) },
-                       apply = () => { var fx = ItemEffects.For(Player()); if (fx != null) fx.OweLevel(); } },   // (given once the game runs again)
+                       apply = () => { var fx = ItemEffects.For(Player()); if (fx != null && !FourthWall.Regaining) fx.OweLevel(); } },   // (given once the game runs again; not when JIM's fight is taken up again: the level kept has it)
             new Item { name = "Bubble Gum", pollution = new[] { P(PollutionType.Waste, 2) },
                        apply = () => { var h = Health(); if (h != null) { h.ApplyDamageReduction(0.05f); h.ApplyMaxHpBonus(3f); } } },
             new Item { name = "Cleaning Brush", pollution = new[] { P(PollutionType.Air, 3) },
