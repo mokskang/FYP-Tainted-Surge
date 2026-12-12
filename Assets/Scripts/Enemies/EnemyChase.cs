@@ -30,9 +30,11 @@ public class EnemyChase : MonoBehaviour
     public GameObject deathVfx;
     public float deathVfxScale = 1f;
 
-    // Pathfinding: walkers follow a route round buildings on the baked
-    // NavMesh (straight at the player when there is none); fliers go
-    // straight over everything.
+    // Pathfinding: a walker goes straight at the player while they are in
+    // plain sight, follows the trail of crumbs they left when they are not
+    // (PlayerBreadcrumbs), and otherwise follows a route round buildings on
+    // the baked NavMesh (straight at the player when there is none); fliers
+    // go straight over everything.
     public bool flying;
     public float repathInterval = 0.3f;
 
@@ -401,6 +403,7 @@ public class EnemyChase : MonoBehaviour
     /// for fliers, with no NavMesh, or with no route.
     private Vector3 NextWaypoint()
     {
+        PlayerBreadcrumbs.Follow(target, PlayerFeetY());   // (the player's trail is laid as they go)
         if (flying || ghostTimer > 0f) return target.position;
 
         repathTimer -= Time.deltaTime;
@@ -532,13 +535,22 @@ public class EnemyChase : MonoBehaviour
         cornerCount = 0;
         Vector3 feet = target.position;
         feet.y = PlayerFeetY();   // (the ground they stand on, not their middle: under a bridge and on it are different places)
-        if (GroundUnder(transform.position, out Vector3 from) &&
-            NavMesh.SamplePosition(feet, out NavMeshHit to, NavSearch + 1f, NavMesh.AllAreas) &&
-            NavMesh.CalculatePath(from, to.position, NavMesh.AllAreas, path) &&
+        if (!GroundUnder(transform.position, out Vector3 from) ||
+            !NavMesh.SamplePosition(feet, out NavMeshHit to, NavSearch + 1f, NavMesh.AllAreas)) return;
+
+        // The player in plain sight, or their trail: no route to work out.
+        if (PlayerBreadcrumbs.Route(from, to.position, corners, out cornerCount))
+        {
+            cornerIndex = 1; // corner 0 is where it stands
+            return;
+        }
+        // Neither: a route round whatever is in the way, on the NavMesh.
+        cornerCount = 0;
+        if (NavMesh.CalculatePath(from, to.position, NavMesh.AllAreas, path) &&
             path.status != NavMeshPathStatus.PathInvalid)
         {
             cornerCount = path.GetCornersNonAlloc(corners);
-            cornerIndex = 1; // corner 0 is where it stands
+            cornerIndex = 1;
         }
     }
 
