@@ -71,6 +71,7 @@ public static class FourthWall
         PlayerPrefs.SetInt(BrokenKey, 1);
         PlayerPrefs.SetString(BuildKey, head + "\n" + string.Join("\n", picks.ToArray()));
         PlayerPrefs.Save();
+        Debug.Log("JIM throws the player out: kept " + picks.Count + " picks (" + head + ").");
     }
 
     /// Called by the menu as the one stage left is chosen. True = it is to open on his fight (the level's own
@@ -82,7 +83,11 @@ public static class FourthWall
         string[] lines = kept.Split('\n');
         string[] head = lines.Length > 0 ? lines[0].Split('|') : new string[0];
         int character, level;
-        if (head.Length < 4 || head[0] != "1" || !int.TryParse(head[1], out character) || !int.TryParse(head[2], out level)) return false;
+        if (head.Length < 4 || head[0] != "1" || !int.TryParse(head[1], out character) || !int.TryParse(head[2], out level))
+        {
+            Debug.LogWarning("JIM's fight taken up again: nothing kept to take up ('" + (lines.Length > 0 ? lines[0] : "") + "') - the level starts as usual.");
+            return false;
+        }
 
         PlayerCharacter.chosen = character;
         keptLevel = Mathf.Max(1, level);
@@ -96,6 +101,7 @@ public static class FourthWall
         for (int i = 1; i < lines.Length; i++) if (lines[i].Length > 2) picks.Add(lines[i]);
         Resuming = true;
         WaveDirector.CheatStart = 2;   // (straight to the void)
+        Debug.Log("JIM's fight taken up again: " + picks.Count + " picks in hand (" + lines[0] + ").");
         return true;
     }
 
@@ -106,7 +112,19 @@ public static class FourthWall
         takenUp = Resuming;
         if (!Resuming) { picks.Clear(); return; }
         Resuming = false;
-        if (skills != null) skills.StartCoroutine(Regain(skills));
+        // (on an object of its own: nothing that is switched off in the level can stop it half-way)
+        new GameObject("FourthWallRegain").AddComponent<Regainer>().skills = skills;
+    }
+
+    private class Regainer : MonoBehaviour
+    {
+        public SkillUpgradeUI skills;
+
+        private IEnumerator Start()
+        {
+            yield return Regain(skills);
+            Destroy(gameObject);
+        }
     }
 
     private static IEnumerator Regain(SkillUpgradeUI skills)
@@ -114,6 +132,7 @@ public static class FourthWall
         // (everything else in the level has had its own start by then)
         yield return null;
         yield return null;
+        if (skills == null) skills = Object.FindObjectOfType<SkillUpgradeUI>(true);
 
         regaining = true;
         try
@@ -130,7 +149,7 @@ public static class FourthWall
                         if (item != null) items.Grant(item);
                         else Debug.LogWarning("JIM's fight taken up again: no item '" + pick.Substring(2) + "' to give back.");
                     }
-                    else skills.Regain(pick);
+                    else if (skills != null) skills.Regain(pick);
                 }
                 catch (System.Exception e)
                 {
