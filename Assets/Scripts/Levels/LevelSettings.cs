@@ -52,7 +52,7 @@ public class LevelSettings : MonoBehaviour
     public int elitesAfterWave = 10;
     [Tooltip("Enemies that appear round the altar at once when the player comes to repair it.")]
     public int ambushCount = 40;
-    [Tooltip("The ambush springs when the player is this close to the altar.")]
+    [Tooltip("The ambush springs when the player is this close to the altar - or steps inside the altar's own range (its Interact Radius), whichever is further out.")]
     public float ambushTriggerDistance = 14f;
     [Tooltip("No longer used: the ambush comes from where the level's enemies come from (the spawner's Spawn Distance).")]
     public Vector2 ambushRing = new Vector2(6f, 13f);

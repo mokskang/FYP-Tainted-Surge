@@ -418,7 +418,7 @@ public class StoryDirector : MonoBehaviour
         Vector3 ground = player != null ? player.position : Vector3.zero;
         if (player != null) ground.y = PlayerMove.FeetY(player);
         Vector3 toward = Vector3.forward;                       // up the screen from the player
-        Vector3 floatAt = ground + toward * 10f + Vector3.up * 6f;
+        Vector3 floatAt = ground + toward * 10f + Vector3.up * 6f;   // (the view below is laid out round these two numbers)
         if (guide != null) guide.Place(floatAt);
 
         // Nothing shows in the dark but the player's own body and the guide: whatever a skill left
@@ -426,9 +426,22 @@ public class StoryDirector : MonoBehaviour
         var hidden = HideAllButPlayer();
         screens.AddRange(HideHud());   // (anything that came up since)
 
-        // The same view as in the cave: low behind the player, looking up - at nothing but the guide in the dark.
-        Vector3 darkAt = ground - toward * back + Vector3.up * (eye - feet.y);
-        Quaternion darkTurn = Quaternion.LookRotation(Quaternion.AngleAxis(-(fov * 0.5f - 2f), Vector3.Cross(Vector3.up, toward)) * toward, Vector3.up);
+        // From behind the player, as in the cave - but here there is no ground to keep out of the picture: the view
+        // dips until the player's feet are in it, a little black under them. The guide, at its biggest (just before
+        // it bursts), must stay inside the top edge: where both do not fit, the view stands further back.
+        const float guideAhead = 10f, guideUp = 6f;   // (where the guide floats: see floatAt)
+        float eyeUp = eye - feet.y, under = tall * 0.12f;
+        float darkBack = back, dip = 2f;
+        for (int i = 0; i < 12; i++)
+        {
+            float need = Mathf.Atan2(eyeUp + under, darkBack) * Mathf.Rad2Deg;
+            float most = fov - 3f - Mathf.Atan2(guideUp + 3f - eyeUp, guideAhead + darkBack) * Mathf.Rad2Deg;
+            dip = Mathf.Max(2f, Mathf.Min(need, most));
+            if (need <= most) break;
+            darkBack += back * 0.15f;
+        }
+        Vector3 darkAt = ground - toward * darkBack + Vector3.up * eyeUp;
+        Quaternion darkTurn = Quaternion.LookRotation(Quaternion.AngleAxis(-(fov * 0.5f - dip), Vector3.Cross(Vector3.up, toward)) * toward, Vector3.up);
         if (cam != null) cam.transform.SetPositionAndRotation(darkAt, darkTurn);
         yield return new WaitForSecondsRealtime(0.8f);
         yield return ui.Fade(Color.black, 1f, 0f, 1.4f);
@@ -466,7 +479,11 @@ public class StoryDirector : MonoBehaviour
 
         // The hand is big: from here on the view stands further back (the white hides the step).
         darkAt = ground - toward * (back * 2.6f) + Vector3.up * (eye - feet.y + 0.6f);
-        if (cam != null) cam.transform.position = darkAt;
+        // ... and dips, from there, as far as the player's feet (less, below, if the hand's top would leave the picture).
+        float handDip = Mathf.Max(2f, Mathf.Atan2(eyeUp + 0.6f + under, back * 2.6f) * Mathf.Rad2Deg);
+        System.Func<float, Quaternion> dipped = by =>
+            Quaternion.LookRotation(Quaternion.AngleAxis(-(fov * 0.5f - by), Vector3.Cross(Vector3.up, toward)) * toward, Vector3.up);
+        if (cam != null) cam.transform.SetPositionAndRotation(darkAt, dipped(handDip));
 
         EndingHand hand = FindObjectOfType<EndingHand>(true);
         float restY = player != null ? player.position.y : 0f;
@@ -498,6 +515,16 @@ public class StoryDirector : MonoBehaviour
             {
                 float reach = HandRig.ReachAt(animator, h, wrist, knuckle, "Hand_Grab", hand.grabCloseAt, -toward, hand.distance);
                 h.position = ground + toward * reach + Vector3.Cross(Vector3.up, toward) * hand.grabRight;
+            }
+
+            // The whole hand stays in the picture: the view dips no further than its top allows (still under the white).
+            float handTop = float.MinValue;
+            foreach (Renderer r in hand.GetComponentsInChildren<Renderer>())
+                if (!(r is ParticleSystemRenderer) && !(r is TrailRenderer) && !(r is LineRenderer)) handTop = Mathf.Max(handTop, r.bounds.max.y);
+            if (cam != null && handTop > darkAt.y)
+            {
+                float most = fov - 2f - Mathf.Atan2(handTop - darkAt.y, back * 2.6f) * Mathf.Rad2Deg;
+                cam.transform.rotation = dipped(Mathf.Max(2f, Mathf.Min(handDip, most)));
             }
 
             // It swells out of the burst, a little past its size and back.
@@ -564,7 +591,11 @@ public class StoryDirector : MonoBehaviour
             if (screen != null) screen.enabled = true;
         if (boss != null) boss.gameObject.SetActive(true);
         if (playerMove != null) playerMove.held = false;
-        if (playerHealth != null) playerHealth.EndInvincibility();
+        if (playerHealth != null)
+        {
+            playerHealth.EndInvincibility();
+            playerHealth.Heal(playerHealth.maxHp);   // the fight is begun on full health
+        }
         if (done != null) done();
         yield return new WaitForSecondsRealtime(0.4f);
         yield return ui.Fade(Color.black, 1f, 0f, 1.2f);

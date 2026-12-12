@@ -16,7 +16,7 @@ using UnityEngine;
 ///  - The waves are cleared once the last one has run out and no boss is
 ///    left. Then the sealed altar opens (OpenAltar): the regular waves
 ///    stop and the meters can no longer end the run. As the player comes
-///    within 'ambushTrigger' of the altar, 'ambushCount' enemies appear
+///    within 'ambushTrigger' of the altar (or its own range, if wider), 'ambushCount' enemies appear
 ///    round it at once. Repairing the altar drives every enemy off, and
 ///    'endingSeconds' later the level is won.
 ///
@@ -167,7 +167,7 @@ public class WaveDirector : MonoBehaviour
         Altar[] altars = FindObjectsOfType<Altar>();
         if (altars.Length > 0 && player != null)
         {
-            Vector3 at = altars[0].transform.position + Vector3.back * Mathf.Max(ambushTrigger + 4f, 18f);
+            Vector3 at = altars[0].transform.position + Vector3.back * Mathf.Max(AmbushReach(altars[0]) + 4f, 18f);
             at.y = player.position.y;
             PlayerMove.Teleport(player, at);
         }
@@ -364,10 +364,17 @@ public class WaveDirector : MonoBehaviour
             if (altar.IsRepaired) continue;
             Vector3 d = player.position - altar.transform.position;
             d.y = 0f;
-            if (d.magnitude > ambushTrigger) continue;
+            if (d.magnitude > AmbushReach(altar)) continue;
             SpringAmbush(altar.transform.position);
             return;
         }
+    }
+
+    /// How close to 'altar' springs the ambush: 'ambushTrigger', and never less than the altar's own range (its
+    /// ring on the ground) - an altar made bigger is not activated from outside the ambush.
+    private float AmbushReach(Altar altar)
+    {
+        return altar != null ? Mathf.Max(ambushTrigger, altar.interactRadius) : ambushTrigger;
     }
 
     /// 'ambushCount' enemies of every family, all at once - from where the level's enemies always come (the spawner's
