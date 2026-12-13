@@ -106,7 +106,7 @@ public class ObjectivePointer : MonoBehaviour
         {
             edgeCanvas = HudBuilder.CreateCanvas(transform, "ObjectiveEdgeArrow", 4);   // under the game's own screens
             edgeImage = HudBuilder.CreateImage("Arrow", edgeCanvas.transform, color);
-            edgeImage.sprite = ArrowSprite();
+            edgeImage.sprite = UiSprites.Get.objectiveArrow;
             edgeImage.raycastTarget = false;
             edgeArrow = edgeImage.rectTransform;
             edgeArrow.anchorMin = edgeArrow.anchorMax = edgeArrow.pivot = new Vector2(0.5f, 0.5f);
@@ -127,50 +127,6 @@ public class ObjectivePointer : MonoBehaviour
         Color c = color;
         c.a = shown;
         edgeImage.color = c;
-    }
-
-    private static Sprite arrowSprite;
-
-    /// A solid arrow pointing right, with a dark rim so that it shows on any ground.
-    public static Sprite ArrowSprite()
-    {
-        if (arrowSprite != null) return arrowSprite;
-        const int n = 128;
-        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
-        tex.wrapMode = TextureWrapMode.Clamp;
-        var px = new Color32[n * n];
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                // 3 x 3 samples: how much of the pixel is inside the arrow, and how much inside its rim
-                float body = 0f, rim = 0f;
-                for (int sy = 0; sy < 3; sy++)
-                    for (int sx = 0; sx < 3; sx++)
-                    {
-                        float u = (x + (sx + 0.5f) / 3f) / n, v = (y + (sy + 0.5f) / 3f) / n;
-                        if (InArrow(u, v, 0f)) body += 1f;
-                        if (InArrow(u, v, 0.045f)) rim += 1f;
-                    }
-                body /= 9f; rim /= 9f;
-                float shade = rim > 0f ? body / rim : 0f;   // white inside, dark toward the rim
-                byte g = (byte)(255f * Mathf.Lerp(0.12f, 1f, shade));
-                px[y * n + x] = new Color32(g, g, g, (byte)(255f * rim));
-            }
-        tex.SetPixels32(px);
-        tex.Apply();
-        tex.hideFlags = HideFlags.HideAndDontSave;
-        arrowSprite = Sprite.Create(tex, new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f);
-        arrowSprite.hideFlags = HideFlags.HideAndDontSave;
-        return arrowSprite;
-    }
-
-    /// Is (u, v), each 0..1, inside the arrow grown by 'more' all round? (A shaft on the left, a head on the right.)
-    private static bool InArrow(float u, float v, float more)
-    {
-        float off = Mathf.Abs(v - 0.5f);
-        if (u >= 0.10f - more && u <= 0.56f && off <= 0.13f + more) return true;                       // the shaft
-        float along = (u - 0.46f + more * 1.6f) / (0.46f + more * 2.6f);                               // the head: 0 at its back, 1 at its tip
-        return along >= 0f && along <= 1f && off <= (0.36f + more) * (1f - along);
     }
 
     private void Update()

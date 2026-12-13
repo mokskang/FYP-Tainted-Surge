@@ -13,7 +13,6 @@ using UnityEngine.UI;
 public class GuideTour : MonoBehaviour
 {
     private const int Ghosts = 12;
-    private static Sprite glow;
 
     private GuideSpirit guide;
     private Image core, halo;
@@ -115,7 +114,7 @@ public class GuideTour : MonoBehaviour
     private static Image Dot(Transform canvas, float size, Color colour)
     {
         Image image = HudBuilder.CreateImage("Dot", canvas, colour);
-        image.sprite = Glow();
+        image.sprite = UiSprites.Get.guideGlow;
         image.raycastTarget = false;
         image.rectTransform.anchorMin = image.rectTransform.anchorMax = Vector2.zero;
         image.rectTransform.sizeDelta = new Vector2(size, size);
@@ -159,25 +158,5 @@ public class GuideTour : MonoBehaviour
             }
         }
         return any && box.width > 1f && box.height > 1f;
-    }
-
-    /// A soft round dot: white, fading out to its edge.
-    private static Sprite Glow()
-    {
-        if (glow != null) return glow;
-        const int n = 64;
-        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "GuideGlow" };
-        var pixels = new Color[n * n];
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n * 0.5f, n * 0.5f)) / (n * 0.5f);
-                float a = Mathf.Clamp01(1f - d);
-                pixels[y * n + x] = new Color(1f, 1f, 1f, a * a);
-            }
-        tex.SetPixels(pixels);
-        tex.Apply();
-        glow = Sprite.Create(tex, new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f);
-        return glow;
     }
 }

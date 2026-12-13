@@ -20,6 +20,10 @@ public class UiSprites : ScriptableObject
     public Sprite vignette;
     [Tooltip("A triangle pointing up.")]
     public Sprite arrow;
+    [Tooltip("A solid arrow pointing right with a dark rim: the pointers at the screen's edge.")]
+    public Sprite objectiveArrow;
+    [Tooltip("A soft round dot, fading out to its edge: the guide's light when it flies over the screen.")]
+    public Sprite guideGlow;
 
     [Tooltip("The gem of each pollution, shown beside its meter: Air, Water, Waste, Soil (in that order).")]
     public Sprite[] pollutionGems;

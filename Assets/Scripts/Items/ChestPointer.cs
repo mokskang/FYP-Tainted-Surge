@@ -66,7 +66,7 @@ public class ChestPointer : MonoBehaviour
         {
             canvas = HudBuilder.CreateCanvas(transform, "ChestEdgeArrow", 4);   // under the game's own screens
             image = HudBuilder.CreateImage("Arrow", canvas.transform, color);
-            image.sprite = ObjectivePointer.ArrowSprite();
+            image.sprite = UiSprites.Get.objectiveArrow;
             arrow = image.rectTransform;
             arrow.anchorMin = arrow.anchorMax = arrow.pivot = new Vector2(0.5f, 0.5f);
             arrow.sizeDelta = new Vector2(size, size);
