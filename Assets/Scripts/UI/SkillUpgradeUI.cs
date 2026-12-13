@@ -1673,6 +1673,8 @@ public class SkillUpgradeUI : MonoBehaviour
         {
             cards[i] = (RectTransform)cardButtons[i].transform;
             rest[i] = cardRest[i];
+            // A card (or half) still lifted from the last pick would hold its size against the reveal.
+            foreach (CardBreathe b in cardButtons[i].GetComponentsInChildren<CardBreathe>(true)) b.Settle();
         }
 
         var who = player.GetComponent<PlayerCharacter>();

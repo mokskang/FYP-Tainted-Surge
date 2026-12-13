@@ -32,6 +32,17 @@ public class CardBreathe : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         if (known) transform.localScale = rest;
     }
 
+    /// Back to its own size and still, as if the mouse had never been on it.
+    /// The reveal asks for this before it brings the cards in again: when
+    /// two levels are gained at once the panel stays open between them, so
+    /// the card just clicked would otherwise hold its lifted size and never
+    /// be seen to arrive.
+    public void Settle()
+    {
+        over = false; k = 0f;
+        if (known) transform.localScale = rest;
+    }
+
     public void OnPointerEnter(PointerEventData e) { over = true; clock = 0f; }
     public void OnPointerExit(PointerEventData e) { over = false; }
 
