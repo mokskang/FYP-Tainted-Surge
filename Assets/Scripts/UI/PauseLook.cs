@@ -190,6 +190,7 @@ public class PauseLook : MonoBehaviour
             // The first is the way back to the game: marked with the accent colour.
             if (i == 0)
             {
+                resume = b;
                 Image mark = Piece("Mark", b.transform, FlatCardArt.Outline, new Color(Accent.r, Accent.g, Accent.b, 0.75f), 1.6f);
                 HudBuilder.Stretch(mark.rectTransform, 0f, 0f, 0f, 0f);
             }
@@ -347,6 +348,14 @@ public class PauseLook : MonoBehaviour
     public void Hide()
     {
         gameObject.SetActive(false);
+    }
+
+    private Button resume;
+
+    /// What the first button says: "Resume", or "Back" when the screen was opened over the cards.
+    public void ResumeLabel(string label)
+    {
+        MenuBuilder.SetLabel(resume, label);
     }
 
     /// The talents chosen for this run, in a row beside the heading. The mouse on one: what it gives and costs, in the box.

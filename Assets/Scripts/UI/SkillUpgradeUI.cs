@@ -151,6 +151,8 @@ public class SkillUpgradeUI : MonoBehaviour
     [HideInInspector] public List<string> testPicks = new List<string>();
 
     public GameObject panel;
+    /// The cards of a level-up are up (the game stands still on them).
+    public bool CardsOpen { get { return panel != null && panel.activeSelf; } }
     public Button[] cardButtons = new Button[3];
     public TMP_Text[] nameTexts = new TMP_Text[3];
     public TMP_Text[] descTexts = new TMP_Text[3];
@@ -2126,9 +2128,9 @@ public class SkillUpgradeUI : MonoBehaviour
         // A card is taken by a click only. (A button clicked once stays the 'selected' one, and Unity then presses
         // it again for Space or Enter - the altar's key - so nothing is left selected while the cards are up.)
         var events = UnityEngine.EventSystems.EventSystem.current;
-        if (events != null && events.currentSelectedGameObject != null) events.SetSelectedGameObject(null);
+        if (!PauseMenu.Peeking && events != null && events.currentSelectedGameObject != null) events.SetSelectedGameObject(null);
         // The skill cards dealt again, once a level-up.
-        if (rerollOpen && rerollsLeft > 0 && Input.GetKeyDown(KeyCode.R))
+        if (rerollOpen && rerollsLeft > 0 && !PauseMenu.Peeking && Input.GetKeyDown(KeyCode.R))   // (not while the stats are open over the cards)
         {
             rerollsLeft--;
             rerolling = true;

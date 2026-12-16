@@ -11,8 +11,10 @@ using UnityEngine.UI;
 /// copied from a template, or as plain text), with tabs to switch between
 /// pages such as Skills and Items. Scroll Views inside the screen start at
 /// the top each time it opens. It only
-/// opens during normal play (not over the level-up cards, the result screen
-/// or after death). Buttons: Resume, Restart (this level again), Settings
+/// opens during normal play (not over the result screen or after death).
+/// Over the level-up cards and the item cards it opens only to look: a small
+/// Stats button (or Tab, or the pause key) shows it, and closing it goes back
+/// to the cards, which have waited under it. Buttons: Resume, Restart (this level again), Settings
 /// (added under the others by itself when the screen has none) and Quit,
 /// which asks first and then goes back to the main menu - or closes the
 /// game when there is no menu scene.
@@ -75,6 +77,19 @@ public class PauseMenu : MonoBehaviour
     [Tooltip("Scene the Quit button loads. Empty: the main menu if the game has one, otherwise Quit closes the game.")]
     public string quitToScene;
 
+    [Header("Stats while choosing a card")]
+    [Tooltip("While the skill cards or the item cards are up, a small Stats button (and the key below, and the pause key) opens this screen to look at the stats, skills and items. Closing it goes back to the cards.")]
+    public bool statsFromCards = true;
+    public KeyCode statsKey = KeyCode.Tab;
+
+    /// The pause screen is open over the skill cards or the item cards. They wait under it and take no click or key meanwhile.
+    public static bool Peeking { get; private set; }
+
+    private Button peekButton;
+    private TMP_Text peekLabel;
+    private SkillUpgradeUI skillCards;
+    private bool lookedForSkillCards;
+
     private PauseLook look;
     private string lastNames = "", lastValues = "";
     private System.Collections.Generic.List<StatIcons.Mark> lastMarks;
@@ -94,6 +109,7 @@ public class PauseMenu : MonoBehaviour
 
     private void Start()
     {
+        Peeking = false;
         if (panel != null) panel.SetActive(false);
         if (resumeButton != null) resumeButton.onClick.AddListener(Resume);
         if (restartButton != null) restartButton.onClick.AddListener(Restart);
@@ -187,10 +203,63 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
-        if (!Input.GetKeyDown(pauseKey)) return;
-        if (dialog != null) { CloseDialog(); return; }   // Esc closes the settings page / the question first
-        if (IsPaused) Resume();
-        else if (CanPause()) Pause();
+        ShowPeekButton();
+        bool pause = Input.GetKeyDown(pauseKey), stats = statsFromCards && Input.GetKeyDown(statsKey);
+        if (!pause && !stats) return;
+        if (dialog != null) { if (pause) CloseDialog(); return; }   // Esc closes the settings page / the question first
+        if (IsPaused) { if (pause || Peeking) Resume(); }
+        else if (pause && CanPause()) Pause();
+        else Peek();
+    }
+
+    private void OnDestroy()
+    {
+        Peeking = false;
+    }
+
+    /// The skill cards of a level-up, or the item cards, are up.
+    private bool CardsUp()
+    {
+        if (!statsFromCards || EndingSequence.Active || LoadingScreen.Busy) return false;
+        if (ItemRewardCard.Showing) return true;
+        if (!lookedForSkillCards) { lookedForSkillCards = true; skillCards = FindObjectOfType<SkillUpgradeUI>(); }
+        return skillCards != null && skillCards.CardsOpen;
+    }
+
+    /// Opens this screen over the cards, to look at the stats, the skills and the items before choosing.
+    public void Peek()
+    {
+        if (IsPaused || dialog != null || !CardsUp()) return;
+        Peeking = true;
+        Pause();
+    }
+
+    /// The Stats button, in the corner while the cards are up (made the first time it is needed).
+    private void ShowPeekButton()
+    {
+        bool show = !IsPaused && dialog == null && CardsUp();
+        if (peekButton == null)
+        {
+            if (!show) return;
+            Canvas canvas = MenuBuilder.Canvas("StatsButton", 120);   // over the cards (50 and 70), under this screen (150)
+            var style = new MenuBuilder.Style
+            {
+                buttonSprite = FlatCardArt.Panel,
+                buttonColor = new Color(0.14f, 0.17f, 0.2f, 1f),
+                buttonHover = new Color(0.2f, 0.42f, 0.32f, 1f),
+                buttonPressed = new Color(0.3f, 0.6f, 0.44f, 1f),
+            };
+            Vector2 size = new Vector2(132f, 28f);
+            peekButton = MenuBuilder.Button(canvas.transform, "STATS", Peek, size, style);
+            ((Image)peekButton.targetGraphic).pixelsPerUnitMultiplier = 1.6f;
+            HudBuilder.Pin((RectTransform)peekButton.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-14f, 12f), size);
+            peekLabel = peekButton.GetComponentInChildren<TMP_Text>(true);
+            peekButton.gameObject.SetActive(false);
+        }
+        if (peekButton.gameObject.activeSelf == show) return;
+        peekButton.gameObject.SetActive(show);
+        // (said again each time it comes up: the language may have been changed since)
+        if (show && peekLabel != null) peekLabel.text = Loc.T("STATS") + "  [" + statsKey.ToString().ToUpper() + "]";
     }
 
     // Nothing else may restart time while paused (e.g. a level-up finishing).
@@ -249,6 +318,7 @@ public class PauseMenu : MonoBehaviour
         {
             if (look == null) look = PauseLook.Build(this);
             look.Show(lastNames, lastValues, lastMarks);
+            look.ResumeLabel(Peeking ? "Back" : "Resume");   // (over the cards it only goes back to them)
             if (panel != null) panel.SetActive(false);
         }
         else if (panel != null)
@@ -265,7 +335,9 @@ public class PauseMenu : MonoBehaviour
         CloseDialog();
         HideTooltip();
         IsPaused = false;
-        Time.timeScale = 1f;
+        // (opened over the cards: they are still up, and the game stays still under them)
+        Time.timeScale = Peeking && CardsUp() ? 0f : 1f;
+        Peeking = false;
         if (panel != null) panel.SetActive(false);
         if (look != null) look.Hide();
     }
@@ -276,6 +348,7 @@ public class PauseMenu : MonoBehaviour
         CloseDialog();
         HideTooltip();
         IsPaused = false;
+        Peeking = false;
         if (panel != null) panel.SetActive(false);
         if (look != null) look.Hide();
     }
@@ -284,6 +357,7 @@ public class PauseMenu : MonoBehaviour
     {
         if (FourthWall.TakeOverRestart()) { LeaveToJim(); return; }
         IsPaused = false;
+        Peeking = false;
         Time.timeScale = 1f;
         LoadingScreen.Load(SceneManager.GetActiveScene().buildIndex);
     }
@@ -292,6 +366,7 @@ public class PauseMenu : MonoBehaviour
     {
         if (FourthWall.TakeOverLeave()) { LeaveToJim(); return; }
         IsPaused = false;
+        Peeking = false;
         Time.timeScale = 1f;
         string scene = QuitScene;
         if (scene != null) { LoadingScreen.Load(scene); return; }

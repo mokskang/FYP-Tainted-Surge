@@ -8,6 +8,7 @@ using UnityEngine.UI;
 /// picture, its name, what it does and what it costs - until one is clicked. Once on each
 /// showing, R deals three others instead.
 /// It waits its turn: never over a level-up's skill cards, the pause screen, a title card or another of these.
+/// While the cards are up, the pause screen can be opened over them to look at the stats (PauseMenu.Peek).
 /// (The item is given here, when its card is chosen - not by whoever asks for the cards.)
 public class ItemRewardCard : MonoBehaviour
 {
@@ -18,6 +19,9 @@ public class ItemRewardCard : MonoBehaviour
 
     private static bool showing;
     private bool mine;
+
+    /// The item cards are up (the game stands still on them).
+    public static bool Showing { get { return showing; } }
 
     /// 'item' is not used any more (the player chooses among three): kept so that whoever asks need not change.
     public static void Show(ItemSystem.Item item, string reason)
@@ -104,6 +108,8 @@ public class ItemRewardCard : MonoBehaviour
             bool swap = false;
             while (chosen == null && !swap)
             {
+                // (the stats are open over the cards: no click or key is theirs until that screen is closed)
+                if (PauseMenu.Peeking) { yield return null; continue; }
                 Time.timeScale = 0f;   // (held still under it, whatever else lets the game run on meanwhile)
                 up += Time.unscaledDeltaTime;
                 float k = Mathf.Clamp01(up / 0.3f);
@@ -153,6 +159,7 @@ public class ItemRewardCard : MonoBehaviour
                 bool again = false;
                 while (!closed && !again)
                 {
+                    if (PauseMenu.Peeking) { yield return null; continue; }
                     Time.timeScale = 0f;
                     up += Time.unscaledDeltaTime;
                     hint.alpha = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 4f);
